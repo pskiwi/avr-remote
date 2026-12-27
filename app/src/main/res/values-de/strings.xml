@@ -202,6 +202,7 @@
 
 	<string name="Model">Model</string>
 	<string name="Region">Region</string>
+	<string name="RegionAutomatic">Automatisch (%1$s)</string>
 	<string name="ZoneCount">Angezeigte Zonen</string>
 	<string name="VolumeDisplay">Lautstärke Anzeige</string>
 	<string name="LoggingMode">Protokollierung</string>

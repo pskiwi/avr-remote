@@ -156,6 +156,14 @@ public final class FeedbackReporter {
 				+ mem(rt.freeMemory()) + "/total:" + mem(rt.totalMemory()));
 
 		out.println("Region  : " + AVRSettings.getAVRModelArea(ctx));
+		try {
+			// ohne Auswahl ist die Zeile darüber leer, wirksam ist diese
+			out.println("Region *: "
+					+ ((AVRApplication) ctx.getApplicationContext())
+							.getModelConfigurator().getArea());
+		} catch (Exception x) {
+			out.println("Region *: not available [" + x.getMessage() + "]");
+		}
 		out.println("Zones   : " + AVRSettings.getAVRZoneCount(ctx));
 
 		for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {

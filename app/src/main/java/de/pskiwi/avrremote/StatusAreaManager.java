@@ -121,10 +121,13 @@ public final class StatusAreaManager implements IStatusListener {
 				final ModelConfigurator configurator = activity.getApp()
 						.getModelConfigurator();
 				try {
+					final int receiverNr = configurator.getCurrentReceiver();
+					final String ip = AVRSettings.getAVRIP(activity,
+							receiverNr);
 					final AVRXMLInfo state = new AVRHTTPClient(configurator)
 							.readState(configurator);
 					if (state.isDefined()) {
-						configurator.setXMLInfol(state);
+						configurator.setXMLInfol(state, receiverNr, ip);
 					}
 					xmlRetried = false;
 				} catch (Exception e) {

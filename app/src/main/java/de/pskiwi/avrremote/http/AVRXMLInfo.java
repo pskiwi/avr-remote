@@ -169,6 +169,11 @@ public final class AVRXMLInfo {
 		return "ON".equalsIgnoreCase(getSingleValue("Mute"));
 	}
 
+	/** Verkaufsregion des Geräts als Nummer, oder "" wenn es keine nennt. */
+	public String getSalesArea() {
+		return getSingleValue("SalesArea");
+	}
+
 	public boolean isDefined() {
 		return !info.isEmpty();
 	}
