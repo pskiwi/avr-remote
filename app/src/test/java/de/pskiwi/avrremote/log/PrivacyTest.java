@@ -31,7 +31,7 @@ import org.junit.Test;
  */
 public class PrivacyTest {
 
-	private final Privacy privacy = Privacy.active();
+	private final Privacy privacy = TestPrivacy.active();
 
 	@Test
 	public void addressesKeepTheirRole() {
