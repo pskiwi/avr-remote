@@ -86,8 +86,8 @@ public final class StatusAreaManager implements IStatusListener {
 		infoView.setBackgroundResource(R.drawable.connection_problem);
 		if (currentStatus.is(StatusFlag.Reachable)) {
 			infoView.setText(R.string.DisconnectedReachable);
-			// Auch ohne Verbindung holen: erreichbar heisst, Ping und Port 80
-			// antworten, und genau aus diesem Zustand - Receiver da, Telnet
+			// Auch ohne Verbindung holen: erreichbar heisst, Port 80
+			// antwortet, und genau aus diesem Zustand - Receiver da, Telnet
 			// belegt oder stumm - kommen die Berichte, in denen die Angabe am
 			// meisten wert ist. Die Stundenbremse in loadXMLStatus() gilt auch
 			// hier.
