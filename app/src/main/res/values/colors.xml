@@ -30,6 +30,18 @@
         <color name="button">#D0343434</color>
         <color name="buttonDisabled">#D0202020</color>
         <color name="buttonRipple">#40FFFFFF</color>
+        <!-- Tastenstil "3D": Verlauf der Flaeche, Lichtkante und Sockel -->
+        <color name="keyTop">#F0484848</color>
+        <color name="keyBottom">#F02A2A2A</color>
+        <color name="keyLight">#6E6E6E</color>
+        <color name="keyEdge">#050505</color>
+        <!-- Tastenstil "Classic": die Werte aus custom_button bis 1.9.0 -->
+        <color name="classicTop">#D0555555</color>
+        <color name="classicBottom">#D0000000</color>
+        <color name="classicPressedTop">#D0CCCCCC</color>
+        <color name="classicPressedBottom">#D0777777</color>
+        <color name="classicFocusedTop">#D0AAAAAA</color>
+        <color name="classicFocusedBottom">#D0333333</color>
         <color name="tab">#A0121212</color>
         <color name="textPrimary">#F2F2F2</color>
         <color name="textSecondary">#B4B4B4</color>

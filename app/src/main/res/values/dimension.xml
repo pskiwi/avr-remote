@@ -5,6 +5,7 @@
     <dimen name="button_inset">4dp</dimen>
     <dimen name="button_corners">12dp</dimen>
     <dimen name="panel_corners">28dp</dimen>
+    <dimen name="classic_corners">0dp</dimen>
     <dimen name="round_corners">40dp</dimen>
     <!-- mit Rand; groesser ab 700dp Hoehe -->
     <dimen name="round_button_size">64dp</dimen>

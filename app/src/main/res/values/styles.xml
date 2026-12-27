@@ -90,6 +90,10 @@
 	</style>
 
 	<style name="AVRTheme" parent="@android:style/Theme.NoTitleBar">
+		<item name="keyBackground">@drawable/custom_button</item>
+		<item name="roundKeyBackground">@drawable/round_button</item>
+		<item name="volumePanelBackground">@drawable/volume_panel</item>
+		<item name="rockerBackground">@drawable/rocker_button</item>
 		<item name="android:windowBackground">@color/background</item>
 		<item name="android:checkboxStyle">@style/AVRCheckBox</item>
 		<item name="android:buttonStyle">@style/MyButtonStyle</item>
@@ -107,6 +111,20 @@
 		<item name="android:editTextStyle">@style/AVREditText</item>
 		<item name="android:editTextBackground">@drawable/edit_text_avr</item>
 		<item name="android:editTextColor">@android:color/primary_text_dark</item>
+	</style>
+
+	<!-- Die Tastenstile neben dem flachen, siehe KeyStyle -->
+	<style name="KeysRaised">
+		<item name="keyBackground">@drawable/key_raised</item>
+		<item name="roundKeyBackground">@drawable/round_key_raised</item>
+		<item name="volumePanelBackground">@drawable/volume_panel_raised</item>
+	</style>
+
+	<style name="KeysClassic">
+		<item name="keyBackground">@drawable/key_classic</item>
+		<item name="roundKeyBackground">@drawable/key_classic</item>
+		<item name="volumePanelBackground">@drawable/volume_panel_classic</item>
+		<item name="rockerBackground">@drawable/rocker_classic</item>
 	</style>
 
 
@@ -159,7 +177,7 @@
 
 
 	<style name="MyButtonStyle" parent="@android:style/Widget.Button">
-		<item name="android:background">@drawable/custom_button</item>
+		<item name="android:background">?attr/keyBackground</item>
 		<item name="android:textColor">@color/button_text</item>
 		<item name="android:textSize">15sp</item>
 		<item name="android:minHeight">@dimen/button_min_height</item>
@@ -167,7 +185,7 @@
 	</style>
 
 	<style name="MyImageButtonStyle" parent="@android:style/Widget.ImageButton">
-		<item name="android:background">@drawable/custom_button</item>
+		<item name="android:background">?attr/keyBackground</item>
 	</style>
 
 

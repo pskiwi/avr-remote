@@ -141,7 +141,13 @@
 	<string name="ReceiverSettings">Receiver</string>
 	<string name="MoreReceivers">More receivers</string>
 	<string name="MoreReceiversNone">None set up</string>
-	<string name="Background">Background</string>
+	<string name="Appearance">Appearance</string>
+	<string name="KeyStyle">Button style</string>
+	<string name="KeyStyleTitle">Choose your buttons</string>
+	<string name="KeyStyleHelp">You can change this later in the settings under Appearance.</string>
+	<string name="KeyStyleFlat">Flat</string>
+	<string name="KeyStyleRaised">3D</string>
+	<string name="KeyStyleClassic">Classic</string>
 	<string name="OtherSettings">More</string>
 	<string name="ExtendedSettingsSummary">Connection, inputs, diagnostics</string>
 	<string name="InputSettings">Inputs</string>
@@ -162,12 +168,12 @@
 	<string name="VolumeDisplaySummary">$value$ (-80..18 dB or 0..99)</string>
 
 
-	<string name="BackgroundTheme">Theme</string>
+	<string name="BackgroundTheme">Background</string>
 
 	<string name="CustomTextColor">Text color</string>
 
 	<string name="CustomBackground">Own image</string>
-	<string name="CustomBackgroundSummary">Only with the theme \"Custom\"</string>
+	<string name="CustomBackgroundSummary">Only with the background \"Custom\"</string>
 
 
 	<string name="UseReceiverSettings">Names and inputs from the receiver</string>

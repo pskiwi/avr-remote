@@ -24,6 +24,7 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceGroup;
+import android.widget.BaseAdapter;
 import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.log.Privacy;
 
@@ -94,6 +95,8 @@ public final class PreferenceSummaryUpdater {
 		switch (key) {
 		case "AVRVolumeDisplay":
 			return AVRSettings.getVolumeDisplay(activity).name();
+		case "AVRKeyStyle":
+			return AVRSettings.getKeyStyle(activity).name();
 		case "AVRBackgroundTheme":
 			return AVRSettings.getBackgroundTheme(activity).name();
 		case "AVRDisconnectTimeout":
@@ -124,7 +127,12 @@ public final class PreferenceSummaryUpdater {
 				receivers.length() > 0 ? receivers.toString() : activity
 						.getString(R.string.MoreReceiversNone));
 		activity.findPreference("pageBackground").setSummary(
-				AVRSettings.getBackgroundTheme(activity).name());
+				activity.findPreference("AVRKeyStyle").getSummary() + ", "
+						+ AVRSettings.getBackgroundTheme(activity).name());
+		// Eine einmal geoeffnete Unterseite meldet Aenderungen nur noch ihrem
+		// eigenen Adapter, ihre Zeile auf der Hauptseite bliebe stehen
+		((BaseAdapter) activity.getPreferenceScreen().getRootAdapter())
+				.notifyDataSetChanged();
 	}
 
 	private final PreferenceActivity activity;

@@ -272,8 +272,8 @@ Consequences:
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 192 `<item>`s
-  across 11 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 198 `<item>`s
+  across 13 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
   setup suggestion). That is how the `(experimental)` of 1.8.0 disappears; the
@@ -307,6 +307,12 @@ Consequences:
   own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
   `@color/button_text`, which also greys them out when disabled. The surfaces are translucent because
   the user can put a picture behind them.
+- **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
+  A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
+  `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. `KeyStyle.install()`
+  lays the chosen style over the theme of every activity. `KeyStyleActivity` asks once, for as long as
+  `AVRKeyStyle` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
+  permissions, setup and release notes only start once it is answered.
 - **JDK 17 builds the project, but the source level is Java 11** (`sourceCompatibility`/
   `targetCompatibility VERSION_11`). No records (16), no switch expressions (14), no text blocks (15)
   — Java 11 syntax only.

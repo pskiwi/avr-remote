@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- volume_panel im Tastenstil "Classic" -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+	android:inset="@dimen/button_inset">
+	<selector>
+		<item android:state_enabled="false">
+			<shape>
+				<solid android:color="@color/classicFocusedBottom" />
+				<corners android:radius="@dimen/classic_corners" />
+			</shape>
+		</item>
+		<item>
+			<shape>
+				<gradient
+					android:angle="270"
+					android:endColor="@color/classicBottom"
+					android:startColor="@color/classicTop" />
+				<corners android:radius="@dimen/classic_corners" />
+			</shape>
+		</item>
+	</selector>
+</inset>

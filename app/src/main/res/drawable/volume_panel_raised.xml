@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- volume_panel im Tastenstil "3D" -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+	android:inset="@dimen/button_inset">
+	<selector>
+		<item android:state_enabled="false">
+			<shape>
+				<solid android:color="@color/buttonDisabled" />
+				<corners android:radius="@dimen/panel_corners" />
+			</shape>
+		</item>
+		<item>
+			<layer-list android:paddingMode="stack">
+				<item>
+					<shape>
+						<solid android:color="@color/keyEdge" />
+						<corners android:radius="@dimen/panel_corners" />
+					</shape>
+				</item>
+				<item android:bottom="3dp">
+					<shape>
+						<solid android:color="@color/keyLight" />
+						<corners android:radius="@dimen/panel_corners" />
+					</shape>
+				</item>
+				<item
+					android:bottom="3dp"
+					android:top="1dp">
+					<shape>
+						<gradient
+							android:angle="270"
+							android:endColor="@color/keyBottom"
+							android:startColor="@color/keyTop" />
+						<corners android:radius="@dimen/panel_corners" />
+					</shape>
+				</item>
+			</layer-list>
+		</item>
+	</selector>
+</inset>

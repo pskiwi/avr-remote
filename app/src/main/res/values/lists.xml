@@ -171,6 +171,19 @@
 	</string-array>
 
 
+	<string-array name="keyStyleNames">
+		<item>@string/KeyStyleFlat</item>
+		<item>@string/KeyStyleRaised</item>
+		<item>@string/KeyStyleClassic</item>
+	</string-array>
+
+	<!-- Die Namen aus KeyStyle -->
+	<string-array name="keyStyleValues">
+		<item>Flat</item>
+		<item>Raised</item>
+		<item>Classic</item>
+	</string-array>
+
 	<string-array name="backgroundTheme">
 		<item>Default</item>
 		<item>Black</item>

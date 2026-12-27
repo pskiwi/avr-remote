@@ -10,11 +10,11 @@
 		<ImageButton android:id="@+id/btnZone"
 			android:layout_width="@dimen/round_button_size"
 			android:layout_height="@dimen/round_button_size"
-			android:background="@drawable/round_button" />
+			android:background="?attr/roundKeyBackground" />
 		<ImageButton android:id="@+id/btnMute"
 			android:layout_width="@dimen/round_button_size"
 			android:layout_height="@dimen/round_button_size"
-			android:background="@drawable/round_button" />
+			android:background="?attr/roundKeyBackground" />
 	</LinearLayout>
 	<LinearLayout android:orientation="vertical"
 		android:layout_width="wrap_content" android:layout_height="fill_parent"
@@ -61,10 +61,10 @@
 		android:layout_width="@dimen/remote_volume_btn_size"
 		android:layout_height="fill_parent"
 		android:layout_marginTop="20dip"
-		android:background="@drawable/volume_panel">
+		android:background="?attr/volumePanelBackground">
 		<ImageButton android:id="@+id/btnVolUp" android:src="@drawable/plus"
 			android:layout_width="fill_parent" android:layout_height="64dip"
-			android:background="@drawable/rocker_button" />
+			android:background="?attr/rockerBackground" />
 		<!-- autoSize greift ab Android 8, darunter bleibt es bei textSize -->
 		<TextView android:id="@+id/textVolume"
 			android:layout_width="fill_parent" android:layout_height="0dip"
@@ -76,7 +76,7 @@
 			android:autoSizeMaxTextSize="28sp" />
 		<ImageButton android:id="@+id/btnVolDown" android:src="@drawable/minus"
 			android:layout_width="fill_parent" android:layout_height="64dip"
-			android:background="@drawable/rocker_button" />
+			android:background="?attr/rockerBackground" />
 	</LinearLayout>
 
 </LinearLayout>

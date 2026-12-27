@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eine Auswahl in KeyStyleActivity: Name und ein paar Tasten im Stil -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical" android:layout_width="fill_parent"
+	android:layout_height="wrap_content" android:layout_marginTop="12dip"
+	android:background="@drawable/key_style_card" android:padding="12dip">
+	<TextView android:id="@+id/keyStyleName"
+		android:layout_width="fill_parent" android:layout_height="wrap_content"
+		android:paddingBottom="4dip" android:paddingLeft="4dip"
+		android:textColor="@color/textPrimary" android:textSize="16sp" />
+	<LinearLayout android:orientation="horizontal"
+		android:layout_width="fill_parent" android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:importantForAccessibility="noHideDescendants">
+		<ImageButton android:layout_width="64dip"
+			android:layout_height="64dip" android:background="?attr/roundKeyBackground"
+			android:src="@drawable/power" />
+		<Button android:id="@+id/keyStyleInput" style="@style/SelectButton"
+			android:layout_width="0dip" android:layout_height="64dip"
+			android:layout_weight="1" />
+		<LinearLayout android:orientation="horizontal"
+			android:layout_width="112dip" android:layout_height="64dip"
+			android:background="?attr/volumePanelBackground">
+			<ImageButton android:layout_width="0dip"
+				android:layout_height="fill_parent" android:layout_weight="1"
+				android:background="@null" android:src="@drawable/minus" />
+			<ImageButton android:layout_width="0dip"
+				android:layout_height="fill_parent" android:layout_weight="1"
+				android:background="@null" android:src="@drawable/plus" />
+		</LinearLayout>
+	</LinearLayout>
+</LinearLayout>
