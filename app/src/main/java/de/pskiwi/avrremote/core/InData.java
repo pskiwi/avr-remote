@@ -122,6 +122,14 @@ public final class InData {
 		return ret.toString();
 	}
 
+	/** Der Anfang der ganzen Nachricht, höchstens bis zum ersten Text. */
+	String getCommandHead(int max) {
+		final String message = new String(data, 0, count);
+		final int textStart = Privacy.get().textStart(message);
+		return escape(message.substring(0, Math.min(max,
+				textStart >= 0 ? textStart : count)));
+	}
+
 	public String toDebugString() {
 		return toDebugString(Privacy.get());
 	}

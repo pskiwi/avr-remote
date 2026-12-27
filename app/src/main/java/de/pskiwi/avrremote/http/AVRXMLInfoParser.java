@@ -104,12 +104,12 @@ public final class AVRXMLInfoParser extends DefaultHandler {
 		try {
 			factory.setFeature(DISALLOW_DOCTYPE, true);
 		} catch (Exception x) {
-			Logger.debug("XML-Feature nicht unterstützt: " + DISALLOW_DOCTYPE);
+			// auf Android immer, siehe oben
 		}
 		try {
 			factory.setFeature(LOAD_EXTERNAL_DTD, false);
 		} catch (Exception x) {
-			Logger.debug("XML-Feature nicht unterstützt: " + LOAD_EXTERNAL_DTD);
+			// auf Android immer, siehe oben
 		}
 		try {
 			SAXParser parser = factory.newSAXParser();
@@ -117,7 +117,8 @@ public final class AVRXMLInfoParser extends DefaultHandler {
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
-		Logger.info("XML parsed: " + info.getInfo());
+		// der Inhalt steht zusammengefasst in AVRHTTPClient.readState()
+		Logger.info("XML parsed: " + info);
 		return info;
 	}
 

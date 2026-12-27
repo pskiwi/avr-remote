@@ -1000,8 +1000,8 @@ public final class NetDisplay implements IAVRState, IDisplay {
 	}
 
 	public void setListener(IDisplayListener listener) {
-		Logger.debug("NetDisplay.setListener:" + listener);
 		if (listener != IDisplayListener.NULL_LISTENER) {
+			Logger.debug("NetDisplay.setListener:" + listener);
 			this.displayListener = new GUIDisplayListener(listener);
 			this.displayListener.displayChanged(currentStatus);
 			update();
@@ -1014,7 +1014,6 @@ public final class NetDisplay implements IAVRState, IDisplay {
 	}
 
 	public void clearListener() {
-		Logger.debug("NetDisplay.clearListener");
 		setListener(IDisplayListener.NULL_LISTENER);
 	}
 

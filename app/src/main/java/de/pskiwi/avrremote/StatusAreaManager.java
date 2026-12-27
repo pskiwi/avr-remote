@@ -125,6 +125,8 @@ public final class StatusAreaManager implements IStatusListener {
 							.readState(configurator);
 					if (state.isDefined()) {
 						configurator.setXMLInfol(state);
+					} else {
+						configurator.setXMLProblem("answer without usable data");
 					}
 					xmlRetried = false;
 				} catch (Exception e) {
@@ -149,6 +151,7 @@ public final class StatusAreaManager implements IStatusListener {
 								+ XML_RETRY_DELAY;
 					}
 					Logger.error("Read state failed", e);
+					configurator.setXMLProblem(e.toString());
 				}
 				// Eigener try, und erst danach. Eigener, weil readState()
 				// wirft, sobald das Scraping scheitert - und der Zustand, aus
@@ -163,7 +166,9 @@ public final class StatusAreaManager implements IStatusListener {
 					final ConnectionConfiguration config = configurator
 							.getConnectionConfig();
 					configurator.setDeviceDescription(
-							DeviceDescription.read(config), config.getIP());
+							DeviceDescription.read(config,
+									configurator::setDeviceProblem), config
+									.getIP());
 				} catch (Exception e) {
 					Logger.error("Read UPnP description failed", e);
 				}

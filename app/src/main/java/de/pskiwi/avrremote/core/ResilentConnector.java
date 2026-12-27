@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
 import android.content.Context;
+import android.os.SystemClock;
 import de.pskiwi.avrremote.EnableManager;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
 import de.pskiwi.avrremote.log.Logger;
@@ -179,6 +180,8 @@ public final class ResilentConnector implements ISender {
 								+ " is in no local subnet ["
 								+ LocalNetwork.getLocalAddresses()
 								+ "] and mobile is disabled -> no attempt");
+						history.add("no attempt, " + connectionConfig
+								+ " is in no local subnet", -1);
 						if (isCurrent()) {
 							// Reachable=false definiert per Fallthrough auch
 							// Connected, und genau daran haengt, ob der
@@ -206,10 +209,13 @@ public final class ResilentConnector implements ISender {
 					// Auf jeden Fall versuchen, u.U. ist der Test auf manchen
 					// Modellen nicht eindeutig.
 					IConnector newConnector;
+					final long started = SystemClock.elapsedRealtime();
 					try {
 						newConnector = new Connector(connectionConfig,
 								SEND_DELAY, eventListener);
 					} catch (Throwable x) {
+						final long millis = SystemClock.elapsedRealtime()
+								- started;
 						// Bei Fehler Reachable setzen, sonst wird Reachable
 						// über "Connected" mit gesetzt
 						if (isCurrent()) {
@@ -228,6 +234,10 @@ public final class ResilentConnector implements ISender {
 									+ reachable + " controlPortBusy:" + busy
 									+ (connectionConfig.isProbing() ? ""
 											: " (extended config, not probed)"));
+							history.add("failed, " + connectionConfig
+									+ " reachable:" + reachable
+									+ " controlPortBusy:" + busy + " "
+									+ ConnectionHistory.describe(x), millis);
 							// Nochmal pruefen: checkControlPortBusy blockiert
 							// rund eine Sekunde, in der ein neuer Thread laengst
 							// verbunden haben und das Flag geloescht haben kann.
@@ -249,6 +259,9 @@ public final class ResilentConnector implements ISender {
 						return;
 					}
 
+					history.add("connected to " + connectionConfig,
+							SystemClock.elapsedRealtime() - started);
+					final long connected = SystemClock.elapsedRealtime();
 					reconnectDelayIndex = 0;
 					Logger.info("Reconnector:connection to ["
 							+ connectionConfig + "] established");
@@ -269,6 +282,9 @@ public final class ResilentConnector implements ISender {
 					newConnector.waitUntilClosed();
 					Logger.info("Reconnector:connection to ["
 							+ connectionConfig + "] closed");
+					history.add(isCurrent() ? "connection lost"
+							: "connection closed by the app",
+							SystemClock.elapsedRealtime() - connected);
 
 					if (!isCurrent()) {
 						return;
@@ -548,6 +564,11 @@ public final class ResilentConnector implements ISender {
 		return controlPortBusy;
 	}
 
+	/** Die letzten Verbindungsversuche, für den Bericht. */
+	public ConnectionHistory getHistory() {
+		return history;
+	}
+
 	/**
 	 * Ob die App gerade Netz haben darf, siehe Reconnector.waitBeforeRetry().
 	 * Muss true sein, bevor ein contextResumed() reconfigure() ruft - darauf
@@ -571,6 +592,7 @@ public final class ResilentConnector implements ISender {
 		enableManager.reset();
 	}
 
+	private final ConnectionHistory history = new ConnectionHistory();
 	private final IEventListener eventListener;
 	private final EnableManager enableManager;
 	private final ModelConfigurator modelConfigurator;

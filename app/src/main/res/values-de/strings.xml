@@ -280,8 +280,11 @@
 	<string name="FeedbackText">Bitte senden Sie mir Fragen, Probleme und
 		Anregungen. Vielen Dank.</string>
 
+	<string name="ReportWhatHappened">Was ist passiert?</string>
+	<string name="ReportExpected">Was haben Sie erwartet?</string>
+	<string name="ReportEveryTime">Tritt es jedes Mal auf?</string>
 	<string name="FeedbackTitle">Bericht per E-Mail senden</string>
-	<string name="FeedbackNotice">Die App bereitet eine E-Mail an den Entwickler vor. Sie wird erst gesendet, wenn Sie in Ihrer Mail-App auf Senden tippen. %1$s\n\nEnthalten: App-Version, Handymodell, Android-Version, Sprache, Receiver-Modell, App-Einstellungen, Makro-Befehle und der Zustand der Verbindung.\n\nNicht enthalten: IP-Adressen, von Ihnen vergebene Namen, Musiktitel, Sendernamen und Suchbegriffe.\n\nDer Entwickler sieht Ihre E-Mail-Adresse als Absender.</string>
+	<string name="FeedbackNotice">Die App bereitet eine E-Mail an den Entwickler vor. Sie wird erst gesendet, wenn Sie in Ihrer Mail-App auf Senden tippen. %1$s\n\nEnthalten: App-Version, Handymodell, Android-Version, Sprache, Receiver-Modell, App-Einstellungen, Makro-Befehle, der zuletzt gezeigte Bildschirm und der Zustand der Verbindung.\n\nNicht enthalten: IP-Adressen, von Ihnen vergebene Namen, Musiktitel, Sendernamen und Suchbegriffe.\n\nDer Entwickler sieht Ihre E-Mail-Adresse als Absender.</string>
 	<string name="FeedbackReview">Vorher können Sie alles lesen und ändern.</string>
 	<string name="FeedbackReviewZip">Vorher können Sie den Text lesen und ändern. Das Protokoll hängt als ZIP-Datei an.</string>
 	<string name="FeedbackIncludeLog">Technisches Protokoll mitsenden (hilft vor allem bei Verbindungsproblemen)</string>

@@ -228,15 +228,37 @@ public final class ModelConfigurator {
 	public void setXMLInfol(AVRXMLInfo state) {
 		Logger.info("got XML State");
 		this.xmlState = state;
+		xmlProblem = null;
 		updateZoneState();
 	}
 
 	public String getXMLInfo() {
+		final String problem = xmlProblem;
 		if (xmlState == null) {
-			return "(No XML-Info)";
+			return "(No XML-Info: " + problem + ")";
 		}
-		return xmlState.getInfo();
+		return xmlState.getInfo()
+				+ (problem == null ? "" : "\n(last attempt: " + problem + ")");
 	}
+
+	/** Warum die letzte Abfrage der Weboberfläche nichts ergab. */
+	public void setXMLProblem(String reason) {
+		xmlProblem = reason;
+	}
+
+	/** Warum es keine UPnP-Beschreibung gibt. */
+	public void setDeviceProblem(String reason) {
+		deviceProblem = reason;
+	}
+
+	public String getDeviceProblem() {
+		return deviceProblem;
+	}
+
+	// geschrieben auf dem Hintergrund-Thread aus StatusAreaManager
+	private volatile String xmlProblem = NOT_QUERIED;
+	private volatile String deviceProblem = NOT_QUERIED;
+	private static final String NOT_QUERIED = "not queried yet";
 
 	/**
 	 * Uebernommen wird nur, was da ist: ein Fehlversuch - Receiver im Standby,
