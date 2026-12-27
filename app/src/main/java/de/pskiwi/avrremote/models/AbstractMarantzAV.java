@@ -228,14 +228,13 @@ public abstract class AbstractMarantzAV extends AbstractModel {
 	}
 
 	/**
-	 * Für die drei Geräte von 2010 nennt das Protokolldokument andere
-	 * Dynamic-Volume-Kommandos als für alle späteren, sie behalten den
-	 * bisherigen Default.
+	 * Die drei Geräte von 2010 kennen die Stufen als NGT, EVE und DAY, alle
+	 * späteren als HEV, MED und LIT.
 	 */
 	@Override
 	public DynamicEQMode getDynamicEQMode() {
 		if (match(AVModel.AV7005, AVModel.SR7005, AVModel.SR6005)) {
-			return super.getDynamicEQMode();
+			return DynamicEQMode.DYN_VOL;
 		}
 		return DynamicEQMode.DYN_VOL_HEV;
 	}

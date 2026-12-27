@@ -65,7 +65,17 @@ public final class MarantzDynamicEQTest {
 		}
 	}
 
-	/** Die generierte Variante kommt aus dem Protokolldokument. */
+	/** Dieselben Stufen heißen bei den Geräten von 2010 anders. */
+	@Test
+	public void dynamicVolumeOfThe2010Models() {
+		for (String name : WITHOUT_VARIANT) {
+			final DynamicEQMode mode = marantz(name).getDynamicEQMode();
+			assertEquals(name, "PSDYNVOL ", mode.getCommand());
+			assertEquals(name, Arrays.asList("NGT", "EVE", "DAY", "OFF"),
+					Arrays.asList(mode.getValues()));
+		}
+	}
+
 	@Test
 	public void agreesWithTheGeneratedVariant() {
 		for (String name : WITH_VARIANT) {
