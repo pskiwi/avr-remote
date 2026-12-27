@@ -53,9 +53,15 @@ public final class RestorableDialog {
 	/** Direkter Befehl im Entwicklermodus (ExtrasMenu). */
 	public static final int COMMAND = 7;
 
-	/** Oeffnet den Dialog, den onCreateDialog(id, args) der Activity baut. */
+	/**
+	 * Oeffnet den Dialog, den onCreateDialog(id, args) der Activity baut.
+	 *
+	 * Steht er schon - zweimal schnell getippt -, bleibt er einfach stehen.
+	 * Kein removeDialog() davor: dessen Dismiss-Meldung kommt erst nach dem
+	 * showDialog() an, und der Listener aus create() verwuerfe damit den neuen
+	 * Dialog statt des alten.
+	 */
 	public static void show(Activity activity, int id, Bundle args) {
-		activity.removeDialog(id);
 		activity.showDialog(id, args);
 	}
 
