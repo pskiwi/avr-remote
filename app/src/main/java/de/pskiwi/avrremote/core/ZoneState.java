@@ -1372,16 +1372,17 @@ public final class ZoneState {
 
 	public void update(InData data) {
 		final IAVRState e;
-		// Gefundener State und Länge seines Prefix müssen vom selben Modell
-		// stammen
+		boolean stateChange = false;
+		// Prefix und Wert müssen vom selben Modell stammen: ohne die Sperre
+		// schriebe eine Antwort an das alte in den schon umgestellten State
 		synchronized (prefixLock) {
 			e = prefixResolver.find(data.toString());
 			if (e != null) {
 				data.setOffset(e.getReceivePrefix().length());
+				stateChange = e.update(data);
 			}
 		}
 		if (e != null) {
-			boolean stateChange = e.update(data);
 			Logger.info(zone + " ->[" + e.getClass().getSimpleName()
 					+ "] state:" + (stateChange ? "change" : "no change"));
 			if (stateChange) {
