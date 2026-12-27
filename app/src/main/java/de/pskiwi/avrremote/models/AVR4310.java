@@ -42,11 +42,7 @@ public class AVR4310 extends AbstractModel  {
 			b.add("XM", "SIRIUS", "HDRADIO");
 		}
 		b.add("IPOD");
-		if (area == ModelArea.NorthAmerica) {
-			b.add("RHAPSODY");
-		}
 
-		b.add("NAPSTER");
 		b.add("IRADIO", "SERVER", "USB/IPOD", "FAVORITES");
 		return b.create();
 	}

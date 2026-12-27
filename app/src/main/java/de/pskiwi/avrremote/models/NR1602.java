@@ -18,7 +18,7 @@
 // Originally generated.
 // Hand edits are fine: once the file differs from what was generated, the
 // generator leaves it alone. The hash is of what was generated.
-// sha256 63069eb33d35c9bca0e8e783be864db55b50ce95500fff44d16d5e43e9542c87
+// sha256 073a2500ce9ac530d7634916de6f39813b24e51adf42e3407f971a85ce8196ac
 
 package de.pskiwi.avrremote.models;
 
@@ -44,10 +44,7 @@ public final class NR1602 extends AbstractModel {
 		final SelectionBuilder b = new SelectionBuilder();
 		b.add("CD", "DVD", "BD", "TV", "SAT", "GAME", "TUNER");
 		if (area == ModelArea.NorthAmerica) {
-			b.add("RHAPSODY", "PANDORA");
-		}
-		if (area == ModelArea.Europe || area == ModelArea.NorthAmerica) {
-			b.add("NAPSTER");
+			b.add("PANDORA");
 		}
 		b.add("FLICKR", "IRADIO", "SERVER", "FAVORITES", "NET/USB", "MXPORT",
 				"USB", "IPD", "IRP", "FVP", "OTP");

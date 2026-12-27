@@ -30,8 +30,6 @@ public final class RCDN7 extends AbstractModel {
 	public Selection getInputSelection(ModelArea area) {
 		final SelectionBuilder b = new SelectionBuilder();
 		b.add("FAVORITES", "IRADIO", "SERVER");
-		b.add("LASTFM");
-		b.add("NAPSTER");
 		b.add("IPOD", "USB", "TUNER", "FM", "AM", "CD", "AUX1", "AUX2", "AUX3");
 		return b.create();
 	}

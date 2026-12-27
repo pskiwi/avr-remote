@@ -41,16 +41,9 @@ public class AVR2112 extends AbstractModel {
 		b.add("IPOD");
 		b.add("NET/USB");
 		if (area == ModelArea.NorthAmerica) {
-			b.add("RHAPSODY");
 			b.add("PANDORA");
 		}
 
-		if (area == ModelArea.NorthAmerica || area == ModelArea.Europe) {
-			b.add("NAPSTER");
-		}
-		if (area == ModelArea.Europe) {
-			b.add("LASTFM");
-		}
 		b.add("FLICKR");
 		b.add("IRADIO", "SERVER", "FAVORITES", "USB/IPOD", "USB", "IPD", "IRP",
 				"FVP");

@@ -43,9 +43,6 @@ public class AVR2313 extends AbstractModel {
 			b.add("SIRIUSXM");
 		}
 
-		if (area == ModelArea.Europe) {
-			b.add("LASTFM");
-		}
 		b.add("SPOTIFY");
 		b.add("FLICKR");
 		b.add("IRADIO", "SERVER", "FAVORITES", "USB/IPOD", "USB", "IPD", "IRP",

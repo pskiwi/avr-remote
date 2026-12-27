@@ -343,7 +343,7 @@ public final class ModelConfigurator {
 				return true;
 			}
 		}
-		for (String i : AVRGeneric.DEFAULT_INPUTS) {
+		for (String i : AVRGeneric.KNOWN_INPUTS) {
 			if (i.equals(s)) {
 				return true;
 			}
@@ -410,7 +410,7 @@ public final class ModelConfigurator {
 
 	private int currentReceiver = 0;
 	private final Selection inputSelection = new Selection(
-			AVRGeneric.DEFAULT_INPUTS);
+			AVRGeneric.KNOWN_INPUTS);
 	private final Selection surroundSelection = new Selection(
 			AVRGeneric.SURROUND_MODES);
 	private final Selection videoSelection = new Selection(

@@ -22,6 +22,8 @@ import static org.junit.Assert.assertTrue;
 import java.io.File;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -136,6 +138,30 @@ public final class ModelConfiguratorTest {
 		// Ein Eintrag, der wirklich so heißt, geht vor
 		assertEquals("AVR-1-G", ModelConfigurator.currentListName("AVR-1-G",
 				new String[] { "AVR-1", "AVR-1-G" }));
+	}
+
+	/**
+	 * Napster (früher Rhapsody) und das Radio von Last.fm gibt es nicht mehr.
+	 * Zur Auswahl stehen sie nirgends, gemeldet werden können sie trotzdem.
+	 */
+	@Test
+	public void discontinuedServicesAreRecognisedButNotOffered()
+			throws Exception {
+		final List<String> discontinued = Arrays.asList("NAPSTER", "RHAPSODY",
+				"LASTFM");
+		for (String name : readModelNames()) {
+			final IAVRModel model = ModelConfigurator.createModel(name);
+			for (ModelArea area : ModelArea.values()) {
+				assertTrue(name + " in " + area, Collections.disjoint(
+						discontinued, Arrays.asList(model
+								.getInputSelection(area).getValues())));
+			}
+		}
+		final ModelConfigurator configurator = new ModelConfigurator(
+				new AVRGeneric());
+		for (String input : discontinued) {
+			assertTrue(input, configurator.isInput(input));
+		}
 	}
 
 	/** "ASD-51 (experimental)" -> "ASD51" */
