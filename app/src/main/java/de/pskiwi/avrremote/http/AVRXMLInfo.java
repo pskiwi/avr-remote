@@ -25,7 +25,6 @@ import java.util.Map;
 
 import de.pskiwi.avrremote.core.Selection;
 import de.pskiwi.avrremote.core.Zone;
-import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.log.Privacy;
 
 public final class AVRXMLInfo {
@@ -112,7 +111,6 @@ public final class AVRXMLInfo {
 				return false;
 			}
 		}
-		Logger.info("ignore input uses. #" + sourceDelete.size());
 		return true;
 	}
 

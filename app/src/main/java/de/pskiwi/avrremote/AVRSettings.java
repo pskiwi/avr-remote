@@ -646,8 +646,15 @@ public final class AVRSettings extends PreferenceActivity implements
 			return false;
 		}
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
+				.putInt(PREVIOUS_VERSION, lastCode)
 				.putInt(settingsKey, versionCode).commit();
 		return true;
+	}
+
+	/** versionCode vor dem letzten Update, 0 nach einer Neuinstallation. */
+	public static int getPreviousVersion(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(
+				PREVIOUS_VERSION, 0);
 	}
 
 	public static boolean isShowNotification(Context ctx) {
@@ -789,6 +796,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
 	private final static String AVRMACRO = "avrmacro_";
+	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";
 	private final static String LOCAL_NETWORK_ASKED = "local-network-asked";
 	protected static final int SELECT_IMAGE = 6789;

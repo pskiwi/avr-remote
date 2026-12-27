@@ -82,8 +82,10 @@ public class SelectButtonExtender {
 					}
 				}
 
-				Logger.debug("updateSelect: : " + selected + "->"
-						+ Privacy.get().name(toShow));
+				if (!toShow.equals(selected)) {
+					Logger.debug("updateSelect: : " + selected + "->"
+							+ Privacy.get().name(toShow));
+				}
 				button.setText(ctx.getString(state.getDisplayId()) + " : "
 						+ toShow);
 				onUpdate.run();

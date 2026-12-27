@@ -826,8 +826,6 @@ public final class TunerDisplay implements IDisplay {
 	}
 
 	public void clearListener() {
-		Logger.debug(tunerMode + ".clearListener:["
-				+ Integer.toHexString(hashCode()) + "]");
 		this.listener = IDisplayListener.NULL_LISTENER;
 		for (int i = 0; i < MAX_MCH_PRESET; i++) {
 			hd_mch_buttons[i] = null;

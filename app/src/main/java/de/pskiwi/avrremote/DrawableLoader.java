@@ -25,7 +25,6 @@ import de.pskiwi.avrremote.log.Logger;
 public final class DrawableLoader {
 
 	public void clearCache() {
-		Logger.info("DrawableLoader:clear cache");
 		cachedDrawable = null;
 		cachedURI = null;
 	}

@@ -61,8 +61,10 @@ public final class Series08InputParser {
 			// group(2)->selected
 			String display = matcher.group(3).trim();
 			start = matcher.end();
-			Logger.debug("Series08Rename [" + value + "]->["
-					+ Privacy.get().name(display) + "]");
+			if (!display.equalsIgnoreCase(value)) {
+				Logger.debug("Series08Rename [" + value + "]->["
+						+ Privacy.get().name(display) + "]");
+			}
 			return new Input(value, display, true);
 		} else {
 			return null;

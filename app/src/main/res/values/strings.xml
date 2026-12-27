@@ -293,8 +293,11 @@
 	<string name="NapsterSearch">Napster Search</string>
 	<string name="JumpTo">Jump to</string>
 	<!-- What log/Privacy replaces, docs/privacy.md says the same -->
+	<string name="ReportWhatHappened">What happened?</string>
+	<string name="ReportExpected">What did you expect?</string>
+	<string name="ReportEveryTime">Does it happen every time?</string>
 	<string name="FeedbackTitle">Send a report by email</string>
-	<string name="FeedbackNotice">The app prepares an email to the developer. It is only sent when you tap Send in your mail app. %1$s\n\nIncluded: app version, phone model, Android version, language, receiver model, app settings, macro commands and the state of the connection.\n\nNot included: IP addresses, names you have chosen, music titles, station names and search terms.\n\nThe developer will see your email address as the sender.</string>
+	<string name="FeedbackNotice">The app prepares an email to the developer. It is only sent when you tap Send in your mail app. %1$s\n\nIncluded: app version, phone model, Android version, language, receiver model, app settings, macro commands, the screen shown last and the state of the connection.\n\nNot included: IP addresses, names you have chosen, music titles, station names and search terms.\n\nThe developer will see your email address as the sender.</string>
 	<string name="FeedbackReview">You can read and change everything first.</string>
 	<string name="FeedbackReviewZip">You can read and change the text first. The log is attached as a ZIP file.</string>
 	<string name="FeedbackIncludeLog">Include technical log (helps most with connection problems)</string>

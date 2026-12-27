@@ -471,6 +471,9 @@ names — `DEBUG`/`INFO`/`ERROR` here, `FINE`/`WARNING` there:
 2026-09-27  09:06:07.449 - ERROR : [ResilentThreadHandler-4] Reconnector:IOException [192.168.10.30] -> java.net.ConnectException: … ECONNREFUSED (Connection refused)
 ```
 
+A state update that changed nothing is not logged; its `RECEIVED` line stands alone. A message that no
+state understood has a `Main?(…)` line the first time only.
+
 An error keeps its exception's type and message but no stack trace. The order is the order the
 entries reached the buffer, under one lock, which is good enough without a `#seq`. It covers
 minutes at most while a connection is up — every state query is dozens of `SEND`/`RECEIVED` lines
@@ -483,6 +486,11 @@ answer on its own. These lines are there for that:
 | `WiFi` | whether a Wi-Fi is tracked, and its address and prefix |
 | `LocalNet` | `BLOCKED` / `granted` plus the asked marker, or `not enforced (SDK …, target …)`; when blocked also `denied:for good` (only the app settings help), `will ask again` or `unknown` |
 | `Binding` | how the last socket to the Wi-Fi was set up — accepted, refused with `EPERM`, skipped and why, or none yet |
+| `Previous` | the version code before the last update, 0 after a fresh install |
+| `Screen` | the screen shown last |
+| `Unknown` | messages no state understood, counted per command and zone; the log shows only the first of each |
+| `UPnP`, `No XML-Info` | when there is none, the reason in brackets — `not queried yet` if nothing was asked |
+| `Connection history` | the last 20 results of the reconnect loop with time and duration, independent of the ring buffer. Equal results in a row are one line with a count, `(17x)`. `closed by the app` is a teardown, `connection lost` everything else |
 | `CtrlPort` | `busy` if the last failed attempt found port 23 taken — decides the assistant's text |
 
 `LocalNet: BLOCKED` explains a log in which every connect times out and `reachable` stays false:

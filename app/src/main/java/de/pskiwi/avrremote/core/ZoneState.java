@@ -1383,16 +1383,24 @@ public final class ZoneState {
 			}
 		}
 		if (e != null) {
-			Logger.info(zone + " ->[" + e.getClass().getSimpleName()
-					+ "] state:" + (stateChange ? "change" : "no change"));
+			// ohne Änderung reicht die RECEIVED-Zeile davor
 			if (stateChange) {
+				Logger.info(zone + " ->[" + e.getClass().getSimpleName()
+						+ "] state:change");
 				fireListener(e);
 			}
-		} else {
+		} else if (unknownMessages.add(data)) {
+			// nur die erste jeder Art, die Anzahl steht im Bericht
 			Logger.info(zone + "?(" + data.toDebugString() + ")");
 		}
 
 	}
+
+	UnknownMessages getUnknownMessages() {
+		return unknownMessages;
+	}
+
+	private final UnknownMessages unknownMessages = new UnknownMessages();
 
 	private void fireListener(final IAVRState state) {
 		@SuppressWarnings("rawtypes")

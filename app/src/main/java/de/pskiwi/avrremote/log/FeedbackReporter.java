@@ -49,6 +49,7 @@ import de.pskiwi.avrremote.core.MacroManager;
 import de.pskiwi.avrremote.core.RenameService;
 import de.pskiwi.avrremote.core.ResilentConnector;
 import de.pskiwi.avrremote.http.DeviceDescription;
+import de.pskiwi.avrremote.models.ModelConfigurator;
 import de.pskiwi.avrremote.scan.LocalNetwork;
 
 public final class FeedbackReporter {
@@ -80,15 +81,27 @@ public final class FeedbackReporter {
 	 */
 	public static void sendFeedback(Context ctx, AVRApplication avr,
 			boolean includeLog) {
-		final String xmlInfo = avr.getModelConfigurator().getXMLInfo();
+		final String xmlInfo = Privacy.get().addresses(
+				avr.getModelConfigurator().getXMLInfo());
 		final boolean attachFile = includeLog && Logger.getSDLogger() != null;
-		String message = createInfoString(ctx,
-				ctx.getString(R.string.FeedbackText)) + "\n" + xmlInfo;
+		String message = createQuestions(ctx)
+				+ createInfoString(ctx, ctx.getString(R.string.FeedbackText))
+				+ "\n" + xmlInfo;
 		if (includeLog && !attachFile) {
 			message += "\n-----------------------\nLast log entries:\n"
 					+ Logger.getLastLogEntries();
 		}
 		sendMail(ctx, FEEDBACK_SUBJECT, message, attachFile);
+	}
+
+	/** Ganz oben, mit Platz für die Antworten: viele Berichte kamen ohne ein Wort. */
+	private static String createQuestions(Context ctx) {
+		final StringBuilder ret = new StringBuilder();
+		for (int id : new int[] { R.string.ReportWhatHappened,
+				R.string.ReportExpected, R.string.ReportEveryTime }) {
+			ret.append(ctx.getString(id)).append("\n\n\n");
+		}
+		return ret.toString();
 	}
 
 	public static void sendMail(Context ctx, String subject, String message,
@@ -150,6 +163,14 @@ public final class FeedbackReporter {
 		out.println("Date    : " + new Date());
 		out.println("-----------------------");
 		out.println("Revision: " + pmInfo);
+		out.println("Previous: " + AVRSettings.getPreviousVersion(ctx));
+		final AVRApplication app = (AVRApplication) ctx
+				.getApplicationContext();
+		// Beim Absturz während AVRApplication.onCreate fehlt beides noch
+		out.println("Screen  : " + (app.getActiveHandler() == null ? "none"
+				: app.getActiveHandler().getScreen()));
+		out.println("Unknown : " + (app.getAvrState() == null ? "none" : app
+				.getAvrState().describeUnknownMessages()));
 
 		final Runtime rt = Runtime.getRuntime();
 		out.println("Memory  : max:" + mem(rt.maxMemory()) + "/free:"
@@ -193,14 +214,16 @@ public final class FeedbackReporter {
 		}
 
 		try {
-			final DeviceDescription description = ((AVRApplication) ctx
-					.getApplicationContext()).getModelConfigurator()
+			final ModelConfigurator configurator = app.getModelConfigurator();
+			final DeviceDescription description = configurator
 					.getDeviceDescription();
 			// Sagt, welches Geraet wirklich antwortet - nicht nur, was in der
 			// Liste ausgewaehlt wurde. Laufen die beiden auseinander, war das
 			// bisher aus einem Bericht nicht zu sehen.
 			out.println("UPnP    : "
-					+ (description == null ? "not available" : description));
+					+ (description == null ? "not available ("
+							+ configurator.getDeviceProblem() + ")"
+							: description));
 		} catch (Exception x) {
 			out.println("UPnP    : not available [" + x.getMessage() + "]");
 		}
@@ -222,6 +245,9 @@ public final class FeedbackReporter {
 				.getApplicationContext()).getConnector();
 		out.println("CtrlPort: " + (connector == null ? "no connector"
 				: connector.isControlPortBusy() ? "busy" : "not busy"));
+		out.println("Connection history:");
+		out.print(connector == null ? "no connector\n" : connector
+				.getHistory());
 
 		out.println("Log     : " + AVRSettings.getDebugMode(ctx));
 		out.println("Theme   : " + AVRSettings.getBackgroundTheme(ctx));
