@@ -208,6 +208,10 @@ it over through `AVRState.modelUpdated()`. Reading the model only in a construct
 old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
 fresh start.
 
+The zone tabs are built only in `AVRRemote.onCreate`. `checkZones()` recreates the screen when the
+number or the names of the zones have changed, on resume and after every `reconfigure()`: leaving the
+settings calls that in `onStop`, which comes after the main screen's `onResume`.
+
 The region (`ModelArea`) decides which inputs and whether DAB are offered. The one picked in the
 settings wins, then the one the receiver reported (`SalesArea` on the status page, stored per
 receiver together with its address), then the country of the phone's locale. Only `SalesArea` 0 and
@@ -310,7 +314,9 @@ Consequences:
   the user can put a picture behind them.
 - **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
   A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
-  `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. `KeyStyle.install()`
+  `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. The power key is
+  filled red while its zone is on and has a red ring while it is off
+  (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. `KeyStyle.install()`
   lays the chosen style over the theme of every activity. `KeyStyleActivity` asks once, for as long as
   `AVRKeyStyle` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
   permissions, setup and release notes only start once it is answered.

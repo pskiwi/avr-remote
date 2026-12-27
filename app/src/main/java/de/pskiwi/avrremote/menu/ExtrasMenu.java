@@ -33,6 +33,7 @@ import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.os.Handler;
 import android.widget.EditText;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
@@ -239,11 +240,28 @@ public final class ExtrasMenu {
 	}
 
 	private void query(final IAVRState state, final IMenu menu) {
-		final ProgressDialog progress = ProgressDialog.show(activity
-				.getActivity(),
-				activity.getActivity().getString(R.string.PleaseWait), activity
-						.getActivity().getString(R.string.QueryValue), true,
-				false);
+		// Der Fortschritt hielt bis 1.9.0 den zweiten Tipp ab, jetzt kommt er
+		// zu spaet dafuer
+		if (queryRunning) {
+			return;
+		}
+		queryRunning = true;
+		final ProgressDialog progress = new ProgressDialog(
+				activity.getActivity());
+		progress.setTitle(R.string.PleaseWait);
+		progress.setMessage(activity.getActivity().getString(
+				R.string.QueryValue));
+		progress.setIndeterminate(true);
+		progress.setCancelable(false);
+		// Meist ist die Antwort in Millisekunden da. Ein Dialog, der nur so
+		// lange aufblitzt, laesst das Bild vor der Auswahl zittern.
+		final Runnable showProgress = () -> {
+			final Activity a = activity.getActivity();
+			if (!a.isDestroyed() && !a.isFinishing()) {
+				progress.show();
+			}
+		};
+		handler.postDelayed(showProgress, PROGRESS_DELAY_MS);
 
 		final CountDownLatch latch = new CountDownLatch(1);
 		final AtomicReference<String> result = new AtomicReference<String>(null);
@@ -278,6 +296,8 @@ public final class ExtrasMenu {
 			@Override
 			protected void onPostExecute(String result) {
 				super.onPostExecute(result);
+				queryRunning = false;
+				handler.removeCallbacks(showProgress);
 				// Wie in AVRScanner: nicht "angezeigt", sondern "Fenster noch
 				// da". Wer waehrend der drei Sekunden auf Home drueckte, kam
 				// sonst zu einem Fortschritt zurueck, der sich weder abbrechen
@@ -319,5 +339,8 @@ public final class ExtrasMenu {
 
 	private final Map<Integer, IAVRState> map = new HashMap<Integer, IAVRState>();
 	private int manualId = -1;
+	private boolean queryRunning;
+	private final Handler handler = new Handler();
+	private static final int PROGRESS_DELAY_MS = 500;
 
 }

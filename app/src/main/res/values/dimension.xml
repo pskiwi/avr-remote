@@ -7,6 +7,8 @@
     <dimen name="panel_corners">28dp</dimen>
     <dimen name="classic_corners">0dp</dimen>
     <dimen name="round_corners">40dp</dimen>
+    <!-- button_inset und die 3dp Sockel aus round_key_raised -->
+    <dimen name="power_ring_raised_bottom">7dp</dimen>
     <!-- mit Rand; groesser ab 700dp Hoehe -->
     <dimen name="round_button_size">64dp</dimen>
     <!-- mit Rand: sichtbar sind 48dp -->
@@ -35,4 +37,5 @@
      <dimen name="donation_bottom_margin" >65dp</dimen>
     <dimen name="neg_donation_bottom_margin" >-65dp</dimen>
 
+    <dimen name="option_list_top">12dp</dimen>
 </resources>

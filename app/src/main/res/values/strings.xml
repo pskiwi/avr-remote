@@ -174,7 +174,7 @@
 	<string name="UseMobileNetwork">Use mobile network</string>
 	<string name="UseMobileNetworkSummary">Only for a receiver reachable from outside (VPN, forwarded port)</string>
 
-	<string name="SettingZoneCountSummary">$value$ (needs restart)</string>
+	<string name="SettingZoneCountSummary">$value$</string>
 	<string name="VolumeDisplaySummary">$value$ (-80..18 dB or 0..99)</string>
 
 	<string name="SettingTuner">Tuner type</string>
@@ -276,8 +276,6 @@
 	<string name="categorySelect">Select category</string>
 	<string name="categoryDelete">Don\'t show</string>
 	<string name="renameItem">Rename</string>
-	<string name="renameHelp">Hint: Zone name settings require app restart.
-	</string>
 	<string name="levelHelp">
 		<i>Hint: Not every control works in every mode (see FAQ).</i>
 	</string>

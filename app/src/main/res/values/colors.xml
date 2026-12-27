@@ -12,6 +12,8 @@
              Material-Dialogpanel benutzt, damit das Popup-Menue nicht als schwarze
              Flaeche in einer schwarzen App steht. -->
         <color name="floating">#424242</color>
+        <!-- Band hinter den Ueberschriften darin, wie das der Einstellungen -->
+        <color name="floatingHeader">#303030</color>
         <!-- Fast das ungebrochene Rot des Treiberrings im App-Icon. Nur fuer Flaechen
              und Symbole: Balken unter dem aktiven Reiter, Regler, Haekchen. Schrift
              ist weiss, Ueberschriften fett - als Schrift ist das Rot zu dunkel, und
@@ -26,6 +28,11 @@
         <color name="button">#D0343434</color>
         <color name="buttonDisabled">#D0202020</color>
         <color name="buttonRipple">#40FFFFFF</color>
+        <!-- Die Ein/Aus-Taste einer eingeschalteten Zone, flach und "3D" -->
+        <color name="powerOn">#C81E1E</color>
+        <color name="powerOnTop">#DC2C2C</color>
+        <color name="powerOnBottom">#A81414</color>
+        <color name="powerOnLight">#F08080</color>
         <!-- Tastenstil "3D": Verlauf der Flaeche, Lichtkante und Sockel -->
         <color name="keyTop">#F0484848</color>
         <color name="keyBottom">#F02A2A2A</color>
@@ -42,12 +49,12 @@
         <color name="textPrimary">#F2F2F2</color>
         <color name="textSecondary">#B4B4B4</color>
         <color name="textDisabled">#707070</color>
-        <!-- Die Status-Leiste: das Gruen und das Rot der alten Verlaeufe, so weit
-             abgedunkelt, dass weisse Schrift darauf lesbar bleibt. -->
-        <color name="statusOn">#25702C</color>
-        <color name="statusOnDot">#8EEB97</color>
-        <color name="statusOff">#8A2C2C</color>
-        <color name="statusOffDot">#FFA0A0</color>
+        <!-- Die Status-Leiste: gedaempfte Flaeche, der Punkt darauf traegt die
+             kraeftige Farbe. -->
+        <color name="statusOn">#1B3D20</color>
+        <color name="statusOnDot">#6FD67A</color>
+        <color name="statusOff">#4A2020</color>
+        <color name="statusOffDot">#EE8080</color>
         <color name="statusProblem">#3A3A3A</color>
         <color name="statusProblemDot">#B4B4B4</color>
 </resources>

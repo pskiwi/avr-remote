@@ -10,4 +10,4 @@
     android:paddingRight="8dip"
     android:singleLine="true"
     android:textColor="@color/tab_text"
-    android:textSize="15sp" />
+    android:textSize="16sp" />

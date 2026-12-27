@@ -253,7 +253,8 @@ public final class AVRState implements IEventListener {
 	}
 
 	public void clearStateAndListener() {
-		for (ZoneState zs : allActive()) {
+		// alle: eine gerade abgewaehlte Zone hielte sonst ihre alte Ansicht
+		for (ZoneState zs : zoneState.values()) {
 			zs.clearStateAndListener();
 		}
 	}

@@ -102,6 +102,9 @@ public final class OptionActivity extends ExpandableListActivity implements
 		final ExpandableListView list = getExpandableListView();
 		list.setGroupIndicator(null);
 		list.setDivider(null);
+		// Abstand zwischen dem Titel und dem Band der ersten Ueberschrift
+		list.setPadding(0, getResources().getDimensionPixelSize(
+				R.dimen.option_list_top), 0, 0);
 		list.setOnGroupClickListener(new ExpandableListView.OnGroupClickListener() {
 			public boolean onGroupClick(ExpandableListView parent, View v,
 					int groupPosition, long id) {

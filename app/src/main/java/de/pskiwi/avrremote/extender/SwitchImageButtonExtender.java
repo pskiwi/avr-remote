@@ -17,9 +17,11 @@
 package de.pskiwi.avrremote.extender;
 
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.ImageView;
+import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.core.IStateListener;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.AbstractSwitch;
@@ -43,5 +45,34 @@ public final class SwitchImageButtonExtender {
 				state.switchState();
 			}
 		});
+	}
+
+	/** Die Ein/Aus-Taste: ein Symbol, der Zustand steckt in der Flaeche. */
+	public static void extendPower(final ImageView button, ZoneState zone,
+			final Class<? extends AbstractSwitch> s) {
+		final AbstractSwitch state = zone.getState(s);
+		button.setImageResource(R.drawable.power);
+		zone.setListener(new IStateListener<AbstractSwitch>() {
+			public void changedState(AbstractSwitch s) {
+				showPower(button, s.isDefined(), s.isOn());
+			}
+		}, s);
+		button.setOnClickListener(v -> state.switchState());
+	}
+
+	/** An: gefuellt. Aus: roter Rand. Unbekannt: weder noch, Symbol grau. */
+	public static void showPower(ImageView button, boolean defined, boolean on) {
+		final Context ctx = button.getContext();
+		button.setActivated(on);
+		button.setImageTintList(ctx.getColorStateList(on ? R.color.power_on
+				: defined ? R.color.icon_accent : R.color.power_unknown));
+		if (defined && !on) {
+			final TypedArray a = ctx
+					.obtainStyledAttributes(new int[] { R.attr.powerOffRing });
+			button.setForeground(a.getDrawable(0));
+			a.recycle();
+		} else {
+			button.setForeground(null);
+		}
 	}
 }

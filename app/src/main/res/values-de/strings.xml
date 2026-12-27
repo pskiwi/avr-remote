@@ -179,7 +179,7 @@
 	<string name="UseMobileNetwork">Mobilfunk nutzen</string>
 	<string name="UseMobileNetworkSummary">Nur für einen Receiver, der von außen erreichbar ist (VPN, Portweiterleitung)</string>
 
-	<string name="SettingZoneCountSummary">$value$ (benötigt Neustart)</string>
+	<string name="SettingZoneCountSummary">$value$</string>
 	<string name="VolumeDisplaySummary">$value$ (-80..18 dB oder 0..99)</string>
 
 	<string name="SettingTuner">Tunertyp</string>
@@ -261,8 +261,6 @@
 	<string name="categorySelect">Kategrorie auswählen</string>
 	<string name="categoryDelete">Nicht anzeigen</string>
 	<string name="renameItem">Umbenennen von</string>
-	<string name="renameHelp">Hinweis: Änderungen an den Zonen-Namen erfordern
-		einen App-Neustart.</string>
 	<string name="levelHelp">
 		<i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe
 			FAQ).</i>

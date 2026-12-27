@@ -25,8 +25,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
+import de.pskiwi.avrremote.extender.SwitchImageButtonExtender;
 import de.pskiwi.avrremote.log.Logger;
 
 /**
@@ -59,6 +61,8 @@ public final class KeyStyleActivity extends Activity {
 			((TextView) card.findViewById(R.id.keyStyleInput))
 					.setText(LabelledText.labelAbove(getString(R.string.Input),
 							"TUNER"));
+			SwitchImageButtonExtender.showPower(
+					(ImageView) card.findViewById(R.id.keyStylePower), true, true);
 			passTouchesOn((ViewGroup) card);
 			card.setOnClickListener(new OnClickListener() {
 				public void onClick(View v) {

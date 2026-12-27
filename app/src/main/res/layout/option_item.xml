@@ -6,7 +6,7 @@
     android:gravity="center_vertical"
     android:minHeight="48dip"
     android:paddingBottom="8dip"
-    android:paddingLeft="24dip"
+    android:paddingLeft="36dip"
     android:paddingRight="24dip"
     android:paddingTop="8dip"
     android:textAppearance="@style/AVRListItemText" />

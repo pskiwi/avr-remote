@@ -6,4 +6,9 @@
 	<attr name="roundKeyBackground" format="reference" />
 	<attr name="volumePanelBackground" format="reference" />
 	<attr name="rockerBackground" format="reference" />
+	<!-- Die Ein/Aus-Taste: Rand bei "aus", Symbol bei "an" und solange der
+	     Receiver nichts gemeldet hat. In "Classic" immer dasselbe Rot. -->
+	<attr name="powerOffRing" format="reference" />
+	<attr name="powerOnIcon" format="color" />
+	<attr name="powerUnknownIcon" format="color" />
 </resources>
