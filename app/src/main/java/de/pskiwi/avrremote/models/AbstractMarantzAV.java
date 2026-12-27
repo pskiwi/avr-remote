@@ -220,23 +220,23 @@ public abstract class AbstractMarantzAV extends AbstractModel {
 
 	/**
 	 * Der Default aus AbstractModel ist PSDYNVOL: hinter "Dynamic EQ" steckte
-	 * damit Dynamic Volume (Issue #7).
+	 * damit Dynamic Volume (Issue #7). Die drei Geräte von 2010 stellen
+	 * Dynamic Volume anders ein und behalten hier beide Defaults.
 	 */
 	@Override
 	public DynamicEQOnOff getDynamicEQOnOff() {
-		return DynamicEQOnOff.DYN_EQ;
+		return isModelOf2010() ? super.getDynamicEQOnOff()
+				: DynamicEQOnOff.DYN_EQ;
 	}
 
-	/**
-	 * Die drei Geräte von 2010 kennen die Stufen als NGT, EVE und DAY, alle
-	 * späteren als HEV, MED und LIT.
-	 */
 	@Override
 	public DynamicEQMode getDynamicEQMode() {
-		if (match(AVModel.AV7005, AVModel.SR7005, AVModel.SR6005)) {
-			return DynamicEQMode.DYN_VOL;
-		}
-		return DynamicEQMode.DYN_VOL_HEV;
+		return isModelOf2010() ? super.getDynamicEQMode()
+				: DynamicEQMode.DYN_VOL_HEV;
+	}
+
+	private boolean isModelOf2010() {
+		return match(AVModel.AV7005, AVModel.SR7005, AVModel.SR6005);
 	}
 
 	@Override

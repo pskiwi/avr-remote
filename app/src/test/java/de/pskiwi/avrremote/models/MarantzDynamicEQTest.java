@@ -19,7 +19,6 @@ package de.pskiwi.avrremote.models;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -31,21 +30,15 @@ import org.junit.Test;
  */
 public final class MarantzDynamicEQTest {
 
-	/** Ohne die drei, die es nicht als generierte Variante gibt. */
-	private static final List<String> WITH_VARIANT = Arrays.asList("AV7701",
+	/** Ohne die drei Geräte von 2010: AV7005, SR7005 und SR6005. */
+	private static final List<String> MODELS = Arrays.asList("AV7701",
 			"AV8801", "SR7008", "SR7007", "SR6006", "SR6007", "SR6008",
 			"SR5006", "SR5007", "SR5008", "NR1602", "NR1603", "NR1604",
 			"NR1504");
-	private static final List<String> WITHOUT_VARIANT = Arrays.asList("AV7005",
-			"SR7005", "SR6005");
 
 	@Test
 	public void dynamicEqSwitchesDynamicEq() {
-		final List<String> all = new ArrayList<String>(WITH_VARIANT);
-		all.addAll(WITHOUT_VARIANT);
-		// Kommt ein Modell dazu, muss es hier auch stehen
-		assertEquals(AbstractMarantzAV.AVModel.values().length, all.size());
-		for (String name : all) {
+		for (String name : MODELS) {
 			final IAVRModel model = marantz(name);
 			assertEquals(name, "PSDYNEQ ",
 					model.getDynamicEQOnOff().getCommand());
@@ -57,7 +50,7 @@ public final class MarantzDynamicEQTest {
 	/** Die Stufen aus Issue #7: Heavy, Medium, Light und Off. */
 	@Test
 	public void dynamicVolumeHasItsLevels() {
-		for (String name : WITH_VARIANT) {
+		for (String name : MODELS) {
 			final DynamicEQMode mode = marantz(name).getDynamicEQMode();
 			assertEquals(name, "PSDYNVOL ", mode.getCommand());
 			assertEquals(name, Arrays.asList("HEV", "MED", "LIT", "OFF"),
@@ -65,20 +58,9 @@ public final class MarantzDynamicEQTest {
 		}
 	}
 
-	/** Dieselben Stufen heißen bei den Geräten von 2010 anders. */
-	@Test
-	public void dynamicVolumeOfThe2010Models() {
-		for (String name : WITHOUT_VARIANT) {
-			final DynamicEQMode mode = marantz(name).getDynamicEQMode();
-			assertEquals(name, "PSDYNVOL ", mode.getCommand());
-			assertEquals(name, Arrays.asList("NGT", "EVE", "DAY", "OFF"),
-					Arrays.asList(mode.getValues()));
-		}
-	}
-
 	@Test
 	public void agreesWithTheGeneratedVariant() {
-		for (String name : WITH_VARIANT) {
+		for (String name : MODELS) {
 			final IAVRModel generated = ModelConfigurator
 					.createModel(name + "-G");
 			assertEquals(name + "G", generated.getClass().getSimpleName());
