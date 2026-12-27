@@ -127,12 +127,13 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
-// ModelConfiguratorTest liest lists.xml direkt von der Platte, nicht über den
-// Classpath. Ohne diese Zeile hält Gradle den Test für aktuell, wenn genau die
-// Datei sich ändert, um die es dabei geht.
+// ModelConfiguratorTest und SettingsKeysTest lesen diese Dateien direkt von der
+// Platte, nicht über den Classpath. Ohne diese Zeilen hält Gradle die Tests für
+// aktuell, wenn genau die Datei sich ändert, um die es dabei geht.
 tasks.withType(Test).configureEach {
     inputs.file("src/main/res/values/lists.xml")
-    // AdaptiveResourcesTest liest Manifest, Layouts und Maße ebenso.
+    // AdaptiveResourcesTest liest Manifest, Layouts und Maße ebenso. settings.xml
+    // für SettingsKeysTest liegt unter res.
     inputs.file("src/main/AndroidManifest.xml")
     inputs.dir("src/main/res")
 }

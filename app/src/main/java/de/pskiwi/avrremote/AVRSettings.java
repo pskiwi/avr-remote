@@ -24,6 +24,7 @@ import java.util.Map;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -41,6 +42,11 @@ import android.preference.Preference;
 import android.preference.Preference.OnPreferenceClickListener;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceManager;
+import android.preference.PreferenceScreen;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.log.LogMode;
 import de.pskiwi.avrremote.log.Logger;
@@ -106,6 +112,52 @@ public final class AVRSettings extends PreferenceActivity implements
 		}
 		pref.setEntries(entries);
 		pref.setEntryValues(values);
+	}
+
+	@Override
+	public boolean onPreferenceTreeClick(PreferenceScreen screen,
+			Preference preference) {
+		final boolean ret = super.onPreferenceTreeClick(screen, preference);
+		// Der Dialog ist hier schon offen: performClick() zeigt ihn vorher.
+		preparePages();
+		return ret;
+	}
+
+	@Override
+	protected void onRestoreInstanceState(Bundle state) {
+		super.onRestoreInstanceState(state);
+		// nach einer Drehung öffnet das Framework die Unterseite von selbst
+		preparePages();
+	}
+
+	/**
+	 * Eine Unterseite ist ein Dialog mit eigenem Fenster über den ganzen
+	 * Bildschirm. {@link EdgeToEdge} der Activity erreicht ihn nicht, und das
+	 * Theme zeigt keinen Titel - beides bekommt er hier.
+	 */
+	private void preparePages() {
+		for (String key : PAGES) {
+			final PreferenceScreen page = (PreferenceScreen) findPreference(key);
+			final Dialog dialog = page.getDialog();
+			if (dialog == null || !dialog.isShowing()) {
+				continue;
+			}
+			final ViewGroup content = dialog.findViewById(android.R.id.content);
+			if (content == null || content.getChildCount() != 1
+					|| content.findViewById(R.id.settingsPageTitle) != null) {
+				continue;
+			}
+			final View list = content.getChildAt(0);
+			content.removeView(list);
+			final ViewGroup titled = (ViewGroup) getLayoutInflater().inflate(
+					R.layout.settings_page, content, false);
+			((TextView) titled.findViewById(R.id.settingsPageTitle))
+					.setText(page.getTitle());
+			titled.addView(list, new LinearLayout.LayoutParams(
+					ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+			content.addView(titled);
+			EdgeToEdge.apply(content);
+		}
 	}
 
 	private void updateEnablement() {
@@ -787,11 +839,14 @@ public final class AVRSettings extends PreferenceActivity implements
 	public static LogMode getDebugMode(Context ctx) {
 		return LogMode
 				.fromString(PreferenceManager.getDefaultSharedPreferences(ctx)
-						.getString("debugMode", "adb"));
+						.getString("debugMode", DEFAULT_DEBUG_MODE));
 
 	}
 
 	private PreferenceSummaryUpdater summaryUpdater;
+	static final String DEFAULT_DEBUG_MODE = "adb";
+	private static final String[] PAGES = { "pageReceivers", "pageBackground",
+			"pageAdvanced" };
 	private static final String MODEL_AREA = "AVRModelArea";
 	private static final String REPORTED_AREA = "AVRReportedArea";
 	private static final String REPORTED_AREA_IP = "AVRReportedAreaIP";

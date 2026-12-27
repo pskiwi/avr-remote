@@ -21,7 +21,6 @@
 	<string name="NoIpDefined">Die definierte Netzwerkadresse ist ungültig. Wollen
 		Sie im lokale Netzwerk nach einem Receiver suchen lassen ?</string>
 	<string name="ConfigProblem">Konfigurationsproblem</string>
-	<string name="Undefined">undefiniert</string>
 
 	<string name="Status">Status</string>
 	<string name="Reconnect">Neu verbinden</string>
@@ -156,59 +155,54 @@
 	<!-- Settings -->
 	<!-- ++++++++ -->
 
-	<string name="NetworkSettings">Netzwerk Einstellungen</string>
-	<string name="ModelSettings">Modell Einstellungen</string>
-	<string name="SecondReceiverSettings">Einstellungen für 2. Receiver (siehe FAQ)</string>
-	<string name="ThirdReceiverSettings">Einstellungen für 3. Receiver (siehe FAQ)</string>
-	<string name="DisplaySettings">Anzeige Einstellungen</string>
-	<string name="ExtendedSettings">Erweiterte Einstellungen</string>
-	<string name="SettingIP">Receiver IP Adresse</string>
-	<string name="SettingIPSummary">Receiver IP Adresse ($value$)</string>
-	<string name="SettingPDA">Receiver Website</string>
-	<string name="SettingPDASummary">Receiver Website (http://avraddress/$value$)</string>
+	<string name="ReceiverSettings">Receiver</string>
+	<string name="MoreReceivers">Weitere Receiver</string>
+	<string name="MoreReceiversNone">Keine eingerichtet</string>
+	<string name="Background">Hintergrund</string>
+	<string name="OtherSettings">Weiteres</string>
+	<string name="ExtendedSettingsSummary">Verbindung, Eingänge, Diagnose</string>
+	<string name="InputSettings">Eingänge</string>
+	<string name="DiagnosticSettings">Diagnose</string>
+	<string name="SettingValue">$value$</string>
+	<string name="SettingUnset">Nicht festgelegt</string>
+	<string name="NetworkSettings">Verbindung</string>
+	<string name="SecondReceiverSettings">2. Receiver</string>
+	<string name="ThirdReceiverSettings">3. Receiver</string>
+	<string name="DisplaySettings">Anzeige</string>
+	<string name="ExtendedSettings">Erweitert</string>
+	<string name="SettingIP">Adresse</string>
+	<string name="SettingPDA">Pfad der Receiver-Website</string>
 	<string name="UseMobileNetwork">Mobilfunk nutzen</string>
-	<string name="UseMobileNetworkSummary">Auch verbinden, wenn die Receiver-Adresse in keinem
-		lokalen Netz liegt - nötig für einen Receiver, der von außen erreichbar ist (VPN,
-		Portweiterleitung).
-	</string>
+	<string name="UseMobileNetworkSummary">Nur für einen Receiver, der von außen erreichbar ist (VPN, Portweiterleitung)</string>
 
-	<string name="SettingModelSummary">Receiver Modell : $value$</string>
-	<string name="SettingModelAreaSummary">Receiver Region : $value$</string>
-	<string name="SettingZoneCountSummary">Anzahl angezeigte Zonen (benötigt Neustart) :
-		$value$
-	</string>
-	<string name="VolumeDisplaySummary">Lautstärke relativ (-80..18 dB) oder absolut
-		(0..99) : $value$</string>
+	<string name="SettingZoneCountSummary">$value$ (benötigt Neustart)</string>
+	<string name="VolumeDisplaySummary">$value$ (-80..18 dB oder 0..99)</string>
 
 	<string name="SettingTuner">Tunertyp</string>
 	<string name="SettingTunerSummary">Tunertyp für "Preset": $value$</string>
 
-	<string name="BackgroundTheme">Hintergrundthema</string>
-	<string name="BackgroundThemeSummary">Hintergrundthema : $value$</string>
+	<string name="BackgroundTheme">Thema</string>
 
-	<string name="CustomTextColor">Textfarbe für Anzeige</string>
-	<string name="CustomTextColorSummary">Textfarbe für Anzeige : $value$</string>
+	<string name="CustomTextColor">Textfarbe</string>
 
-	<string name="CustomBackground">Hintergrundbild</string>
-	<string name="CustomBackgroundSummary">Auswahl des zu vewendenden Hintergrundbild</string>
+	<string name="CustomBackground">Eigenes Bild</string>
+	<string name="CustomBackgroundSummary">Nur beim Thema „Custom“</string>
 
 
-	<string name="DebugModeSummary">Protokollierung : $value$</string>
 
 
-	<string name="UseReceiverSettings">Receiver-Einstellungen</string>
-	<string name="UseReceiverSettingsSummary">Receiver-Einstellungen falls möglich verwenden.
-		Dies kann die angezeigten Eingänge reduzieren.</string>
+	<string name="UseReceiverSettings">Namen und Eingänge vom Receiver</string>
+	<string name="UseReceiverSettingsSummary">Kann die Liste der Eingänge verkürzen</string>
 
 
 	<string name="SettingShowHelp">Hilfe anzeigen</string>
 	<string name="SettingShowHelpSummary">Hilfe-Einblendungen anzeigen</string>
 
-	<string name="Model">Model</string>
+	<string name="Model">Modell</string>
 	<string name="Region">Region</string>
 	<string name="RegionAutomatic">Automatisch (%1$s)</string>
 	<string name="ZoneCount">Angezeigte Zonen</string>
-	<string name="VolumeDisplay">Lautstärke Anzeige</string>
+	<string name="VolumeDisplay">Lautstärkeanzeige</string>
 	<string name="LoggingMode">Protokollierung</string>
 	<string name="Rename">Umbenennen</string>
 
@@ -219,20 +213,17 @@
 	<string name="DeveloperMode">Entwicklermodus</string>
 	<string name="DeveloperModeHelp">Nur für Entwicklerzwecke</string>
 
-	<string name="ShowNotification">Permanentes Symbol</string>
-	<string name="ShowNotificationHelp">Symbol für schnellen Zugriff in der Statuszeile permanent anzeigen.
-	</string>
+	<string name="ShowNotification">Symbol in der Statuszeile</string>
+	<string name="ShowNotificationHelp">Dauerhaft anzeigen, für schnellen Zugriff</string>
 
 	<string name="EnableNapster">Napster einschalten</string>
-	<string name="EnableNapsterHelp">Verwenden Sie dies nur, wenn Sie einen Account
-		haben (benötigt Neustart).</string>
+	<string name="EnableNapsterHelp">Nur mit eigenem Konto (benötigt Neustart)</string>
 
-	<string name="DisconnectTimeout">Verbindungstrennzeit</string>
-	<string name="DisconnectTimeoutHelp">Zeit bis zum Trennen der Verbindung im Hintergrund. Neuere Android-Versionen können das Netz einer App im Hintergrund allerdings schon nach wenigen Sekunden unterbrechen.</string>
+	<string name="DisconnectTimeout">Trennen im Hintergrund nach</string>
+	<string name="DisconnectTimeoutHelp">$value$. Neuere Android-Versionen können das Netz schon nach wenigen Sekunden unterbrechen.</string>
 
-	<string name="iPodInput">iPod Eingang</string>
-	<string name="iPodInputHelp">Name des umbenannten iPod Eingangs (AVR-4306)
-	</string>
+	<string name="iPodInput">iPod-Eingang</string>
+	<string name="iPodInputHelp">$value$. Nur bei umbenanntem iPod-Eingang (AVR-4306).</string>
 
 	<!-- ++++++++ -->
 	<!-- States -->

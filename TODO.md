@@ -397,7 +397,7 @@ came later and are not counted). None of it is tested on hardware; the documents
       All deprecated, all still compiles. The look alone is no reason for it: buttons, tabs,
       sliders and checkboxes have drawables of their own, on top of the pre-Holo platform themes.
 - [ ] **A model list one can find a receiver in.** `@array/modelNames` is one flat
-      `ListPreference` (`res/xml/settings.xml:17`) of 138 entries — Denon, Marantz and the network
+      `ListPreference` (`AVRModel` in `res/xml/settings.xml`) of 138 entries — Denon, Marantz and the network
       players interleaved, hand-written and generated mixed. Ideas:
       grouped by brand (and perhaps by generation); a filter field that narrows the list with
       every keystroke to the matching models only (ignoring dashes and case, as the suggestion
@@ -434,8 +434,7 @@ came later and are not counted). None of it is tested on hardware; the documents
       the branch can still fire on a square window. It is the *constant* that is obsolete — the
       platform has not reported it since Android 4.1 — so replacing it means deciding what a square
       window should mean here.
-- [ ] The custom-background picker stores the picked URI (`AVRSettings.java:92`, listener registered
-      at `:62`) without `takePersistableUriPermission()`, so it does not survive a restart. Note the
+- [ ] The custom-background picker stores the picked URI (`AVRSettings.onActivityResult`) without `takePersistableUriPermission()`, so it does not survive a restart. Note the
       fix is not just an added call: the picker uses `ACTION_PICK`, and persistable permissions need
       `ACTION_OPEN_DOCUMENT`. Part of the same Activity-Result-API rewrite.
 - [ ] Two smaller leftovers from the same pass, neither of them broken, both of them arguable:

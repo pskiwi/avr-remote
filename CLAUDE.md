@@ -47,12 +47,12 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty-eight JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds twenty-nine JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/PersonalDataInLogTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
-`ReceiverStatusTest`, `AdaptiveResourcesTest`,
+`ReceiverStatusTest`, `AdaptiveResourcesTest`, `SettingsKeysTest`,
 `http/AVRXMLInfoParserTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
 `scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
 and `log/PrivacyTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
@@ -73,7 +73,7 @@ knowing before writing more tests:
 - A test that reads project files from disk rather than from the classpath — `res/` and `src/` are
   on neither — must be declared as a task input, or Gradle calls the test up to date on exactly the
   change it exists to catch. `ModelConfiguratorTest` reads `res/values/lists.xml` (and lends its
-  reader to `ModelSuggestionTest`), hence the
+  reader to `ModelSuggestionTest`) and `SettingsKeysTest` reads `res/xml/settings.xml`, hence the
   `tasks.withType(Test).configureEach { inputs.file(...) }` block at the bottom of `app/build.gradle`
   (it covers every test task there is). It also
   resolves its paths against both the module and the root directory, because the working directory

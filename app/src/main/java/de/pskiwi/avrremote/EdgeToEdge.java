@@ -35,10 +35,14 @@ public final class EdgeToEdge {
 	 * ohnehin nicht bis an den Bildschirmrand gezeichnet.
 	 */
 	public static void apply(Activity activity) {
+		apply(activity.findViewById(android.R.id.content));
+	}
+
+	/** Dasselbe für den Content-View eines bildschirmfüllenden Dialogs. */
+	static void apply(View content) {
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
 			return;
 		}
-		final View content = activity.findViewById(android.R.id.content);
 		if (content == null) {
 			return;
 		}

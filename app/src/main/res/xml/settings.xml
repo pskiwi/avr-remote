@@ -1,81 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Die Schlüssel sind die gespeicherten Einstellungen der Nutzer: verschieben
+     ist folgenlos, umbenennen verliert den Wert (SettingsKeysTest).
+     $value$ in einer Summary ersetzt PreferenceSummaryUpdater. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-	<PreferenceCategory android:title="@string/NetworkSettings">
+	<PreferenceCategory android:title="@string/ReceiverSettings">
 		<EditTextPreference android:title="@string/SettingIP"
-			android:key="avrip" android:summary="@string/SettingIPSummary" />
-
-		<EditTextPreference android:title="@string/SettingPDA"
-			android:key="pdaweb" android:summary="@string/SettingPDASummary"
-			android:defaultValue="/IPHONE/top.asp" />
-
-		<CheckBoxPreference android:key="AVRUseMobileNetwork"
-			android:title="@string/UseMobileNetwork" android:summary="@string/UseMobileNetworkSummary"
-			android:defaultValue="false" />
-	</PreferenceCategory>
-
-	<PreferenceCategory android:title="@string/ModelSettings">
+			android:key="avrip" android:summary="@string/SettingValue" />
 		<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
 			android:entryValues="@array/modelNames" android:key="AVRModel"
-			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></de.pskiwi.avrremote.ModelListPreference>
+			android:entries="@array/modelNames" android:summary="@string/SettingValue"></de.pskiwi.avrremote.ModelListPreference>
 		<!-- Die Einträge setzt AVRSettings.initRegions(). -->
 		<ListPreference android:title="@string/Region"
-			android:defaultValue="" android:key="AVRModelArea" android:summary="@string/SettingModelAreaSummary"></ListPreference>
-		<CheckBoxPreference android:key="AVRUseReceiverSettings"
-			android:title="@string/UseReceiverSettings" android:summary="@string/UseReceiverSettingsSummary"
-			android:defaultValue="true" />
-	</PreferenceCategory>
+			android:defaultValue="" android:key="AVRModelArea" android:summary="@string/SettingValue"></ListPreference>
 
-	<PreferenceCategory android:title="@string/SecondReceiverSettings">
-		<EditTextPreference android:title="@string/SettingIP"
-			android:key="avrip_2" android:summary="@string/SettingIPSummary" />
-		<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
-			android:entryValues="@array/modelNames" android:key="AVRModel_2"
-			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></de.pskiwi.avrremote.ModelListPreference>
+		<PreferenceScreen android:title="@string/MoreReceivers"
+			android:key="pageReceivers">
+			<PreferenceCategory android:title="@string/SecondReceiverSettings">
+				<EditTextPreference android:title="@string/SettingIP"
+					android:key="avrip_2" android:summary="@string/SettingValue" />
+				<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
+					android:entryValues="@array/modelNames" android:key="AVRModel_2"
+					android:entries="@array/modelNames" android:summary="@string/SettingValue"></de.pskiwi.avrremote.ModelListPreference>
+			</PreferenceCategory>
+			<PreferenceCategory android:title="@string/ThirdReceiverSettings">
+				<EditTextPreference android:title="@string/SettingIP"
+					android:key="avrip_3" android:summary="@string/SettingValue" />
+				<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
+					android:entryValues="@array/modelNames" android:key="AVRModel_3"
+					android:entries="@array/modelNames" android:summary="@string/SettingValue"></de.pskiwi.avrremote.ModelListPreference>
+			</PreferenceCategory>
+		</PreferenceScreen>
 	</PreferenceCategory>
-	
-	<PreferenceCategory android:title="@string/ThirdReceiverSettings">
-		<EditTextPreference android:title="@string/SettingIP"
-			android:key="avrip_3" android:summary="@string/SettingIPSummary" />
-		<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
-			android:entryValues="@array/modelNames" android:key="AVRModel_3"
-			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></de.pskiwi.avrremote.ModelListPreference>
-	</PreferenceCategory>
-
 
 	<PreferenceCategory android:title="@string/DisplaySettings">
-		<ListPreference android:entryValues="@array/zoneCount"
-			android:entries="@array/zoneCount" android:title="@string/ZoneCount"
-			android:key="AVRZoneCount" android:summary="@string/SettingZoneCountSummary"></ListPreference>
 		<ListPreference android:entryValues="@array/volumeDisplay"
 			android:entries="@array/volumeDisplay" android:title="@string/VolumeDisplay"
 			android:key="AVRVolumeDisplay" android:summary="@string/VolumeDisplaySummary"></ListPreference>
-		<ListPreference android:entryValues="@array/backgroundTheme"
-			android:entries="@array/backgroundTheme" android:title="@string/BackgroundTheme"
-			android:key="AVRBackgroundTheme" android:summary="@string/BackgroundThemeSummary"></ListPreference>
-		<Preference android:title="@string/CustomBackground"
-			android:summary="@string/CustomBackgroundSummary" android:key="customBackground" />
-		<ListPreference android:entryValues="@array/colorList"
-			android:entries="@array/colorList" android:title="@string/CustomTextColor"
-			android:key="AVRTextColor" android:summary="@string/CustomTextColorSummary"></ListPreference>
-	</PreferenceCategory>
+		<ListPreference android:entryValues="@array/zoneCount"
+			android:entries="@array/zoneCount" android:title="@string/ZoneCount"
+			android:key="AVRZoneCount" android:summary="@string/SettingZoneCountSummary"></ListPreference>
 
-	<PreferenceCategory android:title="@string/ExtendedSettings">
-		<ListPreference android:title="@string/LoggingMode"
-			android:entryValues="@array/debugModeList" android:key="debugMode"
-			android:entries="@array/debugModeList" android:summary="@string/DebugModeSummary"></ListPreference>
-		<CheckBoxPreference android:key="AVRDevelop"
-			android:summary="@string/DeveloperModeHelp" android:title="@string/DeveloperMode"
-			android:defaultValue="false" />
+		<PreferenceScreen android:title="@string/Background"
+			android:key="pageBackground">
+			<ListPreference android:entryValues="@array/backgroundTheme"
+				android:entries="@array/backgroundTheme" android:title="@string/BackgroundTheme"
+				android:key="AVRBackgroundTheme" android:summary="@string/SettingValue"></ListPreference>
+			<Preference android:title="@string/CustomBackground"
+				android:summary="@string/CustomBackgroundSummary" android:key="customBackground" />
+			<ListPreference android:entryValues="@array/colorList"
+				android:entries="@array/colorList" android:title="@string/CustomTextColor"
+				android:key="AVRTextColor" android:summary="@string/SettingValue"></ListPreference>
+		</PreferenceScreen>
+
 		<CheckBoxPreference android:key="AVRNotification"
 			android:title="@string/ShowNotification" android:summary="@string/ShowNotificationHelp"
 			android:defaultValue="false" />
-		<CheckBoxPreference android:key="AVRNapster"
-			android:title="@string/EnableNapster" android:summary="@string/EnableNapsterHelp"
-			android:defaultValue="false" />
-		<ListPreference android:title="@string/DisconnectTimeout"
-			android:entryValues="@array/timeoutValues" android:key="AVRDisconnectTimeout"
-			android:entries="@array/timeoutDisplay" android:summary="@string/DisconnectTimeoutHelp"></ListPreference>
-		<EditTextPreference android:title="@string/iPodInput"
-			android:key="AVRIpodInput" android:summary="@string/iPodInput" />
+	</PreferenceCategory>
+
+	<PreferenceCategory android:title="@string/OtherSettings">
+		<PreferenceScreen android:title="@string/ExtendedSettings"
+			android:key="pageAdvanced" android:summary="@string/ExtendedSettingsSummary">
+			<PreferenceCategory android:title="@string/NetworkSettings">
+				<ListPreference android:title="@string/DisconnectTimeout"
+					android:entryValues="@array/timeoutValues" android:key="AVRDisconnectTimeout"
+					android:entries="@array/timeoutDisplay" android:summary="@string/DisconnectTimeoutHelp"></ListPreference>
+				<CheckBoxPreference android:key="AVRUseMobileNetwork"
+					android:title="@string/UseMobileNetwork" android:summary="@string/UseMobileNetworkSummary"
+					android:defaultValue="false" />
+				<EditTextPreference android:title="@string/SettingPDA"
+					android:key="pdaweb" android:summary="@string/SettingValue"
+					android:defaultValue="/IPHONE/top.asp" />
+			</PreferenceCategory>
+			<PreferenceCategory android:title="@string/InputSettings">
+				<CheckBoxPreference android:key="AVRUseReceiverSettings"
+					android:title="@string/UseReceiverSettings" android:summary="@string/UseReceiverSettingsSummary"
+					android:defaultValue="true" />
+				<CheckBoxPreference android:key="AVRNapster"
+					android:title="@string/EnableNapster" android:summary="@string/EnableNapsterHelp"
+					android:defaultValue="false" />
+				<EditTextPreference android:title="@string/iPodInput"
+					android:key="AVRIpodInput" android:summary="@string/iPodInputHelp" />
+			</PreferenceCategory>
+			<PreferenceCategory android:title="@string/DiagnosticSettings">
+				<ListPreference android:title="@string/LoggingMode"
+					android:entryValues="@array/debugModeList" android:key="debugMode"
+					android:entries="@array/debugModeList" android:summary="@string/SettingValue"></ListPreference>
+				<CheckBoxPreference android:key="AVRDevelop"
+					android:summary="@string/DeveloperModeHelp" android:title="@string/DeveloperMode"
+					android:defaultValue="false" />
+			</PreferenceCategory>
+		</PreferenceScreen>
 	</PreferenceCategory>
 </PreferenceScreen>

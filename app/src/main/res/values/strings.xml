@@ -20,7 +20,6 @@
 	<string name="NoIpDefined">The defined network address is not valid. Do you
 		want to scan the local network for a receiver ?</string>
 	<string name="ConfigProblem">Configuration problem</string>
-	<string name="Undefined">undefined</string>
 
 	<string name="Status">Status</string>
 	<string name="Reconnect">Reconnect</string>
@@ -151,46 +150,42 @@
 	<!-- Settings -->
 	<!-- ++++++++ -->
 
-	<string name="NetworkSettings">Network Settings</string>
-	<string name="ModelSettings">Model Settings</string>
-	<string name="SecondReceiverSettings">Second Receiver Settings (see FAQ)</string>
-	<string name="ThirdReceiverSettings">Third Receiver Settings (see FAQ)</string>
-	<string name="DisplaySettings">Display Settings</string>
-	<string name="ExtendedSettings">Extended Settings</string>
-	<string name="SettingIP">Receiver IP address</string>
-	<string name="SettingIPSummary">Receiver IP or host address ($value$)</string>
-	<string name="SettingPDA">Receiver website</string>
-	<string name="SettingPDASummary">Receiver website (http://avraddress/$value$)</string>
+	<string name="ReceiverSettings">Receiver</string>
+	<string name="MoreReceivers">More receivers</string>
+	<string name="MoreReceiversNone">None set up</string>
+	<string name="Background">Background</string>
+	<string name="OtherSettings">More</string>
+	<string name="ExtendedSettingsSummary">Connection, inputs, diagnostics</string>
+	<string name="InputSettings">Inputs</string>
+	<string name="DiagnosticSettings">Diagnostics</string>
+	<string name="SettingValue">$value$</string>
+	<string name="SettingUnset">Not set</string>
+	<string name="NetworkSettings">Connection</string>
+	<string name="SecondReceiverSettings">Second receiver</string>
+	<string name="ThirdReceiverSettings">Third receiver</string>
+	<string name="DisplaySettings">Display</string>
+	<string name="ExtendedSettings">Advanced</string>
+	<string name="SettingIP">Address</string>
+	<string name="SettingPDA">Receiver website path</string>
 	<string name="UseMobileNetwork">Use mobile network</string>
-	<string name="UseMobileNetworkSummary">Keep trying when the receiver address is in no local
-		network - needed for a receiver reachable from outside (VPN, forwarded port).
-	</string>
+	<string name="UseMobileNetworkSummary">Only for a receiver reachable from outside (VPN, forwarded port)</string>
 
-	<string name="SettingModelSummary">Receiver model : $value$</string>
-	<string name="SettingModelAreaSummary">Receiver region : $value$</string>
-	<string name="SettingZoneCountSummary">Reduce zone count (needs restart) : $value$
-	</string>
-	<string name="VolumeDisplaySummary">Display volume relative (-80..18 dB) or absolute
-		(0..99) : $value$</string>
+	<string name="SettingZoneCountSummary">$value$ (needs restart)</string>
+	<string name="VolumeDisplaySummary">$value$ (-80..18 dB or 0..99)</string>
 
 	<string name="SettingTuner">Tuner type</string>
 	<string name="SettingTunerSummary">Tuner type for "Preset": $value$</string>
 
-	<string name="BackgroundTheme">Background theme</string>
-	<string name="BackgroundThemeSummary">Background theme : $value$</string>
+	<string name="BackgroundTheme">Theme</string>
 
-	<string name="CustomTextColor">Display text color</string>
-	<string name="CustomTextColorSummary">Display text color : $value$
-	</string>
+	<string name="CustomTextColor">Text color</string>
 
-	<string name="CustomBackground">Custom Background</string>
-	<string name="CustomBackgroundSummary">Custom background image</string>
+	<string name="CustomBackground">Own image</string>
+	<string name="CustomBackgroundSummary">Only with the theme \"Custom\"</string>
 
-	<string name="DebugModeSummary">Debug setting : $value$</string>
 
-	<string name="UseReceiverSettings">Use receiver renames</string>
-	<string name="UseReceiverSettingsSummary">Use receiver definitions presets when available.
-		Could reduce input modes.</string>
+	<string name="UseReceiverSettings">Names and inputs from the receiver</string>
+	<string name="UseReceiverSettingsSummary">Can shorten the list of inputs</string>
 
 	<string name="SettingShowHelp">Show help</string>
 	<string name="SettingShowHelpSummary">Show help popups</string>
@@ -198,8 +193,8 @@
 	<string name="Model">Model</string>
 	<string name="Region">Region</string>
 	<string name="RegionAutomatic">Automatic (%1$s)</string>
-	<string name="ZoneCount">Zone Count</string>
-	<string name="VolumeDisplay">Volume Display</string>
+	<string name="ZoneCount">Zones shown</string>
+	<string name="VolumeDisplay">Volume display</string>
 	<string name="LoggingMode">Logging Mode</string>
 
 	<string name="Rename">Rename</string>
@@ -210,18 +205,17 @@
 	<string name="DeveloperMode">Developer Mode</string>
 	<string name="DeveloperModeHelp">Only for development</string>
 
-	<string name="ShowNotification">Permanent Status-Area Icon</string>
-	<string name="ShowNotificationHelp">Show permanent notification for quick switching.</string>
+	<string name="ShowNotification">Status bar icon</string>
+	<string name="ShowNotificationHelp">Always show it, for quick access</string>
 
 	<string name="EnableNapster">Enable Napster</string>
-	<string name="EnableNapsterHelp">Enable only if you have a Napster account (needs
-		restart).</string>
+	<string name="EnableNapsterHelp">Only with a Napster account (needs restart)</string>
 
-	<string name="DisconnectTimeout">Disconnect Time</string>
-	<string name="DisconnectTimeoutHelp">Time until disconnect in background. Newer Android versions may cut an app\'s network in the background after a few seconds, though.</string>
+	<string name="DisconnectTimeout">Disconnect in background after</string>
+	<string name="DisconnectTimeoutHelp">$value$. Newer Android versions may cut the network after a few seconds.</string>
 	
-	<string name="iPodInput">iPod Input</string>
-	<string name="iPodInputHelp">Enter name of iPod input mapping (AVR-4306)</string>
+	<string name="iPodInput">iPod input</string>
+	<string name="iPodInputHelp">$value$. Only if the iPod input was renamed (AVR-4306).</string>
 
 	<!-- ++++++++ -->
 	<!-- States -->
