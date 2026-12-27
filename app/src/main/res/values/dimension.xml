@@ -39,4 +39,8 @@
 
     <dimen name="option_list_top">12dp</dimen>
     <dimen name="volume_bar_margin">44dp</dimen>
+    <!-- Rand des Textes in den AlertDialogs von Material -->
+    <dimen name="dialog_side">24dp</dimen>
+    <dimen name="dialog_checkbox_side">17dp</dimen>
+    <dimen name="dialog_content_top">8dp</dimen>
 </resources>

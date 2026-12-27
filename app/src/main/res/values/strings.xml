@@ -273,12 +273,11 @@
 	<string name="Cancel">Cancel</string>
 
 	<!--  Rename -->
-	<string name="categorySelect">Select category</string>
+	<string name="categorySelect">Category</string>
+	<string name="categoryDeleted">not shown</string>
 	<string name="categoryDelete">Don\'t show</string>
 	<string name="renameItem">Rename</string>
-	<string name="levelHelp">
-		<i>Hint: Not every control works in every mode (see FAQ).</i>
-	</string>
+	<string name="levelHelp"><i>Hint: Not every control works in every mode (see FAQ).</i></string>
 
 
 	<!--  Buttons -->

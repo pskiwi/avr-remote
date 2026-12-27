@@ -131,6 +131,9 @@
 		<item name="android:textAppearanceLarge">@style/AVRListItemText</item>
 		<item name="android:textAppearanceListItemSmall">@style/AVRListItemText</item>
 		<item name="android:editTextStyle">@style/AVREditText</item>
+		<item name="android:spinnerItemStyle">@style/AVRSpinnerItem</item>
+		<item name="android:spinnerStyle">@style/AVRSpinner</item>
+		<item name="android:listChoiceIndicatorSingle">@drawable/radio_avr</item>
 		<item name="android:editTextBackground">@drawable/edit_text_avr</item>
 		<item name="android:editTextColor">@android:color/primary_text_dark</item>
 	</style>
@@ -190,6 +193,19 @@
 		<item name="android:paddingRight">10dp</item>
 		<item name="android:paddingTop">6dp</item>
 		<item name="android:paddingBottom">6dp</item>
+	</style>
+
+	<!-- der gewaehlte Eintrag, sonst schwarz aus dem pre-Holo-Theme -->
+	<style name="AVRSpinnerItem" parent="@android:style/Widget.TextView.SpinnerItem">
+		<item name="android:textColor">@color/button_text</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
+	<style name="AVRSpinner" parent="@android:style/Widget.Spinner">
+		<item name="android:background">@drawable/spinner_avr</item>
+		<item name="android:minHeight">@dimen/button_min_height</item>
+		<item name="android:paddingLeft">16dp</item>
+		<item name="android:paddingRight">48dp</item>
 	</style>
 
 	<style name="AVRCheckBox" parent="@android:style/Widget.CompoundButton.CheckBox">

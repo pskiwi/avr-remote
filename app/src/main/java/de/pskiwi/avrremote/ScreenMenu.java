@@ -25,22 +25,20 @@ import android.app.Dialog;
 import android.app.SearchManager;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
-import android.widget.TextView;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.InputSelect;
@@ -97,9 +95,9 @@ public final class ScreenMenu implements IScreenMenu {
 					break;
 				}
 				final String ch = Character.toString(KEYBOARD[i]);
-				final TextView button = new TextView(activity);
+				final Button button = new Button(activity);
 				button.setText(ch);
-				button.setGravity(Gravity.CENTER);
+				button.setAllCaps(false);
 				Logger.setLocation("doKeySearch-1");
 				button.setOnClickListener(new OnClickListener() {
 					public void onClick(View v) {
@@ -112,22 +110,17 @@ public final class ScreenMenu implements IScreenMenu {
 						}
 					}
 				});
-				final android.widget.TableRow.LayoutParams layoutParams = new TableRow.LayoutParams(
-						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-				// Für die Umrandung
-				layoutParams.setMargins(j > 0 ? 1 : 5, 1, j == colums - 1 ? 5
-						: 0, 0);
-
-				button.setBackgroundColor(Color.BLACK);
-				button.setPadding(10, 5, 10, 5);
-				button.setTypeface(Typeface.DEFAULT_BOLD);
-				innerLayout.addView(button, layoutParams);
+				button.setMinWidth(0);
+				button.setMinimumWidth(0);
+				innerLayout.addView(button);
 				i++;
 			}
 		}
+		final ScrollView scroll = new ScrollView(activity);
+		scroll.addView(layout);
 		final Builder builder = new AlertDialog.Builder(activity)
 				.setTitle(R.string.JumpTo)
-				.setView(layout)
+				.setView(DialogContent.inset(scroll))
 				.setNegativeButton(R.string.Cancel,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
@@ -182,7 +175,7 @@ public final class ScreenMenu implements IScreenMenu {
 		return RestorableDialog.create(activity, RestorableDialog.SEARCH,
 				new AlertDialog.Builder(activity)
 				.setTitle(R.string.Search)
-				.setView(layout)
+				.setView(DialogContent.inset(layout))
 				.setPositiveButton(R.string.OK,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
@@ -237,7 +230,7 @@ public final class ScreenMenu implements IScreenMenu {
 		return RestorableDialog.create(activity,
 				RestorableDialog.CLASSIC_SEARCH, new AlertDialog.Builder(activity)
 				.setTitle(R.string.Search)
-				.setView(input)
+				.setView(DialogContent.inset(input))
 				.setPositiveButton(R.string.OK,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,

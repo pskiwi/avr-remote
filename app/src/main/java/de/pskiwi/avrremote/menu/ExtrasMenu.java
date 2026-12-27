@@ -37,6 +37,7 @@ import android.os.Handler;
 import android.widget.EditText;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
+import de.pskiwi.avrremote.DialogContent;
 import de.pskiwi.avrremote.MenuBuilder;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RestorableDialog;
@@ -220,7 +221,7 @@ public final class ExtrasMenu {
 				RestorableDialog.COMMAND, new AlertDialog.Builder(activity.getActivity())
 				.setTitle("Denon protocol command")
 				.setMessage("Enter Denon protocol command")
-				.setView(input)
+				.setView(DialogContent.inset(input))
 				.setPositiveButton(R.string.OK,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,

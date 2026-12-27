@@ -213,7 +213,8 @@ public final class MacroGUI {
 		input.setText(oldMacro.getName());
 		return RestorableDialog.create(activity, RestorableDialog.MACRO_NAME,
 				new AlertDialog.Builder(activity).setTitle(R.string.MacroName)
-						.setMessage(R.string.EnterMacroName).setView(input)
+						.setMessage(R.string.EnterMacroName).setView(
+								DialogContent.inset(input))
 						.setPositiveButton(R.string.OK,
 								new DialogInterface.OnClickListener() {
 									public void onClick(DialogInterface dialog,

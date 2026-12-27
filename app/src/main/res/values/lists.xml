@@ -207,13 +207,14 @@
 		<item>Keyword</item>
 	</string-array>
 
+	<!-- Reihenfolge: RenameActivity.CATEGORIES -->
 	<string-array name="renameCategory">
 		<item>All</item>
-		<item>Source</item>
-		<item>Zone</item>
+		<item>Inputs</item>
+		<item>Zones</item>
 		<!-- 		<item>Preset</item> -->
-		<item>Mode</item>
-		<item>Quick</item>
+		<item>Modes</item>
+		<item>Quick select</item>
 	</string-array>
 
 	<string-array name="regions">

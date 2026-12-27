@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Reihenfolge wie in values: RenameActivity.CATEGORIES -->
+	<string-array name="renameCategory">
+		<item>Alle</item>
+		<item>Eingänge</item>
+		<item>Zonen</item>
+		<item>Modi</item>
+		<item>Quick select</item>
+	</string-array>
+</resources>

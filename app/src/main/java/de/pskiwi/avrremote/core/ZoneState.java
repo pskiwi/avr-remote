@@ -879,7 +879,7 @@ public final class ZoneState {
 
 		public String convertToDisplay(int value, boolean absolute) {
 			if (value < min || value > max) {
-				return "undefined";
+				return "--";
 			}
 
 			if (absolute) {

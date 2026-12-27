@@ -255,16 +255,14 @@
 		nicht.</string>
 	<string name="OK">OK</string>
 	<string name="No">Nein</string>
-	<string name="Cancel">Abbruch</string>
+	<string name="Cancel">Abbrechen</string>
 
 	<!--  Rename -->
-	<string name="categorySelect">Kategrorie auswählen</string>
+	<string name="categorySelect">Kategorie</string>
+	<string name="categoryDeleted">wird nicht angezeigt</string>
 	<string name="categoryDelete">Nicht anzeigen</string>
 	<string name="renameItem">Umbenennen von</string>
-	<string name="levelHelp">
-		<i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe
-			FAQ).</i>
-	</string>
+	<string name="levelHelp"><i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe FAQ).</i></string>
 
 	<string name="longPressHelp">Knopf lange drücken, um die Einstellungen zu
 		definieren.</string>

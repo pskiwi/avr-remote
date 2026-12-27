@@ -23,6 +23,8 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.TextView;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
@@ -56,9 +58,7 @@ public final class RenameActivity extends ListActivity {
 
 			public void onItemSelected(AdapterView<?> v, View arg1,
 					int position, long id) {
-				String cat = ("" + v.getItemAtPosition(position)).toUpperCase();
-
-				final RenameCategory selected = RenameCategory.valueOf(cat);
+				final RenameCategory selected = CATEGORIES[position];
 				// Der Spinner meldet sich auch ohne Zutun des Anwenders, nach
 				// jedem Layout einer neuen Activity. Ein neuer Adapter setzte
 				// die Liste dann an den Anfang zurueck - nach jedem Drehen
@@ -77,9 +77,35 @@ public final class RenameActivity extends ListActivity {
 
 	private void updateModel() {
 		arrayAdapter = new ArrayAdapter<RenameEntry>(this,
-				android.R.layout.simple_list_item_1, renameService
-						.getAll(renameCategory));
+				R.layout.rename_row, android.R.id.text1, renameService
+						.getAll(renameCategory)) {
+			@Override
+			public View getView(int position, View convertView,
+					ViewGroup parent) {
+				final View ret = super.getView(position, convertView, parent);
+				show(ret, getItem(position));
+				return ret;
+			}
+		};
 		setListAdapter(arrayAdapter);
+	}
+
+	/** Oben der Name in der App, darunter das Original, wenn es abweicht. */
+	private void show(View row, RenameEntry entry) {
+		final TextView name = (TextView) row.findViewById(android.R.id.text1);
+		final TextView details = (TextView) row
+				.findViewById(android.R.id.text2);
+		name.setText(entry.getTarget());
+		final StringBuilder text = new StringBuilder();
+		if (!entry.getSource().equals(entry.getTarget())) {
+			text.append(entry.getSource());
+		}
+		if (entry.isDelete()) {
+			text.append(text.length() > 0 ? " \u2013 " : "").append(
+					getString(R.string.categoryDeleted));
+		}
+		details.setText(text);
+		details.setVisibility(text.length() > 0 ? View.VISIBLE : View.GONE);
 	}
 
 	@Override
@@ -144,12 +170,16 @@ public final class RenameActivity extends ListActivity {
 								renameService.markDirty();
 								updateModel();
 							}
-						}));
+						}).setNegativeButton(R.string.Cancel, null));
 
 	}
 
 	private static final String CATEGORY = "CATEGORY";
 	private static final String ENTRY = "ENTRY";
+	/** In der Reihenfolge von R.array.renameCategory, das ist uebersetzt. */
+	private static final RenameCategory[] CATEGORIES = { RenameCategory.ALL,
+			RenameCategory.SOURCE, RenameCategory.ZONE, RenameCategory.MODE,
+			RenameCategory.QUICK };
 
 	private RenameCategory renameCategory = RenameCategory.ALL;
 	private ArrayAdapter<RenameEntry> arrayAdapter;
