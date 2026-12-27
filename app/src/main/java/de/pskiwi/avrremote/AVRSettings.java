@@ -739,11 +739,6 @@ public final class AVRSettings extends PreferenceActivity implements
 				AVR_BACKGROUND, "");
 	}
 
-	public static boolean isNapsterEnabled(Context ctx) {
-		return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(
-				"AVRNapster", false);
-	}
-
 	public static boolean isShowHelp(Context ctx, HelpType help) {
 		final String settingsKey = "AVRHelpShown";
 		String settings = PreferenceManager.getDefaultSharedPreferences(ctx)

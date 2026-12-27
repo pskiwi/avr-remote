@@ -71,8 +71,7 @@ public final class AVRHTTPClient {
 	}
 
 	public enum SearchInputType {
-		Napster("Napster"), IRadio("iRadio"), Rhapsody("Rapsody"), Pandora(
-				"Pandora"), None("");
+		IRadio("iRadio"), Rhapsody("Rapsody"), Pandora("Pandora"), None("");
 
 		private SearchInputType(String keyword) {
 			this.keyword = keyword;

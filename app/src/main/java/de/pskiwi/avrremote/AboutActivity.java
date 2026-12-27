@@ -16,6 +16,10 @@
  */
 package de.pskiwi.avrremote;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Scanner;
+
 import android.app.TabActivity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -23,7 +27,6 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.webkit.WebView;
 import android.webkit.WebViewDatabase;
-import android.widget.Button;
 import android.widget.TabHost;
 import android.widget.Toast;
 import de.pskiwi.avrremote.log.Logger;
@@ -35,14 +38,13 @@ public final class AboutActivity extends TabActivity {
 		setContentView(R.layout.infotabhost);
 		EdgeToEdge.apply(this);
 
-		initTab(R.id.panel_about, R.id.info_about, "about",
+		initTab(R.id.info_about, "about",
 				getString(R.string.About));
-		initTab(R.id.panel_faq, R.id.info_faq, "faq", getString(R.string.FAQ));
-		initTab(R.id.panel_whatsnew, R.id.info_whatsnew, "whatsnew",
+		initTab(R.id.info_faq, "faq", getString(R.string.FAQ));
+		initTab(R.id.info_whatsnew, "whatsnew",
 				getString(R.string.WhatsNew));
 
-		final Button btnOk = (Button) findViewById(R.id.btnAboutOk);
-		btnOk.setOnClickListener(new OnClickListener() {
+		findViewById(R.id.btnAboutOk).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				finish();
 			}
@@ -58,17 +60,24 @@ public final class AboutActivity extends TabActivity {
 		}
 	}
 
-	private void initTab(int panelId, int webviewId, String toShow, String title) {
+	private void initTab(int webviewId, String toShow, String title) {
 		// http://code.google.com/p/android/issues/detail?id=10789 #26
 		final WebViewDatabase webViewDB = WebViewDatabase.getInstance(this);
 		if (webViewDB != null) {
 
 			TabHost tabHost = getTabHost();
-			tabHost.addTab(tabHost.newTabSpec(toShow).setIndicator(title)
-					.setContent(panelId));
+			tabHost.addTab(AVRTheme.createTab(tabHost, toShow, title)
+					.setContent(webviewId));
 
 			final WebView webview = (WebView) findViewById(webviewId);
-			webview.loadUrl("file:///android_asset/" + toShow + ".html");
+			// sonst blitzt es weiss auf, bis die Seite geladen ist
+			webview.setBackgroundColor(getColor(R.color.background));
+			if ("about".equals(toShow)) {
+				webview.loadDataWithBaseURL(ASSETS, loadAbout(), "text/html",
+						"utf-8", null);
+			} else {
+				webview.loadUrl(ASSETS + toShow + ".html");
+			}
 		} else {
 			Toast.makeText(
 					this,
@@ -79,6 +88,21 @@ public final class AboutActivity extends TabActivity {
 		}
 
 	}
+
+	/** about.html mit der Versionsnummer an ihrer Stelle. */
+	private String loadAbout() {
+		try (InputStream in = getAssets().open("about.html");
+				Scanner scanner = new Scanner(in, "UTF-8")
+						.useDelimiter("\\A")) {
+			return scanner.next().replace("$version$",
+					BuildConfig.VERSION_NAME);
+		} catch (IOException e) {
+			Logger.error("about.html", e);
+			return "";
+		}
+	}
+
+	private static final String ASSETS = "file:///android_asset/";
 
 	private AVRApplication getApp() {
 		return (AVRApplication) getApplication();

@@ -1,0 +1,22 @@
+/* Fuer about, faq und whatsnew. Die Farben sind die aus colors.xml: background,
+   textPrimary, textSecondary, accent, surface. */
+body {
+	margin: 0;
+	padding: 16px;
+	background: #121212;
+	color: #F2F2F2;
+	font: 16px/1.5 sans-serif;
+	overflow-wrap: break-word;
+}
+small { font-size: inherit; }
+a { color: #D98080; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+/* Zwischenueberschriften, nicht das Fette im Text */
+small > b, h3 { color: #D98080; }
+h3 { font-size: 16px; margin: 24px 0 4px; }
+ul { padding-left: 20px; margin: 8px 0 24px; }
+li { margin: 6px 0; }
+.head { display: flex; align-items: center; margin-bottom: 24px; }
+.head img { width: 64px; height: 64px; margin-right: 16px; }
+.head div { font-size: 22px; line-height: 1.3; }
+.dim { color: #B4B4B4; font-size: 14px; }

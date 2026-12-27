@@ -352,10 +352,6 @@ public final class ModelConfigurator {
 		return false;
 	}
 
-	public boolean isNapsterEnabled() {
-		return AVRSettings.isNapsterEnabled(ctx);
-	}
-
 	public void selectReceiver(int i) {
 		currentReceiver = i;
 		AVRSettings.setAVRIndex(ctx, currentReceiver);

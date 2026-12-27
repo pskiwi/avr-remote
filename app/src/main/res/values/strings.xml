@@ -72,7 +72,6 @@
 	<!-- ++++ -->
 	<!-- Menu -->
 	<string name="Menu">Menu</string>
-	<string name="MenuReceiver">Receiver</string>
 	<string name="MenuMore">More</string>
 	<!-- ++++ -->
 
@@ -208,8 +207,7 @@
 	<string name="ShowNotification">Status bar icon</string>
 	<string name="ShowNotificationHelp">Always show it, for quick access</string>
 
-	<string name="EnableNapster">Enable Napster</string>
-	<string name="EnableNapsterHelp">Only with a Napster account (needs restart)</string>
+	<string name="NapsterGone">Napster has shut down its music service.</string>
 
 	<string name="DisconnectTimeout">Disconnect in background after</string>
 	<string name="DisconnectTimeoutHelp">$value$. Newer Android versions may cut the network after a few seconds.</string>
@@ -283,12 +281,10 @@
 	<!--  Buttons -->
 	<string name="quickSelect">Quick</string>
 	<string name="presetSelect">Preset</string>
-	<string name="optionsSelect">Options</string>
 	<string name="longPressHelp">Long press button to configure presets.</string>
 
 	<string name="Search">Search</string>
 	<string name="RadioSearch">Station Search</string>
-	<string name="NapsterSearch">Napster Search</string>
 	<string name="JumpTo">Jump to</string>
 	<!-- What log/Privacy replaces -->
 	<string name="ReportWhatHappened">What happened?</string>

@@ -253,7 +253,6 @@ public final class FeedbackReporter {
 		out.println("Theme   : " + AVRSettings.getBackgroundTheme(ctx));
 		out.println("Rec.Set.: " + AVRSettings.isUseReceiverSettings(ctx));
 		out.println("Volume  : " + AVRSettings.getVolumeDisplay(ctx));
-		out.println("Napster : " + AVRSettings.isNapsterEnabled(ctx));
 		out.println("Notification   : " + AVRSettings.isShowNotification(ctx));
 
 		out.println("-----------------------");

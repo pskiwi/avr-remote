@@ -67,16 +67,11 @@ public final class OptionActivity extends ExpandableListActivity implements
 		final List<List<Map<String, String>>> childData = new ArrayList<List<Map<String, String>>>();
 		int i = 0;
 		for (final OptionGroup ot : ZoneState.OptionGroup.values()) {
-			Map<String, String> curGroupMap = new HashMap<String, String>();
-			groupData.add(curGroupMap);
-			curGroupMap.put(NAME, ot.getTitle());
-
 			final List<Map<String, String>> children = new ArrayList<Map<String, String>>();
 			for (String s : getValues(ot, i)) {
 				final Map<String, String> curChildMap = new HashMap<String, String>();
 				children.add(curChildMap);
 				curChildMap.put(NAME, s);
-				// curChildMap.put(DESC,"");
 			}
 			if (ot == OptionGroup.MISC && AVRSettings.isDevelopMode(this)) {
 				final Map<String, String> curChildMap = new HashMap<String, String>();
@@ -85,20 +80,37 @@ public final class OptionActivity extends ExpandableListActivity implements
 				curChildMap.put(NAME, "Direct command");
 			}
 
+			if (children.isEmpty()) {
+				continue;
+			}
+			final Map<String, String> curGroupMap = new HashMap<String, String>();
+			curGroupMap.put(NAME, ot.getTitle());
+			groupData.add(curGroupMap);
 			childData.add(children);
 			i++;
 
 		}
 
-		// Set up our adapter
+		final String[] from = { NAME };
+		final int[] to = { android.R.id.text1 };
 		mAdapter = new SimpleExpandableListAdapter(this, groupData,
-				android.R.layout.simple_expandable_list_item_1, new String[] {
-						NAME, DESC }, new int[] { android.R.id.text1,
-						android.R.id.text2 }, childData,
-				android.R.layout.simple_expandable_list_item_2, new String[] {
-						NAME, DESC }, new int[] { android.R.id.text1,
-						android.R.id.text2 });
+				R.layout.option_group, from, to, childData,
+				R.layout.option_item, from, to);
 		setListAdapter(mAdapter);
+
+		// Die Gruppen sind nur Ueberschriften: alles offen, nichts zum Zuklappen
+		final ExpandableListView list = getExpandableListView();
+		list.setGroupIndicator(null);
+		list.setDivider(null);
+		list.setOnGroupClickListener(new ExpandableListView.OnGroupClickListener() {
+			public boolean onGroupClick(ExpandableListView parent, View v,
+					int groupPosition, long id) {
+				return true;
+			}
+		});
+		for (int group = 0; group < groupData.size(); group++) {
+			list.expandGroup(group);
+		}
 	}
 
 	@Override
@@ -144,7 +156,6 @@ public final class OptionActivity extends ExpandableListActivity implements
 	}
 
 	private static final String NAME = "NAME";
-	private static final String DESC = "DESC";
 
 	private ExpandableListAdapter mAdapter;
 	private ExtrasMenu extrasMenu;

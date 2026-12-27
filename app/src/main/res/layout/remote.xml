@@ -65,7 +65,7 @@
 			android:layout_height="wrap_content" android:text="@string/Level"
 			android:layout_weight="1" android:width="0dip" />
 		<Button android:id="@+id/btnExtras" style="@style/MainButton" android:layout_width="wrap_content"
-			android:layout_height="wrap_content" android:text="@string/optionsSelect"
+			android:layout_height="wrap_content" android:text="@string/Options"
 			android:layout_weight="1" android:width="0dip" />
 	</LinearLayout>
 </LinearLayout>

@@ -87,8 +87,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		} else if (id == R.id.itemAndroidAppSettings) {
 			Logger.info("menu: opening app settings");
 			AVRSettings.openAppSettings(activity);
-		} else if (id == R.id.itemProjectPage) {
-			openProjectPage();
 		} else if (id == R.id.itemPDAMenu) {
 			openPDAMenu();
 		} else if (id == R.id.itemPower) {
@@ -171,10 +169,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 			public void run() {
 			}
 		});
-	}
-
-	public void openProjectPage() {
-		openURL("https://pskiwi.github.io/avr-remote/");
 	}
 
 	public void openPDAMenu() {

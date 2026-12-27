@@ -186,10 +186,9 @@ public final class ExtrasMenu {
 		final String[] displayValues = selection.getDisplayValues();
 		new AlertDialog.Builder(activity.getActivity())
 				.setTitle(
-						activity.getActivity().getString(R.string.Select)
-								+ " ["
-								+ selection.getDisplay(currentValue)
-								+ "]")
+						activity.getActivity().getString(state.getDisplayId())
+								+ ": "
+								+ selection.getDisplay(currentValue))
 				.setItems(displayValues, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						Logger.info("selected " + which);

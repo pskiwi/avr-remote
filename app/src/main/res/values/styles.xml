@@ -36,6 +36,7 @@
 	     Invertieren. AlertDialog.Builder loest alertDialogTheme aus dem Theme des
 	     uebergebenen Context auf, deshalb steht es in beiden App-Themes. -->
 	<style name="AVRAlertDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+		<item name="android:windowBackground">@drawable/dialog_background</item>
 		<item name="android:colorAccent">@color/accent</item>
 		<item name="android:windowTitleStyle">@style/AVRDialogTitle</item>
 		<item name="android:textAppearanceListItemSmall">@style/AVRListItemText</item>
@@ -117,12 +118,12 @@
 	</style>
 
 
-	<!-- OptionActivity hing als einzige noch direkt an einem Plattform-Theme aus
-	     dem Manifest, also wieder am Geraet. Sie zeigt heute keinen Dialog; die
-	     Huelle sorgt dafuer, dass der erste, der dort entsteht, dieselben Farben
-	     erbt wie ueberall sonst. Das Aussehen der Activity selbst aendert sich
-	     nicht, der Elter bleibt derselbe. -->
-	<style name="AVROptionActivity" parent="@android:style/Theme.Dialog">
+	<!-- Sieht aus wie die Auswahldialoge, ist aber eine Activity. -->
+	<style name="AVROptionActivity" parent="@android:style/Theme.Material.Dialog">
+		<item name="android:windowBackground">@drawable/dialog_background</item>
+		<item name="android:windowTitleStyle">@style/AVRDialogTitle</item>
+		<item name="android:windowMinWidthMinor">90%</item>
+		<item name="android:windowMinWidthMajor">65%</item>
 		<item name="android:alertDialogTheme">@style/AVRAlertDialog</item>
 		<item name="android:spinnerDropDownItemStyle">@style/AVRSpinnerDropDownItem</item>
 		<item name="android:colorAccent">@color/accent</item>

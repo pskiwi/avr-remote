@@ -79,7 +79,6 @@
 	<!-- ++++ -->
 	<!-- Menu -->
 	<string name="Menu">Menü</string>
-	<string name="MenuReceiver">Receiver</string>
 	<string name="MenuMore">Weiteres</string>
 	<!-- ++++ -->
 
@@ -87,7 +86,7 @@
 	<string name="Settings">Einstellungen</string>
 	<string name="Quick">Quick Select</string>
 	<string name="Power">Power</string>
-	<string name="PDAMenu">Receiver Website</string>
+	<string name="PDAMenu">Receiver-Website</string>
 
 	<string name="about_title">AVR-Remote</string>
 
@@ -140,7 +139,7 @@
 	<string name="ScanForReceiver">Receiver suchen</string>
 	<string name="ScanForReceiver2">2. Receiver suchen</string>
 	<string name="ResetReceiver">Receiver neu starten</string>
-	<string name="ResetSettings">Lokale Einstellungen zurücksetzen</string>
+	<string name="ResetSettings">App zurücksetzen</string>
 	<string name="ExitApplication">Programm beenden</string>
 
 	<!-- ++++++++ -->
@@ -149,7 +148,7 @@
 	<string name="Define">Definiere</string>
 	<string name="Preset">Preset</string>
 	<string name="QuickSelect">Quick select</string>
-	<string name="Options">Options</string>
+	<string name="Options">Optionen</string>
 
 	<!-- ++++++++ -->
 	<!-- Settings -->
@@ -216,8 +215,7 @@
 	<string name="ShowNotification">Symbol in der Statuszeile</string>
 	<string name="ShowNotificationHelp">Dauerhaft anzeigen, für schnellen Zugriff</string>
 
-	<string name="EnableNapster">Napster einschalten</string>
-	<string name="EnableNapsterHelp">Nur mit eigenem Konto (benötigt Neustart)</string>
+	<string name="NapsterGone">Napster hat seinen Musikdienst eingestellt.</string>
 
 	<string name="DisconnectTimeout">Trennen im Hintergrund nach</string>
 	<string name="DisconnectTimeoutHelp">$value$. Neuere Android-Versionen können das Netz schon nach wenigen Sekunden unterbrechen.</string>
@@ -270,7 +268,6 @@
 
 	<string name="Search">Suche</string>
 	<string name="RadioSearch">Stations-Suche</string>
-	<string name="NapsterSearch">Napster Suche</string>
 	<string name="JumpTo">Springe zu</string>
 
 	<string name="FeedbackText">Bitte senden Sie mir Fragen, Probleme und

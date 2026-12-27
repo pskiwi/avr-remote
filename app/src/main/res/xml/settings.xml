@@ -75,9 +75,6 @@
 				<CheckBoxPreference android:key="AVRUseReceiverSettings"
 					android:title="@string/UseReceiverSettings" android:summary="@string/UseReceiverSettingsSummary"
 					android:defaultValue="true" />
-				<CheckBoxPreference android:key="AVRNapster"
-					android:title="@string/EnableNapster" android:summary="@string/EnableNapsterHelp"
-					android:defaultValue="false" />
 				<EditTextPreference android:title="@string/iPodInput"
 					android:key="AVRIpodInput" android:summary="@string/iPodInputHelp" />
 			</PreferenceCategory>

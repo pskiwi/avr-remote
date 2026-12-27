@@ -80,7 +80,7 @@
             android:name=".OptionActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|touchscreen"
             android:exported="false"
-            android:label="Options"
+            android:label="@string/Options"
             android:theme="@style/AVROptionActivity" />
 
         <provider

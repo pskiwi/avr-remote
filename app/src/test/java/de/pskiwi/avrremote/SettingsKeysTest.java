@@ -55,7 +55,7 @@ public final class SettingsKeysTest {
 			expected.put(key, "ListPreference");
 		}
 		for (String key : new String[] { "AVRUseMobileNetwork",
-				"AVRUseReceiverSettings", "AVRNotification", "AVRNapster",
+				"AVRUseReceiverSettings", "AVRNotification",
 				"AVRDevelop" }) {
 			expected.put(key, "CheckBoxPreference");
 		}

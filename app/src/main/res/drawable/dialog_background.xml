@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Der inset laesst dem Schatten Platz, wie dialog_background der Plattform -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="16dp">
+    <shape>
+        <solid android:color="@color/floating" />
+        <corners android:radius="@dimen/button_corners" />
+    </shape>
+</inset>

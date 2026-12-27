@@ -108,7 +108,7 @@ public class SelectButtonExtender {
 		}
 
 		return RestorableDialog.create(ctx, RestorableDialog.SELECT,
-				new AlertDialog.Builder(ctx).setTitle("Select").setItems(show,
+				new AlertDialog.Builder(ctx).setTitle(in.getDisplayId()).setItems(show,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
 									int which) {

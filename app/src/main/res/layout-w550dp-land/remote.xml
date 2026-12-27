@@ -41,7 +41,7 @@
 		<Button android:id="@+id/btnLevels" style="@style/MainButton" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="@string/Level" />
 		<Button android:id="@+id/btnExtras" style="@style/MainButton" android:layout_width="fill_parent"
-			android:layout_height="wrap_content" android:text="@string/optionsSelect" />
+			android:layout_height="wrap_content" android:text="@string/Options" />
 	</LinearLayout>
 
 	<LinearLayout android:orientation="vertical"
