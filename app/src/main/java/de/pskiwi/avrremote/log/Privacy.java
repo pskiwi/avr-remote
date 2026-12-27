@@ -153,13 +153,20 @@ public final class Privacy {
 	private String storedAddress(String config) {
 		// Aufbau wie in receiver()
 		final String[] parts = config.split(":", -1);
-		for (int i = 0; i < parts.length; i += 3) {
-			final String replaced = addresses(parts[i]);
-			parts[i] = replaced.equals(parts[i]) && !replaced.isEmpty()
-					&& !IPV4.matcher(replaced).matches() ? "<other host>"
-					: replaced;
+		final StringBuilder ret = new StringBuilder();
+		for (int i = 0; i < parts.length; i++) {
+			String part = parts[i];
+			if (i % 3 == 0) {
+				part = addresses(part);
+				if (part.equals(parts[i]) && !part.isEmpty()
+						&& !IPV4.matcher(part).matches()) {
+					part = "<other host>";
+				}
+			}
+			// kein String.join(): das gibt es erst ab API 26
+			ret.append(i > 0 ? ":" : "").append(part);
 		}
-		return String.join(":", parts);
+		return ret.toString();
 	}
 
 	/**
