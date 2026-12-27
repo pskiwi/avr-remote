@@ -14,11 +14,141 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+// Originally generated.
+// Hand edits are fine: once the file differs from what was generated, the
+// generator leaves it alone. The hash is of what was generated.
+// sha256 e97deaea6e2a8e46dea2f42a02d63d9a9d505ca992c0958d0379b85698466bcf
+
 package de.pskiwi.avrremote.models;
 
-public final class SR6007 extends AbstractMarantzAV {
+import java.util.EnumSet;
+import java.util.Set;
 
-	public SR6007() {
-		super(AVModel.SR6007);
+import de.pskiwi.avrremote.core.IParameterConverter;
+import de.pskiwi.avrremote.core.OptionType;
+import de.pskiwi.avrremote.core.OptionTypeBuilder;
+import de.pskiwi.avrremote.core.Selection;
+import de.pskiwi.avrremote.core.SelectionBuilder;
+import de.pskiwi.avrremote.core.ZoneState.LevelType;
+
+public final class SR6007 extends AbstractModel {
+
+	private static final Set<LevelType> LEVELS = EnumSet.of(LevelType.BAS,
+			LevelType.TRE, LevelType.LFE, LevelType.DEL, LevelType.FL,
+			LevelType.FR, LevelType.C, LevelType.SW, LevelType.SL, LevelType.SR,
+			LevelType.SBL, LevelType.SB, LevelType.SBR, LevelType.FHL,
+			LevelType.FHR, LevelType.FWL, LevelType.FWR);
+
+	public Selection getInputSelection(ModelArea area) {
+		final SelectionBuilder b = new SelectionBuilder();
+		b.add("PHONO", "CD", "DVD", "BD", "TV", "SAT/CBL", "MPLAY", "GAME",
+				"TUNER");
+		if (area == ModelArea.Europe || area == ModelArea.NorthAmerica) {
+			b.add("SPOTIFY");
+		}
+		if (area == ModelArea.NorthAmerica) {
+			b.add("SIRIUSXM", "PANDORA");
+		}
+		b.add("FLICKR", "IRADIO", "SERVER", "FAVORITES", "AUX1", "AUX2", "NET",
+				"MXPORT", "USB/IPOD", "USB", "IPD", "IRP", "FVP");
+		return b.create();
+	}
+
+	public Selection getSurroundSelection(ModelArea area) {
+		final SelectionBuilder b = new SelectionBuilder();
+		b.add("MOVIE", "MUSIC", "GAME", "DIRECT", "PURE DIRECT", "STEREO",
+				"AUTO", "DOLBY DIGITAL", "DTS SURROUND", "MCH STEREO",
+				"VIRTUAL");
+		return b.create();
+	}
+
+	public Selection getVideoSelection(ModelArea area) {
+		final SelectionBuilder b = new SelectionBuilder();
+		b.add("DVD", "BD", "TV", "SAT/CBL", "MPLAY", "GAME", "AUX1", "AUX2",
+				"CD", "SOURCE");
+		return b.create();
+	}
+
+	public int getZoneCount() {
+		return 2;
+	}
+
+	public String getName() {
+		return "SR6007";
+	}
+
+	@Override
+	public boolean hasQuick() {
+		return false;
+	}
+
+	@Override
+	public boolean needVolumeAdjust() {
+		return false;
+	}
+
+	@Override
+	public Set<LevelType> getSupportedLevels() {
+		return LEVELS;
+	}
+
+	@Override
+	public DynamicEQOnOff getDynamicEQOnOff() {
+		return DynamicEQOnOff.DYN_EQ;
+	}
+
+	@Override
+	public DynamicEQMode getDynamicEQMode() {
+		return DynamicEQMode.DYN_VOL_HEV;
+	}
+
+	@Override
+	public AudioRestorerMode getAudioRestorerMode() {
+		return AudioRestorerMode.MDAX;
+	}
+
+	@Override
+	protected Set<OptionType> createSupportedOptions(OptionTypeBuilder builder) {
+		// Only what the document lists; all() would claim the rest.
+		builder.clear();
+		builder.add(OptionType.AudioMode);
+		builder.add(OptionType.MultiEQ);
+		builder.add(OptionType.AudioRestorer);
+		builder.add(OptionType.CinemaEQMode);
+		builder.add(OptionType.ToneControl);
+		builder.add(OptionType.DRCSetting);
+		builder.add(OptionType.ReferenceLevelOffset);
+		builder.add(OptionType.FrontSpeakerSetting);
+		builder.add(OptionType.SleepSetting);
+		builder.add(OptionType.VideoSelect);
+		builder.add(OptionType.VideoMode);
+		builder.add(OptionType.HDMIMonitor);
+		builder.add(OptionType.VideoResolution);
+		builder.add(OptionType.HDMIVideoResolution);
+		builder.add(OptionType.HDMIAudioOutputMode);
+		builder.add(OptionType.DynamicVolume);
+		builder.add(OptionType.DynamicVolumeSetting);
+		return builder.get();
+	}
+
+	@Override
+	public IParameterConverter getSleepTransformer() {
+		return LEEDING_ZERO_SLEEP_TRANSFORMER;
+	}
+
+	@Override
+	public String getCinemaEQPrefix() {
+		return "HTEQ ";
+	}
+
+	@Override
+	public String getTunerPresetPrefix() {
+		return "0";
+	}
+
+	@Override
+	public String getDelayCommand() {
+		return "PSDELAY";
 	}
 }

@@ -77,62 +77,46 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 	}
 
 	public boolean onOptionsItemSelected(MenuItem item) {
-		switch (item.getItemId()) {
-		case R.id.itemSettings:
+		// if/else statt switch: die R-Felder sind nicht final (AGP-Voreinstellung)
+		final int id = item.getItemId();
+		if (id == R.id.itemSettings) {
 			showSettings();
-			break;
-		case R.id.itemInfo:
+		} else if (id == R.id.itemInfo) {
 			showAbout();
-			break;
-		case R.id.itemAndroidAppSettings:
+		} else if (id == R.id.itemAndroidAppSettings) {
 			Logger.info("menu: opening app settings");
 			AVRSettings.openAppSettings(activity);
-			break;
-		case R.id.itemProjectPage:
+		} else if (id == R.id.itemProjectPage) {
 			openProjectPage();
-			break;
-		case R.id.itemPDAMenu:
+		} else if (id == R.id.itemPDAMenu) {
 			openPDAMenu();
-			break;
-		case R.id.itemPower:
+		} else if (id == R.id.itemPower) {
 			switchPower();
-			break;
-		case R.id.itemReconnect:
+		} else if (id == R.id.itemReconnect) {
 			getApp().getConnector().reconnect();
-			break;
-		case R.id.itemRename:
+		} else if (id == R.id.itemRename) {
 			activity.startActivity(new Intent(activity, RenameActivity.class));
-			break;	
-		case R.id.itemScan:
+		} else if (id == R.id.itemScan) {
 			AVRScanner.scanIP(activity, getApp(), new Runnable() {
 				public void run() {
 				}
 			}, 0);
-			break;
-
-		case R.id.itemScan2:
+		} else if (id == R.id.itemScan2) {
 			AVRScanner.scanIP(activity, getApp(), new Runnable() {
 				public void run() {
 				}
 			}, 1);
-			break;
-		/**
-		 * case R.id.itemTimer: activity.startActivity(new Intent(activity,
-		 * TimerSettings.class)); break;
-		 */
-		case R.id.itemResetAVR:
+			// R.id.itemTimer: activity.startActivity(new Intent(activity,
+			// TimerSettings.class));
+		} else if (id == R.id.itemResetAVR) {
 			resetAVR();
-			break;
-		case R.id.itemFeedback:
+		} else if (id == R.id.itemFeedback) {
 			sendFeedback();
-			break;
-		case R.id.itemExit:
+		} else if (id == R.id.itemExit) {
 			android.os.Process.killProcess(android.os.Process.myPid());
-			break;
-		// case R.id.itemiTach:
-		// activity.startActivity(new Intent(activity, ITachActivity.class));
-		// break;
-		case R.id.itemResetSettings:
+			// R.id.itemiTach: activity.startActivity(new Intent(activity,
+			// ITachActivity.class));
+		} else if (id == R.id.itemResetSettings) {
 			AlertDialog.Builder builder = new AlertDialog.Builder(activity);
 			builder.setTitle(R.string.Confirm);
 			builder.setCancelable(true);
@@ -150,8 +134,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 				}
 			});
 			builder.create().show();
-			break;
-
 		}
 		return false;
 	}

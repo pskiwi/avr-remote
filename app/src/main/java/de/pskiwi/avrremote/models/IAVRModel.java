@@ -97,6 +97,12 @@ public interface IAVRModel {
 	DynamicEQOnOff getDynamicEQOnOff();
 	DynamicEQMode getDynamicEQMode();
 
+	/** Stufen des Audio Restorers, bei Marantz M-DAX */
+	AudioRestorerMode getAudioRestorerMode();
+
+	/** "CINEMA EQ." oder "HTEQ " (Marantz 2011-2013) */
+	String getCinemaEQPrefix();
+
 	/**
 	 * Analog/DAB in einem Modus TUNER (true) ? (MCR603) oder extra(4308)
 	 * TUNER/DAB(false)

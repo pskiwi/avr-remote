@@ -41,19 +41,21 @@ $ANDROID_HOME/platform-tools/adb install -r app/build/outputs/apk/debug/app-debu
 
 `compileSdk 37` needs `compileSdkMinor 2` beside it: there is no base package `platforms;android-37`
 in the SDK repository, only the minor versions `37.0`/`37.1`/`37.2`, and without the minor AGP looks
-for `android-37` and fails with *"Failed to find target with hash string"*. AGP 8.13.0 is only tested
-up to compile SDK 36.1 and warns about 37.2 in every build, which is what
-`android.suppressUnsupportedCompileSdk` in `gradle.properties` silences.
+for `android-37` and fails with *"Failed to find target with hash string"*. Compile SDK 37.2 needs
+AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 
-**There is almost no test coverage.** `src/test` holds twenty-two JVM test classes on JUnit 4, the
+`enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
+puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
+
+**There is almost no test coverage.** `src/test` holds twenty-one JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/InDataTest`, `core/LevelTypeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`,
-`models/GeneratedAVR990Test`, `ReceiverStatusTest`, `AdaptiveResourcesTest`,
+`ReceiverStatusTest`, `AdaptiveResourcesTest`,
 `http/AVRXMLInfoParserTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
 `scan/SSDPDiscoveryTest`, `scan/LocalNetworkTest` and `log/LoggerTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
-dozen cases and nothing else (twice, in fact: once per build variant), so do not report a change as
+dozen cases and nothing else (once: since AGP 9 only the debug variant has unit tests), so do not report a change as
 verified because the build passed; verify on a device or emulator instead. Six limits are worth
 knowing before writing more tests:
 
@@ -72,7 +74,7 @@ knowing before writing more tests:
   change it exists to catch. `ModelConfiguratorTest` reads `res/values/lists.xml` (and lends its
   reader to `ModelSuggestionTest`), hence the
   `tasks.withType(Test).configureEach { inputs.file(...) }` block at the bottom of `app/build.gradle`
-  (it covers both variants — verified by watching `testReleaseUnitTest` re-run too). It also
+  (it covers every test task there is). It also
   resolves its paths against both the module and the root directory, because the working directory
   depends on how the run was started.
 - Real device output belongs in `src/test/resources`, not next to the source or read from disk.
@@ -126,8 +128,8 @@ knowing before writing more tests:
   `core/ConnectorTest` is on the clock as well. It injects its three timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
   minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
-  whatever the timings say. Two of its three cases fail with the watchdog removed; the third is
-  the positive control and passes either way.
+  whatever the timings say. Two of its five cases fail with the watchdog removed and one without
+  `checkNotHungUp()`; the other two are the positive controls and pass either way.
 
 **A log a user sent in** (`log/SDLogger` writes it, `log/FeedbackReporter` mails it) has one
 header line per entry and carries a `#seq` and a thread name. Sort by `#seq`, never by timestamp
@@ -191,19 +193,16 @@ Up to 4 zones and up to 3 receivers are supported; the receiver index threads th
 
 ### Receiver models — reflection registry
 
-`models/` holds **60 receiver classes**, one per receiver family, each overriding capability
-predicates (`hasZones()`, `hasQuick()`, `getSupportedLevels()`, `supportsDAB()`, …). The other eight
-files in that directory are infrastructure: `AbstractModel`, `AbstractMarantzAV`, `IAVRModel`,
-`ModelArea`, `ModelConfigurator`, `ModelSuggestion` and the two `DynamicEQ*` enums. All 60 reach `AbstractModel`, some
-directly and some through `AbstractMarantzAV` or another model class (`AVR990 extends AVR3310`, …).
+`models/` holds **41 hand-written receiver classes**, one per receiver family, each overriding
+capability predicates (`hasZones()`, `hasQuick()`, `getSupportedLevels()`, `supportsDAB()`, …). Eight
+more files in that directory are infrastructure: `AbstractModel`, `IAVRModel`, `ModelArea`,
+`ModelConfigurator`, `ModelSuggestion` and the enums `AudioRestorerMode` and `DynamicEQ*`. All 41 reach `AbstractModel`,
+some directly and some through another model class.
 
-Another **65 classes were generated** by `generate_java.py` in `avr-remote-specs`, one per model file
-there — the 2014, 2015, 2018 and FY20–FY23 Denon receivers the hand-written classes stop short of, the
-Marantz receivers up to 2015, and 16 generated variants of models that also have a hand-written
-class: `AVR3310G`, `AVR990G` and 14 of the 17 hand-written Marantz receivers (`SR6008G`, …; the
-generator holds back AV7005, SR7005 and SR6005, see `HELD_BACK` there). They
-live in `models/` like the others and are recognised by their header: `// Originally generated by
-avr-remote-specs/generate_java.py.` followed by a `// sha256` line, the hash of the file as
+Another **68 classes were generated**, one per model file — the AVR-3310 family, the 2014, 2015, 2018
+and FY20–FY23 Denon receivers and the Marantz receivers up to 2015. They live in `models/` like the
+others and are recognised by their header: a line starting with
+`// Originally generated`, followed by a `// sha256` line, the hash of the file as
 generated. **Editing them is fine.** A new run replaces a class only while its hash still matches;
 once it has been edited, the run leaves it alone and says so. To take a newer generation into an
 edited class, merge by hand. A class whose model file has gone is reported, never deleted.
@@ -215,12 +214,11 @@ uv run ./generate_java.py models/*.json --app ../avr-remote --check  # what woul
 
 The same run sorts the generated models into the receiver block of `@array/modelNames` (the part
 between its two comments, in natural order; entries carry `(experimental)` until a receiver confirms
-them). A model that has a hand-written class is generated beside it as `-G`: "AVR-3310-G
-(experimental)" → `AVR3310G`. The suffix is in the name, not the remark, because `createModel`
-strips the remark and would otherwise land in the hand-written class. The hand-written one stays the
-default — the setup's UPnP suggestion matches it, not the variant (`ModelSuggestionTest`).
-`GeneratedAVR3310Test` compares `AVR3310G` with `AVR3310` and states every difference, some of them
-confirmed on the receiver. Which document field answers which `IAVRModel` method is in
+them). A model has exactly one class: where a hand-written one exists, the generated one replaces it.
+Up to 1.8.0 the two stood side by side, the generated one as "AVR-3310-G (experimental)" →
+`AVR3310G`; `ModelConfigurator.currentListName` moves such a stored name to the one without `-G`.
+`GeneratedAVR3310Test` pins the AVR-3310, the only generated model checked on a receiver, so a
+generator rule that shifts shows up there. Which document field answers which `IAVRModel` method is in
 `APP_MAPPING.md` there.
 
 **When a run adds or changes generated classes** (a new protocol document, a changed rule — the
@@ -244,17 +242,18 @@ to `AVRGeneric` — silent to the user, but visible in the log.
 Consequences:
 - Adding a receiver needs **two** changes: a class in `models/` *and* an entry in
   `@array/modelNames` in `res/values/lists.xml`. The names must correspond after dash-stripping.
-  Both sides currently hold exactly 125 entries (60 hand-written, 65 generated) and resolve 1:1 — if they drift apart, the orphaned
+  Both sides currently hold exactly 109 entries (41 hand-written, 68 generated) and resolve 1:1 — if they drift apart, the orphaned
   name falls back to `AVRGeneric` and the user just silently misses features. `ModelConfiguratorTest`
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 195 `<item>`s
-  across 14 arrays; only the 125 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 179 `<item>`s
+  across 14 arrays; only the 109 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
   setup suggestion). So dropping `(experimental)` from an entry later needs no migration.
-  Renaming or removing a *class* does: `ReleasedModelNamesTest` holds every name ever released and
+  Renaming or removing a *class* does (the `-G` step in `currentListName` is one):
+  `ReleasedModelNamesTest` holds every name ever released and
   fails when one of them would fall back to `AVRGeneric` — RELEASE.md step 3 appends to it.
 - The model classes have no static references. Never enable R8/ProGuard shrinking without a
   keep rule for `de.pskiwi.avrremote.models.**`.
@@ -316,9 +315,8 @@ Consequences:
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
 - Indentation is tabs. Comments are a mix of German and English.
-- `android.nonFinalResIds=false` in `gradle.properties` is load-bearing: it keeps `R` fields final so
-  the `switch`/`case R.id.*` in `menu/OptionsMenu.java` compiles. Do not remove it without rewriting
-  that file to `if`/`else`.
+- `R` fields are not final (the AGP default), so `switch`/`case R.id.*` does not compile. Compare with
+  `if`/`else`, as `menu/OptionsMenu.java` does.
 
 ### When adding an Activity
 

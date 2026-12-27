@@ -27,10 +27,10 @@ import org.junit.Test;
 
 /**
  * Pinnt den Abgleich zwischen dem {@code modelName} einer UPnP-Beschreibung
- * und {@code @array/modelNames}. Der einzige echte Fall ist der AVR-3310, der
- * sich wörtlich meldet ({@code DeviceDescriptionTest}); die Schreibvarianten
- * hier sind das, was die Normalisierung von {@link ModelConfigurator} ohnehin
- * gleich behandelt.
+ * und {@code @array/modelNames}. Echte Fälle sind der AVR-3310, der sich
+ * wörtlich meldet ({@code DeviceDescriptionTest}), und AVR-3313 und NR1605 mit
+ * einem Stern davor; die Schreibvarianten hier sind das, was die Normalisierung
+ * von {@link ModelConfigurator} ohnehin gleich behandelt.
  */
 public final class ModelSuggestionTest {
 
@@ -52,6 +52,22 @@ public final class ModelSuggestionTest {
 	public void remarkInTheListDoesNotCount() {
 		assertEquals("ASD-51 (experimental)",
 				ModelSuggestion.match("ASD-51", NAMES));
+	}
+
+	/**
+	 * So melden sich AVR-3313 und NR1605 in Feedback-Berichten. Gegen die echte
+	 * Liste, ohne die Anmerkung zu erwarten: ob ein Eintrag "(experimental)"
+	 * trägt, ändert sich.
+	 */
+	@Test
+	public void leadingStarInTheReportedNameDoesNotCount() throws Exception {
+		final String[] names = ModelConfiguratorTest.readModelNames().toArray(
+				new String[0]);
+		assertEquals("AVR3313", ModelSuggestion.normalize(
+				String.valueOf(ModelSuggestion.match("*AVR-3313", names))));
+		assertEquals("NR1605", ModelSuggestion.normalize(
+				String.valueOf(ModelSuggestion.match("*NR1605", names))));
+		assertNull(ModelSuggestion.match("*", names));
 	}
 
 	@Test
@@ -79,17 +95,16 @@ public final class ModelSuggestionTest {
 	}
 
 	/**
-	 * Ein AVR-3310 meldet sich als "AVR-3310" und bekommt damit die
-	 * handgeschriebene Klasse vorgeschlagen; die generierte Variante
-	 * "AVR-3310-G (experimental)" wählt man nur bewusst. Hängt nicht an der
-	 * Reihenfolge der Liste, sondern daran, dass die Normalisierung das "-G"
-	 * als Teil des Namens behandelt und nicht wie den Zusatz wegwirft.
+	 * Ein AVR-3310 meldet sich als "AVR-3310", ein Marantz ohne Bindestrich:
+	 * beide finden das generierte Modell trotz des Zusatzes in der Liste.
 	 */
 	@Test
-	public void generatedVariantSuffixIsNotNormalisedAway()
-			throws Exception {
-		final List<String> names = ModelConfiguratorTest.readModelNames();
-		assertEquals("AVR-3310", ModelSuggestion.match("AVR-3310",
-				names.toArray(new String[0])));
+	public void reportedNameFindsTheGeneratedModel() throws Exception {
+		final String[] names = ModelConfiguratorTest.readModelNames().toArray(
+				new String[0]);
+		assertEquals("AVR-3310 (experimental)",
+				ModelSuggestion.match("AVR-3310", names));
+		assertEquals("SR6008 (experimental)",
+				ModelSuggestion.match("SR6008", names));
 	}
 }

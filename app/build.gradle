@@ -59,7 +59,11 @@ android {
     // Ein Basis-Paket "platforms;android-37" existiert nicht, nur die Minor-Versionen
     // 37.0/37.1/37.2 - ohne compileSdkMinor sucht AGP nach "android-37" und findet nichts.
     compileSdk 37
-    compileSdkMinor 2
+    compileSdkMinor = 2
+
+    // Reines Java-Projekt. AGP 9 bringt Kotlin eingebaut mit und packt sonst die
+    // kotlin-stdlib ins APK (Release 381 KB -> 1012 KB).
+    enableKotlin = false
 
     defaultConfig {
         applicationId "de.pskiwi.avrremote"
@@ -113,7 +117,7 @@ android {
 
         buildTypes {
             release {
-                signingConfig signingConfigs.release
+                signingConfig = signingConfigs.release
             }
         }
     }

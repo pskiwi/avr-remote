@@ -112,20 +112,22 @@ What is left is the part no build can answer.
       in some state would see a healthy connection torn down and rebuilt about every 70 s — churn,
       not a hang. A log full of `no answer to the probe` from an otherwise working setup is the sign.
 
-- [ ] **The model suggestion is only confirmed on an AVR-3310.** Setup now scans first and then
+- [ ] **The model suggestion knows the reported name of four models.** Setup scans first and then
       proposes the model the receiver names in its UPnP description (`models/ModelSuggestion`,
-      called from `scan/AVRScanner`, confirmed by the user in `ConfigurationAssistant`). The match
-      ignores dashes, case, spaces and the `(experimental)` remark — nothing else, on purpose.
-      Whether other generations report `<modelName>` the way the list spells it is unknown: a log
-      line `no list entry for reported model [...]` from a supported receiver is the case to fold
-      into the matcher, not to guess at beforehand. The models from `avr-remote-specs` bring
+      called from `scan/AVRScanner`, confirmed by the user in `ConfigurationAssistant`). AVR-3310 and
+      AVR-3808 report their list entry verbatim, AVR-3313 and NR1605 with a `*` in front
+      (`*AVR-3313`, from feedback reports). The match ignores that star, dashes, case, spaces and
+      the `(experimental)` remark — nothing else, on purpose. How other generations report
+      `<modelName>` is unknown: a log line `no list entry for reported model [...]` from a supported
+      receiver, or the `UPnP` line of a feedback report, is the case to fold into the matcher, not
+      to guess at beforehand. The models from `avr-remote-specs` bring
       `aliases` (`AVR-X2700H DAB`, `AVC-X3700H`) that belong in the match; the models themselves are
       generated now (the classes marked "Originally generated" in `models/`), their aliases not yet.
       An existing configuration is never checked against the description — no hint when the
       hourly fetch in `StatusAreaManager` reports a different model than the one selected.
 
       `<presentationURL>` is worth taking as well, because it settles a guess made elsewhere:
-      `menu/OptionsMenu.java:249` opens the receiver's web UI by probing the configured page and
+      `menu/OptionsMenu.java:237` opens the receiver's web UI by probing the configured page and
       treating **only** a 404 as proof that it is missing, then falling back to the bare base URL —
       a heuristic whose confirmation is still outstanding with the reporter of the AVR-1912. On the
       AVR-3310 `presentationURL` is exactly that bare base URL, which corroborates the fallback for
@@ -344,6 +346,10 @@ counted). None of it is tested on hardware; the documents are all there is.
       `ZoneState` — `DRCSetting` offers `AUTO LOW MID HI OFF` for every model. Where a document
       lists other values, the menu offers ones the receiver may reject. Taking the values from the
       model files as well is a change to `ZoneState`'s option classes, not to the models.
+- [ ] **Audio Restorer on the hand-written Denon models.** They all send `PSRSTR MODE1`–`MODE3`, the
+      levels of the AVR-3310 generation; the 2014 receivers take `LOW`/`MED`/`HI`. Where in between
+      the change came (AVR-X1000 to X4000, E300, E400 and the 2012 models) no document at hand says.
+      A log line with `PSRSTR` from one of them settles it: then override `getAudioRestorerMode()`.
 - [ ] **Channel levels beyond `ZoneState.LevelType`.** It knows 13 channels; 22 more ids in the
       documents are dropped by the generator — height, top, Dolby-enabled and Atmos channels
       (`TFL`/`TFR`/`TML`/`TMR` in 19 models, `RHL`, `TRL`, `FDL`, `SDL`, `BDL`, `SHL`, `TS`, `CH`, …)
@@ -376,9 +382,8 @@ counted). None of it is tested on hardware; the documents are all there is.
       off after Cancel in the level dialog.
 - [ ] **Smart Select on the Marantz receivers.** Marantz calls quick select Smart Select and its
       document has only that: `MSSMART1`–`5`, `… MEMORY`, `Z2SMART`/`Z3SMART`, on the 2014 and
-      2015 models (12 of 29, exactly the twelve new generated ones); the older ones have neither, and
-      `AbstractMarantzAV` already says `hasQuick() == false`. `QuickMenu` always sends
-      `<zone>QUICK<n>`, so the generated twelve say `false` too. Needs the quick prefix as a
+      2015 models (12 of 29, exactly the twelve new generated ones); the older ones have neither.
+      `QuickMenu` always sends `<zone>QUICK<n>`, so all of them say `hasQuick() == false`. Needs the quick prefix as a
       model method (`QUICK` / `SMART`), then `hasQuick` for the twelve, checked on a device.
 
 ## Large, no deadline
@@ -390,7 +395,7 @@ counted). None of it is tested on hardware; the documents are all there is.
       All deprecated, all still compiles. Worth doing only when the look is to change — at which
       point it is unavoidable, because the pre-Holo platform themes do not allow modern styling.
 - [ ] **A model list one can find a receiver in.** `@array/modelNames` is one flat
-      `ListPreference` (`res/xml/settings.xml:17`) of 125 entries — Denon, Marantz and the network
+      `ListPreference` (`res/xml/settings.xml:17`) of 109 entries — Denon, Marantz and the network
       players interleaved, hand-written and generated mixed, `(experimental)` as plain text. Ideas:
       grouped by brand (and perhaps by generation); a filter field that narrows the list with
       every keystroke to the matching models only (ignoring dashes and case, as the suggestion

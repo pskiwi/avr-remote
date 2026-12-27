@@ -37,6 +37,7 @@ import de.pskiwi.avrremote.core.display.DisplayManager.DisplayType;
 import de.pskiwi.avrremote.core.display.NetDisplay;
 import de.pskiwi.avrremote.core.display.TunerDisplay;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.models.AudioRestorerMode;
 import de.pskiwi.avrremote.models.DynamicEQMode;
 import de.pskiwi.avrremote.models.DynamicEQOnOff;
 import de.pskiwi.avrremote.models.ModelConfigurator;
@@ -256,11 +257,11 @@ public final class ZoneState {
 	}
 
 	public class AudioRestorer extends AbstractManualSelect {
-		public AudioRestorer() {
-			super(OptionType.AudioRestorer, R.string.AudioRestorer, "PSRSTR ",
-					false, new Selection(new String[] { "OFF", "MODE1",
-							"MODE2", "MODE3" }, new String[] { "OFF",
-							"Restorer 64", "Restorer 96", "Restorer HQ" }));
+		public AudioRestorer(AudioRestorerMode mode) {
+			super(OptionType.AudioRestorer,
+					mode == AudioRestorerMode.MDAX ? R.string.MDAX
+							: R.string.AudioRestorer, mode.getCommand(), false,
+					new Selection(mode.getValues(), mode.getDesc()));
 		}
 	}
 
@@ -272,9 +273,10 @@ public final class ZoneState {
 	}
 
 	public class CinemaEQMode extends AbstractManualSelect {
-		public CinemaEQMode() {
-			super(OptionType.CinemaEQMode, R.string.CinemaEQMode,
-					"PSCINEMA EQ.", false, new Selection("ON", "OFF"));
+		public CinemaEQMode(ModelConfigurator modelConfigurator) {
+			super(OptionType.CinemaEQMode, R.string.CinemaEQMode, "PS"
+					+ modelConfigurator.getModel().getCinemaEQPrefix(), false,
+					new Selection("ON", "OFF"));
 		}
 	}
 
@@ -1049,7 +1051,7 @@ public final class ZoneState {
 			addState(new AudioMode());
 			addState(new SourceDirect());
 			addState(new DynamicBassBoost());
-			addState(new CinemaEQMode());
+			addState(new CinemaEQMode(modelConfigurator));
 			addState(new MultEQMode(modelConfigurator));
 
 			DynamicEQOnOff dynamicEQOnOff = modelConfigurator.getModel()
@@ -1069,7 +1071,8 @@ public final class ZoneState {
 			addState(new SurroundBackMode());
 			addState(new ToneControl());
 
-			addState(new AudioRestorer());
+			addState(new AudioRestorer(modelConfigurator.getModel()
+					.getAudioRestorerMode()));
 			addState(new NightMode());
 			addState(new DCOSetting());
 			addState(new DRCSetting());
