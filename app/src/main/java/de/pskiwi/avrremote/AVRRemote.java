@@ -523,7 +523,8 @@ public final class AVRRemote extends TabActivity implements
 				.findViewById(R.id.btnMute);
 		viewList.addView(muteButton, flag);
 		SwitchImageButtonExtender.extend(muteButton, this, zone,
-				MuteState.class, R.drawable.volume_mute, R.drawable.volume);
+				MuteState.class, R.drawable.volume_mute,
+				R.drawable.volume_muted);
 		final TextView inputSelect = (TextView) view
 				.findViewById(R.id.btnInput);
 		viewList.addView(inputSelect, flag);

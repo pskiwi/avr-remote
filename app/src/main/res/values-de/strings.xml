@@ -139,7 +139,7 @@
 
 	<string name="ScanForReceiver">Receiver suchen</string>
 	<string name="ScanForReceiver2">2. Receiver suchen</string>
-	<string name="ResetReceiver">Receiver ein/ausschalten (zurücksetzen)</string>
+	<string name="ResetReceiver">Receiver neu starten</string>
 	<string name="ResetSettings">Lokale Einstellungen zurücksetzen</string>
 	<string name="ExitApplication">Programm beenden</string>
 

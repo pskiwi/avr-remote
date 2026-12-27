@@ -133,7 +133,7 @@
 
 	<string name="ScanForReceiver">Scan for receiver</string>
 	<string name="ScanForReceiver2">Scan for 2. receiver</string>
-	<string name="ResetReceiver">Restart receiver(reset)</string>
+	<string name="ResetReceiver">Restart receiver</string>
 	<string name="ResetSettings">Reset all local settings</string>
 	<string name="ExitApplication">Exit Application</string>
 
