@@ -45,7 +45,11 @@ public final class SettingsKeysTest {
 			expected.put(key, "EditTextPreference");
 		}
 		for (String key : new String[] { "AVRModel", "AVRModel_2",
-				"AVRModel_3", "AVRModelArea", "AVRZoneCount",
+				"AVRModel_3" }) {
+			// eine ListPreference, die nur ihre Einträge anders zeigt
+			expected.put(key, ModelListPreference.class.getName());
+		}
+		for (String key : new String[] { "AVRModelArea", "AVRZoneCount",
 				"AVRVolumeDisplay", "AVRBackgroundTheme", "AVRTextColor",
 				"AVRDisconnectTimeout", "debugMode" }) {
 			expected.put(key, "ListPreference");

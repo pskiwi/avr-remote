@@ -94,7 +94,7 @@ What is left is the part no build can answer.
       called from `scan/AVRScanner`, confirmed by the user in `ConfigurationAssistant`). AVR-3310 and
       AVR-3808 report their list entry verbatim, AVR-3313 and NR1605 with a `*` in front
       (`*AVR-3313`, from feedback reports). The match ignores that star, dashes, case, spaces and
-      the `(experimental)` remark — nothing else, on purpose. How other generations report
+      a remark in parentheses — nothing else, on purpose. How other generations report
       `<modelName>` is unknown: a log line `no list entry for reported model [...]` from a supported
       receiver, or the `UPnP` line of a feedback report, is the case to fold into the matcher, not
       to guess at beforehand. The models from `avr-remote-specs` bring
@@ -113,7 +113,7 @@ What is left is the part no build can answer.
       of, say, an AVR-X2700H could only pick a neighbour (`AVR-X2000`) or `AVR-Generic`, and that
       choice is still stored. When the receiver's UPnP description (the `ModelSuggestion` match
       above, or the hourly fetch in `StatusAreaManager`) names a list entry other than the selected
-      one, say so once and offer to switch — with the `(experimental)` remark visible, since the
+      one, say so once and offer to switch, and mention that the
       generated classes are unconfirmed. Remember a dismissal per pair (selected, suggested), so
       the hint neither nags nor stays silent after a later update adds yet another match. Depends
       on the matcher above being right for the newer generations; until it is, the hint simply
@@ -374,12 +374,11 @@ came later and are not counted). None of it is tested on hardware; the documents
       point it is unavoidable, because the pre-Holo platform themes do not allow modern styling.
 - [ ] **A model list one can find a receiver in.** `@array/modelNames` is one flat
       `ListPreference` (`AVRModel` in `res/xml/settings.xml`) of 138 entries — Denon, Marantz and the network
-      players interleaved, hand-written and generated mixed, `(experimental)` as plain text. Ideas:
+      players interleaved, hand-written and generated mixed. Ideas:
       grouped by brand (and perhaps by generation); a filter field that narrows the list with
       every keystroke to the matching models only (ignoring dashes and case, as the suggestion
-      match does, so "x27" finds the AVR-X2700H); the model the scan suggests on top;
-      `(experimental)` as a marker rather than part of the name. The stored value must stay
-      the list string it is today: `ModelConfigurator.update()` rewrites it to the current
+      match does, so "x27" finds the AVR-X2700H); the model the scan suggests on top. The stored
+      value must stay the list string it is today: `ModelConfigurator.update()` rewrites it to the current
       spelling and `ReleasedModelNamesTest` holds every released name, so only the presentation
       changes. Possible as a custom dialog now; easier once preferences move to
       `androidx.preference` (item above).

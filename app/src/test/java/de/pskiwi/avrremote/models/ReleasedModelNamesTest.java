@@ -17,7 +17,11 @@
 package de.pskiwi.avrremote.models;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.util.List;
 
 import org.junit.Test;
 
@@ -101,6 +105,25 @@ public final class ReleasedModelNamesTest {
 					AVRGeneric.class, ModelConfigurator.createModel(
 							ModelConfigurator.currentListName(name, list))
 							.getClass());
+		}
+	}
+
+	/**
+	 * Bis 1.8.0 trugen viele Einträge "(experimental)", und so steht der Name
+	 * gespeichert. Nach dem Update muss er wörtlich in der Liste stehen: sonst
+	 * markieren die Einstellungen keinen Eintrag mehr.
+	 */
+	@Test
+	public void everyReleasedNameBecomesAListEntryWithoutRemark()
+			throws Exception {
+		final List<String> names = ModelConfiguratorTest.readModelNames();
+		final String[] list = names.toArray(new String[0]);
+		for (String name : RELEASED) {
+			final String current = ModelConfigurator.currentListName(name,
+					list);
+			assertTrue("\"" + name + "\" -> \"" + current
+					+ "\" steht nicht in der Liste", names.contains(current));
+			assertFalse(current, current.contains("("));
 		}
 	}
 
