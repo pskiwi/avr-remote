@@ -64,15 +64,7 @@ public final class ModelConfigurator {
 	}
 
 	public void update() {
-		// "North America" -> "NorthAmerica"
-		final String avrModelArea = AVRSettings.getAVRModelArea(ctx)
-				.replace(" ", "").trim();
-		if (avrModelArea.length() == 0) {
-			area = ModelArea.autoDetect();
-		} else {
-			area = ModelArea.valueOf(avrModelArea);
-		}
-		Logger.info("Area set to " + area);
+		updateArea();
 		alignStoredModelNames();
 		model = createModel(AVRSettings.getAVRModel(ctx, currentReceiver));
 		Logger.info("model is " + model.getClass().getName() + " area is "
@@ -82,9 +74,15 @@ public final class ModelConfigurator {
 
 	}
 
+	private void updateArea() {
+		area = ModelArea.resolve(AVRSettings.getAVRModelArea(ctx),
+				AVRSettings.getReportedArea(ctx, currentReceiver));
+		Logger.info("Area set to " + area);
+	}
+
 	/**
-	 * Gespeichert ist der ganze Listeneintrag, samt "(experimental)". Fällt der
-	 * Zusatz in einer späteren Version weg (oder kommt dazu), findet
+	 * Gespeichert ist der ganze Listeneintrag, bis 1.8.0 bei vielen Modellen
+	 * samt "(experimental)". Ohne den Zusatz in der heutigen Liste findet
 	 * {@link #createModel(String)} die Klasse zwar weiter, aber die
 	 * Einstellungen markieren keinen Eintrag mehr und das Receiver-Menü zeigt
 	 * den alten Text. Deshalb wird der gespeicherte Wert bei jedem Laden auf
@@ -207,6 +205,12 @@ public final class ModelConfigurator {
 		return area;
 	}
 
+	/** Die Region, die ohne Auswahl von Hand gälte. */
+	public ModelArea getAutomaticArea() {
+		return ModelArea.resolve("",
+				AVRSettings.getReportedArea(ctx, currentReceiver));
+	}
+
 	public ConnectionConfiguration getConnectionConfig() {
 		return new ConnectionConfiguration(AVRSettings.getAVRIP(ctx,
 				currentReceiver));
@@ -226,18 +230,53 @@ public final class ModelConfigurator {
 		return max;
 	}
 
-	public void setXMLInfol(AVRXMLInfo state) {
+	/**
+	 * @param receiverNr der Receiver, von dem {@code state} stammt, und
+	 * @param ip seine Adresse, wie sie in den Einstellungen steht. Beides vor
+	 *            dem Abruf gelesen: währenddessen kann der Anwender umschalten,
+	 *            und die Region des einen gehört nicht zum anderen.
+	 */
+	public void setXMLInfol(AVRXMLInfo state, int receiverNr, String ip) {
 		Logger.info("got XML State");
 		this.xmlState = state;
+		xmlProblem = null;
+		final String salesArea = state.getSalesArea();
+		final ModelArea reported = ModelArea.fromSalesArea(salesArea);
+		Logger.info("SalesArea [" + salesArea + "] -> " + reported);
+		if (reported != null) {
+			AVRSettings.setReportedArea(ctx, reported, receiverNr, ip);
+			updateArea();
+		}
 		updateZoneState();
 	}
 
 	public String getXMLInfo() {
+		final String problem = xmlProblem;
 		if (xmlState == null) {
-			return "(No XML-Info)";
+			return "(No XML-Info: " + problem + ")";
 		}
-		return xmlState.getInfo();
+		return xmlState.getInfo()
+				+ (problem == null ? "" : "\n(last attempt: " + problem + ")");
 	}
+
+	/** Warum die letzte Abfrage der Weboberfläche nichts ergab. */
+	public void setXMLProblem(String reason) {
+		xmlProblem = reason;
+	}
+
+	/** Warum es keine UPnP-Beschreibung gibt. */
+	public void setDeviceProblem(String reason) {
+		deviceProblem = reason;
+	}
+
+	public String getDeviceProblem() {
+		return deviceProblem;
+	}
+
+	// geschrieben auf dem Hintergrund-Thread aus StatusAreaManager
+	private volatile String xmlProblem = NOT_QUERIED;
+	private volatile String deviceProblem = NOT_QUERIED;
+	private static final String NOT_QUERIED = "not queried yet";
 
 	/**
 	 * Uebernommen wird nur, was da ist: ein Fehlversuch - Receiver im Standby,
@@ -385,7 +424,8 @@ public final class ModelConfigurator {
 	private AVRXMLInfo xmlState;
 	private volatile KnownDevice knownDevice;
 	private final Context ctx;
-	private ModelArea area = ModelArea.Other;
+	// geschrieben auch auf dem Hintergrund-Thread aus StatusAreaManager
+	private volatile ModelArea area = ModelArea.Other;
 	private IAVRModel model = new AVRGeneric();
 	private final RenameService renameService;
 

@@ -51,6 +51,7 @@ import de.pskiwi.avrremote.core.ZoneState.MuteState;
 import de.pskiwi.avrremote.core.display.HDInfoParser.HDInfo;
 import de.pskiwi.avrremote.core.display.HDInfoParser.HDInfoKey;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 
 public final class TunerDisplay implements IDisplay {
@@ -289,7 +290,7 @@ public final class TunerDisplay implements IDisplay {
 			final String oldValue = values.get(info.key);
 			final boolean update = oldValue == null
 					|| !oldValue.equals(info.value);
-			Logger.debug("Tuner.Display [" + prefix + "]->[" + res + "] -> ["
+			Logger.debug("Tuner.Display [" + prefix + "] -> ["
 					+ info + "] update:" + update);
 			if (update) {
 				values.put(info.key, info.value);
@@ -605,7 +606,7 @@ public final class TunerDisplay implements IDisplay {
 		public String toDebugString() {
 			StringBuilder ret = new StringBuilder();
 			for (int i = 0; i < lines.length; i++) {
-				ret.append(i + ":[" + lines[i] + "]");
+				ret.append(i + ":[" + Privacy.get().text(lines[i]) + "]");
 			}
 			return ret.toString();
 		}
@@ -825,8 +826,6 @@ public final class TunerDisplay implements IDisplay {
 	}
 
 	public void clearListener() {
-		Logger.debug(tunerMode + ".clearListener:["
-				+ Integer.toHexString(hashCode()) + "]");
 		this.listener = IDisplayListener.NULL_LISTENER;
 		for (int i = 0; i < MAX_MCH_PRESET; i++) {
 			hd_mch_buttons[i] = null;

@@ -36,6 +36,7 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceClickListener;
 import android.preference.PreferenceActivity;
@@ -43,6 +44,8 @@ import android.preference.PreferenceManager;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.log.LogMode;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
+import de.pskiwi.avrremote.models.ModelArea;
 
 public final class AVRSettings extends PreferenceActivity implements
 		OnSharedPreferenceChangeListener {
@@ -56,6 +59,8 @@ public final class AVRSettings extends PreferenceActivity implements
 		getPreferenceScreen().getSharedPreferences()
 				.registerOnSharedPreferenceChangeListener(this);
 
+		// vor dem SummaryUpdater, der die Einträge liest
+		initRegions();
 		summaryUpdater = new PreferenceSummaryUpdater(this);
 
 		Preference customPref = (Preference) findPreference("customBackground");
@@ -78,6 +83,31 @@ public final class AVRSettings extends PreferenceActivity implements
 		updateEnablement();
 	}
 
+	/**
+	 * Vor den festen Regionen steht "Automatisch" mit dem leeren Wert, den auch
+	 * eine nie angefasste Einstellung hat. Im Code statt in {@code lists.xml},
+	 * weil der Eintrag die erkannte Region nennt.
+	 */
+	private void initRegions() {
+		final ListPreference pref = (ListPreference) findPreference(MODEL_AREA);
+		final String[] regions = getResources().getStringArray(R.array.regions);
+		final String automatic = getApp().getModelConfigurator()
+				.getAutomaticArea().name();
+		final String[] entries = new String[regions.length + 1];
+		final String[] values = new String[regions.length + 1];
+		values[0] = "";
+		for (int i = 0; i < regions.length; i++) {
+			entries[i + 1] = regions[i];
+			values[i + 1] = regions[i];
+			// "North America" -> "NorthAmerica"
+			if (regions[i].replace(" ", "").equals(automatic)) {
+				entries[0] = getString(R.string.RegionAutomatic, regions[i]);
+			}
+		}
+		pref.setEntries(entries);
+		pref.setEntryValues(values);
+	}
+
 	private void updateEnablement() {
 		boolean enable = getBackgroundTheme(this) == BackgroundTheme.Custom;
 		Preference customPref = (Preference) findPreference("customBackground");
@@ -91,7 +121,7 @@ public final class AVRSettings extends PreferenceActivity implements
 		if (requestCode == SELECT_IMAGE)
 			if (resultCode == Activity.RESULT_OK) {
 				Uri selectedImage = data.getData();
-				Logger.info("set background uri[" + selectedImage + "]");
+				Logger.info("set background: own image");
 				AVRSettings.setCustomBackground(this, selectedImage.toString());
 			}
 	}
@@ -99,6 +129,11 @@ public final class AVRSettings extends PreferenceActivity implements
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
 		updateEnablement();
+		// Meldet eine neue Adresse bei Privacy an, bevor die nächste Zeile sie
+		// protokolliert: einen Hostnamen erkennt sie sonst nicht.
+		for (int i = 0; i < MAX_RECEIVERS; i++) {
+			getAVRIP(this, i);
+		}
 		summaryUpdater.updateSummaryForKey(key);
 		checkIPSetting();
 		getApp().getAvrTheme().update();
@@ -479,8 +514,15 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static String getAVRIP(Context ctx, int receiverNr) {
-		return PreferenceManager.getDefaultSharedPreferences(ctx)
+		final String host = PreferenceManager.getDefaultSharedPreferences(ctx)
 				.getString(AVRIP + receiverSuffix(receiverNr), "").trim();
+		// Hier und nicht beim Setzen: jeder, der die Adresse benutzt und damit
+		// protokollieren kann, holt sie an dieser Stelle.
+		final String before = Privacy.get().receiver(receiverNr, host);
+		if (before != null) {
+			Logger.info(before + " is " + host);
+		}
+		return host;
 	}
 
 	public static String getMacro(Context ctx, int nr) {
@@ -507,7 +549,33 @@ public final class AVRSettings extends PreferenceActivity implements
 
 	public static String getAVRModelArea(Context ctx) {
 		return PreferenceManager.getDefaultSharedPreferences(ctx).getString(
-				"AVRModelArea", "");
+				MODEL_AREA, "");
+	}
+
+	/**
+	 * Die Region, die der Receiver zuletzt von sich gemeldet hat, oder null.
+	 * Sie zählt nur für die Adresse, von der sie kam: hinter einer geänderten
+	 * steht womöglich ein anderes Gerät.
+	 */
+	public static ModelArea getReportedArea(Context ctx, int receiverNr) {
+		final SharedPreferences prefs = PreferenceManager
+				.getDefaultSharedPreferences(ctx);
+		final String suffix = receiverSuffix(receiverNr);
+		final String name = prefs.getString(REPORTED_AREA + suffix, "");
+		if (name.length() == 0
+				|| !getAVRIP(ctx, receiverNr).equals(
+						prefs.getString(REPORTED_AREA_IP + suffix, ""))) {
+			return null;
+		}
+		return ModelArea.valueOf(name);
+	}
+
+	public static void setReportedArea(Context ctx, ModelArea area,
+			int receiverNr, String ip) {
+		final String suffix = receiverSuffix(receiverNr);
+		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
+				.putString(REPORTED_AREA + suffix, area.name())
+				.putString(REPORTED_AREA_IP + suffix, ip).commit();
 	}
 
 	public static String getIPodInput(Context ctx) {
@@ -583,8 +651,15 @@ public final class AVRSettings extends PreferenceActivity implements
 			return false;
 		}
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
+				.putInt(PREVIOUS_VERSION, lastCode)
 				.putInt(settingsKey, versionCode).commit();
 		return true;
+	}
+
+	/** versionCode vor dem letzten Update, 0 nach einer Neuinstallation. */
+	public static int getPreviousVersion(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(
+				PREVIOUS_VERSION, 0);
 	}
 
 	public static boolean isShowNotification(Context ctx) {
@@ -699,7 +774,8 @@ public final class AVRSettings extends PreferenceActivity implements
 			for (Map.Entry<String, ?> e : all.entrySet()) {
 				ret.append("[" + e.getKey() + "]=["
 						+ e.getValue().getClass().getSimpleName() + ":"
-						+ e.getValue() + "]\n");
+						+ Privacy.get().setting(e.getKey(), e.getValue())
+						+ "]\n");
 			}
 			ret.append("-------------\n");
 			return ret.toString();
@@ -716,12 +792,16 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	private PreferenceSummaryUpdater summaryUpdater;
+	private static final String MODEL_AREA = "AVRModelArea";
+	private static final String REPORTED_AREA = "AVRReportedArea";
+	private static final String REPORTED_AREA_IP = "AVRReportedAreaIP";
 	private boolean visible;
 	private static final String AVR_INDEX = "AVRIndex";
 	private static final String AVR_BACKGROUND = "AVRBackground";
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
 	private final static String AVRMACRO = "avrmacro_";
+	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";
 	private final static String LOCAL_NETWORK_ASKED = "local-network-asked";
 	protected static final int SELECT_IMAGE = 6789;

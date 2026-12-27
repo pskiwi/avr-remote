@@ -121,10 +121,15 @@ public final class StatusAreaManager implements IStatusListener {
 				final ModelConfigurator configurator = activity.getApp()
 						.getModelConfigurator();
 				try {
+					final int receiverNr = configurator.getCurrentReceiver();
+					final String ip = AVRSettings.getAVRIP(activity,
+							receiverNr);
 					final AVRXMLInfo state = new AVRHTTPClient(configurator)
 							.readState(configurator);
 					if (state.isDefined()) {
-						configurator.setXMLInfol(state);
+						configurator.setXMLInfol(state, receiverNr, ip);
+					} else {
+						configurator.setXMLProblem("answer without usable data");
 					}
 					xmlRetried = false;
 				} catch (Exception e) {
@@ -149,6 +154,7 @@ public final class StatusAreaManager implements IStatusListener {
 								+ XML_RETRY_DELAY;
 					}
 					Logger.error("Read state failed", e);
+					configurator.setXMLProblem(e.toString());
 				}
 				// Eigener try, und erst danach. Eigener, weil readState()
 				// wirft, sobald das Scraping scheitert - und der Zustand, aus
@@ -163,7 +169,9 @@ public final class StatusAreaManager implements IStatusListener {
 					final ConnectionConfiguration config = configurator
 							.getConnectionConfig();
 					configurator.setDeviceDescription(
-							DeviceDescription.read(config), config.getIP());
+							DeviceDescription.read(config,
+									configurator::setDeviceProblem), config
+									.getIP());
 				} catch (Exception e) {
 					Logger.error("Read UPnP description failed", e);
 				}

@@ -47,14 +47,15 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty-three JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds twenty-eight JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
-`core/ThreadHandlerTest`, `core/ConnectorTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
+`core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/PersonalDataInLogTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
-`models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`,
+`models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
 `ReceiverStatusTest`,
 `http/AVRXMLInfoParserTest`, `http/AVRXMLInfoTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
-`scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest` and `log/LoggerTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
+`scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
+and `log/PrivacyTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
 dozen cases and nothing else (once: since AGP 9 only the debug variant has unit tests), so do not report a change as
 verified because the build passed; verify on a device or emulator instead. Six limits are worth
 knowing before writing more tests:
@@ -132,6 +133,17 @@ knowing before writing more tests:
   whatever the timings say. Two of its five cases fail with the watchdog removed and one without
   `checkNotHungUp()`; the other two are the positive controls and pass either way.
 
+**What the user is promised about a report is kept in `log/Privacy`.** The notices before sending
+(`R.string.FeedbackNotice`, `CrashNotice`) say that IP addresses, names the
+user has chosen, titles, station names and search terms are not in it. `Logger` replaces addresses in
+every line by itself; text it cannot recognise, so **a new log line carrying text from the receiver
+or the user has to pass it through `Privacy.text()` or `name()`**, and a receiver command that
+carries text belongs in the pattern behind `Privacy.textStart()`. Debug builds replace nothing.
+`core/PersonalDataInLogTest` sends invented titles and names through the connector, the displays and
+the web page parsers and fails when one shows up in the log. It only sees what it feeds in, so **a new
+display, parser or text command needs an entry there**; whatever wants a `Context` (macros, renames,
+settings, the NET search, the report header) it does not reach.
+
 **A log a user sent in** (`log/SDLogger` writes it, `log/FeedbackReporter` mails it) has one
 header line per entry and carries a `#seq` and a thread name. Sort by `#seq`, never by timestamp
 or line order, and split runs on `openend at` first — the reasoning, and how to read a connection
@@ -196,20 +208,25 @@ it over through `AVRState.modelUpdated()`. Reading the model only in a construct
 old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
 fresh start.
 
+The region (`ModelArea`) decides which inputs and whether DAB are offered. The one picked in the
+settings wins, then the one the receiver reported (`SalesArea` on the status page, stored per
+receiver together with its address), then the country of the phone's locale. Only `SalesArea` 0 and
+1 are mapped; 4 and 6 have been seen and are not understood, so they fall through to the phone.
+
 Up to 4 zones and up to 3 receivers are supported; the receiver index threads through
 `AVRSettings.getAVRModel(ctx, receiverNr)` and the `receiverSuffix()` preference-key convention.
 
 ### Receiver models — reflection registry
 
-`models/` holds **41 hand-written receiver classes**, one per receiver family, each overriding
+`models/` holds **40 hand-written receiver classes**, one per receiver family, each overriding
 capability predicates (`hasZones()`, `hasQuick()`, `getSupportedLevels()`, `supportsDAB()`, …). Eight
 more files in that directory are infrastructure: `AbstractModel`, `IAVRModel`, `ModelArea`,
-`ModelConfigurator`, `ModelSuggestion` and the enums `AudioRestorerMode` and `DynamicEQ*`. All 41 reach `AbstractModel`,
+`ModelConfigurator`, `ModelSuggestion` and the enums `AudioRestorerMode` and `DynamicEQ*`. All 40 reach `AbstractModel`,
 some directly and some through another model class.
 
-Another **68 classes were generated**, one per model file — the AVR-3310 family, the 2014, 2015, 2018
-and FY20–FY23 Denon receivers and the Marantz receivers up to 2015. They live in `models/` like the
-others and are recognised by their header: a line starting with
+Another **98 classes were generated**, one per model file — the AVR-3310 family, the AVR-4520, the
+2014, 2015, 2017, 2018 and FY20–FY23 Denon receivers and the Marantz receivers up to 2019. They live
+in `models/` like the others and are recognised by their header: a line starting with
 `// Originally generated`, followed by a `// sha256` line, the hash of the file as
 generated. **Editing them is fine.** A new run replaces a class only while its hash still matches;
 once it has been edited, the run leaves it alone and says so. To take a newer generation into an
@@ -221,8 +238,8 @@ uv run ./generate_java.py models/*.json --app ../avr-remote --check  # what woul
 ```
 
 The same run sorts the generated models into the receiver block of `@array/modelNames` (the part
-between its two comments, in natural order; entries carry `(experimental)` until a receiver confirms
-them). A model has exactly one class: where a hand-written one exists, the generated one replaces it.
+between its two comments, in natural order). A model has exactly one class: where a hand-written one
+exists, the generated one replaces it.
 Up to 1.8.0 the two stood side by side, the generated one as "AVR-3310-G (experimental)" →
 `AVR3310G`; `ModelConfigurator.currentListName` moves such a stored name to the one without `-G`.
 `GeneratedAVR3310Test` pins the AVR-3310, the only generated model checked on a receiver, so a
@@ -244,22 +261,23 @@ it keeps the old one.
 "AVR-3310"  --strip "-"--> "AVR3310"  -->  Class.forName("de.pskiwi.avrremote.models.AVR3310")
 ```
 
-A trailing `(experimental)` is stripped too, and any failure logs via `Logger.error` and falls back
-to `AVRGeneric` — silent to the user, but visible in the log.
+A trailing remark in parentheses is stripped too (up to 1.8.0 many entries carried
+`(experimental)`), and any failure logs via `Logger.error` and falls back to `AVRGeneric` — silent to the user, but visible in the log.
 
 Consequences:
 - Adding a receiver needs **two** changes: a class in `models/` *and* an entry in
   `@array/modelNames` in `res/values/lists.xml`. The names must correspond after dash-stripping.
-  Both sides currently hold exactly 109 entries (41 hand-written, 68 generated) and resolve 1:1 — if they drift apart, the orphaned
+  Both sides currently hold exactly 138 entries (40 hand-written, 98 generated) and resolve 1:1 — if they drift apart, the orphaned
   name falls back to `AVRGeneric` and the user just silently misses features. `ModelConfiguratorTest`
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 179 `<item>`s
-  across 14 arrays; only the 109 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 208 `<item>`s
+  across 14 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
-  setup suggestion). So dropping `(experimental)` from an entry later needs no migration.
+  setup suggestion). That is how the `(experimental)` of 1.8.0 disappears; the
+  model list says once, in its title (`ModelListPreference`), that feedback is welcome.
   Renaming or removing a *class* does (the `-G` step in `currentListName` is one):
   `ReleasedModelNamesTest` holds every name ever released and
   fails when one of them would fall back to `AVRGeneric` — RELEASE.md step 3 appends to it.

@@ -20,6 +20,9 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import de.pskiwi.avrremote.log.Privacy;
+import de.pskiwi.avrremote.log.TestPrivacy;
+
 /**
  * InData zerlegt eine Zeile des Anzeige-Protokolls. Die Regeln stehen im
  * DENON AVR control protocol Ver. 5.2 (AVR-3808CI, Juli 2007) beim Ereignis
@@ -95,5 +98,37 @@ public final class InDataTest {
 		assertEquals(1, d.getDisplayLineNumber());
 		assertEquals(' ', d.charAt(1));
 		assertEquals("Jazz Radio", d.extractLine(2));
+	}
+
+	/** Titel stehen weder im Text noch in der Hex-Ausgabe dahinter. */
+	@Test
+	public void debugStringHidesDisplayText() {
+		final Privacy privacy = TestPrivacy.active();
+		assertEquals("NSE1{1}<9 chars>(4e,53,45,31,1)",
+				new InData("NSE1\u0001Some Song\0\0").toDebugString(privacy));
+		assertEquals("NSE8[ 1/26 ](4e,53,45,38)",
+				new InData("NSE8  [ 1/26 ]").toDebugString(privacy));
+		assertEquals("SSFUNDVD <4 chars>(53,53,46,55,4e,44,56,44,20)",
+				new InData("SSFUNDVD ANNA").toDebugString(privacy));
+		assertEquals("NSPANPAS<6 chars>(4e,53,50,41,4e,50,41,53)",
+				new InData("NSPANPASSECRET").toDebugString(privacy));
+	}
+
+	/** ZoneState protokolliert, nachdem das Kommando übersprungen ist. */
+	@Test
+	public void debugStringHidesDisplayTextBehindTheOffset() {
+		final InData d = new InData("NSE1\u0001Some Song");
+		d.setOffset("NSE".length());
+		assertEquals("1{1}<9 chars>(4e,53,45,31,1)",
+				d.toDebugString(TestPrivacy.active()));
+		d.setOffset("NSE1.".length() + 2);
+		assertEquals("<7 chars>(4e,53,45,31,1)",
+				d.toDebugString(TestPrivacy.active()));
+	}
+
+	@Test
+	public void debugStringKeepsCommands() {
+		assertEquals("MV475(4d,56,34,37,35)", new InData("MV475")
+				.toDebugString(TestPrivacy.active()));
 	}
 }

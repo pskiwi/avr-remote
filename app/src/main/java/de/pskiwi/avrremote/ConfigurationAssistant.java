@@ -128,7 +128,8 @@ public final class ConfigurationAssistant {
 		final AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
 		visible.set(true);
 		builder.setCancelable(true);
-		builder.setTitle(R.string.SetupMessageModel);
+		ModelListPreference.setTitleWithHint(builder,
+				ctx.getText(R.string.SetupMessageModel));
 		Logger.setLocation("showSetupDialog-1");
 
 		builder.setItems(R.array.modelNames, new OnClickListener() {

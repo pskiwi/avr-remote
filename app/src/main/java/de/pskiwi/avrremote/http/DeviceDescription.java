@@ -17,6 +17,7 @@
 package de.pskiwi.avrremote.http;
 
 import java.io.IOException;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -60,8 +61,13 @@ public final class DeviceDescription {
 	 * Schlägt der Abruf fehl, steht das im Bericht, und genau daran wird
 	 * abzulesen sein, ob 8080 über die Baureihen hinweg trägt.
 	 */
-	public static DeviceDescription read(ConnectionConfiguration config) {
-		return read(defaultURL(config.getIP()));
+	/**
+	 * @param problem
+	 *            bekommt den Grund, wenn das Ergebnis null ist
+	 */
+	public static DeviceDescription read(ConnectionConfiguration config,
+			Consumer<String> problem) {
+		return read(defaultURL(config.getIP()), problem);
 	}
 
 	/** Wo die Beschreibung liegt, wenn keine LOCATION etwas anderes sagt. */
@@ -74,12 +80,18 @@ public final class DeviceDescription {
 	 * kennt aus SSDP die autoritative {@code LOCATION} und nimmt die.
 	 */
 	public static DeviceDescription read(String url) {
+		return read(url, reason -> {
+		});
+	}
+
+	private static DeviceDescription read(String url, Consumer<String> problem) {
 		try {
 			final DeviceDescription result = parse(new String(
 					HTTPSupport.get(url), "UTF-8"));
 			if (!result.isUseful()) {
 				Logger.info("no UPnP description [" + url
 						+ "]: unexpected content");
+				problem.accept(url + " unexpected content");
 				return null;
 			}
 			Logger.info("UPnP description: " + result);
@@ -88,6 +100,7 @@ public final class DeviceDescription {
 			// erwartet, sobald der Receiver aus ist oder kein UPnP auf 8080
 			// anbietet - kein Logger.error, das blaeht die Logs auf
 			Logger.info("no UPnP description [" + url + "]: " + x);
+			problem.accept(url + " " + x);
 			return null;
 		} catch (RuntimeException x) {
 			// Die URL kann aus einer SSDP-Antwort stammen. Eine, die URI
@@ -95,6 +108,7 @@ public final class DeviceDescription {
 			// wie in HTTPSupport.status(). Im Suchlauf kostete das sonst den
 			// Treffer, hier nur die Beschreibung.
 			Logger.error("no UPnP description [" + url + "]", x);
+			problem.accept(url + " " + x);
 			return null;
 		}
 	}
@@ -162,11 +176,14 @@ public final class DeviceDescription {
 		return presentationURL;
 	}
 
-	/** Eine Zeile für Log und Feedback-Bericht. */
+	/**
+	 * Eine Zeile für Log und Feedback-Bericht. Ohne friendlyName: den vergibt
+	 * der Anwender, und er steht oft ein Vorname darin.
+	 */
 	@Override
 	public String toString() {
-		return manufacturer + " / " + modelName + " (" + modelNumber + ") ["
-				+ friendlyName + "] " + presentationURL;
+		return manufacturer + " / " + modelName + " (" + modelNumber + ") "
+				+ presentationURL;
 	}
 
 	private final String friendlyName;

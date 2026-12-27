@@ -31,6 +31,7 @@ import de.pskiwi.avrremote.core.RenameService.RenameResult;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.AbstractSelect;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public class SelectButtonExtender {
 
@@ -81,7 +82,10 @@ public class SelectButtonExtender {
 					}
 				}
 
-				Logger.debug("updateSelect: : " + selected + "->" + toShow);
+				if (!toShow.equals(selected)) {
+					Logger.debug("updateSelect: : " + selected + "->"
+							+ Privacy.get().name(toShow));
+				}
 				button.setText(ctx.getString(state.getDisplayId()) + " : "
 						+ toShow);
 				onUpdate.run();

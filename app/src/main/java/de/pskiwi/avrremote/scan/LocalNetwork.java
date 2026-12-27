@@ -45,6 +45,7 @@ import android.system.OsConstants;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.EmulationDetector;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 /**
  * Einzige Quelle für den Zustand des lokalen Netzes: ob ein WLAN da ist, welches
@@ -394,6 +395,18 @@ public final class LocalNetwork {
 	}
 
 	/**
+	 * Für den Bericht: er nennt keine Adressen, also muss er sagen, wie sie
+	 * zueinander liegen. Läuft auf dem Main-Thread, ein Hostname wird deshalb
+	 * nicht aufgelöst.
+	 */
+	public static String describeSubnet(String host) {
+		if (!host.matches("\\d{1,3}(\\.\\d{1,3}){3}")) {
+			return "unknown (host name)";
+		}
+		return isDirectlyConnected(host) ? "yes" : "no";
+	}
+
+	/**
 	 * Liegt der Host in einem Subnetz, an dem dieses Geraet direkt haengt ?
 	 *
 	 * Ueber java.net und nicht ueber den ConnectivityManager, weil genau die
@@ -482,6 +495,7 @@ public final class LocalNetwork {
 				}
 				for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
 					if (ia.getAddress() instanceof Inet4Address) {
+						Privacy.get().phone(ia.getAddress().getHostAddress());
 						sb.append(sb.length() == 0 ? "" : " ")
 								.append(ni.getName()).append(":")
 								.append(ia.getAddress().getHostAddress())
@@ -533,6 +547,9 @@ public final class LocalNetwork {
 	@Override
 	public String toString() {
 		final LinkAddress address = getIPv4();
+		if (address != null) {
+			Privacy.get().phone(address.getAddress().getHostAddress());
+		}
 		return "LocalNetwork [" + getInterfaceName() + "] "
 				+ (address == null ? "no address" : address.getAddress()
 						.getHostAddress() + "/" + address.getPrefixLength());

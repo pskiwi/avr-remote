@@ -19,6 +19,9 @@ package de.pskiwi.avrremote.http;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.Test;
 
 import de.pskiwi.avrremote.core.Selection;
@@ -39,7 +42,7 @@ public final class AVRXMLInfoTest {
 		input(info, "NET/USB", "", "USE");
 
 		assertEquals("BD=Player, NET/USB=NET/USB, IRADIO=IRADIO, "
-				+ "SERVER=SERVER, FAVORITES=FAVORITES", merged(info).toString());
+				+ "SERVER=SERVER, FAVORITES=FAVORITES", format(merged(info)));
 	}
 
 	@Test
@@ -50,7 +53,7 @@ public final class AVRXMLInfoTest {
 		input(info, "IRADIO", "", "DEL");
 
 		assertEquals("NET/USB=NET/USB, SERVER=NAS, FAVORITES=FAVORITES",
-				merged(info).toString());
+				format(merged(info)));
 	}
 
 	@Test
@@ -58,11 +61,11 @@ public final class AVRXMLInfoTest {
 		final AVRXMLInfo hidden = new AVRXMLInfo();
 		input(hidden, "BD", "", "USE");
 		input(hidden, "NET/USB", "", "DEL");
-		assertEquals("BD=BD", merged(hidden).toString());
+		assertEquals("BD=BD", format(merged(hidden)));
 
 		final AVRXMLInfo missing = new AVRXMLInfo();
 		input(missing, "BD", "", "USE");
-		assertEquals("BD=BD", merged(missing).toString());
+		assertEquals("BD=BD", format(merged(missing)));
 	}
 
 	/** Leer muss leer bleiben: Selection.update() behält dann die alte Liste. */
@@ -74,6 +77,17 @@ public final class AVRXMLInfoTest {
 	private static Selection merged(AVRXMLInfo info) {
 		return info.getInputSelection(new AVR3312()
 				.getInputSelection(ModelArea.Europe));
+	}
+
+	/** Nicht über toString(): das kürzt umbenannte Eingänge für das Log. */
+	private static String format(Selection selection) {
+		final List<String> ret = new ArrayList<String>();
+		for (int i = 0; i < selection.getValues().length; i++) {
+			ret.add(selection.getValues()[i] + "="
+					+ selection.getDisplayValues()[i]);
+		}
+		final String list = ret.toString();
+		return list.substring(1, list.length() - 1);
 	}
 
 	private static void input(AVRXMLInfo info, String name, String rename,

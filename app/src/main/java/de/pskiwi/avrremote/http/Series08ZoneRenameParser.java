@@ -30,6 +30,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class Series08ZoneRenameParser {
 
@@ -60,7 +61,8 @@ public final class Series08ZoneRenameParser {
 				}
 				if (key != null) {
 					map.put(key, value);
-					Logger.info("Series08ZoneRename[" + key + "]->[" + value
+					Logger.info("Series08ZoneRename[" + key + "]->["
+							+ Privacy.get().name(value)
 							+ "]");
 				}
 			}

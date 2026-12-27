@@ -77,7 +77,8 @@ public final class SSDPDiscovery {
 
 		@Override
 		public String toString() {
-			return "ST:[" + st + "] USN:[" + usn + "] LOCATION:[" + location
+			// ohne USN: deren UUID trägt die MAC des Geräts
+			return "ST:[" + st + "] LOCATION:[" + location
 					+ "]";
 		}
 
