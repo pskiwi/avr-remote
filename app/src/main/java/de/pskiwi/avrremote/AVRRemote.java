@@ -517,6 +517,8 @@ public final class AVRRemote extends TabActivity implements
 		// Reihe die Hoehe 0. Bewusst ohne fillViewport: das streckte die
 		// Lautstaerke-Knoepfe ueber den ganzen Bildschirm.
 		final ScrollView scroll = new ScrollView(this);
+		// je Zone eine eigene Id, sonst sichert Android die Position nicht
+		scroll.setId(ZONE_SCROLL_IDS[zone.getZone().getZoneNumber()]);
 		scroll.addView(view);
 		parentLayout.addView(scroll);
 
@@ -741,6 +743,9 @@ public final class AVRRemote extends TabActivity implements
 	public ConfigurationAssistant getConfigurationAssistant() {
 		return configurationAssistant;
 	}
+
+	private static final int[] ZONE_SCROLL_IDS = { R.id.zoneScroll1,
+			R.id.zoneScroll2, R.id.zoneScroll3, R.id.zoneScroll4 };
 
 	private View[] zoneViews = new View[4];
 	private ZoneState[] zoneStates;

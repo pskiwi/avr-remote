@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Für im Code erzeugte Views in Dialogen: ohne Id sichert Android ihren
-         Inhalt beim Drehen oder Aufklappen nicht, siehe RestorableDialog. -->
+    <!-- Für im Code erzeugte Views: ohne Id sichert Android ihren Zustand
+         beim Drehen oder Aufklappen nicht, siehe RestorableDialog. -->
     <item name="dialogInput" type="id" />
     <item name="dialogSpinner" type="id" />
+    <item name="zoneScroll1" type="id" />
+    <item name="zoneScroll2" type="id" />
+    <item name="zoneScroll3" type="id" />
+    <item name="zoneScroll4" type="id" />
 </resources>

@@ -14,14 +14,17 @@ From April 2027 Play blocks updates of apps below
 [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) on
 foldables, and store-listing updates without foldable screenshots
 ([announcement](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)).
-The gaps found in December 2026 are closed, but only checked in a simulation (Robolectric, API 36,
-window sizes of both foldable types), never on a foldable or its emulator.
+The gaps found in December 2026 are closed. Checked on an Android 16 emulator (API 36, a simulated
+receiver, no system bars, no usable picture) by switching the display between the folded and unfolded
+sizes of the 1:1 foldable with `wm size`: the text dialogs for renaming, macro name and direct
+command, the input list, macro recording, the scroll positions, landscape, a small window, and
+plugging in a keyboard. At the 4:3 sizes only the main screen and the input list were checked.
 
-- [ ] **Run the Tier 3 tests on both foldable emulators** ("1:1 inner display", "4:3 inner display"):
-      fold, unfold, rotate and split-screen every screen with text in a dialog or a scrolled list.
-      What the simulation could not show: whether the on-screen keyboard comes back with the text,
-      whether the WebView in `AboutActivity` keeps its scroll position (its activity is not
-      recreated, unless the two displays differ in density), and mouse, keyboard and stylus input.
+- [ ] **Look at it once on a real foldable or a hardware-accelerated emulator.** Still unchecked: the
+      real switch between two displays, true split-screen, whether the on-screen keyboard comes back
+      with the text, the two search dialogs (simulation only), whether the WebView in `AboutActivity`
+      keeps its scroll position (its activity is not recreated, unless the two displays differ in
+      density), and mouse, keyboard and stylus input.
 - [ ] **Three foldable screenshots** for the listing - sizes in [RELEASE.md](RELEASE.md).
 - [ ] Still lost when folding with one of them open: the short menus (`MenuBuilder`, `QuickMenu`,
       the value list in `ExtrasMenu`), the letter grid in `ScreenMenu.doKeySearch()`, the feedback
