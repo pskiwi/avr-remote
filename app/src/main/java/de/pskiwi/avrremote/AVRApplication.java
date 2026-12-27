@@ -223,6 +223,8 @@ public final class AVRApplication extends Application {
 	public void reconfigure() {
 		Logger.info("reconfigure ...");
 		modelConfigurator.update();
+		// vor dem Connector: der fragt über die States neu ab
+		avrState.modelUpdated();
 		connector.reconfigure(this);
 		enableManager.reinitListener();
 		

@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.os.Handler;
 import android.view.View;
+import de.pskiwi.avrremote.core.IGUIExecutor;
 import de.pskiwi.avrremote.log.Logger;
 
 public final class EnableManager {
@@ -103,6 +104,16 @@ public final class EnableManager {
 
 	}
 
+	public EnableManager() {
+		final Handler handler = new Handler();
+		executor = handler::post;
+	}
+
+	/** Für Tests: Handler.post() gibt es auf der Desktop-JVM nicht. */
+	public EnableManager(IGUIExecutor executor) {
+		this.executor = executor;
+	}
+
 	public ViewList createViewList() {
 		return new ViewList();
 	}
@@ -175,7 +186,7 @@ public final class EnableManager {
 	// Stand stehen
 	private synchronized void fireListener() {
 		final ReceiverStatus current = connectionStatus.copy();
-		handler.post(new Runnable() {
+		executor.execute(new Runnable() {
 			public void run() {
 				for (IStatusListener l : listener.values()) {
 					l.statusChanged(current);
@@ -203,7 +214,7 @@ public final class EnableManager {
 		return "EnableManager " + connectionStatus;
 	}
 
-	private final Handler handler = new Handler();
+	private final IGUIExecutor executor;
 	private final ReceiverStatus connectionStatus = new ReceiverStatus();
 	private final Map<Class<?>, IStatusListener> listener = new ConcurrentHashMap<Class<?>, IStatusListener>();
 
