@@ -28,17 +28,18 @@
         <color name="button">#D0343434</color>
         <color name="buttonDisabled">#D0202020</color>
         <color name="buttonRipple">#40FFFFFF</color>
-        <!-- Die Ein/Aus-Taste einer eingeschalteten Zone, flach und "3D" -->
-        <color name="powerOn">#C81E1E</color>
-        <color name="powerOnTop">#DC2C2C</color>
-        <color name="powerOnBottom">#A81414</color>
-        <color name="powerOnLight">#F08080</color>
+        <color name="volumeBarTrack">#30FFFFFF</color>
+        <!-- Rand der Ein/Aus-Taste, leiser als das Symbol darin -->
+        <color name="powerRing">#A0F51414</color>
         <!-- Tastenstil "3D": Verlauf der Flaeche, Lichtkante und Sockel -->
         <color name="keyTop">#F0484848</color>
         <color name="keyBottom">#F02A2A2A</color>
         <color name="keyLight">#6E6E6E</color>
         <color name="keyEdge">#050505</color>
         <!-- Tastenstil "Classic": die Werte aus custom_button bis 1.9.0 -->
+        <color name="classicStatusOn">#30A030</color>
+        <color name="classicStatusOff">#A03030</color>
+        <color name="classicStatusProblem">#A0A0A0</color>
         <color name="classicTop">#D0555555</color>
         <color name="classicBottom">#D0000000</color>
         <color name="classicPressedTop">#D0CCCCCC</color>

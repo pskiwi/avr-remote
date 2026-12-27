@@ -108,8 +108,12 @@
 		<item name="roundKeyBackground">@drawable/round_button</item>
 		<item name="volumePanelBackground">@drawable/volume_panel</item>
 		<item name="rockerBackground">@drawable/rocker_button</item>
-		<item name="powerOffRing">@drawable/power_ring</item>
-		<item name="powerOnIcon">@color/textPrimary</item>
+		<item name="volumeBar">@drawable/volume_bar</item>
+		<item name="statusOnBackground">@drawable/connected_power</item>
+		<item name="statusOffBackground">@drawable/connected_poweroff</item>
+		<item name="statusProblemBackground">@drawable/connection_problem</item>
+		<item name="powerOnRing">@drawable/power_ring</item>
+		<item name="powerOffIcon">@color/textSecondary</item>
 		<item name="powerUnknownIcon">@color/textDisabled</item>
 		<item name="android:windowBackground">@color/background</item>
 		<item name="android:checkboxStyle">@style/AVRCheckBox</item>
@@ -136,7 +140,7 @@
 		<item name="keyBackground">@drawable/key_raised</item>
 		<item name="roundKeyBackground">@drawable/round_key_raised</item>
 		<item name="volumePanelBackground">@drawable/volume_panel_raised</item>
-		<item name="powerOffRing">@drawable/power_ring_raised</item>
+		<item name="powerOnRing">@drawable/power_ring_raised</item>
 	</style>
 
 	<style name="KeysClassic">
@@ -144,8 +148,12 @@
 		<item name="roundKeyBackground">@drawable/key_classic</item>
 		<item name="volumePanelBackground">@drawable/volume_panel_classic</item>
 		<item name="rockerBackground">@drawable/rocker_classic</item>
-		<item name="powerOffRing">@android:color/transparent</item>
-		<item name="powerOnIcon">@color/accentBright</item>
+		<item name="volumeBar">@android:color/transparent</item>
+		<item name="statusOnBackground">@drawable/connected_power_classic</item>
+		<item name="statusOffBackground">@drawable/connected_poweroff_classic</item>
+		<item name="statusProblemBackground">@drawable/connection_problem_classic</item>
+		<item name="powerOnRing">@android:color/transparent</item>
+		<item name="powerOffIcon">@color/accentBright</item>
 		<item name="powerUnknownIcon">@color/accentBright</item>
 	</style>
 

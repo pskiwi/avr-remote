@@ -27,6 +27,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.KeyEvent;
@@ -539,7 +540,9 @@ public final class AVRRemote extends TabActivity implements
 		viewList.addView(muteButton, flag);
 		SwitchImageButtonExtender.extend(muteButton, this, zone,
 				MuteState.class, R.drawable.volume_mute,
-				R.drawable.volume_muted);
+				R.drawable.volume_muted,
+				// stumm: der Balken der Lautstaerke wird grau
+				view.findViewById(R.id.panelVolume)::setActivated);
 		final TextView inputSelect = (TextView) view
 				.findViewById(R.id.btnInput);
 		viewList.addView(inputSelect, flag);
@@ -704,8 +707,17 @@ public final class AVRRemote extends TabActivity implements
 				final String text = state.getPrintableVolume(volumeDisplay,
 						small);
 				lblVolume.setText(small ? text : LabelledText.unitBelow(text));
+				if (panel != null) {
+					showVolumeBar(panel.getForeground(), state);
+				}
 			}
 		}, Volume.class);
+	}
+
+	/** Nur Anzeige, kein Regler: ein falscher Griff waere sofort laut. */
+	private static void showVolumeBar(Drawable bar, Volume volume) {
+		bar.setAlpha(volume.isDefined() ? 255 : 0);
+		bar.setLevel(Math.round(volume.getFraction() * 10000));
 	}
 
 	@Override

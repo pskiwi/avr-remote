@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- key_raised, nur rund: Ein/Aus und Stumm. Aktiviert wie in round_button -->
+<!-- key_raised, nur rund: Ein/Aus und Stumm -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
 	android:inset="@dimen/button_inset">
 	<selector>
@@ -13,99 +13,6 @@
 					android:right="@dimen/button_margin"
 					android:top="@dimen/button_margin" />
 			</shape>
-		</item>
-		<item android:state_activated="true" android:state_pressed="true">
-			<layer-list android:paddingMode="stack">
-				<item>
-					<shape>
-						<solid android:color="@color/keyEdge" />
-						<corners android:radius="@dimen/round_corners" />
-						<padding
-							android:bottom="@dimen/button_margin"
-							android:left="@dimen/button_margin"
-							android:right="@dimen/button_margin"
-							android:top="@dimen/button_margin" />
-					</shape>
-				</item>
-				<item
-					android:bottom="1dp"
-					android:top="2dp">
-					<shape>
-						<gradient
-							android:angle="270"
-							android:endColor="@color/powerOnTop"
-							android:startColor="@color/powerOnBottom" />
-						<corners android:radius="@dimen/round_corners" />
-					</shape>
-				</item>
-			</layer-list>
-		</item>
-		<item android:state_activated="true" android:state_focused="true">
-			<layer-list android:paddingMode="stack">
-				<item>
-					<shape>
-						<solid android:color="@color/keyEdge" />
-						<corners android:radius="@dimen/round_corners" />
-						<padding
-							android:bottom="@dimen/button_margin"
-							android:left="@dimen/button_margin"
-							android:right="@dimen/button_margin"
-							android:top="@dimen/button_margin" />
-					</shape>
-				</item>
-				<item android:bottom="3dp">
-					<shape>
-						<solid android:color="@color/powerOnLight" />
-						<corners android:radius="@dimen/round_corners" />
-					</shape>
-				</item>
-				<item
-					android:bottom="3dp"
-					android:top="1dp">
-					<shape>
-						<gradient
-							android:angle="270"
-							android:endColor="@color/powerOnBottom"
-							android:startColor="@color/powerOnTop" />
-						<stroke
-							android:width="2dp"
-							android:color="@color/textPrimary" />
-						<corners android:radius="@dimen/round_corners" />
-					</shape>
-				</item>
-			</layer-list>
-		</item>
-		<item android:state_activated="true">
-			<layer-list android:paddingMode="stack">
-				<item>
-					<shape>
-						<solid android:color="@color/keyEdge" />
-						<corners android:radius="@dimen/round_corners" />
-						<padding
-							android:bottom="@dimen/button_margin"
-							android:left="@dimen/button_margin"
-							android:right="@dimen/button_margin"
-							android:top="@dimen/button_margin" />
-					</shape>
-				</item>
-				<item android:bottom="3dp">
-					<shape>
-						<solid android:color="@color/powerOnLight" />
-						<corners android:radius="@dimen/round_corners" />
-					</shape>
-				</item>
-				<item
-					android:bottom="3dp"
-					android:top="1dp">
-					<shape>
-						<gradient
-							android:angle="270"
-							android:endColor="@color/powerOnBottom"
-							android:startColor="@color/powerOnTop" />
-						<corners android:radius="@dimen/round_corners" />
-					</shape>
-				</item>
-			</layer-list>
 		</item>
 		<item android:state_pressed="true">
 			<layer-list android:paddingMode="stack">

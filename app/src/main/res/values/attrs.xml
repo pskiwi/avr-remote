@@ -6,9 +6,15 @@
 	<attr name="roundKeyBackground" format="reference" />
 	<attr name="volumePanelBackground" format="reference" />
 	<attr name="rockerBackground" format="reference" />
-	<!-- Die Ein/Aus-Taste: Rand bei "aus", Symbol bei "an" und solange der
+	<!-- Die Status-Leiste ist keine Taste und in "3D" so flach wie in "Flach" -->
+	<attr name="statusOnBackground" format="reference" />
+	<attr name="statusOffBackground" format="reference" />
+	<attr name="statusProblemBackground" format="reference" />
+	<!-- Der Balken in der Lautstaerke-Wippe, "Classic" hat keinen -->
+	<attr name="volumeBar" format="reference" />
+	<!-- Die Ein/Aus-Taste: Rand bei "an", Symbol bei "aus" und solange der
 	     Receiver nichts gemeldet hat. In "Classic" immer dasselbe Rot. -->
-	<attr name="powerOffRing" format="reference" />
-	<attr name="powerOnIcon" format="color" />
+	<attr name="powerOnRing" format="reference" />
+	<attr name="powerOffIcon" format="color" />
 	<attr name="powerUnknownIcon" format="color" />
 </resources>

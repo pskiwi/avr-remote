@@ -38,4 +38,5 @@
     <dimen name="neg_donation_bottom_margin" >-65dp</dimen>
 
     <dimen name="option_list_top">12dp</dimen>
+    <dimen name="volume_bar_margin">44dp</dimen>
 </resources>

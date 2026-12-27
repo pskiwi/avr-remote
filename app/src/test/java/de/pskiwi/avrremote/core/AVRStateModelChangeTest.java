@@ -67,6 +67,24 @@ public final class AVRStateModelChangeTest {
 		}
 	}
 
+	/** Der Balken misst an der gemeldeten Grenze, sonst am Ende der Skala. */
+	@Test
+	public void volumeFractionUsesTheReportedMaximum() {
+		final AVRState state = createState(TestModelConfigurator
+				.create(new SR6008()));
+		final Volume volume = state.getState(Zone.Main, Volume.class);
+		assertEquals(0f, volume.getFraction(), 0.001f);
+		state.received(new InData("MV49"));
+		assertEquals(0.5f, volume.getFraction(), 0.001f);
+		state.received(new InData("MVMAX 70"));
+		assertEquals(0.7f, volume.getFraction(), 0.001f);
+		state.received(new InData("MVMAX 495"));
+		state.received(new InData("MV495"));
+		assertEquals(1f, volume.getFraction(), 0.001f);
+		assertEquals("49.5", volume.getPrintableVolume(VolumeDisplay.Absolute,
+				true));
+	}
+
 	/** Antworten kommen unter dem neuen Prefix an, unter dem alten nicht mehr. */
 	@Test
 	public void repliesAreRoutedByTheNewPrefix() {

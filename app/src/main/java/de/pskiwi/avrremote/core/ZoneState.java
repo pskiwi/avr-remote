@@ -618,15 +618,41 @@ public final class ZoneState {
 		public boolean update(InData v) {
 			if (v.isNumber()) {
 				final int old = received;
-				int value = v.asNumber();
-				int length = v.toString().length();
-				if (length < 3) {
-					value *= 10;
+				received = tenths(v.toString());
+				return old != received;
+			}
+			// "MVMAX 80" oder "MVMAX 805": neuere Receiver schicken die
+			// eingestellte Grenze zu jedem Wert mit
+			final String text = v.toString();
+			if (text.startsWith(MAX)) {
+				final String limit = text.substring(MAX.length()).trim();
+				if (limit.matches("[0-9]{2,3}")) {
+					final int old = reportedMax;
+					reportedMax = tenths(limit);
+					return old != reportedMax;
 				}
-				received = value;
-				return old != value;
 			}
 			return false;
+		}
+
+		private int tenths(String digits) {
+			final int value = Integer.parseInt(digits);
+			return digits.length() < 3 ? value * 10 : value;
+		}
+
+		/**
+		 * Anteil der lautesten Einstellung, 0 bis 1: der, die der Receiver
+		 * gemeldet hat, sonst des Endes der Skala (98 = +18 dB).
+		 */
+		public float getFraction() {
+			if (received == -1) {
+				return 0;
+			}
+			final int adjust = this.adjust;
+			final int max = (reportedMax > 0 ? reportedMax : SCALE_END)
+					+ adjust;
+			final int vol = (received + adjust) % 1000;
+			return Math.min(1f, vol / (float) max);
 		}
 
 		public void up() {
@@ -673,6 +699,7 @@ public final class ZoneState {
 
 		public void reset() {
 			received = -1;
+			reportedMax = -1;
 		}
 
 		public boolean isAutoUpdate() {
@@ -681,6 +708,10 @@ public final class ZoneState {
 
 		// absoluter Wert * 10 (0-995), wie empfangen
 		private int received = -1;
+		// "MVMAX", ebenso * 10
+		private int reportedMax = -1;
+		private static final int SCALE_END = 980;
+		private static final String MAX = "MAX";
 		private volatile int adjust;
 	}
 

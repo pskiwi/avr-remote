@@ -16,6 +16,8 @@
  */
 package de.pskiwi.avrremote.extender;
 
+import java.util.function.Consumer;
+
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.view.View;
@@ -32,11 +34,13 @@ public final class SwitchImageButtonExtender {
 
 	public static void extend(final ImageView button, final Context ctx,
 			ZoneState zone, final Class<? extends AbstractSwitch> s,
-			final int onRessource, final int offRessource) {
+			final int onRessource, final int offRessource,
+			final Consumer<Boolean> onChange) {
 		final AbstractSwitch state = zone.getState(s);
 		zone.setListener(new IStateListener<AbstractSwitch>() {
 			public void changedState(AbstractSwitch s) {
 				button.setImageResource(!s.isOn() ? onRessource : offRessource);
+				onChange.accept(s.isOn());
 			}
 		}, s);
 		button.setOnClickListener(new OnClickListener() {
@@ -47,7 +51,7 @@ public final class SwitchImageButtonExtender {
 		});
 	}
 
-	/** Die Ein/Aus-Taste: ein Symbol, der Zustand steckt in der Flaeche. */
+	/** Die Ein/Aus-Taste: ein Symbol, der Zustand steckt in Farbe und Rand. */
 	public static void extendPower(final ImageView button, ZoneState zone,
 			final Class<? extends AbstractSwitch> s) {
 		final AbstractSwitch state = zone.getState(s);
@@ -60,15 +64,14 @@ public final class SwitchImageButtonExtender {
 		button.setOnClickListener(v -> state.switchState());
 	}
 
-	/** An: gefuellt. Aus: roter Rand. Unbekannt: weder noch, Symbol grau. */
+	/** An: rot mit feinem Rand. Aus: hellgrau. Unbekannt: dunkelgrau. */
 	public static void showPower(ImageView button, boolean defined, boolean on) {
 		final Context ctx = button.getContext();
-		button.setActivated(on);
-		button.setImageTintList(ctx.getColorStateList(on ? R.color.power_on
-				: defined ? R.color.icon_accent : R.color.power_unknown));
-		if (defined && !on) {
+		button.setImageTintList(ctx.getColorStateList(on ? R.color.icon_accent
+				: defined ? R.color.power_off : R.color.power_unknown));
+		if (on) {
 			final TypedArray a = ctx
-					.obtainStyledAttributes(new int[] { R.attr.powerOffRing });
+					.obtainStyledAttributes(new int[] { R.attr.powerOnRing });
 			button.setForeground(a.getDrawable(0));
 			a.recycle();
 		} else {

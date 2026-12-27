@@ -16,6 +16,8 @@
  */
 package de.pskiwi.avrremote;
 
+import android.content.res.TypedArray;
+import android.graphics.drawable.Drawable;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -80,18 +82,30 @@ public final class StatusAreaManager implements IStatusListener {
 				+ " - "
 				+ infoView.getText()
 				+ (currentStatus.is(StatusFlag.Logging) ? " - Logging" : "");
+		// ohne den Punkt, TalkBack liest ihn sonst vor
+		infoView.setContentDescription(text);
+		if (AVRSettings.getKeyStyle(activity) == KeyStyle.Classic) {
+			// wie in 1.9.0, der Verlauf ist kraeftig genug
+			infoView.setText(text);
+			return;
+		}
 		final SpannableString withDot = new SpannableString("\u25CF  " + text);
 		withDot.setSpan(
 				new ForegroundColorSpan(activity.getColor(dotColor)), 0, 1,
 				Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		infoView.setText(withDot);
-		// ohne den Punkt, TalkBack liest ihn sonst vor
-		infoView.setContentDescription(text);
+	}
+
+	private Drawable themed(int attr) {
+		final TypedArray a = activity.obtainStyledAttributes(new int[] { attr });
+		final Drawable ret = a.getDrawable(0);
+		a.recycle();
+		return ret;
 	}
 
 	private void handleDisconnected(ReceiverStatus currentStatus) {
 		Logger.info("handleDisconnected " + currentStatus);
-		infoView.setBackgroundResource(R.drawable.connection_problem);
+		infoView.setBackground(themed(R.attr.statusProblemBackground));
 		dotColor = R.color.statusProblemDot;
 		if (currentStatus.is(StatusFlag.Reachable)) {
 			infoView.setText(R.string.DisconnectedReachable);
@@ -111,11 +125,11 @@ public final class StatusAreaManager implements IStatusListener {
 
 		if (currentStatus.is(StatusFlag.Power)) {
 			infoView.setText(R.string.ConnectedPowerOn);
-			infoView.setBackgroundResource(R.drawable.connected_power);
+			infoView.setBackground(themed(R.attr.statusOnBackground));
 			dotColor = R.color.statusOnDot;
 		} else {
 			infoView.setText(R.string.ConnectedPowerOff);
-			infoView.setBackgroundResource(R.drawable.connected_poweroff);
+			infoView.setBackground(themed(R.attr.statusOffBackground));
 			dotColor = R.color.statusOffDot;
 		}
 	}
