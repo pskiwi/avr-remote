@@ -18,7 +18,7 @@
 // Originally generated.
 // Hand edits are fine: once the file differs from what was generated, the
 // generator leaves it alone. The hash is of what was generated.
-// sha256 6cb807837456b556bb951a41c00bf5ed04546583624de1edaf4609ae061c40d3
+// sha256 ff4f16b0ba38f47311fdd0d32c1aed0681a7d2ed67f783abd9bbf37b4cb4e751
 
 package de.pskiwi.avrremote.models;
 
@@ -98,6 +98,11 @@ public final class SR6005 extends AbstractModel {
 	@Override
 	public DynamicEQMode getDynamicEQMode() {
 		return DynamicEQMode.DYN_VOL;
+	}
+
+	@Override
+	public AudioRestorerMode getAudioRestorerMode() {
+		return AudioRestorerMode.RSTR_MID;
 	}
 
 	@Override

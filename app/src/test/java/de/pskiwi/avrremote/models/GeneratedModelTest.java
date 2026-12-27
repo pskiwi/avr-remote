@@ -16,6 +16,7 @@
  */
 package de.pskiwi.avrremote.models;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
@@ -120,6 +121,60 @@ public final class GeneratedModelTest {
 		}
 		assertSame(DynamicEQMode.DYN_VOL_HEV,
 				new SR6006().getDynamicEQMode());
+	}
+
+	/**
+	 * Der Audio Restorer kennt je nach Generation andere Stufen und heißt bei
+	 * Marantz ab 2011 M-DAX. MODE1-3 versteht nur die AVR-3310-Familie.
+	 */
+	@Test
+	public void audioRestorerFollowsTheGeneration() throws Exception {
+		assertRestorer(new AVR3310(), "PSRSTR ", "OFF", "MODE1", "MODE2",
+				"MODE3");
+		assertRestorer(new AVRX1100W(), "PSRSTR ", "OFF", "LOW", "MED", "HI");
+		assertRestorer(new AVRX3800H(), "PSRSTR ", "OFF", "LOW", "MED", "HI");
+		assertRestorer(new SR6005(), "PSRSTR ", "OFF", "LOW", "MID", "HI");
+		assertRestorer(new SR6008(), "PSMDAX ", "OFF", "LOW", "MID", "HI");
+		assertRestorer(new SR7010(), "PSMDAX ", "OFF", "LOW", "MID", "HI");
+	}
+
+	private static void assertRestorer(IAVRModel model, String command,
+			String... values) {
+		assertTrue(model.getName(), model.getSupportedOptions().contains(
+				OptionType.AudioRestorer));
+		assertEquals(model.getName(), command, model.getAudioRestorerMode()
+				.getCommand());
+		assertArrayEquals(model.getName(), values, model
+				.getAudioRestorerMode().getValues());
+	}
+
+	/**
+	 * Marantz führte Cinema EQ bis 2013 als HT-EQ, mit eigenem Kommando; die
+	 * drei Geräte von 2010 haben laut Dokument keins von beiden.
+	 */
+	@Test
+	public void marantzCinemaEqFollowsTheGeneration() {
+		assertEquals("HTEQ ", new SR6008().getCinemaEQPrefix());
+		assertTrue(new SR6008().getSupportedOptions().contains(
+				OptionType.CinemaEQMode));
+		assertEquals("CINEMA EQ.", new SR7010().getCinemaEQPrefix());
+		assertTrue(new SR7010().getSupportedOptions().contains(
+				OptionType.CinemaEQMode));
+		assertFalse(new SR6005().getSupportedOptions().contains(
+				OptionType.CinemaEQMode));
+	}
+
+	/**
+	 * Herstellerangaben und Dokument sind sich einig: SR6007 und SR6008 haben
+	 * zwei Zonen, der NR1504 eine. Die früheren handgeschriebenen Klassen
+	 * boten je eine zu viel an.
+	 */
+	@Test
+	public void marantzZonesFollowTheSpecification() {
+		assertEquals(2, new SR6007().getZoneCount());
+		assertEquals(2, new SR6008().getZoneCount());
+		assertEquals(1, new NR1504().getZoneCount());
+		assertEquals(3, new SR7007().getZoneCount());
 	}
 
 	/** Ohne Raumkorrektur und ohne Dynamic EQ: der Stereo-Receiver. */

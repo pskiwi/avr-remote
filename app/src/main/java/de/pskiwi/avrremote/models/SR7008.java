@@ -18,7 +18,7 @@
 // Originally generated.
 // Hand edits are fine: once the file differs from what was generated, the
 // generator leaves it alone. The hash is of what was generated.
-// sha256 b4514b0bf7bfffbe6b9bc7f5d16f97beb95393c3fe7d2b0dd2eb377aecfcb1a5
+// sha256 6f4f235fdcfe6f77efd3c37cc9229d32f432ba1f8207d998b9860669d94304dd
 
 package de.pskiwi.avrremote.models;
 
@@ -109,11 +109,18 @@ public final class SR7008 extends AbstractModel {
 	}
 
 	@Override
+	public AudioRestorerMode getAudioRestorerMode() {
+		return AudioRestorerMode.MDAX;
+	}
+
+	@Override
 	protected Set<OptionType> createSupportedOptions(OptionTypeBuilder builder) {
 		// Only what the document lists; all() would claim the rest.
 		builder.clear();
 		builder.add(OptionType.AudioMode);
 		builder.add(OptionType.MultiEQ);
+		builder.add(OptionType.AudioRestorer);
+		builder.add(OptionType.CinemaEQMode);
 		builder.add(OptionType.ToneControl);
 		builder.add(OptionType.DRCSetting);
 		builder.add(OptionType.ReferenceLevelOffset);
@@ -133,6 +140,11 @@ public final class SR7008 extends AbstractModel {
 	@Override
 	public IParameterConverter getSleepTransformer() {
 		return LEEDING_ZERO_SLEEP_TRANSFORMER;
+	}
+
+	@Override
+	public String getCinemaEQPrefix() {
+		return "HTEQ ";
 	}
 
 	@Override

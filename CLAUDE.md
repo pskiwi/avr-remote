@@ -194,9 +194,9 @@ Up to 4 zones and up to 3 receivers are supported; the receiver index threads th
 ### Receiver models — reflection registry
 
 `models/` holds **41 hand-written receiver classes**, one per receiver family, each overriding
-capability predicates (`hasZones()`, `hasQuick()`, `getSupportedLevels()`, `supportsDAB()`, …). Seven
+capability predicates (`hasZones()`, `hasQuick()`, `getSupportedLevels()`, `supportsDAB()`, …). Eight
 more files in that directory are infrastructure: `AbstractModel`, `IAVRModel`, `ModelArea`,
-`ModelConfigurator`, `ModelSuggestion` and the two `DynamicEQ*` enums. All 41 reach `AbstractModel`,
+`ModelConfigurator`, `ModelSuggestion` and the enums `AudioRestorerMode` and `DynamicEQ*`. All 41 reach `AbstractModel`,
 some directly and some through another model class.
 
 Another **68 classes were generated**, one per model file — the AVR-3310 family, the 2014, 2015, 2018

@@ -321,6 +321,10 @@ counted). None of it is tested on hardware; the documents are all there is.
       `ZoneState` — `DRCSetting` offers `AUTO LOW MID HI OFF` for every model. Where a document
       lists other values, the menu offers ones the receiver may reject. Taking the values from the
       model files as well is a change to `ZoneState`'s option classes, not to the models.
+- [ ] **Audio Restorer on the hand-written Denon models.** They all send `PSRSTR MODE1`–`MODE3`, the
+      levels of the AVR-3310 generation; the 2014 receivers take `LOW`/`MED`/`HI`. Where in between
+      the change came (AVR-X1000 to X4000, E300, E400 and the 2012 models) no document at hand says.
+      A log line with `PSRSTR` from one of them settles it: then override `getAudioRestorerMode()`.
 - [ ] **Channel levels beyond `ZoneState.LevelType`.** It knows 13 channels; 22 more ids in the
       documents are dropped by the generator — height, top, Dolby-enabled and Atmos channels
       (`TFL`/`TFR`/`TML`/`TMR` in 19 models, `RHL`, `TRL`, `FDL`, `SDL`, `BDL`, `SHL`, `TS`, `CH`, …)
