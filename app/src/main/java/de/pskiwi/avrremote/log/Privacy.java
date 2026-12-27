@@ -169,7 +169,9 @@ public final class Privacy {
 	 */
 	public String receiver(int nr, String host) {
 		// IP[:controlport[:httpport[:httpip]]], siehe ConnectionConfiguration
-		final String[] parts = host.split(":");
+		// -1: ohne das Limit wird aus ":" ein leeres Array, und der Aufruf kommt
+		// aus AVRApplication.onCreate - die App startete nie wieder
+		final String[] parts = host.split(":", -1);
 		final String before = own(parts[0], "receiver-" + (nr + 1));
 		if (parts.length > 3) {
 			own(parts[3], "receiver-" + (nr + 1));

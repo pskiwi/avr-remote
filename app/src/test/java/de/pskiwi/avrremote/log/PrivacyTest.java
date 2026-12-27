@@ -68,6 +68,15 @@ public class PrivacyTest {
 				privacy.addresses("[Denon.fritz.box] avrremote [avr:23] http://web.home/"));
 	}
 
+	/** Eine nur aus Doppelpunkten bestehende Einstellung stoppte jeden Start. */
+	@Test
+	public void receiverSettingWithoutHost() {
+		for (String setting : new String[] { "", ":", "::", ":::", "::::" }) {
+			assertNull(setting, privacy.receiver(0, setting));
+		}
+		assertEquals("a:b 10.0.0", privacy.addresses("a:b 10.0.0"));
+	}
+
 	@Test
 	public void hardwareAddresses() {
 		assertEquals("a <mac> b", privacy.addresses("a 00:05:cd:12:34:56 b"));
