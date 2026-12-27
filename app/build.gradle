@@ -128,6 +128,9 @@ dependencies {
 // Datei sich ändert, um die es dabei geht.
 tasks.withType(Test).configureEach {
     inputs.file("src/main/res/values/lists.xml")
+    // AdaptiveResourcesTest liest Manifest, Layouts und Maße ebenso.
+    inputs.file("src/main/AndroidManifest.xml")
+    inputs.dir("src/main/res")
 }
 
 

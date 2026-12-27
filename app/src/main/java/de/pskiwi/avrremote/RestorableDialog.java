@@ -1,0 +1,80 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.DialogInterface;
+import android.content.DialogInterface.OnDismissListener;
+import android.os.Bundle;
+
+/**
+ * Dialoge, die eine Neuerzeugung der Activity ueberstehen - beim Drehen, beim
+ * Auf- und Zuklappen eines Foldables und beim Ziehen am Split-Screen. Ein mit
+ * AlertDialog.Builder.show() geoeffneter Dialog verschwindet dabei samt
+ * eingegebenem Text.
+ *
+ * Dahinter stecken die Managed Dialogs der Plattform: showDialog(int, Bundle)
+ * merkt sich Id und Argumente, Activity.onCreateDialog() baut den Dialog nach
+ * der Neuerzeugung wieder auf, und das Framework spielt den View-Zustand
+ * zurueck. Letzteres nur fuer Views mit einer Id - ein im Code erzeugtes
+ * Eingabefeld braucht also setId(). Deprecated wie die uebrigen UI-Basen hier,
+ * der Ersatz (DialogFragment) kaeme mit AndroidX.
+ */
+public final class RestorableDialog {
+
+	/** Name fuer ein aufgenommenes Makro ({@link MacroGUI}). */
+	static final int MACRO_NAME = 1;
+	/** Modellliste der Einrichtung ({@link ConfigurationAssistant}). */
+	static final int MODEL_LIST = 2;
+	/** Eingang oder Modus waehlen (SelectButtonExtender). */
+	public static final int SELECT = 3;
+	/** Eintrag umbenennen ({@link RenameActivity}). */
+	static final int RENAME = 4;
+	/** NET-Suche ueber HTTP ({@link ScreenMenu}). */
+	static final int SEARCH = 5;
+	/** Suche ueber das Steuerprotokoll ({@link ScreenMenu}). */
+	static final int CLASSIC_SEARCH = 6;
+	/** Direkter Befehl im Entwicklermodus (ExtrasMenu). */
+	public static final int COMMAND = 7;
+
+	/** Oeffnet den Dialog, den onCreateDialog(id, args) der Activity baut. */
+	public static void show(Activity activity, int id, Bundle args) {
+		activity.removeDialog(id);
+		activity.showDialog(id, args);
+	}
+
+	/**
+	 * Fuer onCreateDialog(). Ein geschlossener Dialog wird verworfen: die
+	 * Plattform hielte ihn sonst vor und zeigte beim naechsten Mal den alten
+	 * Inhalt.
+	 */
+	public static Dialog create(final Activity activity, final int id,
+			AlertDialog.Builder builder) {
+		builder.setOnDismissListener(new OnDismissListener() {
+			public void onDismiss(DialogInterface dialog) {
+				activity.removeDialog(id);
+			}
+		});
+		return builder.create();
+	}
+
+	private RestorableDialog() {
+	}
+
+}

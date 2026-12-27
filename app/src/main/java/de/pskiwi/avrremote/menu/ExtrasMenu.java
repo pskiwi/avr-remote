@@ -28,14 +28,17 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.os.AsyncTask;
+import android.os.Bundle;
 import android.widget.EditText;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.MenuBuilder;
 import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.IAVRState;
 import de.pskiwi.avrremote.core.IStateListener;
 import de.pskiwi.avrremote.core.Zone;
@@ -195,9 +198,18 @@ public final class ExtrasMenu {
 				}).show();
 	}
 
+	/** Die Activity muss {@link #createCommandDialog()} liefern. */
 	public void showCommandMenu() {
+		RestorableDialog.show(activity.getActivity(), RestorableDialog.COMMAND,
+				new Bundle());
+	}
+
+	/** Fuer onCreateDialog() der Activity, siehe {@link RestorableDialog}. */
+	public Dialog createCommandDialog() {
 		final EditText input = new EditText(activity.getActivity());
-		new AlertDialog.Builder(activity.getActivity())
+		input.setId(R.id.dialogInput);
+		return RestorableDialog.create(activity.getActivity(),
+				RestorableDialog.COMMAND, new AlertDialog.Builder(activity.getActivity())
 				.setTitle("Denon protocol command")
 				.setMessage("Enter Denon protocol command")
 				.setView(input)
@@ -216,7 +228,7 @@ public final class ExtrasMenu {
 									int whichButton) {
 								// Do nothing.
 							}
-						}).show();
+						}));
 	}
 
 	private void query(final IAVRState state, final IMenu menu) {

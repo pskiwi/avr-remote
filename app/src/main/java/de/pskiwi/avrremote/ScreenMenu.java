@@ -21,11 +21,13 @@ import java.util.concurrent.atomic.AtomicReference;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.AlertDialog.Builder;
+import android.app.Dialog;
 import android.app.SearchManager;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Bundle;
 import android.text.Editable;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -138,11 +140,31 @@ public final class ScreenMenu implements IScreenMenu {
 	}
 
 	private void doSearch(final SearchInputType type) {
+		final Bundle args = new Bundle();
+		args.putString(INPUT_TYPE, type.name());
+		RestorableDialog.show(activity, RestorableDialog.SEARCH, args);
+	}
+
+	@Override
+	public Dialog createDialog(int id, Bundle args) {
+		switch (id) {
+		case RestorableDialog.SEARCH:
+			return createSearchDialog(SearchInputType.valueOf(args
+					.getString(INPUT_TYPE)));
+		case RestorableDialog.CLASSIC_SEARCH:
+			return createClassicSearchDialog();
+		default:
+			return null;
+		}
+	}
+
+	private Dialog createSearchDialog(final SearchInputType type) {
 		final LinearLayout layout = new LinearLayout(activity);
 		layout.setOrientation(LinearLayout.VERTICAL);
 		final Spinner spinner;
 		if (type.supportsType()) {
 			spinner = new Spinner(activity);
+			spinner.setId(R.id.dialogSpinner);
 			final ArrayAdapter<CharSequence> adapter = ArrayAdapter
 					.createFromResource(activity, R.array.searchType,
 							android.R.layout.simple_spinner_item);
@@ -153,9 +175,11 @@ public final class ScreenMenu implements IScreenMenu {
 			spinner = null;
 		}
 		final EditText input = new EditText(activity);
+		input.setId(R.id.dialogInput);
 		layout.addView(input);
 
-		new AlertDialog.Builder(activity)
+		return RestorableDialog.create(activity, RestorableDialog.SEARCH,
+				new AlertDialog.Builder(activity)
 				.setTitle(R.string.Search)
 				.setView(layout)
 				.setPositiveButton(R.string.OK,
@@ -176,7 +200,7 @@ public final class ScreenMenu implements IScreenMenu {
 									int whichButton) {
 								// Do nothing.
 							}
-						}).show();
+						}));
 
 	}
 
@@ -201,8 +225,15 @@ public final class ScreenMenu implements IScreenMenu {
 	}
 
 	public void doClassicSearch() {
+		RestorableDialog.show(activity, RestorableDialog.CLASSIC_SEARCH,
+				new Bundle());
+	}
+
+	private Dialog createClassicSearchDialog() {
 		final EditText input = new EditText(activity);
-		new AlertDialog.Builder(activity)
+		input.setId(R.id.dialogInput);
+		return RestorableDialog.create(activity,
+				RestorableDialog.CLASSIC_SEARCH, new AlertDialog.Builder(activity)
 				.setTitle(R.string.Search)
 				.setView(input)
 				.setPositiveButton(R.string.OK,
@@ -219,7 +250,7 @@ public final class ScreenMenu implements IScreenMenu {
 									int whichButton) {
 								// Do nothing.
 							}
-						}).show();
+						}));
 	}
 
 	public void showExtraMenu() {
@@ -398,6 +429,8 @@ public final class ScreenMenu implements IScreenMenu {
 		}
 		return true;
 	}
+
+	private static final String INPUT_TYPE = "INPUT_TYPE";
 
 	private final Zone zone;
 	private final ModelConfigurator configurator;

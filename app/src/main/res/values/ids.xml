@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Für im Code erzeugte Views in Dialogen: ohne Id sichert Android ihren
+         Inhalt beim Drehen oder Aufklappen nicht, siehe RestorableDialog. -->
+    <item name="dialogInput" type="id" />
+    <item name="dialogSpinner" type="id" />
+</resources>

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.ExpandableListActivity;
 import android.os.Bundle;
 import android.view.View;
@@ -116,6 +117,14 @@ public final class OptionActivity extends ExpandableListActivity implements
 			}
 		}
 		return super.onChildClick(parent, v, groupPosition, childPosition, id);
+	}
+
+	@Override
+	protected Dialog onCreateDialog(int id, Bundle args) {
+		if (id == RestorableDialog.COMMAND) {
+			return extrasMenu.createCommandDialog();
+		}
+		return super.onCreateDialog(id, args);
 	}
 
 	@Override

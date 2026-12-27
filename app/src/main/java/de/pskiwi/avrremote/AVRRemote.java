@@ -19,6 +19,7 @@ package de.pskiwi.avrremote;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.TabActivity;
 import android.content.Context;
 import android.content.Intent;
@@ -37,6 +38,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.TabHost;
 import android.widget.TabHost.OnTabChangeListener;
 import android.widget.TextView;
@@ -192,15 +194,12 @@ public final class AVRRemote extends TabActivity implements
 				R.id.btnMacro1, R.id.btnMacro2, R.id.btnMacro3);
 
 		final Button menuButton = (Button) findViewById(R.id.btnMenu);
-		if (menuButton!=null) {
-            menuButton.setOnClickListener(new OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                	optionsMenu.showPopup(view);
-                    //openOptionsMenu();
-                }
-            });
-        }
+		// Im Querformat gibt es hier keinen, dann steht er bei den Knoepfen der
+		// Zone, siehe createZoneView()
+		final boolean menuInPanel = menuButton != null;
+		if (menuInPanel) {
+			initMenuButton(menuButton);
+		}
 
 
 		final RenameService renameService = getApp().getRenameService();
@@ -215,7 +214,8 @@ public final class AVRRemote extends TabActivity implements
 
 			zoneStates[i] = avrState.getZone(zone);
 			zoneViews[i] = createZoneView(zoneStates[i],
-					(LinearLayout) findViewById(zone.getLayoutId()));
+					(LinearLayout) findViewById(zone.getLayoutId()),
+					menuInPanel);
 		}
 		Logger.debug("create " + zoneCount + " zones ok.");
 
@@ -482,13 +482,52 @@ public final class AVRRemote extends TabActivity implements
 
 	}
 
-	private View createZoneView(final ZoneState zone, LinearLayout parentLayout) {
+	private void initMenuButton(View menuButton) {
+		menuButton.setOnClickListener(new OnClickListener() {
+			public void onClick(View view) {
+				optionsMenu.showPopup(view);
+			}
+		});
+	}
+
+	@Override
+	protected Dialog onCreateDialog(int id, Bundle args) {
+		switch (id) {
+		case RestorableDialog.MACRO_NAME:
+			return getApp().getMacroGUI().createNameDialog(this, args);
+		case RestorableDialog.MODEL_LIST:
+			return configurationAssistant.createModelListDialog();
+		case RestorableDialog.SELECT:
+			return SelectButtonExtender.createDialog(this, zoneStates, getApp()
+					.getRenameService(), args);
+		default:
+			return super.onCreateDialog(id, args);
+		}
+	}
+
+	private View createZoneView(final ZoneState zone,
+			LinearLayout parentLayout, boolean menuInPanel) {
 		final StatusFlag flag = getApp().getModelConfigurator().getModel()
 				.translateZoneFlag(zone.getZone().getFlag());
 
 		final LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
 		final View view = inflater.inflate(R.layout.remote, null);
-		parentLayout.addView(view);
+		// In einem kleinen Fenster (Split-Screen, Aussendisplay) passen die
+		// Knoepfe nicht untereinander - ohne Scrollen bekaeme die letzte
+		// Reihe die Hoehe 0. Bewusst ohne fillViewport: das streckte die
+		// Lautstaerke-Knoepfe ueber den ganzen Bildschirm.
+		final ScrollView scroll = new ScrollView(this);
+		scroll.addView(view);
+		parentLayout.addView(scroll);
+
+		final View menuButton = view.findViewById(R.id.btnMenu);
+		if (menuButton != null) {
+			if (menuInPanel) {
+				menuButton.setVisibility(View.GONE);
+			} else {
+				initMenuButton(menuButton);
+			}
+		}
 
 		final int orientation = getScreenOrientation();
 

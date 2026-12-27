@@ -18,18 +18,23 @@ package de.pskiwi.avrremote.extender;
 
 import java.util.List;
 
+import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Context;
+import android.app.Dialog;
 import android.content.DialogInterface;
+import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.TextView;
+import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.IStateListener;
 import de.pskiwi.avrremote.core.RenameService;
 import de.pskiwi.avrremote.core.RenameService.RenameCategory;
 import de.pskiwi.avrremote.core.RenameService.RenameResult;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.AbstractSelect;
+import de.pskiwi.avrremote.core.ZoneState.InputSelect;
+import de.pskiwi.avrremote.core.ZoneState.SurroundMode;
 import de.pskiwi.avrremote.log.Logger;
 
 public class SelectButtonExtender {
@@ -37,35 +42,17 @@ public class SelectButtonExtender {
 	private SelectButtonExtender() {
 	}
 
-	public static void extend(final TextView button, final Context ctx,
-			ZoneState zone, final Class<? extends AbstractSelect> s,
+	public static void extend(final TextView button, final Activity ctx,
+			final ZoneState zone, final Class<? extends AbstractSelect> s,
 			final Runnable onUpdate, final RenameService renameService,
 			final RenameCategory category) {
 		final AbstractSelect in = zone.getState(s);
 		button.setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-
-				final List<RenameResult> selection = renameService.adapt(
-						in.getValues(), in.getDisplayValues(), category);
-				final String[] show = new String[selection.size()];
-				int p = 0;
-				for (RenameResult r : selection) {
-					show[p] = r.getValue();
-					p++;
-				}
-
-				new AlertDialog.Builder(ctx).setTitle("Select")
-						.setItems(show, new DialogInterface.OnClickListener() {
-							public void onClick(DialogInterface dialog,
-									int which) {
-								Logger.info("selected " + which);
-								if (which >= 0) {
-									Logger.info("selected "
-											+ selection.get(which));
-									in.select(selection.get(which).getKey());
-								}
-							}
-						}).show();
+				final Bundle args = new Bundle();
+				args.putInt(ZONE, zone.getZone().getZoneNumber());
+				args.putString(CATEGORY, category.name());
+				RestorableDialog.show(ctx, RestorableDialog.SELECT, args);
 			}
 		});
 		zone.setListener(new IStateListener<AbstractSelect>() {
@@ -89,4 +76,47 @@ public class SelectButtonExtender {
 		}, s);
 
 	}
+
+	/**
+	 * Fuer onCreateDialog() der Activity.
+	 *
+	 * @return null, wenn die Zone nicht mehr angezeigt wird
+	 */
+	public static Dialog createDialog(Activity ctx, ZoneState[] zones,
+			RenameService renameService, Bundle args) {
+		final int zoneNumber = args.getInt(ZONE);
+		if (zoneNumber >= zones.length) {
+			return null;
+		}
+		final RenameCategory category = RenameCategory.valueOf(args
+				.getString(CATEGORY));
+		final ZoneState zone = zones[zoneNumber];
+		final AbstractSelect in = category == RenameCategory.MODE ? zone
+				.getState(SurroundMode.class) : zone.getState(InputSelect.class);
+		final List<RenameResult> selection = renameService.adapt(
+				in.getValues(), in.getDisplayValues(), category);
+		final String[] show = new String[selection.size()];
+		int p = 0;
+		for (RenameResult r : selection) {
+			show[p] = r.getValue();
+			p++;
+		}
+
+		return RestorableDialog.create(ctx, RestorableDialog.SELECT,
+				new AlertDialog.Builder(ctx).setTitle("Select").setItems(show,
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface dialog,
+									int which) {
+								Logger.info("selected " + which);
+								if (which >= 0) {
+									Logger.info("selected "
+											+ selection.get(which));
+									in.select(selection.get(which).getKey());
+								}
+							}
+						}));
+	}
+
+	private static final String ZONE = "ZONE";
+	private static final String CATEGORY = "CATEGORY";
 }

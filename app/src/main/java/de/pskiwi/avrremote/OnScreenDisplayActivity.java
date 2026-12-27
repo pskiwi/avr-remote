@@ -19,6 +19,7 @@ package de.pskiwi.avrremote;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import android.app.Dialog;
 import android.app.ListActivity;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
@@ -241,6 +242,11 @@ public final class OnScreenDisplayActivity extends ListActivity {
 						screenMenu.doClassicSearch();
 					}
 				});
+	}
+
+	@Override
+	protected Dialog onCreateDialog(int id, Bundle args) {
+		return screenMenu.createDialog(id, args);
 	}
 
 	@Override

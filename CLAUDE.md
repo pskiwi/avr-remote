@@ -45,12 +45,12 @@ for `android-37` and fails with *"Failed to find target with hash string"*. AGP 
 up to compile SDK 36.1 and warns about 37.2 in every build, which is what
 `android.suppressUnsupportedCompileSdk` in `gradle.properties` silences.
 
-**There is almost no test coverage.** `src/test` holds twenty-one JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds twenty-two JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/InDataTest`, `core/LevelTypeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`,
-`models/GeneratedAVR990Test`, `ReceiverStatusTest`,
+`models/GeneratedAVR990Test`, `ReceiverStatusTest`, `AdaptiveResourcesTest`,
 `http/AVRXMLInfoParserTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
 `scan/SSDPDiscoveryTest`, `scan/LocalNetworkTest` and `log/LoggerTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
 dozen cases and nothing else (twice, in fact: once per build variant), so do not report a change as
@@ -322,7 +322,8 @@ Consequences:
 
 ### When adding an Activity
 
-Three things are easy to forget and all are required at `targetSdk 37`:
+Five things are easy to forget; the first three are required at `targetSdk 37`, the last two by
+Google Play's "Adaptive ready" tier (April 2027, see [TODO.md](TODO.md)):
 
 1. `android:exported` in the manifest. For a component **with** an intent filter, omitting it is a
    build error; without a filter it is optional but set explicitly here for consistency.
@@ -337,6 +338,16 @@ Three things are easy to forget and all are required at `targetSdk 37`:
    of the two was on top), sharing the static per-process flag
    `AVRRemote.permissionsRequestedInProcess`. The comment in `AVRRemote.onCreate` explains why,
    including the one duplicate request this accepts; do not "fix" it back.
+4. `android:configChanges="keyboard|keyboardHidden|navigation|touchscreen"`, so that connecting a
+   keyboard or mouse does not restart it. `AdaptiveResourcesTest` checks this.
+5. A dialog with a text field, or a list worth scrolling, goes through `RestorableDialog` and the
+   activity's `onCreateDialog(int, Bundle)`, never `AlertDialog.Builder.show()`: rotating and
+   unfolding recreate the activity, and a plain dialog vanishes with everything typed into it. Views
+   built in code need an id from `res/values/ids.xml`, or Android does not save their content.
+
+The main screen's landscape layout is `layout-w550dp-land`, not `layout-land`: a split-screen window
+can be landscape and still too narrow for five columns. `w550dp` outranks `xlarge`, hence the
+`-w550dp-xlarge-land` copies that keep tablets as they were.
 
 ## What comes next
 

@@ -186,6 +186,14 @@ public final class LevelActivity extends Activity {
 		if (savedInstanceState != null) {
 			checkBoxLink.setChecked(savedInstanceState.getBoolean(
 					LINK_CHANNELS, true));
+			// Was "Abbrechen" zuruecksetzt, muss Drehen und Aufklappen
+			// ueberstehen, sonst bleiben die Aenderungen von davor stehen.
+			final Bundle saved = savedInstanceState.getBundle(RESTORE);
+			if (saved != null) {
+				for (String type : saved.keySet()) {
+					restore.put(LevelType.valueOf(type), saved.getInt(type));
+				}
+			}
 		}
 
 		final Set<LevelType> supportedLevels = getApp().getModelConfigurator()
@@ -285,6 +293,11 @@ public final class LevelActivity extends Activity {
 	protected void onSaveInstanceState(Bundle outState) {
 		super.onSaveInstanceState(outState);
 		outState.putBoolean(LINK_CHANNELS, checkBoxLink.isChecked());
+		final Bundle toSave = new Bundle();
+		for (Map.Entry<LevelType, Integer> e : restore.entrySet()) {
+			toSave.putInt(e.getKey().name(), e.getValue());
+		}
+		outState.putBundle(RESTORE, toSave);
 	}
 
 	private void savePreset(int presetNr) {
@@ -372,5 +385,6 @@ public final class LevelActivity extends Activity {
 	private final Map<LevelType, Integer> restore = new HashMap<LevelType, Integer>();
 	private final Map<LevelType, Level> levelSeeker = new HashMap<LevelType, Level>();
 	private static final String LINK_CHANNELS = "LinkChannels";
+	private static final String RESTORE = "Restore";
 
 }

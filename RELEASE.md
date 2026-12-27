@@ -176,6 +176,17 @@ the alias CI actually signs with comes from the `KEY_ALIAS` secret and cannot be
 
 ### Store listing
 
+**Foldable screenshots are required from April 2027** for every listing update, beside the two phone
+screenshots. Three at least, up to eight, PNG or JPEG, at most 8 MB, sides 960 to 3840 px
+([help page](https://support.google.com/googleplay/android-developer/answer/9866151),
+[capture commands](https://developer.android.com/google/play/requirements/screenshots-android-cli)):
+
+| Screen | Ratio | Emulator output |
+| --- | --- | --- |
+| 1:1 foldable, unfolded | 1:1 | 2106 × 2106 |
+| 4:3 foldable, unfolded, landscape | 4:3 | 2688 × 2016 |
+| 4:3 foldable, folded, portrait | 10:16 | 1260 × 2016 |
+
 Not part of a release — the listing has its own review and can be edited at any time. The text lives
 in [store-listing.txt](store-listing.txt), both languages, short and full description, with the
 character limits and a command to count them. Unlike `version.xml` it is checked in, because it

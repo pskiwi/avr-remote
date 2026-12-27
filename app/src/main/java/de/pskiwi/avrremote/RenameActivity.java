@@ -17,6 +17,7 @@
 package de.pskiwi.avrremote;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.ListActivity;
 import android.content.DialogInterface;
 import android.os.Bundle;
@@ -45,6 +46,10 @@ public final class RenameActivity extends ListActivity {
 		renameService = getApp().getRenameService();
 		setContentView(R.layout.rename);
 		EdgeToEdge.apply(this);
+		if (savedInstanceState != null) {
+			renameCategory = RenameCategory.valueOf(savedInstanceState
+					.getString(CATEGORY, RenameCategory.ALL.name()));
+		}
 		updateModel();
 		Spinner spinner = (Spinner) findViewById(R.id.categorySpinner);
 		spinner.setOnItemSelectedListener(new OnItemSelectedListener() {
@@ -53,7 +58,15 @@ public final class RenameActivity extends ListActivity {
 					int position, long id) {
 				String cat = ("" + v.getItemAtPosition(position)).toUpperCase();
 
-				renameCategory = RenameCategory.valueOf(cat);
+				final RenameCategory selected = RenameCategory.valueOf(cat);
+				// Der Spinner meldet sich auch ohne Zutun des Anwenders, nach
+				// jedem Layout einer neuen Activity. Ein neuer Adapter setzte
+				// die Liste dann an den Anfang zurueck - nach jedem Drehen
+				// oder Aufklappen.
+				if (selected == renameCategory) {
+					return;
+				}
+				renameCategory = selected;
 				updateModel();
 			}
 
@@ -92,7 +105,26 @@ public final class RenameActivity extends ListActivity {
 	@Override
 	protected void onListItemClick(ListView l, View v, int position, long id) {
 		super.onListItemClick(l, v, position, id);
-		final RenameEntry item = arrayAdapter.getItem(position);
+		final Bundle args = new Bundle();
+		args.putString(ENTRY, arrayAdapter.getItem(position).getSource());
+		RestorableDialog.show(this, RestorableDialog.RENAME, args);
+	}
+
+	@Override
+	protected void onSaveInstanceState(Bundle outState) {
+		super.onSaveInstanceState(outState);
+		outState.putString(CATEGORY, renameCategory.name());
+	}
+
+	@Override
+	protected Dialog onCreateDialog(int id, Bundle args) {
+		if (id != RestorableDialog.RENAME) {
+			return super.onCreateDialog(id, args);
+		}
+		final RenameEntry item = renameService.getEntry(args.getString(ENTRY));
+		if (item == null) {
+			return null;
+		}
 		LayoutInflater factory = LayoutInflater.from(this);
 		final View textEntryView = factory.inflate(R.layout.rename_edit, null);
 		final EditText text = (EditText) textEntryView
@@ -101,7 +133,7 @@ public final class RenameActivity extends ListActivity {
 		final CheckBox delete = (CheckBox) textEntryView
 				.findViewById(R.id.delete);
 		delete.setChecked(item.isDelete());
-		new AlertDialog.Builder(this).setTitle(
+		return RestorableDialog.create(this, id, new AlertDialog.Builder(this).setTitle(
 				getString(R.string.renameItem) + " " + item.getSource())
 				.setView(textEntryView).setPositiveButton(R.string.OK,
 						new DialogInterface.OnClickListener() {
@@ -112,9 +144,12 @@ public final class RenameActivity extends ListActivity {
 								renameService.markDirty();
 								updateModel();
 							}
-						}).create().show();
+						}));
 
 	}
+
+	private static final String CATEGORY = "CATEGORY";
+	private static final String ENTRY = "ENTRY";
 
 	private RenameCategory renameCategory = RenameCategory.ALL;
 	private ArrayAdapter<RenameEntry> arrayAdapter;

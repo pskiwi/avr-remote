@@ -8,6 +8,26 @@ Finished items are removed rather than ticked — the git history holds what was
 this file stayed readable only by not accumulating them. What a closed item established and a live
 one still depends on has been folded into the live one.
 
+## April 2027: Google Play "Adaptive ready"
+
+From April 2027 Play blocks updates of apps below
+[Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) on
+foldables, and store-listing updates without foldable screenshots
+([announcement](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)).
+The gaps found in December 2026 are closed, but only checked in a simulation (Robolectric, API 36,
+window sizes of both foldable types), never on a foldable or its emulator.
+
+- [ ] **Run the Tier 3 tests on both foldable emulators** ("1:1 inner display", "4:3 inner display"):
+      fold, unfold, rotate and split-screen every screen with text in a dialog or a scrolled list.
+      What the simulation could not show: whether the on-screen keyboard comes back with the text,
+      whether the WebView in `AboutActivity` keeps its scroll position (its activity is not
+      recreated, unless the two displays differ in density), and mouse, keyboard and stylus input.
+- [ ] **Three foldable screenshots** for the listing - sizes in [RELEASE.md](RELEASE.md).
+- [ ] Still lost when folding with one of them open: the short menus (`MenuBuilder`, `QuickMenu`,
+      the value list in `ExtrasMenu`), the letter grid in `ScreenMenu.doKeySearch()`, the feedback
+      question and a running receiver scan with its result list. None holds typed text and all are
+      one tap away again, except the scan, which has to be restarted.
+
 ## Android 17: Local Network Protection
 
 `targetSdk` is **37**, so it is in force: without `ACCESS_LOCAL_NETWORK` no socket reaches the local
@@ -164,7 +184,7 @@ What is left is the part no build can answer.
 
 ## Structural
 
-- [ ] **Test coverage is twenty-one JVM classes and no instrumentation tests.** The cheapest places to add
+- [ ] **Test coverage is twenty-two JVM classes and no instrumentation tests.** The cheapest places to add
       more are `models/` (pure capability logic, no Android types) and `core/ZoneState.java`
       (1237 lines). `core/display/` is now part done: `NetDisplayTest` covers the line reader and
       `TunerDisplayTest` the frequency conversion, but the rest of `TunerDisplay` (presets, HD Radio,

@@ -305,6 +305,11 @@ public final class RenameService {
 		return e.target;
 	}
 
+	/** @return null, wenn es den Eintrag nicht (mehr) gibt */
+	public RenameEntry getEntry(String source) {
+		return entries.get(source);
+	}
+
 	public RenameEntry[] getAll(RenameCategory renameCategory) {
 		final List<RenameEntry> ret = new ArrayList<RenameEntry>();
 		for (RenameEntry c : entries.values()) {

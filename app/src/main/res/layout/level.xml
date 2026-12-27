@@ -4,7 +4,9 @@
     android:layout_height="fill_parent"
     android:orientation="vertical" >
 
+    <!-- Die Id braucht Android, um die Scroll-Position zu sichern. -->
     <ScrollView
+        android:id="@+id/levelScroll"
         android:layout_width="fill_parent"
         android:layout_height="fill_parent"
         android:layout_marginBottom="@dimen/level_bottom_margin" >

@@ -19,10 +19,12 @@ package de.pskiwi.avrremote;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.DialogInterface.OnCancelListener;
 import android.content.DialogInterface.OnClickListener;
+import android.os.Bundle;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
 import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.scan.AVRScanner;
@@ -125,6 +127,16 @@ public final class ConfigurationAssistant {
 		if (visible.get() || !ctx.isShowing()) {
 			return false;
 		}
+		RestorableDialog.show(ctx, RestorableDialog.MODEL_LIST, new Bundle());
+		return true;
+	}
+
+	/**
+	 * Fuer AVRRemote.onCreateDialog(). Die Liste muss Drehen und Aufklappen
+	 * ueberstehen: checkModel() fragt nur einmal je Prozess, sie kaeme sonst
+	 * nicht wieder.
+	 */
+	Dialog createModelListDialog() {
 		final AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
 		visible.set(true);
 		builder.setCancelable(true);
@@ -152,8 +164,7 @@ public final class ConfigurationAssistant {
 
 			}
 		});
-		builder.create().show();
-		return true;
+		return RestorableDialog.create(ctx, RestorableDialog.MODEL_LIST, builder);
 	}
 
 	public void checkStatus(ReceiverStatus currentStatus) {
