@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rahmen einer Unterseite der Einstellungen, die Liste kommt darunter.
+     Siehe AVRSettings.preparePages(). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:orientation="vertical">
+	<TextView
+		android:id="@+id/settingsPageTitle"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:accessibilityHeading="true"
+		android:paddingBottom="12dp"
+		android:paddingLeft="16dp"
+		android:paddingRight="16dp"
+		android:paddingTop="12dp"
+		android:textColor="@color/accent"
+		android:textSize="20sp" />
+</LinearLayout>

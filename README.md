@@ -13,7 +13,7 @@ Runs on Android 7.0 (API 24) and newer.
 
 ## Supported models
 
-Picked in the app under *Settings → Model Settings → Model*. The choice decides which features are
+Picked in the app under *Settings → Model*. The choice decides which features are
 offered (number of zones, quick-select, level controls, DAB, …), so it is worth setting even when a
 similar model appears to work.
 
