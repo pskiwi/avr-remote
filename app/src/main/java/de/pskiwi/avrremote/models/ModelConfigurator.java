@@ -64,15 +64,7 @@ public final class ModelConfigurator {
 	}
 
 	public void update() {
-		// "North America" -> "NorthAmerica"
-		final String avrModelArea = AVRSettings.getAVRModelArea(ctx)
-				.replace(" ", "").trim();
-		if (avrModelArea.length() == 0) {
-			area = ModelArea.autoDetect();
-		} else {
-			area = ModelArea.valueOf(avrModelArea);
-		}
-		Logger.info("Area set to " + area);
+		updateArea();
 		alignStoredModelNames();
 		model = createModel(AVRSettings.getAVRModel(ctx, currentReceiver));
 		Logger.info("model is " + model.getClass().getName() + " area is "
@@ -80,6 +72,12 @@ public final class ModelConfigurator {
 
 		updateZoneState();
 
+	}
+
+	private void updateArea() {
+		area = ModelArea.resolve(AVRSettings.getAVRModelArea(ctx),
+				AVRSettings.getReportedArea(ctx, currentReceiver));
+		Logger.info("Area set to " + area);
 	}
 
 	/**
@@ -206,6 +204,12 @@ public final class ModelConfigurator {
 		return area;
 	}
 
+	/** Die Region, die ohne Auswahl von Hand gälte. */
+	public ModelArea getAutomaticArea() {
+		return ModelArea.resolve("",
+				AVRSettings.getReportedArea(ctx, currentReceiver));
+	}
+
 	public ConnectionConfiguration getConnectionConfig() {
 		return new ConnectionConfiguration(AVRSettings.getAVRIP(ctx,
 				currentReceiver));
@@ -225,10 +229,23 @@ public final class ModelConfigurator {
 		return max;
 	}
 
-	public void setXMLInfol(AVRXMLInfo state) {
+	/**
+	 * @param receiverNr der Receiver, von dem {@code state} stammt, und
+	 * @param ip seine Adresse, wie sie in den Einstellungen steht. Beides vor
+	 *            dem Abruf gelesen: währenddessen kann der Anwender umschalten,
+	 *            und die Region des einen gehört nicht zum anderen.
+	 */
+	public void setXMLInfol(AVRXMLInfo state, int receiverNr, String ip) {
 		Logger.info("got XML State");
 		this.xmlState = state;
 		xmlProblem = null;
+		final String salesArea = state.getSalesArea();
+		final ModelArea reported = ModelArea.fromSalesArea(salesArea);
+		Logger.info("SalesArea [" + salesArea + "] -> " + reported);
+		if (reported != null) {
+			AVRSettings.setReportedArea(ctx, reported, receiverNr, ip);
+			updateArea();
+		}
 		updateZoneState();
 	}
 
@@ -406,7 +423,8 @@ public final class ModelConfigurator {
 	private AVRXMLInfo xmlState;
 	private volatile KnownDevice knownDevice;
 	private final Context ctx;
-	private ModelArea area = ModelArea.Other;
+	// geschrieben auch auf dem Hintergrund-Thread aus StatusAreaManager
+	private volatile ModelArea area = ModelArea.Other;
 	private IAVRModel model = new AVRGeneric();
 	private final RenameService renameService;
 

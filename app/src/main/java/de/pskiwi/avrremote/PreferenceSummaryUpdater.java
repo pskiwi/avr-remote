@@ -60,6 +60,14 @@ public final class PreferenceSummaryUpdater {
 			}
 			String value = preference.getSharedPreferences().getString(key,
 					activity.getString(R.string.Undefined));
+			if (value.length() == 0 && preference instanceof ListPreference) {
+				// ein Eintrag mit leerem Wert, z.B. die Region "Automatisch"
+				final CharSequence entry = ((ListPreference) preference)
+						.getEntry();
+				if (entry != null) {
+					value = entry.toString();
+				}
+			}
 
 			final String replaced = summary.replaceAll("\\$value\\$", value);
 			Logger.info("setting [" + key + "]=["

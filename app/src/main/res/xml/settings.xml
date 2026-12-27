@@ -17,9 +17,9 @@
 		<ListPreference android:title="@string/Model"
 			android:entryValues="@array/modelNames" android:key="AVRModel"
 			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></ListPreference>
-		<ListPreference android:entryValues="@array/regions"
-			android:entries="@array/regions" android:title="@string/Region"
-			android:key="AVRModelArea" android:summary="@string/SettingModelAreaSummary"></ListPreference>
+		<!-- Die Einträge setzt AVRSettings.initRegions(). -->
+		<ListPreference android:title="@string/Region"
+			android:defaultValue="" android:key="AVRModelArea" android:summary="@string/SettingModelAreaSummary"></ListPreference>
 		<CheckBoxPreference android:key="AVRUseReceiverSettings"
 			android:title="@string/UseReceiverSettings" android:summary="@string/UseReceiverSettingsSummary"
 			android:defaultValue="true" />

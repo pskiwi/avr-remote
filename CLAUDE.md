@@ -47,11 +47,11 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty-five JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds twenty-six JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
-`models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`,
+`models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
 `ReceiverStatusTest`,
 `http/AVRXMLInfoParserTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
 `scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
@@ -203,6 +203,11 @@ the model therefore implements `ZoneState.IModelDependent`, and `AVRApplication.
 it over through `AVRState.modelUpdated()`. Reading the model only in a constructor keeps sending the
 old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
 fresh start.
+
+The region (`ModelArea`) decides which inputs and whether DAB are offered. The one picked in the
+settings wins, then the one the receiver reported (`SalesArea` on the status page, stored per
+receiver together with its address), then the country of the phone's locale. Only `SalesArea` 0 and
+1 are mapped; 4 and 6 have been seen and are not understood, so they fall through to the phone.
 
 Up to 4 zones and up to 3 receivers are supported; the receiver index threads through
 `AVRSettings.getAVRModel(ctx, receiverNr)` and the `receiverSuffix()` preference-key convention.
