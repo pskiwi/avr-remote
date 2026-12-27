@@ -19,15 +19,12 @@
 			android:layout_height="wrap_content" android:layout_weight="1" />
 	</LinearLayout>
 
-	<RelativeLayout android:layout_height="wrap_content"
-		android:layout_width="fill_parent">
-		<LinearLayout android:orientation="vertical"
-			android:layout_width="fill_parent" android:layout_height="fill_parent">			
-			<Button android:layout_width="fill_parent"
-				android:layout_height="wrap_content" android:id="@+id/btnDown"
-				android:ellipsize="marquee" android:singleLine="true" />
-			<include layout="@layout/bd_control_buttons" />
-		</LinearLayout>
-	</RelativeLayout>
+	<LinearLayout android:orientation="vertical"
+		android:layout_width="fill_parent" android:layout_height="wrap_content">
+		<Button android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:id="@+id/btnDown"
+			android:ellipsize="marquee" android:singleLine="true" />
+		<include layout="@layout/bd_control_buttons" />
+	</LinearLayout>
 
 </LinearLayout>

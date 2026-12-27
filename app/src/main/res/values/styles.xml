@@ -68,7 +68,12 @@
 	     liefert beides passend, den Grund ueber colorBackgroundFloating, das im
 	     Legacy-Theme auf colorBackground zeigt und damit dunkel ist. -->
 	<style name="AVRPopupMenu" parent="@android:style/Widget.Material.PopupMenu">
-		<item name="android:popupBackground">@color/floating</item>
+		<item name="android:popupBackground">@drawable/popup_background</item>
+	</style>
+
+	<!-- ohne die hellen Trennlinien, die das Legacy-Theme zwischen die Zeilen setzt -->
+	<style name="AVRDropDownList" parent="@android:style/Widget.Material.ListView.DropDown">
+		<item name="android:divider">@null</item>
 	</style>
 
 	<!-- Eine Zeile, die man in einer Liste antippt, hatte je nach Flaeche drei
@@ -92,6 +97,7 @@
 		<item name="android:colorAccent">@color/accent</item>
 		<item name="android:seekBarStyle">@style/AVRSeekBar</item>
 		<item name="android:popupMenuStyle">@style/AVRPopupMenu</item>
+		<item name="android:dropDownListViewStyle">@style/AVRDropDownList</item>
 		<item name="android:textAppearanceLargePopupMenu">@style/AVRListItemText</item>
 		<item name="android:textAppearanceSmallPopupMenu">@android:style/TextAppearance.Material.Widget.PopupMenu.Small</item>
 		<item name="android:textAppearanceListItem">@style/AVRListItemText</item>

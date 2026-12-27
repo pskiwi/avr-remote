@@ -20,23 +20,18 @@
 			android:layout_height="wrap_content" android:layout_weight="1" />
 	</LinearLayout>
 
-	<RelativeLayout android:layout_height="wrap_content"
-		android:layout_width="fill_parent">
+	<LinearLayout android:orientation="vertical"
+		android:layout_width="fill_parent" android:layout_height="wrap_content">
 
-
-		<LinearLayout android:orientation="vertical"
-			android:layout_width="fill_parent" android:layout_height="fill_parent">
-
-			<Button android:layout_width="fill_parent"
-				android:layout_height="wrap_content" android:id="@+id/btnDown"
-				android:ellipsize="marquee" android:singleLine="true" />
-			<TableLayout android:orientation="horizontal"
-				android:layout_width="fill_parent" android:layout_height="wrap_content"
-				android:stretchColumns="*">
-				<TableRow android:id="@+id/mcast_layout"/>
-			</TableLayout>
-			<include layout="@layout/control_buttons" />
-		</LinearLayout>
-	</RelativeLayout>
+		<Button android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:id="@+id/btnDown"
+			android:ellipsize="marquee" android:singleLine="true" />
+		<TableLayout android:orientation="horizontal"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:stretchColumns="*">
+			<TableRow android:id="@+id/mcast_layout"/>
+		</TableLayout>
+		<include layout="@layout/control_buttons" />
+	</LinearLayout>
 
 </LinearLayout>
