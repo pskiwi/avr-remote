@@ -31,9 +31,8 @@ import de.pskiwi.avrremote.BuildConfig;
 /**
  * Ersetzt, was über den Anwender etwas verrät, bevor es ins Log oder in einen
  * Bericht kommt: Netzadressen, Titel, Suchbegriffe und selbst vergebene Namen.
- * Der Hinweis vor dem Senden (R.string.FeedbackNotice) und die
- * Datenschutzerklärung (docs/privacy.md) sagen das zu - wer hier etwas
- * wegnimmt, muss beide ändern.
+ * Die Hinweise vor dem Senden (R.string.FeedbackNotice und CrashNotice) sagen
+ * das zu - wer hier etwas wegnimmt, muss sie ändern.
  *
  * Adressen ersetzt {@link Logger} zentral in jeder Zeile, an ihnen ist die Form
  * zu erkennen. Bei Texten geht das nicht: ein Titel sieht aus wie jede andere

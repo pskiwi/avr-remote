@@ -292,7 +292,7 @@
 	<string name="RadioSearch">Station Search</string>
 	<string name="NapsterSearch">Napster Search</string>
 	<string name="JumpTo">Jump to</string>
-	<!-- What log/Privacy replaces, docs/privacy.md says the same -->
+	<!-- What log/Privacy replaces -->
 	<string name="ReportWhatHappened">What happened?</string>
 	<string name="ReportExpected">What did you expect?</string>
 	<string name="ReportEveryTime">Does it happen every time?</string>
@@ -305,7 +305,6 @@
 	<string name="CrashNotice">Would you like to email a crash report to the developer? It contains the same technical details as a feedback report, plus the place in the program where the error occurred and the technical log. IP addresses, names you have chosen and music titles are not included.\n\nThe email is only sent when you tap Send in your mail app.</string>
 	<string name="OpenEmail">Open email</string>
 	<string name="DontSend">Don\'t send</string>
-	<string name="Privacy">Privacy</string>
 	<string name="NoMailApp">No mail app found.</string>
 	<string name="FeedbackText">Please send questions, problems and suggestions.
 		Thank you.</string>

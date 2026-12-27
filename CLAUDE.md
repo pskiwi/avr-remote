@@ -134,7 +134,7 @@ knowing before writing more tests:
   `checkNotHungUp()`; the other two are the positive controls and pass either way.
 
 **What the user is promised about a report is kept in `log/Privacy`.** The notices before sending
-(`R.string.FeedbackNotice`, `CrashNotice`) and `docs/privacy.md` say that IP addresses, names the
+(`R.string.FeedbackNotice`, `CrashNotice`) say that IP addresses, names the
 user has chosen, titles, station names and search terms are not in it. `Logger` replaces addresses in
 every line by itself; text it cannot recognise, so **a new log line carrying text from the receiver
 or the user has to pass it through `Privacy.text()` or `name()`**, and a receiver command that

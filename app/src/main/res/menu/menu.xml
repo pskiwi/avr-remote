@@ -7,7 +7,6 @@
 		android:icon="@android:drawable/ic_menu_info_details"></item>
 	<item android:title="@string/Feedback" android:id="@+id/itemFeedback"
 		android:icon="@android:drawable/ic_menu_send"></item>
-	<item android:title="@string/Privacy" android:id="@+id/itemPrivacy"></item>
 	<item android:title="@string/Rename" android:id="@+id/itemRename"
 		android:icon="@android:drawable/ic_menu_sort_alphabetically"></item>
 

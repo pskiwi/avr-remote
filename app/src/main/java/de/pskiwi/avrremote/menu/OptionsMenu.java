@@ -113,8 +113,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 			resetAVR();
 		} else if (id == R.id.itemFeedback) {
 			sendFeedback();
-		} else if (id == R.id.itemPrivacy) {
-			openPrivacyPolicy();
 		} else if (id == R.id.itemExit) {
 			android.os.Process.killProcess(android.os.Process.myPid());
 			// R.id.itemiTach: activity.startActivity(new Intent(activity,
@@ -157,7 +155,7 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		if (!Privacy.get().isActive()) {
 			notice += "\n\nDEBUG BUILD: nothing is left out.";
 		}
-		final AlertDialog dialog = new AlertDialog.Builder(activity)
+		new AlertDialog.Builder(activity)
 				.setTitle(R.string.FeedbackTitle).setCancelable(true)
 				.setMessage(notice).setView(cb)
 				.setPositiveButton(R.string.OpenEmail, new OnClickListener() {
@@ -165,16 +163,7 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 						FeedbackReporter.sendFeedback(activity, getApp(),
 								cb.isChecked());
 					}
-				}).setNegativeButton(R.string.Cancel, null)
-				.setNeutralButton(R.string.Privacy, null).show();
-		// Nach show() gesetzt, damit der Dialog dabei offen bleibt: wer erst
-		// nachlesen will, soll danach nicht von vorn anfangen
-		dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener(
-				new View.OnClickListener() {
-					public void onClick(View v) {
-						openPrivacyPolicy();
-					}
-				});
+				}).setNegativeButton(R.string.Cancel, null).show();
 	}
 
 	private void resetAVR() {
@@ -186,10 +175,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 
 	public void openProjectPage() {
 		openURL("https://pskiwi.github.io/avr-remote/");
-	}
-
-	private void openPrivacyPolicy() {
-		openURL("https://pskiwi.github.io/avr-remote/privacy.html");
 	}
 
 	public void openPDAMenu() {

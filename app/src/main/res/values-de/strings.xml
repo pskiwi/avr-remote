@@ -293,7 +293,6 @@
 	<string name="CrashNotice">Möchten Sie dem Entwickler einen Absturzbericht per E-Mail senden? Er enthält dieselben technischen Angaben wie ein Feedback-Bericht, dazu die Fehlerstelle im Programm und das technische Protokoll. IP-Adressen, von Ihnen vergebene Namen und Musiktitel sind nicht enthalten.\n\nDie E-Mail wird erst gesendet, wenn Sie in Ihrer Mail-App auf Senden tippen.</string>
 	<string name="OpenEmail">E-Mail öffnen</string>
 	<string name="DontSend">Nicht senden</string>
-	<string name="Privacy">Datenschutz</string>
 	<string name="NoMailApp">Keine Mail-App gefunden.</string>
 
 	<string name="LinkChannels">Linken und rechten Kanal verbinden</string>
