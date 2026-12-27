@@ -20,8 +20,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import de.pskiwi.avrremote.core.Selection;
 import de.pskiwi.avrremote.core.Zone;
@@ -136,6 +138,43 @@ public final class AVRXMLInfo {
 		return new Selection(values, displayValues);
 	}
 
+	/**
+	 * Wie {@link #getInputSelection()}, ergänzt um die Netzwerkquellen des
+	 * Modells. Die Liste des Receivers nennt davon oft nur den Sammeleingang
+	 * (AVR-3808: "NET/USB"). Ohne die Ergänzung verschwänden SERVER und die
+	 * anderen aus der Auswahl, obwohl der Receiver die Befehle versteht.
+	 *
+	 * Ergänzt wird nur, wenn der Sammeleingang in Gebrauch ist, und nichts,
+	 * was die Liste schon kennt: ein am Receiver ausgeblendeter Eingang
+	 * bleibt ausgeblendet.
+	 */
+	public Selection getInputSelection(Selection model) {
+		final Selection own = getInputSelection();
+		final Set<String> known = new HashSet<String>();
+		boolean network = false;
+		for (Input i : getInputFunctionList()) {
+			known.add(i.getName());
+			network |= i.isUse() && NETWORK_INPUTS.contains(i.getName());
+		}
+		if (!network) {
+			return own;
+		}
+		final List<String> values = new ArrayList<String>(
+				Arrays.asList(own.getValues()));
+		final List<String> displayValues = new ArrayList<String>(
+				Arrays.asList(own.getDisplayValues()));
+		final String[] modelValues = model.getValues();
+		for (int i = 0; i < modelValues.length; i++) {
+			if (NETWORK_SOURCES.contains(modelValues[i])
+					&& !known.contains(modelValues[i])) {
+				values.add(modelValues[i]);
+				displayValues.add(model.getDisplayValues()[i]);
+			}
+		}
+		return new Selection(values.toArray(new String[0]),
+				displayValues.toArray(new String[0]));
+	}
+
 	public boolean hasPower() {
 		return "ON".equalsIgnoreCase(getSingleValue("Power"));
 	}
@@ -223,5 +262,11 @@ public final class AVRXMLInfo {
 	public static final String RENAME_ZONE = "RenameZone";
 	public static final String QUICK_SELECT_NAME = "QuickSelectName";
 	private static final String USE_INPUT = "USE";
+	/** Sammeleingänge für alle Netzwerkquellen */
+	private static final List<String> NETWORK_INPUTS = Arrays.asList("NET/USB",
+			"NET");
+	/** Quellen dahinter, die sich direkt anwählen lassen */
+	private static final List<String> NETWORK_SOURCES = Arrays.asList("SERVER",
+			"IRADIO", "FAVORITES");
 
 }
