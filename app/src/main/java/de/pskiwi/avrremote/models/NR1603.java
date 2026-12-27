@@ -14,13 +14,126 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+// Originally generated.
+// Hand edits are fine: once the file differs from what was generated, the
+// generator leaves it alone. The hash is of what was generated.
+// sha256 9e95a8484c83e2e73c0bbc63254b08c79cdc264dd0be33d1c5359c1a221b6078
+
 package de.pskiwi.avrremote.models;
 
+import java.util.EnumSet;
+import java.util.Set;
 
-public final class NR1603 extends AbstractMarantzAV {
+import de.pskiwi.avrremote.core.IParameterConverter;
+import de.pskiwi.avrremote.core.OptionType;
+import de.pskiwi.avrremote.core.OptionTypeBuilder;
+import de.pskiwi.avrremote.core.Selection;
+import de.pskiwi.avrremote.core.SelectionBuilder;
+import de.pskiwi.avrremote.core.ZoneState.LevelType;
 
-	public NR1603() {
-		super(AVModel.NR1603);
+public final class NR1603 extends AbstractModel {
+
+	private static final Set<LevelType> LEVELS = EnumSet.of(LevelType.BAS,
+			LevelType.TRE, LevelType.LFE, LevelType.DEL, LevelType.FL,
+			LevelType.FR, LevelType.C, LevelType.SW, LevelType.SL, LevelType.SR,
+			LevelType.SBL, LevelType.SB, LevelType.SBR, LevelType.FHL,
+			LevelType.FHR);
+
+	public Selection getInputSelection(ModelArea area) {
+		final SelectionBuilder b = new SelectionBuilder();
+		b.add("CD", "DVD", "BD", "TV", "SAT/CBL", "MPLAY", "GAME", "TUNER");
+		if (area == ModelArea.Europe || area == ModelArea.NorthAmerica) {
+			b.add("SPOTIFY");
+		}
+		if (area == ModelArea.NorthAmerica) {
+			b.add("SIRIUSXM", "PANDORA");
+		}
+		b.add("FLICKR", "IRADIO", "SERVER", "FAVORITES", "AUX1", "NET",
+				"MXPORT", "USB", "IPD", "IRP", "FVP");
+		return b.create();
 	}
 
+	public Selection getSurroundSelection(ModelArea area) {
+		final SelectionBuilder b = new SelectionBuilder();
+		b.add("MOVIE", "MUSIC", "GAME", "DIRECT", "PURE DIRECT", "STEREO",
+				"AUTO", "DOLBY DIGITAL", "DTS SURROUND", "MCH STEREO",
+				"VIRTUAL");
+		return b.create();
+	}
+
+	public Selection getVideoSelection(ModelArea area) {
+		final SelectionBuilder b = new SelectionBuilder();
+		b.add("DVD", "BD", "TV", "SAT/CBL", "MPLAY", "GAME", "CD", "SOURCE");
+		return b.create();
+	}
+
+	public int getZoneCount() {
+		return 2;
+	}
+
+	public String getName() {
+		return "NR1603";
+	}
+
+	@Override
+	public boolean hasQuick() {
+		return false;
+	}
+
+	@Override
+	public boolean needVolumeAdjust() {
+		return false;
+	}
+
+	@Override
+	public Set<LevelType> getSupportedLevels() {
+		return LEVELS;
+	}
+
+	@Override
+	public DynamicEQOnOff getDynamicEQOnOff() {
+		return DynamicEQOnOff.DYN_EQ;
+	}
+
+	@Override
+	public DynamicEQMode getDynamicEQMode() {
+		return DynamicEQMode.DYN_VOL_HEV;
+	}
+
+	@Override
+	protected Set<OptionType> createSupportedOptions(OptionTypeBuilder builder) {
+		// Only what the document lists; all() would claim the rest.
+		builder.clear();
+		builder.add(OptionType.AudioMode);
+		builder.add(OptionType.MultiEQ);
+		builder.add(OptionType.ToneControl);
+		builder.add(OptionType.DRCSetting);
+		builder.add(OptionType.ReferenceLevelOffset);
+		builder.add(OptionType.FrontSpeakerSetting);
+		builder.add(OptionType.SleepSetting);
+		builder.add(OptionType.VideoSelect);
+		builder.add(OptionType.VideoMode);
+		builder.add(OptionType.VideoResolution);
+		builder.add(OptionType.HDMIVideoResolution);
+		builder.add(OptionType.HDMIAudioOutputMode);
+		builder.add(OptionType.DynamicVolume);
+		builder.add(OptionType.DynamicVolumeSetting);
+		return builder.get();
+	}
+
+	@Override
+	public IParameterConverter getSleepTransformer() {
+		return LEEDING_ZERO_SLEEP_TRANSFORMER;
+	}
+
+	@Override
+	public String getTunerPresetPrefix() {
+		return "0";
+	}
+
+	@Override
+	public String getDelayCommand() {
+		return "PSDELAY";
+	}
 }

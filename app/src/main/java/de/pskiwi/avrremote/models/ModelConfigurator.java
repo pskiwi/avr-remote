@@ -17,6 +17,8 @@
 package de.pskiwi.avrremote.models;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import android.content.Context;
 import de.pskiwi.avrremote.AVRSettings;
@@ -34,6 +36,10 @@ import de.pskiwi.avrremote.http.DeviceDescription;
 import de.pskiwi.avrremote.log.Logger;
 
 public final class ModelConfigurator {
+
+	/** "AVR-3310-G (experimental)" -> "AVR-3310" */
+	private static final Pattern GENERATED_VARIANT = Pattern
+			.compile("(.+)-G\\s*(\\(.*\\))?\\s*");
 
 	public ModelConfigurator(Context ctx, RenameService renameService) {
 		this.ctx = ctx;
@@ -89,10 +95,26 @@ public final class ModelConfigurator {
 	 * Zusatz in Klammern. Ohne Treffer bleibt der Wert, wie er ist. Eindeutig
 	 * ist das nur, solange keine zwei Listeneinträge gleich normalisieren -
 	 * das prüft {@code ModelSuggestionTest.everyListEntryIsUniqueAndFindsItself}.
+	 *
+	 * In 1.8.0 standen die generierten Modelle als "AVR-3310-G (experimental)"
+	 * neben den handgeschriebenen. Seitdem gibt es nur noch das generierte,
+	 * ohne "-G": ein gespeicherter Name mit "-G" wechselt auf den ohne. Ohne
+	 * diesen Schritt landete er still bei {@link AVRGeneric}.
 	 */
 	static String currentListName(String stored, String[] names) {
 		final String match = ModelSuggestion.match(stored, names);
-		return match != null ? match : stored;
+		if (match != null) {
+			return match;
+		}
+		final Matcher variant = GENERATED_VARIANT.matcher(stored);
+		if (variant.matches()) {
+			final String successor = ModelSuggestion.match(variant.group(1),
+					names);
+			if (successor != null) {
+				return successor;
+			}
+		}
+		return stored;
 	}
 
 	/**

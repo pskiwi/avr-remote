@@ -29,6 +29,11 @@ import org.junit.Test;
  * {@code ModelConfiguratorTest} sieht das nicht: dort verschwinden Liste und
  * Klasse gemeinsam.
  *
+ * Geprüft wird der Weg, den {@link ModelConfigurator} beim Laden geht: erst
+ * den gespeicherten Namen an die heutige Liste angleichen, dann die Klasse
+ * suchen. Die "-G"-Namen aus 1.8.0 haben keine eigene Klasse mehr, sie
+ * überleben nur durch diesen ersten Schritt.
+ *
  * Die Liste wächst nur. Neue Einträge von {@code @array/modelNames} kommen
  * mit dem Release dazu, das sie ausliefert (RELEASE.md, Schritt 3). Wer ein
  * Modell bewusst streicht, braucht dafür eine Migration, nicht eine kürzere
@@ -88,10 +93,13 @@ public final class ReleasedModelNamesTest {
 			"SR7009 (experimental)", "SR7010 (experimental)" };
 
 	@Test
-	public void everyReleasedNameStillHasItsModel() {
+	public void everyReleasedNameStillHasItsModel() throws Exception {
+		final String[] list = ModelConfiguratorTest.readModelNames().toArray(
+				new String[0]);
 		for (String name : RELEASED) {
 			assertNotEquals("\"" + name + "\" fällt auf AVRGeneric zurück",
-					AVRGeneric.class, ModelConfigurator.createModel(name)
+					AVRGeneric.class, ModelConfigurator.createModel(
+							ModelConfigurator.currentListName(name, list))
 							.getClass());
 		}
 	}
@@ -102,7 +110,8 @@ public final class ReleasedModelNamesTest {
 	 * Abgleich ist großzügiger als die Suche selbst: er übersieht auch
 	 * Leerzeichen und Groß/Klein. Ein künftiger Eintrag, der wie ein alter
 	 * Name aussieht, aber auf eine andere Klasse zeigt, würde Nutzer still
-	 * umstellen - der Test oben sähe es nicht.
+	 * umstellen - der Test oben sähe es nicht. Umgestellt werden soll nur ein
+	 * "-G" aus 1.8.0, und zwar auf dasselbe Modell ohne "-G".
 	 */
 	@Test
 	public void aligningAReleasedNameKeepsItsModel() throws Exception {
@@ -110,7 +119,8 @@ public final class ReleasedModelNamesTest {
 				new String[0]);
 		for (String name : RELEASED) {
 			assertEquals("\"" + name + "\" landet nach dem Angleichen woanders",
-					ModelConfigurator.createModel(name).getClass(),
+					ModelConfigurator.createModel(name.replace("-G (", " ("))
+							.getClass(),
 					ModelConfigurator.createModel(
 							ModelConfigurator.currentListName(name, list))
 							.getClass());

@@ -79,17 +79,16 @@ public final class ModelSuggestionTest {
 	}
 
 	/**
-	 * Ein AVR-3310 meldet sich als "AVR-3310" und bekommt damit die
-	 * handgeschriebene Klasse vorgeschlagen; die generierte Variante
-	 * "AVR-3310-G (experimental)" wählt man nur bewusst. Hängt nicht an der
-	 * Reihenfolge der Liste, sondern daran, dass die Normalisierung das "-G"
-	 * als Teil des Namens behandelt und nicht wie den Zusatz wegwirft.
+	 * Ein AVR-3310 meldet sich als "AVR-3310", ein Marantz ohne Bindestrich:
+	 * beide finden das generierte Modell trotz des Zusatzes in der Liste.
 	 */
 	@Test
-	public void generatedVariantSuffixIsNotNormalisedAway()
-			throws Exception {
-		final List<String> names = ModelConfiguratorTest.readModelNames();
-		assertEquals("AVR-3310", ModelSuggestion.match("AVR-3310",
-				names.toArray(new String[0])));
+	public void reportedNameFindsTheGeneratedModel() throws Exception {
+		final String[] names = ModelConfiguratorTest.readModelNames().toArray(
+				new String[0]);
+		assertEquals("AVR-3310 (experimental)",
+				ModelSuggestion.match("AVR-3310", names));
+		assertEquals("SR6008 (experimental)",
+				ModelSuggestion.match("SR6008", names));
 	}
 }

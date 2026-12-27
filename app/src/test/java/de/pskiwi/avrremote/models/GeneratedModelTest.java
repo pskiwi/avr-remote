@@ -64,7 +64,7 @@ public final class GeneratedModelTest {
 		}
 	}
 
-	/** Eine Zone, wo der Default true sagt (so auch NR1506 und NR1504-G). */
+	/** Eine Zone, wo der Default true sagt (so auch NR1506 und NR1504). */
 	@Test
 	public void s650hHasNoZones() {
 		final IAVRModel model = new AVRS650H();
@@ -99,10 +99,10 @@ public final class GeneratedModelTest {
 	 */
 	@Test
 	public void marantzTunerPresetsFollowTheGeneration() {
-		assertEquals("A", new SR6006G().getTunerPresetPrefix());
+		assertEquals("A", new SR6006().getTunerPresetPrefix());
 		assertEquals("0", new SR7010().getTunerPresetPrefix());
 		assertFalse(new SR7010().needVolumeAdjust());
-		assertFalse(new SR6006G().needVolumeAdjust());
+		assertFalse(new SR6006().needVolumeAdjust());
 	}
 
 	/**
@@ -111,15 +111,15 @@ public final class GeneratedModelTest {
 	 */
 	@Test
 	public void marantzOf2010HasItsOwnDynamicVolumeLevels() {
-		for (IAVRModel model : new IAVRModel[] { new AV7005G(), new SR7005G(),
-				new SR6005G() }) {
+		for (IAVRModel model : new IAVRModel[] { new AV7005(), new SR7005(),
+				new SR6005() }) {
 			assertSame(model.getName(), DynamicEQOnOff.DYN_EQ,
 					model.getDynamicEQOnOff());
 			assertSame(model.getName(), DynamicEQMode.DYN_VOL,
 					model.getDynamicEQMode());
 		}
 		assertSame(DynamicEQMode.DYN_VOL_HEV,
-				new SR6006G().getDynamicEQMode());
+				new SR6006().getDynamicEQMode());
 	}
 
 	/** Ohne Raumkorrektur und ohne Dynamic EQ: der Stereo-Receiver. */
