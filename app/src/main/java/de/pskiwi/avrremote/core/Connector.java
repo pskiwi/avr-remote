@@ -17,8 +17,8 @@
 package de.pskiwi.avrremote.core;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStreamWriter;
+import java.io.PushbackInputStream;
 import java.io.Writer;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
@@ -267,16 +267,16 @@ public final class Connector implements ISender, IConnector {
 			socket.connect(connectionConfiguration.getSocketAddress(),
 					AVR_CONNECT_TIMEOUT);
 
-			in = socket.getInputStream();
+			in = new PushbackInputStream(socket.getInputStream());
 			out = new OutputStreamWriter(socket.getOutputStream());
 			Thread.sleep(1000);
+			checkNotHungUp();
 			// Beide Threads erst bauen, dann starten: der Receiver ruft beim
 			// Aufgeben close() auf, und das fasst sendThread an. Startete er
 			// vor dessen Zuweisung, liefe close() in eine NPE - und die
 			// beendet auf Android den Prozess. Das Fenster ist winzig, aber
-			// erreichbar: der Receiver laesst nur eine Telnet-Sitzung zu und
-			// legt eine zweite sofort wieder auf, das erste read() steht dann
-			// schon auf dem Stream-Ende.
+			// erreichbar: legt der Receiver gleich nach checkNotHungUp() auf,
+			// steht das erste read() schon auf dem Stream-Ende.
 			readThread = new Thread(new Receiver(), "receiver");
 			readThread.setDaemon(true);
 			sender = new Sender();
@@ -294,6 +294,32 @@ public final class Connector implements ISender, IConnector {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Annehmen und gleich wieder auflegen ist auch eine Absage. Ohne diese
+	 * Pruefung galt so eine Verbindung kurz als aufgebaut: das loeschte den
+	 * Befund "Steuerport belegt", setzte die Wartezeit zurueck und startete den
+	 * Fortschrittsdialog samt 33-s-Timer neu - in jeder Runde, so dass der
+	 * Hinweis des Assistenten nie kam. Als IOException laeuft sie jetzt in
+	 * denselben Zweig wie ein ECONNREFUSED.
+	 *
+	 * Stille ist hier kein Fehler, von sich aus sendet ein Receiver nichts. Kam
+	 * doch schon etwas, geht das Byte zurueck in den Strom.
+	 */
+	private void checkNotHungUp() throws IOException {
+		socket.setSoTimeout(HANGUP_CHECK_TIMEOUT);
+		try {
+			final int ch = in.read();
+			if (ch == -1) {
+				throw new IOException(
+						"receiver accepted the connection and closed it again");
+			}
+			in.unread(ch);
+		} catch (SocketTimeoutException x) {
+			// der Normalfall: offen und still
+		}
+		socket.setSoTimeout(readTimeout);
 	}
 
 	/*
@@ -386,7 +412,7 @@ public final class Connector implements ISender, IConnector {
 
 	private IConnectorListener connectorListener = IConnectorListener.NULL_LISTENER;
 	private final IEventListener listener;
-	private final InputStream in;
+	private final PushbackInputStream in;
 	private final Writer out;
 	private final static char CR = '\r';
 	private final Socket socket;
@@ -402,6 +428,8 @@ public final class Connector implements ISender, IConnector {
 			MAX_QUEUE_SIZE);
 	private final CountDownLatch closeSignal = new CountDownLatch(1);
 	private static final int AVR_CONNECT_TIMEOUT = 2500;
+	// nur ein Blick, ob schon aufgelegt ist - gewartet wurde davor
+	private static final int HANGUP_CHECK_TIMEOUT = 50;
 	// Taktrate des Receiver-Threads, wenn nichts hereinkommt - nicht die
 	// Zeit, nach der etwas passiert, das sind IDLE_PROBE und PROBE_GRACE.
 	private static final int READ_TIMEOUT = 5000;

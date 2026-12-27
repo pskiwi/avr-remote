@@ -126,8 +126,8 @@ knowing before writing more tests:
   `core/ConnectorTest` is on the clock as well. It injects its three timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
   minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
-  whatever the timings say. Two of its three cases fail with the watchdog removed; the third is
-  the positive control and passes either way.
+  whatever the timings say. Two of its five cases fail with the watchdog removed and one without
+  `checkNotHungUp()`; the other two are the positive controls and pass either way.
 
 **A log a user sent in** (`log/SDLogger` writes it, `log/FeedbackReporter` mails it) has one
 header line per entry and carries a `#seq` and a thread name. Sort by `#seq`, never by timestamp

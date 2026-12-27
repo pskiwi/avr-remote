@@ -164,6 +164,14 @@ actually gets is the busy-port dialog (*`Reachable` says nothing about port 23*)
 correctly in exactly this situation. Whether another model behaves differently is unknown — there
 is one receiver to test against and 60 model classes.
 
+One variant is handled without having been observed: a receiver that accepts the socket and hangs up
+within the constructor's one-second pause. `Connector.checkNotHungUp()` turns that into an
+`IOException`, so it takes the same path as `ECONNREFUSED`. Before, each round counted as an
+established connection for a moment, which cleared `controlPortBusy`, reset the backoff to 2 s and
+restarted the progress dialog with its 33 s timer — the app said "Trying to connect" for good and
+the assistant never got its turn (the shape of the AVR-3313 report in issue #11, unconfirmed there).
+A receiver that hangs up later than that, or accepts and stays silent, still gets no hint.
+
 It does let go eventually. The same session was still refused 13 minutes after the ghost was
 created and was accepted again 28 minutes after it, so this receiver times its dead sessions out
 somewhere in between — the window is that wide because nothing was watching in between. Worth
