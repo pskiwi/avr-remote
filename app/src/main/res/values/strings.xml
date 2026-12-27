@@ -231,6 +231,7 @@
 	<string name="DynamicBassBoost">Dynamic Bass Boost</string>
 	<string name="MultiEQMode">Multi EQ Mode</string>
 	<string name="AudioRestorer">Audio Restorer</string>
+	<string name="MDAX" translatable="false">M-DAX</string>
 	<string name="NightMode">Night Mode</string>
 	<string name="CinemaEQMode">Cinema EQ Mode</string>
 	<string name="SurroundBackSPMode">Surround Back Mode</string>

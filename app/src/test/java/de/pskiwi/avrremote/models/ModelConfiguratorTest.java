@@ -106,14 +106,38 @@ public final class ModelConfiguratorTest {
 		assertEquals("ASD-51 (experimental)",
 				ModelConfigurator.currentListName("ASD-51", new String[] {
 						"ASD-51 (experimental)", "DNP-720AE" }));
-		// Die -G-Variante ist ein eigenes Modell, kein Zusatz
-		assertEquals("AVR-3310", ModelConfigurator.currentListName("AVR-3310",
-				new String[] { "AVR-3310", "AVR-3310-G (experimental)" }));
 		// Nicht in der Liste, oder nie gewählt: bleibt, wie es ist
 		assertEquals("Kein-Solches-Modell", ModelConfigurator.currentListName(
 				"Kein-Solches-Modell", new String[] { "AVR-3310" }));
 		assertEquals("", ModelConfigurator.currentListName("",
 				new String[] { "AVR-3310" }));
+	}
+
+	/**
+	 * 1.8.0 führte die generierten Modelle mit "-G" neben den
+	 * handgeschriebenen. Wer so eines eingestellt hat, landet nach dem Update
+	 * auf dem Namen ohne "-G", wer das handgeschriebene hatte, auf demselben.
+	 */
+	@Test
+	public void storedVariantMovesToTheNameWithoutG() throws Exception {
+		final String[] names = readModelNames().toArray(new String[0]);
+		assertEquals("AVR-3310 (experimental)",
+				ModelConfigurator.currentListName("AVR-3310-G (experimental)",
+						names));
+		assertEquals("SR6008 (experimental)",
+				ModelConfigurator.currentListName("SR6008-G (experimental)",
+						names));
+		assertEquals("SR6008 (experimental)",
+				ModelConfigurator.currentListName("SR-6008", names));
+		// Auch ohne den Zusatz in Klammern
+		assertEquals("AVR-3310", ModelConfigurator.currentListName(
+				"AVR-3310-G", new String[] { "AVR-3310" }));
+		// Kein Modell ohne "-G" in der Liste: bleibt, wie es ist
+		assertEquals("Kein-Modell-G", ModelConfigurator.currentListName(
+				"Kein-Modell-G", names));
+		// Ein Eintrag, der wirklich so heißt, geht vor
+		assertEquals("AVR-1-G", ModelConfigurator.currentListName("AVR-1-G",
+				new String[] { "AVR-1", "AVR-1-G" }));
 	}
 
 	/** "ASD-51 (experimental)" -> "ASD51" */

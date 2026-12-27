@@ -16,15 +16,15 @@
  */
 package de.pskiwi.avrremote.models;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
 
 import org.junit.Test;
 
@@ -32,119 +32,84 @@ import de.pskiwi.avrremote.core.OptionType;
 import de.pskiwi.avrremote.core.ZoneState.LevelType;
 
 /**
- * Den AVR-3310 gibt es zweimal in der Auswahl: {@link AVR3310} wurde gegen
- * das Gerät geschrieben und ist der Standard, {@link AVR3310G} ("AVR-3310-G
- * (experimental)") erzeugt generate_java.py aus dessen Protokolldokument.
- * Gleich sind sie nicht - die Unterschiede unten sind genau die bekannten,
- * jeder einzeln. Ändert sich eine Regel im Generator, wird es hier rot statt
- * still in allen generierten Modellen.
- *
- * Am Gerät (EU-Modell, Oktober 2026) bestätigt: SB, VIDEO GAME und das
- * fehlende VSMONI sprechen für die generierte Fassung; SIUSB ignorierte es,
- * ob mangels USB-Gerät, ist offen.
+ * Der AVR-3310 ist das einzige generierte Modell, das am Gerät geprüft ist
+ * (EU-Modell, Oktober 2026). Bis 1.8.0 gab es daneben eine handgeschriebene
+ * Klasse, und dieser Test verglich beide; seitdem hält er die Werte selbst
+ * fest. Ändert sich eine Regel im Generator, wird es hier rot statt still in
+ * allen generierten Modellen.
  */
 public final class GeneratedAVR3310Test {
 
-	private final IAVRModel hand = new AVR3310();
-	private final IAVRModel generated = new AVR3310G();
+	private final IAVRModel model = new AVR3310();
 
-	/**
-	 * Das Dokument kennt USB, die Klasse nicht; TUNER bietet es in
-	 * Nordamerika nicht an, wo das Gerät HDRADIO hat.
-	 */
+	/** TUNER fehlt in Nordamerika, wo das Gerät HDRADIO hat. */
 	@Test
-	public void inputsDifferByUsbAndTunerInNorthAmerica() {
-		for (ModelArea area : ModelArea.values()) {
-			final List<String> expected = values(hand.getInputSelection(area)
-					.getValues());
-			expected.add("USB");
-			if (area == ModelArea.NorthAmerica) {
-				expected.remove("TUNER");
-			}
-			assertEquals(area.toString(), expected,
-					values(generated.getInputSelection(area).getValues()));
-		}
+	public void inputsFollowTheArea() {
+		assertArrayEquals(new String[] { "PHONO", "CD", "TUNER", "DVD", "HDP",
+				"TV", "SAT/CBL", "VCR", "DVR", "V.AUX", "IPOD", "NET/USB",
+				"NAPSTER", "IRADIO", "SERVER", "FAVORITES", "USB DIRECT",
+				"USB" }, model.getInputSelection(ModelArea.Europe).getValues());
+		final List<String> northAmerica = Arrays.asList(model
+				.getInputSelection(ModelArea.NorthAmerica).getValues());
+		assertFalse(northAmerica.contains("TUNER"));
+		assertTrue(northAmerica.containsAll(Arrays.asList("SIRIUS", "HDRADIO",
+				"RHAPSODY")));
 	}
 
+	/** Am Gerät bestätigt: nimmt VIDEO GAME an und meldet SB unter CV?. */
 	@Test
-	public void surroundDiffersByVideoGame() {
-		for (ModelArea area : ModelArea.values()) {
-			final List<String> withoutVideoGame = values(generated
-					.getSurroundSelection(area).getValues());
-			assertTrue(withoutVideoGame.remove("VIDEO GAME"));
-			assertEquals(values(hand.getSurroundSelection(area).getValues()),
-					withoutVideoGame);
-		}
+	public void confirmedOnTheReceiver() {
+		assertTrue(Arrays.asList(
+				model.getSurroundSelection(ModelArea.Europe).getValues())
+				.contains("VIDEO GAME"));
+		final EnumSet<LevelType> levels = EnumSet
+				.copyOf(AbstractModel.TYPE_7CH);
+		levels.add(LevelType.SB);
+		assertEquals(levels, model.getSupportedLevels());
+		// VSMONI beantwortet das Gerät nicht
+		assertFalse(model.getSupportedOptions().contains(
+				OptionType.HDMIMonitor));
 	}
 
-	/** Dieselben Quellen, nur in Dokument- statt Klassenreihenfolge. */
+	/** Eine andere Generation als die übrigen generierten: andere Befehle. */
 	@Test
-	public void videoSelectHasTheSameValues() {
-		for (ModelArea area : ModelArea.values()) {
-			assertEquals(
-					new TreeSet<String>(values(hand.getVideoSelection(area)
-							.getValues())),
-					new TreeSet<String>(values(generated.getVideoSelection(
-							area).getValues())));
-		}
-	}
-
-	@Test
-	public void levelsDifferBySurroundBack() {
-		final Set<LevelType> expected = EnumSet.copyOf(hand
-				.getSupportedLevels());
-		expected.add(LevelType.SB);
-		assertEquals(expected, generated.getSupportedLevels());
+	public void commandsAreThoseOfThe2009Generation() {
+		assertEquals("AVR-3310", model.getName());
+		assertEquals(3, model.getZoneCount());
+		assertTrue(model.hasQuick());
+		assertTrue(model.hasPgUpDown());
+		assertTrue(model.needVolumeAdjust());
+		assertEquals("30", model.getSleepTransformer().convert("30"));
+		assertEquals("A", model.getTunerPresetPrefix());
+		assertEquals("MEM", model.getTunerMemory());
+		assertEquals("MULTEQ:", model.getEqPrefix());
+		assertEquals("PSDELAY", model.getDelayCommand());
+		assertSame(DynamicEQOnOff.DYN_VOL, model.getDynamicEQOnOff());
+		assertSame(DynamicEQMode.DYN_SET, model.getDynamicEQMode());
 	}
 
 	/**
-	 * Die Klasse bietet HDMIMonitor nur über den all()-Default an; VSMONI
-	 * steht für den 3310 nicht im Dokument.
+	 * Der AVR-990 steht im selben Dokument, das ihn aus allen
+	 * Zone-3-Kommandos herausnimmt ("Z3 COMMAND: Invalid at AVR-990"): der
+	 * 3310 mit einer Zone weniger.
 	 */
 	@Test
-	public void optionsDifferByHdmiMonitor() {
-		final Set<OptionType> expected = EnumSet.copyOf(hand
-				.getSupportedOptions());
-		expected.remove(OptionType.HDMIMonitor);
-		assertEquals(expected, generated.getSupportedOptions());
-	}
-
-	/**
-	 * Alles andere stimmt überein. translateZoneFlag und
-	 * getDisplayTypeForInput fehlen: ihre Typen hängen an Android-Klassen,
-	 * und keine der beiden Klassen überschreibt sie.
-	 */
-	@Test
-	public void everythingElseIsTheSame() {
-		assertEquals(hand.getName() + "-G", generated.getName());
-		assertEquals(hand.getZoneCount(), generated.getZoneCount());
-		assertEquals(hand.hasZones(), generated.hasZones());
-		assertEquals(hand.hasQuick(), generated.hasQuick());
-		assertEquals(hand.hasPgUpDown(), generated.hasPgUpDown());
-		assertEquals(hand.isExtraUpdateNeeded(),
-				generated.isExtraUpdateNeeded());
-		assertEquals(hand.needVolumeAdjust(), generated.needVolumeAdjust());
-		assertEquals(hand.hasLevels(), generated.hasLevels());
-		assertEquals(hand.getIPodDisplayRows(), generated.getIPodDisplayRows());
-		for (String s : new String[] { "OFF", "30", "120" }) {
-			assertEquals(hand.getSleepTransformer().convert(s), generated
-					.getSleepTransformer().convert(s));
+	public void avr990IsThe3310WithTwoZones() {
+		final IAVRModel avr990 = new AVR990();
+		assertEquals("AVR-990", avr990.getName());
+		assertEquals(2, avr990.getZoneCount());
+		for (ModelArea area : ModelArea.values()) {
+			assertArrayEquals(model.getInputSelection(area).getValues(), avr990
+					.getInputSelection(area).getValues());
+			assertArrayEquals(model.getSurroundSelection(area).getValues(),
+					avr990.getSurroundSelection(area).getValues());
+			assertArrayEquals(model.getVideoSelection(area).getValues(), avr990
+					.getVideoSelection(area).getValues());
 		}
-		assertEquals(hand.supportsDAB(), generated.supportsDAB());
-		assertEquals(hand.supportsDABMode(), generated.supportsDABMode());
-		assertEquals(hand.hasMultiTunerMode(), generated.hasMultiTunerMode());
-		assertEquals(hand.getEqPrefix(), generated.getEqPrefix());
-		assertEquals(hand.getTunerMemory(), generated.getTunerMemory());
-		assertEquals(hand.getTunerPresetPrefix(),
-				generated.getTunerPresetPrefix());
-		assertEquals(hand.getDynamicEQOnOff(), generated.getDynamicEQOnOff());
-		assertEquals(hand.getDynamicEQMode(), generated.getDynamicEQMode());
-		assertEquals(hand.getDelayCommand(), generated.getDelayCommand());
-		assertEquals(hand.useSeries08Parser(), generated.useSeries08Parser());
-		assertEquals(hand.getDisplayMoveMode(), generated.getDisplayMoveMode());
-	}
-
-	private static List<String> values(String[] values) {
-		return new ArrayList<String>(Arrays.asList(values));
+		assertEquals(model.getSupportedLevels(), avr990.getSupportedLevels());
+		assertEquals(model.getSupportedOptions(), avr990.getSupportedOptions());
+		assertEquals(model.getDynamicEQOnOff(), avr990.getDynamicEQOnOff());
+		assertEquals(model.getDynamicEQMode(), avr990.getDynamicEQMode());
+		assertEquals(model.getDelayCommand(), avr990.getDelayCommand());
 	}
 }

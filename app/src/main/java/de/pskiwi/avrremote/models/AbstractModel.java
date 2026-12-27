@@ -115,6 +115,14 @@ public abstract class AbstractModel implements IAVRModel {
 		return DynamicEQMode.DYN_SET;
 	}
 
+	public AudioRestorerMode getAudioRestorerMode() {
+		return AudioRestorerMode.RSTR_MODE;
+	}
+
+	public String getCinemaEQPrefix() {
+		return "CINEMA EQ.";
+	}
+
 	public DynamicEQOnOff getDynamicEQOnOff() {
 		return DynamicEQOnOff.DYN_VOL;
 	}
