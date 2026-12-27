@@ -134,7 +134,7 @@ public final class ResilentConnector implements ISender {
 		 * erfaehrt.
 		 *
 		 * reachable deckt den Fall schon ab, wenn es true ist: der Test
-		 * dahinter verlangt Ping und Port 80. Ist es false, kann es genauso an
+		 * dahinter verlangt Port 80. Ist es false, kann es genauso an
 		 * den UPnP-Ports gelegen haben - erst dann lohnt die engere Nachfrage.
 		 * Sie kostet rund eine Sekunde und laeuft nur in einem Durchlauf, der
 		 * ohnehin schon gescheitert ist.
