@@ -89,13 +89,15 @@ What is left is the part no build can answer.
       in some state would see a healthy connection torn down and rebuilt about every 70 s — churn,
       not a hang. A log full of `no answer to the probe` from an otherwise working setup is the sign.
 
-- [ ] **The model suggestion is only confirmed on an AVR-3310.** Setup now scans first and then
+- [ ] **The model suggestion knows the reported name of four models.** Setup scans first and then
       proposes the model the receiver names in its UPnP description (`models/ModelSuggestion`,
-      called from `scan/AVRScanner`, confirmed by the user in `ConfigurationAssistant`). The match
-      ignores dashes, case, spaces and the `(experimental)` remark — nothing else, on purpose.
-      Whether other generations report `<modelName>` the way the list spells it is unknown: a log
-      line `no list entry for reported model [...]` from a supported receiver is the case to fold
-      into the matcher, not to guess at beforehand. The models from `avr-remote-specs` bring
+      called from `scan/AVRScanner`, confirmed by the user in `ConfigurationAssistant`). AVR-3310 and
+      AVR-3808 report their list entry verbatim, AVR-3313 and NR1605 with a `*` in front
+      (`*AVR-3313`, from feedback reports). The match ignores that star, dashes, case, spaces and
+      the `(experimental)` remark — nothing else, on purpose. How other generations report
+      `<modelName>` is unknown: a log line `no list entry for reported model [...]` from a supported
+      receiver, or the `UPnP` line of a feedback report, is the case to fold into the matcher, not
+      to guess at beforehand. The models from `avr-remote-specs` bring
       `aliases` (`AVR-X2700H DAB`, `AVC-X3700H`) that belong in the match; the models themselves are
       generated now (the classes marked "Originally generated" in `models/`), their aliases not yet.
       An existing configuration is never checked against the description — no hint when the
