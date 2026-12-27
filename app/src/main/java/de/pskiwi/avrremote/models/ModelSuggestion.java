@@ -22,12 +22,13 @@ import java.util.Locale;
  * Welcher Eintrag aus {@code @array/modelNames} passt zu dem, was der Receiver
  * in seiner UPnP-Beschreibung als {@code modelName} meldet ?
  *
- * Nur ein Vorschlag: der Anwender bestätigt ihn. Bestätigt ist bisher nur, dass
- * ein AVR-3310 wörtlich seinen Listeneintrag meldet. Verglichen wird deshalb
- * so, wie {@link ModelConfigurator#createModel(String)} den Namen ohnehin
- * behandelt - Bindestriche und Anmerkung in Klammern zählen nicht -, dazu ohne
- * Groß/Klein und Leerzeichen. Weitere Regeln (Präfixe, regionale Varianten)
- * erst, wenn ein Bericht sie zeigt.
+ * Nur ein Vorschlag: der Anwender bestätigt ihn. Verglichen wird so, wie
+ * {@link ModelConfigurator#createModel(String)} den Namen ohnehin behandelt -
+ * Bindestriche und Anmerkung in Klammern zählen nicht -, dazu ohne Groß/Klein
+ * und Leerzeichen. AVR-3310 und AVR-3808 melden wörtlich ihren Listeneintrag,
+ * AVR-3313 und NR1605 stellen einen Stern davor ("*AVR-3313"); der fällt weg.
+ * Weitere Regeln (Präfixe, regionale Varianten) erst, wenn ein Bericht sie
+ * zeigt.
  */
 public final class ModelSuggestion {
 
@@ -39,7 +40,7 @@ public final class ModelSuggestion {
 		if (reportedModelName == null) {
 			return null;
 		}
-		final String wanted = normalize(reportedModelName);
+		final String wanted = normalize(withoutStar(reportedModelName));
 		if (wanted.length() == 0) {
 			return null;
 		}
@@ -49,6 +50,12 @@ public final class ModelSuggestion {
 			}
 		}
 		return null;
+	}
+
+	/** "*AVR-3313" -> "AVR-3313". Nur am gemeldeten Namen, die Liste hat keinen. */
+	private static String withoutStar(String reported) {
+		final String name = reported.trim();
+		return name.startsWith("*") ? name.substring(1) : name;
 	}
 
 	/** "ASD-51 (experimental)" -> "ASD51" */
