@@ -231,9 +231,9 @@ public final class ModelConfigurator {
 
 	/**
 	 * @param receiverNr der Receiver, von dem {@code state} stammt, und
-	 * @param ip seine Adresse, wie sie in den Einstellungen steht. Beides vor dem Abruf gelesen: währenddessen kann
-	 *            der Anwender umschalten, und die Region des einen gehört nicht
-	 *            zum anderen.
+	 * @param ip seine Adresse, wie sie in den Einstellungen steht. Beides vor
+	 *            dem Abruf gelesen: währenddessen kann der Anwender umschalten,
+	 *            und die Region des einen gehört nicht zum anderen.
 	 */
 	public void setXMLInfol(AVRXMLInfo state, int receiverNr, String ip) {
 		Logger.info("got XML State");
