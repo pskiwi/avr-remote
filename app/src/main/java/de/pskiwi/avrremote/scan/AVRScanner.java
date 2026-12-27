@@ -153,7 +153,7 @@ public final class AVRScanner {
 		public void run() {
 			for (InetAddress ia : addresses) {
 				try {
-					if (AVRTargetTester.testAddress(ia, false)) {
+					if (AVRTargetTester.testCandidate(ia)) {
 						// Erst eintragen, dann die Beschreibung holen: die
 						// kostet bis zu MAX_DESCRIPTION_URLS Abrufe, und wer
 						// bei Ablauf von JOIN_TIMEOUT noch darin steckt, darf

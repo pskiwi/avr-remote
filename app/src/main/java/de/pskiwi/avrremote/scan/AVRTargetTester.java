@@ -29,31 +29,42 @@ public final class AVRTargetTester {
 	private AVRTargetTester() {
 	}
 
-	public static boolean testAddress(InetAddress address, boolean cfgTest) {
+	/** Ping und Port-Tests, austauschbar fuer AVRTargetTesterTest. */
+	interface IProbe {
+		boolean ping(int timeout) throws IOException;
+
+		boolean port(int port) throws IOException;
+	}
+
+	/**
+	 * Fuer den Suchlauf: der Ping ist ein schneller Negativfilter vor den
+	 * TCP-Tests, sonst kostete jede leere Adresse zusaetzlich deren Timeout.
+	 */
+	public static boolean testCandidate(InetAddress address) {
+		return test(address, probe(address), true, false);
+	}
+
+	/**
+	 * Fuer die eingetragene Adresse: hier entscheidet Port 80, nicht der Ping.
+	 * Ein Handy, das gerade aufwacht, ein Netz ohne ICMP oder ein Ping ueber die
+	 * falsche Schnittstelle liess den Assistenten sonst an der IP zweifeln,
+	 * obwohl der Receiver antwortet.
+	 *
+	 * @param cfgTest nur Port 80, ohne die UPnP-Ports, und mit laengerem Ping
+	 */
+	public static boolean testConfigured(InetAddress address, boolean cfgTest) {
+		return test(address, probe(address), false, cfgTest);
+	}
+
+	static boolean test(Object address, IProbe probe, boolean pingRequired,
+			boolean cfgTest) {
 		try {
-			// PING
-			// Laesst sich als einziger Schritt hier nicht an ein Network binden -
-			// isReachable() bietet dafuer keinen Weg, und bindProcessToNetwork()
-			// waere die falsche Loesung, weil es prozessweit wirkt und auch den
-			// Verbindungs-Thread traefe. Der Ping kann also neben aktivem
-			// Mobilfunk ueber die falsche Schnittstelle gehen. Er ist nur ein
-			// schneller Negativfilter vor dem TCP-Test auf Port 80; scheitert er
-			// auf dem Geraet systematisch, ersatzlos streichen.
-			// Mit Dauer: ob PING_TIMEOUT nach dem Aufwachen zu knapp ist, laesst
-			// sich nur aus Berichten ablesen - am Ladekabel tritt der
-			// Stromsparmodus nicht auf, siehe CONNECTION.md
-			final int pingTimeout = cfgTest ? PING_TIMEOUT * 2 : PING_TIMEOUT;
-			final long start = System.nanoTime();
-			final boolean reachable = address.isReachable(pingTimeout);
-			final long pingMs = (System.nanoTime() - start) / 1000000;
-			if (!reachable) {
-				Logger.debug("ping failed " + address + " after " + pingMs
-						+ " ms (timeout " + pingTimeout + ")");
+			if (!ping(address, probe, cfgTest ? PING_TIMEOUT * 2 : PING_TIMEOUT)
+					&& pingRequired) {
 				return false;
 			}
-			Logger.debug("ping " + address + " " + pingMs + " ms");
 			// HTTP
-			if (!testPort(address, 80)) {
+			if (!probe.port(80)) {
 				Logger.debug("port 80 failed " + address);
 				return false;
 			}
@@ -61,9 +72,9 @@ public final class AVRTargetTester {
 				return true;
 			}
 			// UPNP
-			if (!testPort(address, 5000)) {
+			if (!probe.port(5000)) {
 				Logger.debug("port 5000 failed " + address);
-				if (testPort(address, 8080) && testPort(address, 111)) {
+				if (probe.port(8080) && probe.port(111)) {
 					Logger.debug("Newer amp detected on port 111 and 8080");
 					// Newer amps - 2016+
 					return true;
@@ -73,7 +84,7 @@ public final class AVRTargetTester {
 				}
 			}
 			// UPNP
-			if (!testPort(address, 6666)) {
+			if (!probe.port(6666)) {
 				Logger.debug("port 6666 failed " + address);
 				return false;
 			}
@@ -85,9 +96,45 @@ public final class AVRTargetTester {
 		return false;
 	}
 
+	// Laesst sich als einziger Schritt hier nicht an ein Network binden -
+	// isReachable() bietet dafuer keinen Weg, und bindProcessToNetwork() waere
+	// die falsche Loesung, weil es prozessweit wirkt und auch den
+	// Verbindungs-Thread traefe. Der Ping kann also neben aktivem Mobilfunk
+	// ueber die falsche Schnittstelle gehen.
+	// Mit Dauer: ob PING_TIMEOUT nach dem Aufwachen zu knapp ist, laesst sich
+	// nur aus Berichten ablesen - am Ladekabel tritt der Stromsparmodus nicht
+	// auf, siehe CONNECTION.md
+	private static boolean ping(Object address, IProbe probe, int timeout) {
+		final long start = System.nanoTime();
+		try {
+			final boolean reachable = probe.ping(timeout);
+			final long pingMs = (System.nanoTime() - start) / 1000000;
+			Logger.debug(reachable ? "ping " + address + " " + pingMs + " ms"
+					: "ping failed " + address + " after " + pingMs
+							+ " ms (timeout " + timeout + ")");
+			return reachable;
+		} catch (IOException e) {
+			// wie ein ausgebliebener Ping: ob das reicht, entscheidet test()
+			Logger.error("testAddress failed " + address + " (ping)", e);
+			return false;
+		}
+	}
+
+	private static IProbe probe(final InetAddress address) {
+		return new IProbe() {
+			public boolean ping(int timeout) throws IOException {
+				return address.isReachable(timeout);
+			}
+
+			public boolean port(int port) throws IOException {
+				return testPort(address, port);
+			}
+		};
+	}
+
 	/**
 	 * Nur ein gescheitertes connect() heisst "Port zu". Eine abgelehnte Bindung
-	 * geht an testAddress() weiter und steht dort samt errno im Log - sonst
+	 * geht an test() weiter und steht dort samt errno im Log - sonst
 	 * saehe sie aus wie "port 80 failed", und ein Suchlauf, den sie komplett
 	 * leerlaufen laesst, waere aus dem Log nicht zu erklaeren.
 	 */

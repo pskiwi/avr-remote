@@ -140,7 +140,8 @@ public final class ConnectionConfiguration {
 		if (extendedConfig) {
 			return true;
 		}
-		return AVRTargetTester.testAddress(InetAddress.getByName(ip), complete);
+		return AVRTargetTester.testConfigured(InetAddress.getByName(ip),
+				complete);
 	}
 
 	private boolean isDefaultConfig() {

@@ -282,10 +282,13 @@ whole time.
 
 The radio sleeps between beacons and only wakes on DTIM. `AVRTargetTester.PING_TIMEOUT` is 250 ms
 for the pre-connect probe and twice that for the one after a close (`cfgTest` doubles it), so right
-after the user picks the phone up, `checkAddress()` reports "not reachable" for a receiver that is
-plainly there. The connect is attempted regardless — the *"Auf jeden Fall versuchen"* comment in
-`Reconnector.run()` covers that — so this is about displayed state and the backoff, not about
-refusing to connect. Still open, see [TODO.md](TODO.md).
+after the user picks the phone up the ping can fail for a receiver that is plainly there. The connect
+is attempted regardless — the *"Auf jeden Fall versuchen"* comment in `Reconnector.run()` covers
+that — but `checkAddress()` used to stop at the ping, so a refused connect then ended in the
+"check your IP" dialog. For the configured address the ping no longer decides:
+`AVRTargetTester.testConfigured()` goes on to port 80 without it. Only the scan
+(`testCandidate()`) still needs it, as a fast filter over a few hundred addresses. The price is
+one more port timeout (500 ms) per probe of a receiver that is really off.
 
 Repeated on 2026-10-11 with the same phone and receiver, and **not reproduced**. On USB the phone
 charges and Wi-Fi power save stays off: three rounds of three minutes with the screen off, and every
@@ -293,7 +296,7 @@ ping arrived — 23–126 ms for the first one with the screen still off, 5–98
 battery, one run survived in logcat (the other rolled out of the buffer): locked for a few minutes,
 unlocked, app opened, ping 33 ms and connected 1.2 s after `onResume`. So the August failure is real
 but not the common case, and nothing measured since justifies a longer timeout. Since then
-`testAddress()` logs the duration of every ping (`ping /… 33 ms`, `ping failed /… after 251 ms`),
+`AVRTargetTester` logs the duration of every ping (`ping /… 33 ms`, `ping failed /… after 251 ms`),
 so a report from an affected device carries the number. Two things for whoever repeats this: measure
 on battery, and raise the logcat buffer first (`adb logcat -G 16M`), or the interesting run is gone
 by the time the phone is plugged back in.
@@ -309,9 +312,9 @@ process had survived — `openend at` appears only at the app's own restart.
 greyed out until a receiver is actually connected — worth knowing when testing without hardware.
 
 The flags are not independent. `setStatus()` cascades through a deliberate `switch` fallthrough:
-clearing `Reachable` also clears `Connected`, `Power` and all four zones. **One missed ping response
-greys out nearly the whole UI** — which is what makes the `PING_TIMEOUT` observation above more than
-cosmetic. Setting cascades the other way: `Power` implies `Connected` implies `Reachable`.
+clearing `Reachable` also clears `Connected`, `Power` and all four zones. **One failed probe greys
+out nearly the whole UI**, which is why it takes port 80 to fail and not just the ping. Setting
+cascades the other way: `Power` implies `Connected` implies `Reachable`.
 
 `Zone4` was missing from that reset until August 2026, so on a four-zone receiver — `AVR5308`,
 `AVR4308`, `AVR4810`, `AVR5805` — those controls stayed enabled after the connection dropped while
@@ -319,13 +322,13 @@ zones 1–3 greyed out. Worth knowing when reading an older log.
 
 ### `Reachable` says nothing about port 23
 
-`AVRTargetTester.testAddress()` pings, tests **port 80**, and for the scan also 5000/6666 (or
+`AVRTargetTester` pings, tests **port 80**, and for the scan and the pre-connect probe also 5000/6666 (or
 8080 + 111 on 2016-and-later models). The control port is never probed. So the app can report a
 receiver as reachable while the one port it needs is refusing — and the *Connectivity Problem*
 dialog then says "the receiver is not responding", which is simply untrue.
 
 That case has its own text since September 2026. `Reconnector` sets `controlPortBusy` when a
-connect fails while ping and port 80 answer, and `ConfigurationAssistant` picks
+connect fails while port 80 answers, and `ConfigurationAssistant` picks
 `AVRControlPortBusy` over `AVRReset` accordingly: the receiver is there and the control session it
 allows is most likely taken — by another app, another device, or one that was never closed — and
 only cutting mains power reliably frees it. Standby usually does not, because the network stays
@@ -699,7 +702,7 @@ see the blocking before the target moved, and it is the weaker test now.
 
 `scan/SSDPDiscovery` sends an `M-SEARCH` to `239.255.255.250:1900` (three times, ~800 ms apart,
 collecting for three seconds — UDP is allowed to lose packets) and returns the addresses that
-answered, each with the `LOCATION`s it named. Every candidate then goes through the existing `AVRTargetTester.testAddress()`, which is
+answered, each with the `LOCATION`s it named. Every candidate then goes through `AVRTargetTester.testCandidate()`, which is
 what keeps printers, TVs and routers — they all answer `ssdp:all` — out of the result, and is why
 nothing else about the scan had to change.
 

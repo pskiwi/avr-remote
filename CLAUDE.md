@@ -47,14 +47,14 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty-two JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds twenty-three JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`,
 `ReceiverStatusTest`,
 `http/AVRXMLInfoParserTest`, `http/AVRXMLInfoTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
-`scan/SSDPDiscoveryTest`, `scan/LocalNetworkTest` and `log/LoggerTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
+`scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest` and `log/LoggerTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
 dozen cases and nothing else (once: since AGP 9 only the debug variant has unit tests), so do not report a change as
 verified because the build passed; verify on a device or emulator instead. Six limits are worth
 knowing before writing more tests:
