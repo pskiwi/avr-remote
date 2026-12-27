@@ -11,6 +11,21 @@ Denon and Marantz are trademarks of their respective owners.
 
 Runs on Android 7.0 (API 24) and newer.
 
+## Features
+
+* Power, volume and mute for the main zone and up to three additional zones
+* Inputs, surround modes and quick-select presets
+* Channel levels and tone control, plus audio and video options such as Dynamic EQ, Audio Restorer
+  and HDMI output
+* The receiver's network, USB and tuner display on the phone, with text search
+* Macros, your own names for inputs and zones, and volume control from a notification
+* Up to three receivers
+
+What is offered depends on the model. The app talks to the receiver directly over your own Wi-Fi;
+there is no account and no server.
+
+<img src="docs/screenshots/main.png" width="240" alt="Main screen with zones, input, mode and volume"> <img src="docs/screenshots/display.png" width="240" alt="Network display showing the current title"> <img src="docs/screenshots/levels.png" width="240" alt="Tone, effect and channel levels">
+
 ## Supported models
 
 Picked in the app under *Settings → Model Settings → Model*. The choice decides which features are
@@ -43,6 +58,7 @@ NR1508, NR1509, NR1510, NR1602, NR1603, NR1604, NR1605, NR1606, NR1607, NR1608, 
 SR5006, SR5007, SR5008, SR5009, SR5010, SR5011, SR5012, SR5013, SR5014, SR6005, SR6006, SR6007,
 SR6008, SR6009, SR6010, SR6011, SR6012, SR6013, SR6014, SR7005, SR7007, SR7008, SR7009, SR7010,
 SR7011, SR7012, SR8012.
+DAB is not supported on these yet.
 
 Network and media players: M-CR603, M-ER803, NA-7004
 
@@ -54,7 +70,7 @@ enough for power, volume, mute and input selection.
 ## Required Tools
 
 * JDK 17
-* Android SDK Platform 36
+* Android SDK Platform 37.2 (`platforms;android-37.2`)
 * Android Studio (optional, the Gradle wrapper is enough)
 
 ## Build
@@ -81,9 +97,13 @@ is manual. The whole procedure, including the Play Console checklist, is in
 [RELEASE.md](RELEASE.md).
 
 ## Receiver specs
-Search for
 
-_denon 3312 DENON AVR control protocol_
+Denon and Marantz publish the control protocol as PDF or Excel files. Search for the brand, your
+model and "control protocol", for example
+
+_Denon AVR-X2700H control protocol_
+
+_Marantz SR6014 control protocol_
 
 ## Licenses
 
