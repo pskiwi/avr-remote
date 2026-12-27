@@ -53,12 +53,7 @@ public final class Privacy {
 
 	/** Die für Log und Berichte dieses Prozesses. */
 	public static Privacy get() {
-		return INSTANCE;
-	}
-
-	/** Eine eigene, die ersetzt - auch im Debug-Build. Nur für Tests. */
-	public static Privacy active() {
-		return new Privacy(true);
+		return instance;
 	}
 
 	public boolean isActive() {
@@ -368,5 +363,7 @@ public final class Privacy {
 			"SPOTIFY", "NAPSTER", "RHAPSODY", "LASTFM", "FLICKR", "BT",
 			"BLUETOOTH", "MXPORT", "8KINPUT", "ALLZONESTEREO", "QUICK");
 
-	private static final Privacy INSTANCE = new Privacy(!BuildConfig.DEBUG);
+	// Nur TestPrivacy tauscht sie aus: die Tests laufen im Debug-Build, in dem
+	// sonst nichts ersetzt würde
+	static volatile Privacy instance = new Privacy(!BuildConfig.DEBUG);
 }

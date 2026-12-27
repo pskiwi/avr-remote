@@ -47,9 +47,9 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty-six JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds twenty-seven JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
-`core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
+`core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/PersonalDataInLogTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
 `ReceiverStatusTest`,
@@ -139,6 +139,10 @@ user has chosen, titles, station names and search terms are not in it. `Logger` 
 every line by itself; text it cannot recognise, so **a new log line carrying text from the receiver
 or the user has to pass it through `Privacy.text()` or `name()`**, and a receiver command that
 carries text belongs in the pattern behind `Privacy.textStart()`. Debug builds replace nothing.
+`core/PersonalDataInLogTest` sends invented titles and names through the connector, the displays and
+the web page parsers and fails when one shows up in the log. It only sees what it feeds in, so **a new
+display, parser or text command needs an entry there**; whatever wants a `Context` (macros, renames,
+settings, the NET search, the report header) it does not reach.
 
 **A log a user sent in** (`log/SDLogger` writes it, `log/FeedbackReporter` mails it) has one
 header line per entry and carries a `#seq` and a thread name. Sort by `#seq`, never by timestamp
