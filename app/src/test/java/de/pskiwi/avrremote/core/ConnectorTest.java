@@ -18,7 +18,9 @@ package de.pskiwi.avrremote.core;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -133,6 +135,37 @@ public final class ConnectorTest {
 	}
 
 	/**
+	 * Ein Receiver, der annimmt und sofort auflegt, hat abgelehnt. Als
+	 * aufgebaute Verbindung gemeldet, setzte das den Reconnect-Loop in jeder
+	 * Runde zurueck, und der Hinweis auf den belegten Steuerport kam nie.
+	 */
+	@Test
+	public void aConnectionClosedRightAfterAcceptIsAFailedConnect()
+			throws Exception {
+		hangUpAtOnce = true;
+		try {
+			connector = connect();
+		} catch (IOException expected) {
+			return;
+		}
+		fail("galt als aufgebaut");
+	}
+
+	/**
+	 * Die Gegenprobe: was der Receiver schon vor der Pruefung geschickt hat,
+	 * darf sie nicht verschlucken.
+	 */
+	@Test
+	public void dataSentBeforeTheCheckIsNotLost() throws Exception {
+		greeting = "PWON\r";
+		connector = connect();
+
+		final InData first = events.poll(5, TimeUnit.SECONDS);
+		assertNotNull("nichts angekommen", first);
+		assertEquals("PWON", first.toString());
+	}
+
+	/**
 	 * @return true, wenn die Verbindung nach der Wartezeit noch offen ist
 	 */
 	private boolean stillOpenAfter(int millis) throws InterruptedException {
@@ -187,6 +220,12 @@ public final class ConnectorTest {
 		try {
 			final InputStream in = socket.getInputStream();
 			final OutputStream out = socket.getOutputStream();
+			if (hangUpAtOnce) {
+				return;
+			}
+			if (greeting != null) {
+				sendRaw(greeting);
+			}
 			final StringBuilder line = new StringBuilder();
 			int ch;
 			while ((ch = in.read()) != -1) {
@@ -221,6 +260,8 @@ public final class ConnectorTest {
 	private volatile boolean stopping;
 	private volatile IOException failure;
 	private volatile String reply;
+	private volatile boolean hangUpAtOnce;
+	private volatile String greeting;
 	private volatile Socket accepted;
 	private Connector connector;
 	private final BlockingQueue<String> received = new LinkedBlockingQueue<String>();

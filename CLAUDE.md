@@ -41,9 +41,11 @@ $ANDROID_HOME/platform-tools/adb install -r app/build/outputs/apk/debug/app-debu
 
 `compileSdk 37` needs `compileSdkMinor 2` beside it: there is no base package `platforms;android-37`
 in the SDK repository, only the minor versions `37.0`/`37.1`/`37.2`, and without the minor AGP looks
-for `android-37` and fails with *"Failed to find target with hash string"*. AGP 8.13.0 is only tested
-up to compile SDK 36.1 and warns about 37.2 in every build, which is what
-`android.suppressUnsupportedCompileSdk` in `gradle.properties` silences.
+for `android-37` and fails with *"Failed to find target with hash string"*. Compile SDK 37.2 needs
+AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
+
+`enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
+puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
 **There is almost no test coverage.** `src/test` holds twenty JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
@@ -53,7 +55,7 @@ only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserT
 `ReceiverStatusTest`,
 `http/AVRXMLInfoParserTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
 `scan/SSDPDiscoveryTest`, `scan/LocalNetworkTest` and `log/LoggerTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
-dozen cases and nothing else (twice, in fact: once per build variant), so do not report a change as
+dozen cases and nothing else (once: since AGP 9 only the debug variant has unit tests), so do not report a change as
 verified because the build passed; verify on a device or emulator instead. Six limits are worth
 knowing before writing more tests:
 
@@ -72,7 +74,7 @@ knowing before writing more tests:
   change it exists to catch. `ModelConfiguratorTest` reads `res/values/lists.xml` (and lends its
   reader to `ModelSuggestionTest`), hence the
   `tasks.withType(Test).configureEach { inputs.file(...) }` block at the bottom of `app/build.gradle`
-  (it covers both variants — verified by watching `testReleaseUnitTest` re-run too). It also
+  (it covers every test task there is). It also
   resolves its paths against both the module and the root directory, because the working directory
   depends on how the run was started.
 - Real device output belongs in `src/test/resources`, not next to the source or read from disk.
@@ -126,8 +128,8 @@ knowing before writing more tests:
   `core/ConnectorTest` is on the clock as well. It injects its three timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
   minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
-  whatever the timings say. Two of its three cases fail with the watchdog removed; the third is
-  the positive control and passes either way.
+  whatever the timings say. Two of its five cases fail with the watchdog removed and one without
+  `checkNotHungUp()`; the other two are the positive controls and pass either way.
 
 **A log a user sent in** (`log/SDLogger` writes it, `log/FeedbackReporter` mails it) has one
 header line per entry and carries a `#seq` and a thread name. Sort by `#seq`, never by timestamp
@@ -313,9 +315,8 @@ Consequences:
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
 - Indentation is tabs. Comments are a mix of German and English.
-- `android.nonFinalResIds=false` in `gradle.properties` is load-bearing: it keeps `R` fields final so
-  the `switch`/`case R.id.*` in `menu/OptionsMenu.java` compiles. Do not remove it without rewriting
-  that file to `if`/`else`.
+- `R` fields are not final (the AGP default), so `switch`/`case R.id.*` does not compile. Compare with
+  `if`/`else`, as `menu/OptionsMenu.java` does.
 
 ### When adding an Activity
 
