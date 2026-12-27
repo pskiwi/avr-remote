@@ -218,6 +218,28 @@ public abstract class AbstractMarantzAV extends AbstractModel {
 		return model.getName();
 	}
 
+	/**
+	 * Der Default aus AbstractModel ist PSDYNVOL: hinter "Dynamic EQ" steckte
+	 * damit Dynamic Volume (Issue #7).
+	 */
+	@Override
+	public DynamicEQOnOff getDynamicEQOnOff() {
+		return DynamicEQOnOff.DYN_EQ;
+	}
+
+	/**
+	 * Für die drei Geräte von 2010 nennt das Protokolldokument andere
+	 * Dynamic-Volume-Kommandos als für alle späteren, sie behalten den
+	 * bisherigen Default.
+	 */
+	@Override
+	public DynamicEQMode getDynamicEQMode() {
+		if (match(AVModel.AV7005, AVModel.SR7005, AVModel.SR6005)) {
+			return super.getDynamicEQMode();
+		}
+		return DynamicEQMode.DYN_VOL_HEV;
+	}
+
 	@Override
 	protected Set<OptionType> createSupportedOptions(OptionTypeBuilder options) {
 		if (match(AVModel.NR1602, AVModel.SR5008, AVModel.SR5007,
