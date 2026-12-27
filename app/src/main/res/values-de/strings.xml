@@ -14,18 +14,13 @@
 
 	<!--  Ab hier lokalisiert -->
 
-	<string name="On">ein</string>
-	<string name="Off">aus</string>
 
 
 	<string name="NoIpDefined">Die definierte Netzwerkadresse ist ungültig. Wollen
 		Sie im lokale Netzwerk nach einem Receiver suchen lassen ?</string>
 	<string name="ConfigProblem">Konfigurationsproblem</string>
 
-	<string name="Status">Status</string>
 	<string name="Reconnect">Neu verbinden</string>
-	<string name="ConnectionEstablished">Verbindung hergestellt</string>
-	<string name="ConnectionLost">Verbindung verloren</string>
 
 	<string name="SeemsNotValid">ist kein gültiger Receiver</string>
 	<string name="CouldNotResolve">kann nicht aufgelöst werden</string>
@@ -41,9 +36,6 @@
 
 	<string name="OnScreenDisplay">Anzeige</string>
 
-	<string name="eula_title">License</string>
-	<string name="eula_accept">Accept</string>
-	<string name="eula_refuse">Refuse</string>
 
 	<string name="WLANNotAvtive">WLAN ist nicht aktiviert. Bitte schalten Sie es
 		ein.</string>
@@ -84,7 +76,6 @@
 
 	<string name="About">Info</string>
 	<string name="Settings">Einstellungen</string>
-	<string name="Quick">Quick Select</string>
 	<string name="Power">Power</string>
 	<string name="PDAMenu">Receiver-Website</string>
 
@@ -146,7 +137,6 @@
 	<!-- Menus -->
 	<!-- ++++++++ -->
 	<string name="Define">Definiere</string>
-	<string name="Preset">Preset</string>
 	<string name="QuickSelect">Quick select</string>
 	<string name="Options">Optionen</string>
 
@@ -177,8 +167,6 @@
 	<string name="SettingZoneCountSummary">$value$ (benötigt Neustart)</string>
 	<string name="VolumeDisplaySummary">$value$ (-80..18 dB oder 0..99)</string>
 
-	<string name="SettingTuner">Tunertyp</string>
-	<string name="SettingTunerSummary">Tunertyp für "Preset": $value$</string>
 
 	<string name="BackgroundTheme">Thema</string>
 
@@ -194,8 +182,6 @@
 	<string name="UseReceiverSettingsSummary">Kann die Liste der Eingänge verkürzen</string>
 
 
-	<string name="SettingShowHelp">Hilfe anzeigen</string>
-	<string name="SettingShowHelpSummary">Hilfe-Einblendungen anzeigen</string>
 
 	<string name="Model">Modell</string>
 	<string name="Region">Region</string>
@@ -242,8 +228,6 @@
 	<string name="Volume">Lautstärke</string>
 	<string name="Display">Anzeige</string>
 
-	<string name="Select">Auswahl</string>
-	<string name="Query">Abfrage</string>
 	<string name="QueryValue">Wert wird abgefragt &#8230;</string>
 	<string name="QueryResult">Abfrageergebnis</string>
 	<string name="QueryFailed">Kein Ergebnis. Der Receiver unterstützt die Abfrage
@@ -267,7 +251,6 @@
 		definieren.</string>
 
 	<string name="Search">Suche</string>
-	<string name="RadioSearch">Stations-Suche</string>
 	<string name="JumpTo">Springe zu</string>
 
 	<string name="FeedbackText">Bitte senden Sie mir Fragen, Probleme und
@@ -314,11 +297,4 @@
 	<string name="CloseView">Schließen</string>
 	<string name="BackToMainView">Zurück zur Hauptansicht</string>
 	
-	<string name="DonationInfo">Falls Sie das Projekt unterstützen wollen, suchen Sie sich bitte eine angemessene Option aus. Vielen Dank.</string>
-	<string name="Donate">Spenden</string>
-	<string name="DonateThanks">Vielen Dank !</string>
-	<string name="DonateFailed">Die Spende ist leider fehlgeschlagen.</string>
-	<string name="PlayConnected">Verbindung mit Google Play hergestellt.</string>
-	<string name="PlayFailed">Problem beim Zugriff auf Google Play.</string>
-	<string name="DonateAgain">Sie haben diesen Betrag bereits gespendet. Wollen Sie ihn erneut spenden ?</string>	
 </resources>

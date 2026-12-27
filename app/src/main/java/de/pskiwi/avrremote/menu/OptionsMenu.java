@@ -105,16 +105,12 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 				public void run() {
 				}
 			}, 1);
-			// R.id.itemTimer: activity.startActivity(new Intent(activity,
-			// TimerSettings.class));
 		} else if (id == R.id.itemResetAVR) {
 			resetAVR();
 		} else if (id == R.id.itemFeedback) {
 			sendFeedback();
 		} else if (id == R.id.itemExit) {
 			android.os.Process.killProcess(android.os.Process.myPid());
-			// R.id.itemiTach: activity.startActivity(new Intent(activity,
-			// ITachActivity.class));
 		} else if (id == R.id.itemResetSettings) {
 			AlertDialog.Builder builder = new AlertDialog.Builder(activity);
 			builder.setTitle(R.string.Confirm);

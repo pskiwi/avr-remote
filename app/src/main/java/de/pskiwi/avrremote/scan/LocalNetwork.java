@@ -142,11 +142,6 @@ public final class LocalNetwork {
 		return boundNetwork != null && getIPv4() != null;
 	}
 
-	/** Das WLAN, an das Sockets zu binden sind, oder null. */
-	public Network getNetwork() {
-		return boundNetwork;
-	}
-
 	/**
 	 * Socket an das WLAN binden, vor dem connect() - aber nur fuer ein Ziel, das
 	 * im WLAN selbst liegt. Ohne Bindung nimmt der Verbindungsaufbau das
@@ -479,7 +474,7 @@ public final class LocalNetwork {
 	/**
 	 * Alle lokalen IPv4-Adressen samt Schnittstelle, fuer den Feedback-Report.
 	 * Beantwortet, was hier keine Hardware beantworten kann: ob ein Geraet sein
-	 * lokales Netz per Ethernet oder Tethering bekommt - {@link #getNetwork()} und
+	 * lokales Netz per Ethernet oder Tethering bekommt - {@link #boundNetwork} und
 	 * damit die Bindung gibt es dort nicht, {@link #mayConnect(String)} laesst es
 	 * trotzdem durch.
 	 */

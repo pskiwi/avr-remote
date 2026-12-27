@@ -13,18 +13,13 @@
 
 	<!--  Ab hier lokalisiert -->
 
-	<string name="On">on</string>
-	<string name="Off">off</string>
 
 
 	<string name="NoIpDefined">The defined network address is not valid. Do you
 		want to scan the local network for a receiver ?</string>
 	<string name="ConfigProblem">Configuration problem</string>
 
-	<string name="Status">Status</string>
 	<string name="Reconnect">Reconnect</string>
-	<string name="ConnectionEstablished">Connection established</string>
-	<string name="ConnectionLost">Connection lost</string>
 
 	<string name="SeemsNotValid">seems to be no valid receiver</string>
 	<string name="CouldNotResolve">could not be resolved</string>
@@ -40,9 +35,6 @@
 
 	<string name="OnScreenDisplay">Display</string>
 
-	<string name="eula_title">License</string>
-	<string name="eula_accept">Accept</string>
-	<string name="eula_refuse">Refuse</string>
 
 	<string name="WLANNotAvtive">WiFi is not active. Please enable it.</string>
 	<string name="ConnectivityProblem">Connectivity Problem</string>
@@ -80,9 +72,7 @@
 	<string name="FAQ">FAQ</string>
 	<string name="WhatsNew">Release notes</string>
 	
-	<string name="Timer">Timer</string>
 	<string name="Settings">Settings</string>
-	<string name="Quick">Quick Select</string>
 	<string name="Power">Power</string>
 	<string name="Feedback">Feedback</string>
 	<string name="PDAMenu">Receiver website</string>
@@ -140,7 +130,6 @@
 	<!-- Menus -->
 	<!-- ++++++++ -->
 	<string name="Define">Define</string>
-	<string name="Preset">Preset</string>
 	<string name="QuickSelect">Quick select</string>
 	<string name="Level">Level</string>
 	<string name="Options">Options</string>
@@ -172,8 +161,6 @@
 	<string name="SettingZoneCountSummary">$value$ (needs restart)</string>
 	<string name="VolumeDisplaySummary">$value$ (-80..18 dB or 0..99)</string>
 
-	<string name="SettingTuner">Tuner type</string>
-	<string name="SettingTunerSummary">Tuner type for "Preset": $value$</string>
 
 	<string name="BackgroundTheme">Theme</string>
 
@@ -186,8 +173,6 @@
 	<string name="UseReceiverSettings">Names and inputs from the receiver</string>
 	<string name="UseReceiverSettingsSummary">Can shorten the list of inputs</string>
 
-	<string name="SettingShowHelp">Show help</string>
-	<string name="SettingShowHelpSummary">Show help popups</string>
 
 	<string name="Model">Model</string>
 	<string name="Region">Region</string>
@@ -247,7 +232,6 @@
 	<string name="HDMIMonitor">HDMI-Monitor</string>
 	<string name="VideoResolution">Video Resolution</string>
 	<string name="HDMIAudioOutputMode">HDMI Audio Output Mode</string>
-	<string name="HDMIAudioInputMode">HDMI Audio Input Mode</string>
 	<string name="HDMIVideoResolution">HDMI Video Resolution</string>
 
 	<string name="Input">Input</string>
@@ -257,8 +241,6 @@
 	<string name="Volume">Volume</string>
 	<string name="Display">Display</string>
 
-	<string name="Select">Select</string>
-	<string name="Query">Query</string>
 	<string name="QueryValue">Query value &#8230;</string>
 	<string name="QueryResult">Query result</string>
 	<string name="QueryFailed">No result. Your receiver does not support this
@@ -280,11 +262,9 @@
 
 	<!--  Buttons -->
 	<string name="quickSelect">Quick</string>
-	<string name="presetSelect">Preset</string>
 	<string name="longPressHelp">Long press button to configure presets.</string>
 
 	<string name="Search">Search</string>
-	<string name="RadioSearch">Station Search</string>
 	<string name="JumpTo">Jump to</string>
 	<!-- What log/Privacy replaces -->
 	<string name="ReportWhatHappened">What happened?</string>
@@ -329,12 +309,5 @@
 	<string name="BackToMainView">Back to main view</string>
 	
 	
-	<string name="DonationInfo">If you like to support the project please choose a reasonable option. Thank you.</string>
-	<string name="Donate">Donate</string>
-	<string name="DonateThanks">Thank you !</string>
-	<string name="DonateFailed">Donation failed.</string>
-	<string name="PlayConnected">Google Play access established.</string>
-	<string name="PlayFailed">Problem accessing Google Play.</string>
-	<string name="DonateAgain">You have already donated this amount. Do want to donate it again ?</string>
 	    
 </resources>

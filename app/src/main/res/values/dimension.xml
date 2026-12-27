@@ -20,8 +20,6 @@
     <dimen name="remote_padding_normal">6dip</dimen>
     <dimen name="remote_padding_big">8dip</dimen>
     
-    <dimen name="remote_land_padding_small">20dip</dimen>
-    <dimen name="remote_land_padding_big">20dip</dimen>
     
     <dimen name="remote_volume_btn_size">124dip</dimen>
 
@@ -29,9 +27,6 @@
          Größer nur ab sw600dp, siehe values-sw600dp. -->
     <dimen name="osd_row_text_size">20sp</dimen>
 
-    <dimen name="widget_button_width">45dip</dimen>
     
-     <dimen name="donation_bottom_margin" >65dp</dimen>
-    <dimen name="neg_donation_bottom_margin" >-65dp</dimen>
 
 </resources>

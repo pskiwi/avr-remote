@@ -109,8 +109,6 @@
 		<item name="android:editTextColor">@android:color/primary_text_dark</item>
 	</style>
 
-	<style name="AVRDialog" parent="@android:style/Theme.Light.NoTitleBar">
-	</style>
 
 	<style name="AVRActivity" parent="@style/AVRTheme">
 <!--  		<item name="android:textStyle">bold</item>-->

@@ -229,11 +229,6 @@ What is left is the part no build can answer.
       `AVRHTTPClient` instance, so it also covered the multi-zone path. Exact parity would clear it
       in the `AVRHTTPClient` constructor. Every receiver tested sends no `Set-Cookie` at all, so
       this only matters if a 2008-series device turns out to use sessions.
-- [ ] **`NetDisplay.doHTTPMove()` and `doHTTPSeries08Move()` are unreachable.**
-      `AbstractModel:135` returns `DisplayMoveMode.Classic` and not one of the 60 model classes
-      overrides `getDisplayMoveMode()`, so the `switch` in `ScreenMover` always takes the `default`
-      branch. Both methods (and `DisplayMoveMode`'s other two constants) are dead. Left in place
-      during the Apache removal — decide whether the feature was meant to be wired up or should go.
 - [ ] **The receiver connection lives on a daemon thread owned by `AVRApplication`, not a Service.**
       A design decision from 2010. Under modern background restrictions the process can be reclaimed
       and the connection dies with it. Note that the one "app does not reconnect after standby"
@@ -262,12 +257,8 @@ What is left is the part no build can answer.
       decides in the `ZoneState` constructor which tuner states exist at all, one FM/DAB display or
       two separate ones. `AVRState.modelUpdated()` moves commands and values to the new model, not
       this. Only the AVR-4308 answers true.
-- [ ] Lint reports 47 unused resources and 30 missing German translations. Four of them are gone:
-      `disconnected`, `disconnectedReachable`, `connected` and `poweron` were removed once it turned
-      out nothing referenced them — the status bar draws from drawables, see the entry below. One of the unused ones is
-      `widget_button_width` in `res/values/dimension.xml`, left over from the app widget that no
-      longer exists — its neighbour `widget_margin` and the whole `res/values-v14/` override are
-      already gone.
+- [ ] Lint reports 26 missing German translations and one unused string, `DynamicVolume`. That one
+      stays: splitting Dynamic Volume from Dynamic EQ needs it.
 - [ ] `allowBackup="true"` without `dataExtractionRules`. Not a bug — the API 31 default backs
       everything up, including receiver IPs in the SharedPreferences — but an explicit rule would be
       cleaner. Note this got wider when the log moved to `getExternalFilesDir(null)`: that directory
@@ -281,9 +272,6 @@ What is left is the part no build can answer.
       copy costs, but nothing in the build can generate one from another — `magick`, `rsvg-convert`
       and `inkscape` are all absent; the 512×512 Play Store export was rendered with macOS's
       `qlmanage`, command recorded in a comment at the top of the SVG.
-- [ ] `LocalNetwork.getNetwork()` has no callers. It predates the binding helpers — everything that
-      needs the `Network` now goes through `bind()` or `openConnection()`, which hold it themselves.
-      Left in place rather than deleted, like the rest of the dead code in this section.
 - [ ] **`ScreenInfo` measures the window, not the display.** The class builds its diagonal from
       `getDefaultDisplay().getMetrics()` (`ScreenInfo.java:28-33`), and every caller hands it an
       Activity — so in multi-window the numbers describe the activity's window, which is exactly why

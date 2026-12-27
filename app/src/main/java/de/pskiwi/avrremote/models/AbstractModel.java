@@ -20,7 +20,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
-import de.pskiwi.avrremote.core.DisplayMoveMode;
 import de.pskiwi.avrremote.core.IParameterConverter;
 import de.pskiwi.avrremote.core.OptionType;
 import de.pskiwi.avrremote.core.OptionTypeBuilder;
@@ -137,10 +136,6 @@ public abstract class AbstractModel implements IAVRModel {
 
 	public boolean useSeries08Parser() {
 		return false;
-	}
-
-	public DisplayMoveMode getDisplayMoveMode() {
-		return DisplayMoveMode.Classic;
 	}
 
 	protected Set<OptionType> options;
