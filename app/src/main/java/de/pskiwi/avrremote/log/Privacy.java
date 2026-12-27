@@ -135,7 +135,38 @@ public final class Privacy {
 		if (key.equals("AVRBackground")) {
 			return "<own image>";
 		}
+		if (key.equals("AVRIpodInput")) {
+			// selbst vergebener Name eines Eingangs
+			return name(s);
+		}
+		if (key.startsWith("AVRReportedAreaIP")) {
+			return storedAddress(s);
+		}
 		return addresses(s);
+	}
+
+	/**
+	 * Eine gemerkte Adresse muss keinem eingestellten Receiver mehr gehören, und
+	 * einen Hostnamen, den {@link #receiver} nie gesehen hat, erkennt
+	 * {@link #addresses} nicht.
+	 */
+	private String storedAddress(String config) {
+		// Aufbau wie in receiver()
+		final String[] parts = config.split(":", -1);
+		final StringBuilder ret = new StringBuilder();
+		for (int i = 0; i < parts.length; i++) {
+			String part = parts[i];
+			if (i % 3 == 0) {
+				part = addresses(part);
+				if (part.equals(parts[i]) && !part.isEmpty()
+						&& !IPV4.matcher(part).matches()) {
+					part = "<other host>";
+				}
+			}
+			// kein String.join(): das gibt es erst ab API 26
+			ret.append(i > 0 ? ":" : "").append(part);
+		}
+		return ret.toString();
 	}
 
 	/**

@@ -132,6 +132,28 @@ public class PrivacyTest {
 	}
 
 	@Test
+	public void iPodInputIsAName() {
+		assertEquals("<11 chars>",
+				privacy.setting("AVRIpodInput", "Annas Musik"));
+		assertEquals("TV/CBL", privacy.setting("AVRIpodInput", "TV/CBL"));
+		assertEquals("", privacy.setting("AVRIpodInput", ""));
+	}
+
+	/** Die Adresse zur gemeldeten Region überlebt einen Wechsel des Receivers. */
+	@Test
+	public void addressOfAFormerReceiver() {
+		privacy.receiver(0, "denon.fritz.box");
+		assertEquals("receiver-1",
+				privacy.setting("AVRReportedAreaIP", "denon.fritz.box"));
+		assertEquals("<other host>",
+				privacy.setting("AVRReportedAreaIP_2", "annas-avr.home"));
+		assertEquals("host-1:23:80:<other host>",
+				privacy.setting("AVRReportedAreaIP", "10.0.0.5:23:80:web.home"));
+		assertEquals("127.0.0.1",
+				privacy.setting("AVRReportedAreaIP", "127.0.0.1"));
+	}
+
+	@Test
 	public void debugBuildsShowEverything() {
 		final Privacy off = new Privacy(false);
 		off.receiver(0, "10.0.0.5");
