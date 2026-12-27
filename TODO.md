@@ -284,8 +284,8 @@ What is left is the part no build can answer.
 The generated classes in `models/` (see CLAUDE.md, "Receiver models") cover what
 `IAVRModel` can express. The protocol documents behind them describe more — features of the 2014,
 2015 and FY20–FY23 generations the app has no code for at all. Counts are how many of the first
-26 newly covered models list a feature (the 2015 AVR-X1200W–X4200W came later and are not
-counted). None of it is tested on hardware; the documents are all there is.
+26 newly covered models list a feature (the 2015 AVR-X1200W–X4200W and the 2016 to 2019 models
+came later and are not counted). None of it is tested on hardware; the documents are all there is.
 
 - [ ] **Simple settings — the cheap ones.** Each is a switch or a short value list, the shape
       `ZoneState` already has for its options: an `OptionType` constant, an `AbstractManualSelect`
@@ -324,8 +324,9 @@ counted). None of it is tested on hardware; the documents are all there is.
       lists other values, the menu offers ones the receiver may reject. Taking the values from the
       model files as well is a change to `ZoneState`'s option classes, not to the models.
 - [ ] **Audio Restorer on the hand-written Denon models.** They all send `PSRSTR MODE1`–`MODE3`, the
-      levels of the AVR-3310 generation; the 2014 receivers take `LOW`/`MED`/`HI`. Where in between
-      the change came (AVR-X1000 to X4000, E300, E400 and the 2012 models) no document at hand says.
+      levels of the AVR-3310 generation and of the AVR-4520 (2012); the 2014 receivers take
+      `LOW`/`MED`/`HI`. Where in between the change came (AVR-X1000 to X4000, E300, E400 and the
+      other 2012 models) no document at hand says.
       A log line with `PSRSTR` from one of them settles it: then override `getAudioRestorerMode()`.
 - [ ] **Channel levels beyond `ZoneState.LevelType`.** It knows 13 channels; 22 more ids in the
       documents are dropped by the generator — height, top, Dolby-enabled and Atmos channels
@@ -336,7 +337,7 @@ counted). None of it is tested on hardware; the documents are all there is.
 - [ ] **Per-zone settings.** Zones 2 and 3 get power, volume, mute, input and quick select through
       `Zone.getCommandPrefix`. Not: sleep (`Z2SLP`, 23), auto standby (`Z2STBY`, 23), high-pass
       filter (`Z2HPF`, 11), stereo/mono (`Z2CS`, 11), HDMI audio (`Z2HDA`, 11).
-- [ ] **DAB on the FY20+ receivers** (X2600H, X2700H, X2800H, DRA-800H). Not a missing command but a
+- [ ] **DAB on the FY20+ receivers** (X2600H, X2700H, X2800H, DRA-800H, NR1200). Not a missing command but a
       second dialect — `TMANDAB`, `TPAN`/`TFAN` for stations, `DAODR` for the order, `DA ?` for the
       status — against the `TMDA` one `TunerDisplay` speaks for the AVR-4308 and the Marantz
       players. Laid out in `APP_MAPPING.md` (avr-remote-specs). The generated classes leave
@@ -359,9 +360,9 @@ counted). None of it is tested on hardware; the documents are all there is.
       off after Cancel in the level dialog.
 - [ ] **Smart Select on the Marantz receivers.** Marantz calls quick select Smart Select and its
       document has only that: `MSSMART1`–`5`, `… MEMORY`, `Z2SMART`/`Z3SMART`, on the 2014 and
-      2015 models (12 of 29, exactly the twelve new generated ones); the older ones have neither.
-      `QuickMenu` always sends `<zone>QUICK<n>`, so all of them say `hasQuick() == false`. Needs the quick prefix as a
-      model method (`QUICK` / `SMART`), then `hasQuick` for the twelve, checked on a device.
+      later models (34 of 51); the older ones have neither. `QuickMenu` always sends
+      `<zone>QUICK<n>`, so all of them say `hasQuick() == false`. Needs the quick prefix as a model
+      method (`QUICK` / `SMART`), then `hasQuick` for the 34, checked on a device.
 
 ## Large, no deadline
 
@@ -372,7 +373,7 @@ counted). None of it is tested on hardware; the documents are all there is.
       All deprecated, all still compiles. Worth doing only when the look is to change — at which
       point it is unavoidable, because the pre-Holo platform themes do not allow modern styling.
 - [ ] **A model list one can find a receiver in.** `@array/modelNames` is one flat
-      `ListPreference` (`res/xml/settings.xml:17`) of 109 entries — Denon, Marantz and the network
+      `ListPreference` (`res/xml/settings.xml:17`) of 138 entries — Denon, Marantz and the network
       players interleaved, hand-written and generated mixed, `(experimental)` as plain text. Ideas:
       grouped by brand (and perhaps by generation); a filter field that narrows the list with
       every keystroke to the matching models only (ignoring dashes and case, as the suggestion

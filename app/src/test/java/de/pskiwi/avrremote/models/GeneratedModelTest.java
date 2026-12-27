@@ -26,6 +26,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.Test;
@@ -47,7 +48,7 @@ public final class GeneratedModelTest {
 	@Test
 	public void everyGeneratedModelHasInputsInEveryArea() throws Exception {
 		final List<IAVRModel> models = generatedModels();
-		assertEquals(68, models.size());
+		assertEquals(98, models.size());
 		for (IAVRModel model : models) {
 			for (ModelArea area : ModelArea.values()) {
 				assertFalse(model.getName() + " hat keine Eingänge in " + area,
@@ -125,11 +126,14 @@ public final class GeneratedModelTest {
 
 	/**
 	 * Der Audio Restorer kennt je nach Generation andere Stufen und heißt bei
-	 * Marantz ab 2011 M-DAX. MODE1-3 versteht nur die AVR-3310-Familie.
+	 * Marantz ab 2011 M-DAX. MODE1-3 verstehen nur die AVR-3310-Familie und
+	 * der AVR-4520.
 	 */
 	@Test
 	public void audioRestorerFollowsTheGeneration() throws Exception {
 		assertRestorer(new AVR3310(), "PSRSTR ", "OFF", "MODE1", "MODE2",
+				"MODE3");
+		assertRestorer(new AVR4520(), "PSRSTR ", "OFF", "MODE1", "MODE2",
 				"MODE3");
 		assertRestorer(new AVRX1100W(), "PSRSTR ", "OFF", "LOW", "MED", "HI");
 		assertRestorer(new AVRX3800H(), "PSRSTR ", "OFF", "LOW", "MED", "HI");
@@ -175,6 +179,25 @@ public final class GeneratedModelTest {
 		assertEquals(2, new SR6008().getZoneCount());
 		assertEquals(1, new NR1504().getZoneCount());
 		assertEquals(3, new SR7007().getZoneCount());
+	}
+
+	/**
+	 * In Nordamerika heißt der Tuner HDRADIO, überall sonst TUNER; Zone 4
+	 * fehlte der früheren handgeschriebenen Klasse.
+	 */
+	@Test
+	public void avr4520TunerFollowsTheArea() {
+		final IAVRModel model = new AVR4520();
+		assertEquals(4, model.getZoneCount());
+		for (ModelArea area : ModelArea.values()) {
+			final boolean northAmerica = area == ModelArea.NorthAmerica;
+			final List<String> inputs = Arrays.asList(model.getInputSelection(
+					area).getValues());
+			assertEquals("TUNER in " + area, !northAmerica,
+					inputs.contains("TUNER"));
+			assertEquals("HDRADIO in " + area, northAmerica,
+					inputs.contains("HDRADIO"));
+		}
 	}
 
 	/** Ohne Raumkorrektur und ohne Dynamic EQ: der Stereo-Receiver. */
