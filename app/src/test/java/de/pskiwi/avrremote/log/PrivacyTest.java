@@ -68,6 +68,15 @@ public class PrivacyTest {
 				privacy.addresses("[Denon.fritz.box] avrremote [avr:23] http://web.home/"));
 	}
 
+	/** Eine nur aus Doppelpunkten bestehende Einstellung stoppte jeden Start. */
+	@Test
+	public void receiverSettingWithoutHost() {
+		for (String setting : new String[] { "", ":", "::", ":::", "::::" }) {
+			assertNull(setting, privacy.receiver(0, setting));
+		}
+		assertEquals("a:b 10.0.0", privacy.addresses("a:b 10.0.0"));
+	}
+
 	@Test
 	public void hardwareAddresses() {
 		assertEquals("a <mac> b", privacy.addresses("a 00:05:cd:12:34:56 b"));
@@ -120,6 +129,28 @@ public class PrivacyTest {
 				"content://media/external/images/4711"));
 		assertEquals("AVR-3313", privacy.setting("AVRModel", "AVR-3313"));
 		assertEquals("true", privacy.setting("AVRDevelop", true));
+	}
+
+	@Test
+	public void iPodInputIsAName() {
+		assertEquals("<11 chars>",
+				privacy.setting("AVRIpodInput", "Annas Musik"));
+		assertEquals("TV/CBL", privacy.setting("AVRIpodInput", "TV/CBL"));
+		assertEquals("", privacy.setting("AVRIpodInput", ""));
+	}
+
+	/** Die Adresse zur gemeldeten Region überlebt einen Wechsel des Receivers. */
+	@Test
+	public void addressOfAFormerReceiver() {
+		privacy.receiver(0, "denon.fritz.box");
+		assertEquals("receiver-1",
+				privacy.setting("AVRReportedAreaIP", "denon.fritz.box"));
+		assertEquals("<other host>",
+				privacy.setting("AVRReportedAreaIP_2", "annas-avr.home"));
+		assertEquals("host-1:23:80:<other host>",
+				privacy.setting("AVRReportedAreaIP", "10.0.0.5:23:80:web.home"));
+		assertEquals("127.0.0.1",
+				privacy.setting("AVRReportedAreaIP", "127.0.0.1"));
 	}
 
 	@Test

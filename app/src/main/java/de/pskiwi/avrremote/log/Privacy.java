@@ -135,7 +135,38 @@ public final class Privacy {
 		if (key.equals("AVRBackground")) {
 			return "<own image>";
 		}
+		if (key.equals("AVRIpodInput")) {
+			// selbst vergebener Name eines Eingangs
+			return name(s);
+		}
+		if (key.startsWith("AVRReportedAreaIP")) {
+			return storedAddress(s);
+		}
 		return addresses(s);
+	}
+
+	/**
+	 * Eine gemerkte Adresse muss keinem eingestellten Receiver mehr gehören, und
+	 * einen Hostnamen, den {@link #receiver} nie gesehen hat, erkennt
+	 * {@link #addresses} nicht.
+	 */
+	private String storedAddress(String config) {
+		// Aufbau wie in receiver()
+		final String[] parts = config.split(":", -1);
+		final StringBuilder ret = new StringBuilder();
+		for (int i = 0; i < parts.length; i++) {
+			String part = parts[i];
+			if (i % 3 == 0) {
+				part = addresses(part);
+				if (part.equals(parts[i]) && !part.isEmpty()
+						&& !IPV4.matcher(part).matches()) {
+					part = "<other host>";
+				}
+			}
+			// kein String.join(): das gibt es erst ab API 26
+			ret.append(i > 0 ? ":" : "").append(part);
+		}
+		return ret.toString();
 	}
 
 	/**
@@ -169,7 +200,9 @@ public final class Privacy {
 	 */
 	public String receiver(int nr, String host) {
 		// IP[:controlport[:httpport[:httpip]]], siehe ConnectionConfiguration
-		final String[] parts = host.split(":");
+		// -1: ohne das Limit wird aus ":" ein leeres Array, und der Aufruf kommt
+		// aus AVRApplication.onCreate - die App startete nie wieder
+		final String[] parts = host.split(":", -1);
 		final String before = own(parts[0], "receiver-" + (nr + 1));
 		if (parts.length > 3) {
 			own(parts[3], "receiver-" + (nr + 1));

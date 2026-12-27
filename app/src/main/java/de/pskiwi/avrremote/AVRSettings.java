@@ -181,6 +181,11 @@ public final class AVRSettings extends PreferenceActivity implements
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
 		updateEnablement();
+		// Meldet eine neue Adresse bei Privacy an, bevor die nächste Zeile sie
+		// protokolliert: einen Hostnamen erkennt sie sonst nicht.
+		for (int i = 0; i < MAX_RECEIVERS; i++) {
+			getAVRIP(this, i);
+		}
 		summaryUpdater.updateSummaryForKey(key);
 		checkIPSetting();
 		getApp().getAvrTheme().update();
