@@ -123,10 +123,8 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 		if (paused) {
 			return;
 		}
-		Logger.setLocation("statusChanged-1");
 		if (currentStatus.is(StatusFlag.Connected)) {
 			if (connectProgress != null && connectProgress.isShowing()) {
-				Logger.setLocation("statusChanged-2");
 				connectProgress.dismiss();
 				connectProgress = null;
 			}

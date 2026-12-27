@@ -44,6 +44,7 @@ import android.preference.PreferenceManager;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.log.LogMode;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.models.ModelArea;
 
 public final class AVRSettings extends PreferenceActivity implements
@@ -120,7 +121,7 @@ public final class AVRSettings extends PreferenceActivity implements
 		if (requestCode == SELECT_IMAGE)
 			if (resultCode == Activity.RESULT_OK) {
 				Uri selectedImage = data.getData();
-				Logger.info("set background uri[" + selectedImage + "]");
+				Logger.info("set background: own image");
 				AVRSettings.setCustomBackground(this, selectedImage.toString());
 			}
 	}
@@ -508,8 +509,15 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static String getAVRIP(Context ctx, int receiverNr) {
-		return PreferenceManager.getDefaultSharedPreferences(ctx)
+		final String host = PreferenceManager.getDefaultSharedPreferences(ctx)
 				.getString(AVRIP + receiverSuffix(receiverNr), "").trim();
+		// Hier und nicht beim Setzen: jeder, der die Adresse benutzt und damit
+		// protokollieren kann, holt sie an dieser Stelle.
+		final String before = Privacy.get().receiver(receiverNr, host);
+		if (before != null) {
+			Logger.info(before + " is " + host);
+		}
+		return host;
 	}
 
 	public static String getMacro(Context ctx, int nr) {
@@ -638,8 +646,15 @@ public final class AVRSettings extends PreferenceActivity implements
 			return false;
 		}
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
+				.putInt(PREVIOUS_VERSION, lastCode)
 				.putInt(settingsKey, versionCode).commit();
 		return true;
+	}
+
+	/** versionCode vor dem letzten Update, 0 nach einer Neuinstallation. */
+	public static int getPreviousVersion(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(
+				PREVIOUS_VERSION, 0);
 	}
 
 	public static boolean isShowNotification(Context ctx) {
@@ -754,7 +769,8 @@ public final class AVRSettings extends PreferenceActivity implements
 			for (Map.Entry<String, ?> e : all.entrySet()) {
 				ret.append("[" + e.getKey() + "]=["
 						+ e.getValue().getClass().getSimpleName() + ":"
-						+ e.getValue() + "]\n");
+						+ Privacy.get().setting(e.getKey(), e.getValue())
+						+ "]\n");
 			}
 			ret.append("-------------\n");
 			return ret.toString();
@@ -780,6 +796,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
 	private final static String AVRMACRO = "avrmacro_";
+	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";
 	private final static String LOCAL_NETWORK_ASKED = "local-network-asked";
 	protected static final int SELECT_IMAGE = 6789;

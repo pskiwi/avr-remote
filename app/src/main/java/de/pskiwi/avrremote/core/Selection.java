@@ -19,6 +19,8 @@ package de.pskiwi.avrremote.core;
 import java.util.LinkedList;
 import java.util.List;
 
+import de.pskiwi.avrremote.log.Privacy;
+
 public final class Selection {
 
 	public interface ISelectionListener {
@@ -79,7 +81,7 @@ public final class Selection {
 			if (ret.length() > 0) {
 				ret.append(", ");
 			}
-			ret.append(values[i] + "=" + displayValues[i]);
+			ret.append(values[i] + "=" + Privacy.get().name(displayValues[i]));
 		}
 		return ret.toString();
 	}

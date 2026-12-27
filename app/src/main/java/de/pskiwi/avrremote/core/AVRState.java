@@ -174,6 +174,18 @@ public final class AVRState implements IEventListener {
 		}
 	}
 
+	/** Was in keinem State ankam, mit Anzahl. Für den Bericht. */
+	public String describeUnknownMessages() {
+		final StringBuilder ret = new StringBuilder();
+		for (ZoneState zs : allActive()) {
+			if (!zs.getUnknownMessages().isEmpty()) {
+				ret.append("[").append(zs.getZone()).append("] ")
+						.append(zs.getUnknownMessages()).append(" ");
+			}
+		}
+		return ret.length() == 0 ? "none" : ret.toString().trim();
+	}
+
 	public void received(InData inData) {
 
 		final Zone zone;

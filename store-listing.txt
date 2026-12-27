@@ -57,7 +57,7 @@ HOW IT CONNECTS
 
 Phone and receiver have to be on the same router. The app finds the receiver by scanning your network, or you enter its IP address yourself. The receiver's network function must be enabled - on many models "network standby" also has to be on, otherwise the receiver cannot be reached while it is switched off. Receivers without a network interface cannot be controlled at all.
 
-Nothing leaves your network. There is no backend and no account.
+The app sends nothing outside your network on its own. There is no backend and no account. Only if you want to, it prepares a problem report that you send yourself by email.
 
 SUPPORTED MODELS
 
@@ -114,7 +114,7 @@ WIE DIE VERBINDUNG ZUSTANDE KOMMT
 
 Telefon und Receiver müssen am selben Router hängen. Die App findet den Receiver, indem sie Ihr Netzwerk durchsucht, oder Sie geben die IP-Adresse selbst ein. Die Netzwerkfunktion des Receivers muss eingeschaltet sein – bei vielen Modellen zusätzlich der Netzwerk-Standby, sonst ist das Gerät im ausgeschalteten Zustand nicht erreichbar. Receiver ohne Netzwerkschnittstelle lassen sich nicht steuern.
 
-Nichts verlässt Ihr Netzwerk. Es gibt keinen Server und kein Konto.
+Die App sendet von sich aus nichts nach außen. Es gibt keinen Server und kein Konto. Nur wenn Sie es möchten, bereitet sie einen Fehlerbericht vor, den Sie selbst per E-Mail senden.
 
 UNTERSTÜTZTE MODELLE
 

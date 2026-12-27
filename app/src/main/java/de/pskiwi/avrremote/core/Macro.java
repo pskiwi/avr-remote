@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class Macro {
 
@@ -97,16 +98,18 @@ public final class Macro {
 	}
 
 	public void run(final ResilentConnector connector) {
-		final Thread thread = new Thread("Macro-Runner-" + name) {
+		final Thread thread = new Thread("Macro-Runner") {
 			public void run() {
 				try {
-					Logger.info("run macro [" + name + "]");
+					Logger.info("run macro [" + Privacy.get().macro(name)
+							+ "]");
 					for (IMacroCommand s : cmds) {
 						Logger.info("macro send [" + s + "]");
 						s.run(connector);
 					}
 				} catch (Throwable x) {
-					Logger.error("run macro " + name + " failed", x);
+					Logger.error("run macro " + Privacy.get().macro(name)
+							+ " failed", x);
 				}
 			};
 		};
@@ -115,7 +118,8 @@ public final class Macro {
 
 	@Override
 	public String toString() {
-		return "Macro " + name;
+		// nur fürs Log
+		return "Macro " + Privacy.get().macro(name);
 	}
 
 	public String getName() {
