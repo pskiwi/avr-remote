@@ -81,7 +81,8 @@ public final class DisplayManager {
 		}
 	}
 
-	private IDisplay getDisplay(DisplayType type) {
+	// paketprivat für TestDisplays
+	IDisplay getDisplay(DisplayType type) {
 		final IDisplay ret = displays.get(type);
 		if (ret == null) {
 			return IDisplay.NULL_DISPLAY;

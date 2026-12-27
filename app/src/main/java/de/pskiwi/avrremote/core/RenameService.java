@@ -41,6 +41,7 @@ import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.core.ZoneState.InputSelect;
 import de.pskiwi.avrremote.core.ZoneState.SurroundMode;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class RenameService {
 
@@ -94,7 +95,8 @@ public final class RenameService {
 
 		@Override
 		public String toString() {
-			return "[" + key + "]->[" + value + "]";
+			// nur fürs Log
+			return "[" + key + "]->[" + Privacy.get().name(value) + "]";
 		}
 
 		private final String key;
@@ -413,7 +415,12 @@ public final class RenameService {
 			out.println("--------------");
 			for (Map.Entry<String, RenameEntry> e : rs.entries.entrySet()) {
 				if (e.getValue().isRenamed()) {
-					out.println("[" + e.getKey() + "] -> " + e.getValue());
+					out.println("["
+							+ e.getKey()
+							+ "] -> ["
+							+ Privacy.get().name(e.getValue().getTarget())
+							+ "]"
+							+ (e.getValue().isDelete() ? " (don't show)" : ""));
 				}
 			}
 			out.println("--------------");

@@ -134,7 +134,8 @@ public final class Connector implements ISender, IConnector {
 						ch = readChar();
 					}
 					Logger.error("max input size exeeded ! ["
-							+ new String(line, 0, count) + "]", null);
+							+ new InData(line, count).toDebugString() + "]",
+							null);
 				}
 			} while (count == MAX_LINE && ch != -1);
 

@@ -134,6 +134,12 @@ public final class AVRApplication extends Application {
 			}
 		});
 
+		// Vor der ersten Zeile mit einer Adresse: so heißt der Receiver von
+		// Anfang an so und nicht erst host-n
+		for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {
+			AVRSettings.getAVRIP(this, i);
+		}
+
 		localNetwork = new LocalNetwork(this);
 		Logger.info("init handler ...");
 

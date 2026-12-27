@@ -57,15 +57,13 @@ HOW IT CONNECTS
 
 Phone and receiver have to be on the same router. The app finds the receiver by scanning your network, or you enter its IP address yourself. The receiver's network function must be enabled - on many models "network standby" also has to be on, otherwise the receiver cannot be reached while it is switched off. Receivers without a network interface cannot be controlled at all.
 
-Nothing leaves your network. There is no backend and no account.
+The app sends nothing outside your network on its own. There is no backend and no account. Only if you want to, it prepares a problem report that you send yourself by email.
 
 SUPPORTED MODELS
 
-Denon: AVC-A1HDA, AVP-A1HDCI, AVR-100, AVR-990, AVR-991, AVR-1613, AVR-1713, AVR-1912, AVR-1913, AVR-2112, AVR-2113, AVR-2312, AVR-2313, AVR-3310, AVR-3311, AVR-3312, AVR-3313, AVR-3805, AVR-3806, AVR-3808, AVR-4306, AVR-4308, AVR-4310, AVR-4311, AVR-4520, AVR-4806, AVR-4810, AVR-5308, AVR-5805, AVR-E300, AVR-E400, AVR-X1000, AVR-X2000, AVR-X3000, AVR-X4000, DN-500AV, DNP-720AE
+Denon: AVC-A1HDA, AVP-A1HDCI, AVR-100, AVR-990, AVR-991, AVR-1613, AVR-1713, AVR-1912, AVR-1913, AVR-2112, AVR-2113, AVR-2312, AVR-2313, AVR-3310, AVR-3311, AVR-3312, AVR-3313, AVR-3805, AVR-3806, AVR-3808, AVR-4306, AVR-4308, AVR-4310, AVR-4311, AVR-4520, AVR-4806, AVR-4810, AVR-5308, AVR-5805, AVR-E300, AVR-E400, AVR-X1000, AVR-X2000, AVR-X3000, AVR-X4000, DN-500AV, ASD-51, DNP-720AE, RCD-N7
 
-Marantz: AV-7005, AV-7701, AV-8801, NR-1504, NR-1602, NR-1603, NR-1604, SR-5006, SR-5007, SR-5008, SR-6005, SR-6006, SR-6007, SR-6008, SR-7005, SR-7007, SR-7008
-
-Experimental: Denon ASD-51 and RCD-N7, Marantz M-CR603, M-ER803 and NA-7004
+Marantz: AV-7005, AV-7701, AV-8801, NR-1504, NR-1602, NR-1603, NR-1604, SR-5006, SR-5007, SR-5008, SR-6005, SR-6006, SR-6007, SR-6008, SR-7005, SR-7007, SR-7008, M-CR603, M-ER803, NA-7004
 
 Model not in the list? AVR-Generic speaks the common part of the protocol and usually covers power, volume, mute and input selection.
 
@@ -114,15 +112,13 @@ WIE DIE VERBINDUNG ZUSTANDE KOMMT
 
 Telefon und Receiver müssen am selben Router hängen. Die App findet den Receiver, indem sie Ihr Netzwerk durchsucht, oder Sie geben die IP-Adresse selbst ein. Die Netzwerkfunktion des Receivers muss eingeschaltet sein – bei vielen Modellen zusätzlich der Netzwerk-Standby, sonst ist das Gerät im ausgeschalteten Zustand nicht erreichbar. Receiver ohne Netzwerkschnittstelle lassen sich nicht steuern.
 
-Nichts verlässt Ihr Netzwerk. Es gibt keinen Server und kein Konto.
+Die App sendet von sich aus nichts nach außen. Es gibt keinen Server und kein Konto. Nur wenn Sie es möchten, bereitet sie einen Fehlerbericht vor, den Sie selbst per E-Mail senden.
 
 UNTERSTÜTZTE MODELLE
 
-Denon: AVC-A1HDA, AVP-A1HDCI, AVR-100, AVR-990, AVR-991, AVR-1613, AVR-1713, AVR-1912, AVR-1913, AVR-2112, AVR-2113, AVR-2312, AVR-2313, AVR-3310, AVR-3311, AVR-3312, AVR-3313, AVR-3805, AVR-3806, AVR-3808, AVR-4306, AVR-4308, AVR-4310, AVR-4311, AVR-4520, AVR-4806, AVR-4810, AVR-5308, AVR-5805, AVR-E300, AVR-E400, AVR-X1000, AVR-X2000, AVR-X3000, AVR-X4000, DN-500AV, DNP-720AE
+Denon: AVC-A1HDA, AVP-A1HDCI, AVR-100, AVR-990, AVR-991, AVR-1613, AVR-1713, AVR-1912, AVR-1913, AVR-2112, AVR-2113, AVR-2312, AVR-2313, AVR-3310, AVR-3311, AVR-3312, AVR-3313, AVR-3805, AVR-3806, AVR-3808, AVR-4306, AVR-4308, AVR-4310, AVR-4311, AVR-4520, AVR-4806, AVR-4810, AVR-5308, AVR-5805, AVR-E300, AVR-E400, AVR-X1000, AVR-X2000, AVR-X3000, AVR-X4000, DN-500AV, ASD-51, DNP-720AE, RCD-N7
 
-Marantz: AV-7005, AV-7701, AV-8801, NR-1504, NR-1602, NR-1603, NR-1604, SR-5006, SR-5007, SR-5008, SR-6005, SR-6006, SR-6007, SR-6008, SR-7005, SR-7007, SR-7008
-
-Experimentell: Denon ASD-51 und RCD-N7, Marantz M-CR603, M-ER803 und NA-7004
+Marantz: AV-7005, AV-7701, AV-8801, NR-1504, NR-1602, NR-1603, NR-1604, SR-5006, SR-5007, SR-5008, SR-6005, SR-6006, SR-6007, SR-6008, SR-7005, SR-7007, SR-7008, M-CR603, M-ER803, NA-7004
 
 Ihr Modell ist nicht dabei? AVR-Generic spricht den gemeinsamen Teil des Protokolls und deckt in der Regel Ein/Aus, Lautstärke, Stummschaltung und Eingangswahl ab.
 

@@ -29,6 +29,7 @@ import android.os.AsyncTask;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class MacroManager {
 
@@ -107,14 +108,13 @@ public final class MacroManager {
 				macros.clear();
 				while ((line = r.readLine()) != null) {
 					line = line.trim();
-					Logger.info("macro read [" + line + "]");
+					Logger.info("macro read ["
+							+ Privacy.get().macroLine(line) + "]");
 					if (line.length() > 0 && !line.startsWith("#")) {
 						String[] split = line.split(":");
 						if (split.length == 2) {
 							String cmd = split[0].toUpperCase();
 							String param = split[1];
-							Logger.info("macro read [" + line + "]->[" + cmd
-									+ "]=[" + param + "]");
 							if (cmd.equals("NAME")) {
 								macro = new Macro(param);
 								macros.add(macro);
@@ -125,7 +125,8 @@ public final class MacroManager {
 							}
 
 						} else {
-							Logger.error("illegal line[" + line + "]", null);
+							Logger.error("illegal line["
+									+ Privacy.get().macroLine(line) + "]", null);
 						}
 					}
 				}

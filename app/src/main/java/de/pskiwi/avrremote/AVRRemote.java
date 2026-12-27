@@ -71,6 +71,7 @@ import de.pskiwi.avrremote.extender.SwitchImageButtonExtender;
 import de.pskiwi.avrremote.extender.TouchButtonExtender;
 import de.pskiwi.avrremote.log.FeedbackReporter;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.menu.ExtrasMenu;
 import de.pskiwi.avrremote.menu.OptionsMenu;
 import de.pskiwi.avrremote.menu.QuickMenu;
@@ -208,7 +209,8 @@ public final class AVRRemote extends TabActivity implements
 		for (int i = 0; i < zoneCount; i++) {
 			final Zone zone = Zone.fromNumber(i);
 			CharSequence zoneName = renameService.getZoneName(zone);
-			Logger.debug("create zone #" + i + " [" + zoneName + "]");
+			Logger.debug("create zone #" + i + " ["
+					+ Privacy.get().name(String.valueOf(zoneName)) + "]");
 			tabHost.addTab(tabHost.newTabSpec(zone.getTabTag())
 					.setIndicator(zoneName).setContent(zone.getLayoutId()));
 

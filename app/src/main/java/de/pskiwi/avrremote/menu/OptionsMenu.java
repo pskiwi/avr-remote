@@ -44,6 +44,7 @@ import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.http.HTTPSupport;
 import de.pskiwi.avrremote.log.FeedbackReporter;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 import de.pskiwi.avrremote.scan.AVRScanner;
 
@@ -139,39 +140,30 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 	}
 
 	private void sendFeedback() {
-		// Immer zu sehen, nicht nur im Logmodus "file": ohne Log-Datei gehen
-		// stattdessen die letzten Zeilen aus dem Ringpuffer in die Mail - und
-		// ohne die ist ein Bericht im Standardmodus nicht auszuwerten. Abwaehlbar,
-		// weil die Zeilen mehr enthalten als Technik: was der Receiver anzeigt,
-		// bei NET-Quellen also Titel, Kuenstler und Sender, die Suchbegriffe der
-		// NET-Suche (AVRHTTPClient.doSearch) und aus einem Suchlauf die
-		// SSDP-Antworten mit Adresse und USN - deren UUID traegt die MAC des
-		// Geraets, die DeviceDescription gerade deshalb auslaesst. Der Anwender sieht
-		// den Entwurf vor dem Senden. Der Crash-Bericht schickt denselben
-		// Puffer ohne diese Abwahl.
+		// Der Haken ist immer zu sehen, nicht nur im Logmodus "file": ohne
+		// Log-Datei gehen stattdessen die letzten Zeilen aus dem Ringpuffer in
+		// die Mail - und ohne die ist ein Bericht im Standardmodus kaum
+		// auszuwerten. Was der Hinweis als "nicht enthalten" nennt, ersetzt
+		// log/Privacy schon beim Schreiben.
+		final boolean logFile = Logger.getSDLogger() != null;
 		final CheckBox cb = new CheckBox(activity);
-		cb.setText(Logger.getSDLogger() != null ? R.string.FeedbackAttachLogs
-				: R.string.FeedbackIncludeLogLines);
+		cb.setText(R.string.FeedbackIncludeLog);
 		cb.setChecked(true);
-		AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-		builder.setTitle(R.string.Confirm);
-		builder.setCancelable(true);
-		builder.setMessage(R.string.FeedbackQuestion);
-		builder.setView(cb);
-		builder.setPositiveButton(R.string.OK, new OnClickListener() {
-			public void onClick(DialogInterface dialog, int which) {
-				FeedbackReporter.sendFeedback(activity, getApp(),
-						cb.isChecked());
-			}
-		});
-		builder.setNegativeButton(R.string.Cancel, new OnClickListener() {
-
-			public void onClick(DialogInterface dialog, int which) {
-			}
-		});
-
-		builder.create().show();
-
+		String notice = activity.getString(R.string.FeedbackNotice,
+				activity.getString(logFile ? R.string.FeedbackReviewZip
+						: R.string.FeedbackReview));
+		if (!Privacy.get().isActive()) {
+			notice += "\n\nDEBUG BUILD: nothing is left out.";
+		}
+		new AlertDialog.Builder(activity)
+				.setTitle(R.string.FeedbackTitle).setCancelable(true)
+				.setMessage(notice).setView(cb)
+				.setPositiveButton(R.string.OpenEmail, new OnClickListener() {
+					public void onClick(DialogInterface dialog, int which) {
+						FeedbackReporter.sendFeedback(activity, getApp(),
+								cb.isChecked());
+					}
+				}).setNegativeButton(R.string.Cancel, null).show();
 	}
 
 	private void resetAVR() {

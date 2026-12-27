@@ -23,6 +23,7 @@ import java.util.Map;
 
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 
 public final class AVRHTTPClient {
@@ -140,7 +141,7 @@ public final class AVRHTTPClient {
 	public void doSearch(SearchInputType inputType, SearchType type,
 			String toSearch) throws Exception {
 		Logger.info("doSearch input:" + inputType + " type:" + type + " text["
-				+ toSearch + "]");
+				+ Privacy.get().text(toSearch) + "]");
 		Map<String, String> formparams = new LinkedHashMap<String, String>();
 		formparams.put("cmd0", "PutNetFuncSearch" + inputType.getKeyword() + "/"
 				+ toSearch);
@@ -149,7 +150,7 @@ public final class AVRHTTPClient {
 		}
 		HTTPSupport.postForm(baseURL + "NetAudio/index.put.asp", formparams);
 		// Statuscode loggt HTTPSupport, hier interessiert der Abschluss
-		Logger.info("doSearch [" + toSearch + "] gesendet");
+		Logger.info("doSearch gesendet");
 	}
 
 	// Zonen-Namen stehen in den verschiedenen Zonen-Infos (Merge)

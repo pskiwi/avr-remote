@@ -16,7 +16,10 @@
  */
 package de.pskiwi.avrremote.core.display;
 
+import java.util.EnumSet;
+
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class HDInfoParser {
 
@@ -35,12 +38,19 @@ public final class HDInfoParser {
 			if (s.length() >= key.length()) {
 				return new HDInfo(this, s.substring(key.length()).trim());
 			}
-			Logger.info("unrecognized hdinfo [" + s + "]");
+			Logger.info("unrecognized hdinfo ["
+					+ Privacy.get().text(s) + "]");
 			return null;
 		}
 
 		private final String key;
 	}
+
+	/** Was gerade läuft - alles übrige ist Technik. */
+	private final static EnumSet<HDInfoKey> TEXT = EnumSet.of(
+			HDInfoKey.STATION, HDInfoKey.ALBUM, HDInfoKey.PTY,
+			HDInfoKey.GENRE, HDInfoKey.TITLE, HDInfoKey.ARTIST,
+			HDInfoKey.CHANNEL_NAME, HDInfoKey.UNKNWON);
 
 	public final static class HDInfo {
 
@@ -51,7 +61,9 @@ public final class HDInfoParser {
 
 		@Override
 		public String toString() {
-			return "HDInfo [key=" + key + ", value=" + value + "]";
+			return "HDInfo [key=" + key + ", value="
+					+ (TEXT.contains(key) ? Privacy.get().text(value) : value)
+					+ "]";
 		}
 
 		public final HDInfoKey key;

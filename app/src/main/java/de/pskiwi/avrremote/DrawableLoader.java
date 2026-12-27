@@ -25,7 +25,6 @@ import de.pskiwi.avrremote.log.Logger;
 public final class DrawableLoader {
 
 	public void clearCache() {
-		Logger.info("DrawableLoader:clear cache");
 		cachedDrawable = null;
 		cachedURI = null;
 	}
@@ -34,7 +33,7 @@ public final class DrawableLoader {
 	public Drawable getDrawable(Context ctx, String uri) {
 		// passt der Cache ?
 		if (uri != null && uri.equals(cachedURI) && cachedDrawable != null) {
-			Logger.info("DrawableLoader:got drawble [" + uri + "] from cache");
+			Logger.info("DrawableLoader:got own image from cache");
 			return cachedDrawable;
 		}
 		// vorsorglich löschen, um nicht in einen falschen Status zu geraten
@@ -47,16 +46,18 @@ public final class DrawableLoader {
 
 	private static Drawable loadImageFromUri(Context ctx, String uri) {
 		try {
-			Logger.info("DrawableLoader:load image from [" + uri + "] ...");
+			Logger.info("DrawableLoader:load own image ...");
 			final Drawable drawable = Drawable
 					.createFromStream(ctx.getContentResolver().openInputStream(
 							Uri.parse(uri)), null);
-			Logger.info("DrawableLoader:loaded image from [" + uri + "] : " + drawable);
+			Logger.info("DrawableLoader:loaded own image : " + drawable);
 			return drawable;
 
 		} catch (Throwable e) {
 
-			Logger.error("DrawableLoader:load uri [" + uri + "] failed", e);
+			// nur der Typ: in der Meldung steht der Pfad des Bildes
+			Logger.error("DrawableLoader:load own image failed "
+					+ e.getClass().getName(), null);
 
 			return null;
 		}

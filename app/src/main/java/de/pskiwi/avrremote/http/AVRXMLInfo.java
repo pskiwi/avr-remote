@@ -25,7 +25,7 @@ import java.util.Map;
 
 import de.pskiwi.avrremote.core.Selection;
 import de.pskiwi.avrremote.core.Zone;
-import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class AVRXMLInfo {
 
@@ -111,7 +111,6 @@ public final class AVRXMLInfo {
 				return false;
 			}
 		}
-		Logger.info("ignore input uses. #" + sourceDelete.size());
 		return true;
 	}
 
@@ -168,6 +167,11 @@ public final class AVRXMLInfo {
 		return "ON".equalsIgnoreCase(getSingleValue("Mute"));
 	}
 
+	/** Verkaufsregion des Geräts als Nummer, oder "" wenn es keine nennt. */
+	public String getSalesArea() {
+		return getSingleValue("SalesArea");
+	}
+
 	public boolean isDefined() {
 		return !info.isEmpty();
 	}
@@ -177,7 +181,9 @@ public final class AVRXMLInfo {
 		ret.append("XMLINFO (\n");
 		for (Map.Entry<String, List<String>> e : info.entrySet()) {
 			ret.append("     [" + e.getKey() + "] :"
-					+ Arrays.toString(e.getValue().toArray()) + "\n");
+					+ (TECHNICAL.contains(e.getKey()) ? e.getValue()
+							.toString() : Privacy.get().names(e.getValue()))
+					+ "\n");
 		}
 		ret.append(")");
 		return ret.toString();
@@ -193,6 +199,16 @@ public final class AVRXMLInfo {
 			add(QUICK_SELECT_NAME + z.getZoneNumber(), name);
 		}
 	}
+
+	/**
+	 * Felder, deren Werte der Receiver vorgibt. In allen anderen kann ein selbst
+	 * vergebener Name stehen - InputFuncSelect etwa liefert den Eingang unter
+	 * seiner Umbenennung.
+	 */
+	private static final List<String> TECHNICAL = Arrays.asList(
+			"InputFuncList", "SurroundLists", "selectSurround", "SalesArea",
+			"VolumeDisplay", "MasterVolume", "BrandId", "ModelId", "ECOMode",
+			"ECOModeLists", "NetFuncSelect");
 
 	public List<String> getQuickNames(Zone z) {
 		return getList(QUICK_SELECT_NAME + z.getZoneNumber());

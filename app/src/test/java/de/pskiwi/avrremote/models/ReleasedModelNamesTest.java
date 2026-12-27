@@ -17,7 +17,11 @@
 package de.pskiwi.avrremote.models;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.util.List;
 
 import org.junit.Test;
 
@@ -43,7 +47,8 @@ public final class ReleasedModelNamesTest {
 
 	/**
 	 * @array/modelNames ohne AVR-Generic: bis "RCD-N7" der Stand von v1.7.0,
-	 * danach die generierten Modelle aus v1.8.0.
+	 * danach die generierten Modelle aus v1.8.0, ab "AV7005" die Namen, die
+	 * v1.9.0 zum ersten Mal ohne "(experimental)" zeigt.
 	 */
 	private static final String[] RELEASED = { "AV-7005", "AV-7701",
 			"AV-8801", "AVC-A1HDA", "AVP-A1HDCI", "AVR-100", "AVR-990",
@@ -90,7 +95,26 @@ public final class ReleasedModelNamesTest {
 			"SR6007-G (experimental)", "SR6008-G (experimental)",
 			"SR6009 (experimental)", "SR6010 (experimental)",
 			"SR7007-G (experimental)", "SR7008-G (experimental)",
-			"SR7009 (experimental)", "SR7010 (experimental)" };
+			"SR7009 (experimental)", "SR7010 (experimental)",
+			"AV7005", "AV7701", "AV7702", "AV7702mkII", "AV7703", "AV7704",
+			"AV8801", "AV8802", "AV8805", "AVC-3310", "AVR-A1H", "AVR-A110",
+			"AVR-S640H", "AVR-S650H", "AVR-S730H", "AVR-S740H", "AVR-S750H",
+			"AVR-S930H", "AVR-S940H", "AVR-S950H", "AVR-S960H", "AVR-S970H",
+			"AVR-X1100W", "AVR-X1200W", "AVR-X1400H", "AVR-X1500H",
+			"AVR-X1600H", "AVR-X2100W", "AVR-X2200W", "AVR-X2400H",
+			"AVR-X2500H", "AVR-X2600H", "AVR-X2700H", "AVR-X2800H",
+			"AVR-X3100W", "AVR-X3200W", "AVR-X3400H", "AVR-X3500H",
+			"AVR-X3600H", "AVR-X3700H", "AVR-X3800H", "AVR-X4100W",
+			"AVR-X4200W", "AVR-X4400H", "AVR-X4700H", "AVR-X4800H",
+			"AVR-X5200W", "AVR-X6400H", "AVR-X6700H", "AVR-X7200W", "DRA-800H",
+			"NR1200", "NR1504", "NR1506", "NR1508", "NR1509", "NR1510",
+			"NR1602", "NR1603", "NR1604", "NR1605", "NR1606", "NR1607",
+			"NR1608", "NR1609", "NR1710", "S700W", "S900W", "SR5006", "SR5007",
+			"SR5008", "SR5009", "SR5010", "SR5011", "SR5012", "SR5013",
+			"SR5014", "SR6005", "SR6006", "SR6007", "SR6008", "SR6009",
+			"SR6010", "SR6011", "SR6012", "SR6013", "SR6014", "SR7005",
+			"SR7007", "SR7008", "SR7009", "SR7010", "SR7011", "SR7012",
+			"SR8012", "ASD-51", "M-CR603", "M-ER803", "NA-7004", "RCD-N7" };
 
 	@Test
 	public void everyReleasedNameStillHasItsModel() throws Exception {
@@ -101,6 +125,25 @@ public final class ReleasedModelNamesTest {
 					AVRGeneric.class, ModelConfigurator.createModel(
 							ModelConfigurator.currentListName(name, list))
 							.getClass());
+		}
+	}
+
+	/**
+	 * Bis 1.8.0 trugen viele Einträge "(experimental)", und so steht der Name
+	 * gespeichert. Nach dem Update muss er wörtlich in der Liste stehen: sonst
+	 * markieren die Einstellungen keinen Eintrag mehr.
+	 */
+	@Test
+	public void everyReleasedNameBecomesAListEntryWithoutRemark()
+			throws Exception {
+		final List<String> names = ModelConfiguratorTest.readModelNames();
+		final String[] list = names.toArray(new String[0]);
+		for (String name : RELEASED) {
+			final String current = ModelConfigurator.currentListName(name,
+					list);
+			assertTrue("\"" + name + "\" -> \"" + current
+					+ "\" steht nicht in der Liste", names.contains(current));
+			assertFalse(current, current.contains("("));
 		}
 	}
 

@@ -61,6 +61,7 @@ public final class ActiveHandler {
 		// vor cancelCurrentTask(): ein StopConnectorTask, der jetzt gerade
 		// laeuft, sieht so auf jeden Fall isActive()
 		activeContext = context;
+		lastScreen = context.getClass().getSimpleName();
 		// "task != null" allein reicht nicht: der Timer kann durch Doze/App-
 		// Standby beliebig verzoegert werden, auch weit ueber disconnectTimeout
 		// hinaus, ohne dass StopConnectorTask je gefeuert hat. Stattdessen die
@@ -120,6 +121,11 @@ public final class ActiveHandler {
 		pausedAtElapsedRealtime = -1;
 	}
 
+	/** Der zuletzt gezeigte Bildschirm, auch nach dem Verlassen der App. */
+	public String getScreen() {
+		return lastScreen + (isActive() ? "" : " (paused)");
+	}
+
 	// läuft gerade eine Activity
 	public boolean isActive() {
 		return activeContext != null;
@@ -137,6 +143,8 @@ public final class ActiveHandler {
 		return "ActiveHandler " + connector + " " + activeContext;
 	}
 
+	// volatile: der Absturzbericht entsteht auf dem abgestürzten Thread
+	private volatile String lastScreen = "none";
 	// Die Variable task darf nur im EDT verändert werden !
 	private TimerTask task;
 	// -1 = kein Pause-Zeitpunkt gemerkt (z.B. allererstes contextResumed())

@@ -50,6 +50,7 @@ import de.pskiwi.avrremote.http.AVRHTTPClient;
 import de.pskiwi.avrremote.http.AVRHTTPClient.SearchInputType;
 import de.pskiwi.avrremote.http.AVRHTTPClient.SearchType;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 
 public final class ScreenMenu implements IScreenMenu {
@@ -209,14 +210,15 @@ public final class ScreenMenu implements IScreenMenu {
 		Thread thread = new Thread("Search") {
 			@Override
 			public void run() {
-				Logger.info("Search :" + inputType + "/" + type + " [" + text
-						+ "]");
+				Logger.info("Search :" + inputType + "/" + type + " ["
+						+ Privacy.get().text(text) + "]");
 				try {
 					new AVRHTTPClient(configurator).doSearch(inputType, type,
 							text);
 				} catch (Exception e) {
 					Logger.error("Search [" + inputType + "/" + type
-							+ "] text: [" + text + "] failed", e);
+							+ "] text: [" + Privacy.get().text(text)
+							+ "] failed", e);
 				}
 
 			};

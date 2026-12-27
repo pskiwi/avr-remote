@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.core;
 
 import de.pskiwi.avrremote.EmulationDetector;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 /** Eine gelesene Daten-Zeile */
 public final class InData {
@@ -67,7 +68,8 @@ public final class InData {
 			}
 			return Integer.parseInt(s);
 		} catch (NumberFormatException x) {
-			Logger.error("Illegal number [" + toString() + "]", x);
+			// ohne x: dessen Meldung wiederholt den Text
+			Logger.error("Illegal number [" + toDebugString() + "]", null);
 			return -1;
 		}
 	}
@@ -120,7 +122,31 @@ public final class InData {
 		return ret.toString();
 	}
 
+	/** Der Anfang der ganzen Nachricht, höchstens bis zum ersten Text. */
+	String getCommandHead(int max) {
+		final String message = new String(data, 0, count);
+		final int textStart = Privacy.get().textStart(message);
+		return escape(message.substring(0, Math.min(max,
+				textStart >= 0 ? textStart : count)));
+	}
+
 	public String toDebugString() {
+		return toDebugString(Privacy.get());
+	}
+
+	/** Mit eigener Privacy nur für InDataTest. */
+	String toDebugString(Privacy privacy) {
+		// Ab hier stehen Titel, Sender oder selbst vergebene Namen. Auch die
+		// Hex-Ausgabe hört davor auf, sie wäre sonst dasselbe in lesbar.
+		final int textStart = privacy.textStart(new String(data, 0, count));
+		if (textStart >= offset) {
+			return escape(new String(data, offset, textStart - offset))
+					+ privacy.text(new String(data, textStart, count
+							- textStart)) + toHexDebug(textStart);
+		}
+		if (textStart >= 0) {
+			return privacy.text(toString()) + toHexDebug(textStart);
+		}
 		// Erst hier abgefragt, nicht in einem Klassenfeld: EmulationDetector
 		// liest android.os.Build, und das ist auf einer nackten JVM null. Als
 		// static-Initialisierer hätte InData sich damit aus jedem Unit-Test
@@ -137,7 +163,11 @@ public final class InData {
 		if (ret.length() > MAX_DEBUG) {
 			ret = ret.substring(0, MAX_DEBUG) + "...";
 		}
-		final char[] chars = ret.toCharArray();
+		return escape(ret);
+	}
+
+	private static String escape(String s) {
+		final char[] chars = s.toCharArray();
 		final StringBuilder r = new StringBuilder();
 		for (int i = 0; i < chars.length; i++) {
 			final char ch = chars[i];
