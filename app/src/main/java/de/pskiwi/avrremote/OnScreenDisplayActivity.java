@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.app.ListActivity;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -156,6 +157,13 @@ public final class OnScreenDisplayActivity extends ListActivity {
 		screenMenu = screen.createMenu(this, zone);
 		Set<Operations> ops = screen.getSupportedOperations();
 
+		// Nicht über attach(): der Weg zurück muss auch ohne Verbindung gehen.
+		findViewById(R.id.btnClose).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				showMainView();
+			}
+		});
+
 		attach(R.id.btnBack, ops.contains(Operations.Return), new Runnable() {
 			public void run() {
 				screen.returnLevel();
@@ -241,6 +249,19 @@ public final class OnScreenDisplayActivity extends ListActivity {
 						screenMenu.doClassicSearch();
 					}
 				});
+	}
+
+	/**
+	 * Zurück zur Hauptansicht. Home und der Pfeil daneben bewegen nur die
+	 * Anzeige des Receivers. Ein finish() allein genügt nicht: die
+	 * Benachrichtigung öffnet diese Activity auch direkt (StatusbarManager),
+	 * dann liegt womöglich keine AVRRemote darunter.
+	 */
+	private void showMainView() {
+		startActivity(new Intent(this, AVRRemote.class)
+				.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+						| Intent.FLAG_ACTIVITY_SINGLE_TOP));
+		finish();
 	}
 
 	@Override
