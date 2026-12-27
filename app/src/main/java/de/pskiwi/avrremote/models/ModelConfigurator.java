@@ -81,8 +81,8 @@ public final class ModelConfigurator {
 	}
 
 	/**
-	 * Gespeichert ist der ganze Listeneintrag, samt "(experimental)". Fällt der
-	 * Zusatz in einer späteren Version weg (oder kommt dazu), findet
+	 * Gespeichert ist der ganze Listeneintrag, bis 1.8.0 bei vielen Modellen
+	 * samt "(experimental)". Ohne den Zusatz in der heutigen Liste findet
 	 * {@link #createModel(String)} die Klasse zwar weiter, aber die
 	 * Einstellungen markieren keinen Eintrag mehr und das Receiver-Menü zeigt
 	 * den alten Text. Deshalb wird der gespeicherte Wert bei jedem Laden auf

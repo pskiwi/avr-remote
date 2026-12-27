@@ -57,7 +57,7 @@ public final class GeneratedModelTest {
 		}
 	}
 
-	/** getName() ist der Listeneintrag ohne "(experimental)". */
+	/** getName() ist der Listeneintrag. */
 	@Test
 	public void nameMatchesClass() throws Exception {
 		for (IAVRModel model : generatedModels()) {

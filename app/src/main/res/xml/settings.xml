@@ -14,9 +14,9 @@
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/ModelSettings">
-		<ListPreference android:title="@string/Model"
+		<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
 			android:entryValues="@array/modelNames" android:key="AVRModel"
-			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></ListPreference>
+			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></de.pskiwi.avrremote.ModelListPreference>
 		<!-- Die Einträge setzt AVRSettings.initRegions(). -->
 		<ListPreference android:title="@string/Region"
 			android:defaultValue="" android:key="AVRModelArea" android:summary="@string/SettingModelAreaSummary"></ListPreference>
@@ -28,17 +28,17 @@
 	<PreferenceCategory android:title="@string/SecondReceiverSettings">
 		<EditTextPreference android:title="@string/SettingIP"
 			android:key="avrip_2" android:summary="@string/SettingIPSummary" />
-		<ListPreference android:title="@string/Model"
+		<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
 			android:entryValues="@array/modelNames" android:key="AVRModel_2"
-			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></ListPreference>
+			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></de.pskiwi.avrremote.ModelListPreference>
 	</PreferenceCategory>
 	
 	<PreferenceCategory android:title="@string/ThirdReceiverSettings">
 		<EditTextPreference android:title="@string/SettingIP"
 			android:key="avrip_3" android:summary="@string/SettingIPSummary" />
-		<ListPreference android:title="@string/Model"
+		<de.pskiwi.avrremote.ModelListPreference android:title="@string/Model"
 			android:entryValues="@array/modelNames" android:key="AVRModel_3"
-			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></ListPreference>
+			android:entries="@array/modelNames" android:summary="@string/SettingModelSummary"></de.pskiwi.avrremote.ModelListPreference>
 	</PreferenceCategory>
 
 
