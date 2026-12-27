@@ -97,6 +97,7 @@
 		Select your model  
 	</string>
 
+	<string name="ModelListHint">Something not working with your model? Please tell us: Menu → Feedback.</string>
 	<string name="SetupModelDetected">Your receiver reports itself as %1$s.</string>
 	<string name="SetupModelAccept">Use this model</string>
 	<string name="SetupModelOther">Other model</string>

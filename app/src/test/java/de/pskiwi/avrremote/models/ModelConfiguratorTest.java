@@ -121,13 +121,11 @@ public final class ModelConfiguratorTest {
 	@Test
 	public void storedVariantMovesToTheNameWithoutG() throws Exception {
 		final String[] names = readModelNames().toArray(new String[0]);
-		assertEquals("AVR-3310 (experimental)",
-				ModelConfigurator.currentListName("AVR-3310-G (experimental)",
-						names));
-		assertEquals("SR6008 (experimental)",
-				ModelConfigurator.currentListName("SR6008-G (experimental)",
-						names));
-		assertEquals("SR6008 (experimental)",
+		assertEquals("AVR-3310", ModelConfigurator.currentListName(
+				"AVR-3310-G (experimental)", names));
+		assertEquals("SR6008", ModelConfigurator.currentListName(
+				"SR6008-G (experimental)", names));
+		assertEquals("SR6008",
 				ModelConfigurator.currentListName("SR-6008", names));
 		// Auch ohne den Zusatz in Klammern
 		assertEquals("AVR-3310", ModelConfigurator.currentListName(
