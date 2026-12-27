@@ -99,6 +99,9 @@ public final class StatusAreaManager implements IStatusListener {
 
 	private void handleConnected(ReceiverStatus currentStatus) {
 		loadXMLStatus();
+		// Die Beschreibung kann schon da sein, etwa nach der Rückkehr aus den
+		// Einstellungen. onResume führt über setClassListener() hierher.
+		activity.getConfigurationAssistant().checkReportedModel();
 
 		if (currentStatus.is(StatusFlag.Power)) {
 			infoView.setText(R.string.ConnectedPowerOn);
@@ -172,6 +175,8 @@ public final class StatusAreaManager implements IStatusListener {
 							DeviceDescription.read(config,
 									configurator::setDeviceProblem), config
 									.getIP());
+					activity.runOnUiThread(() -> activity
+							.getConfigurationAssistant().checkReportedModel());
 				} catch (Exception e) {
 					Logger.error("Read UPnP description failed", e);
 				}

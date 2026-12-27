@@ -100,8 +100,8 @@ What is left is the part no build can answer.
       to guess at beforehand. The models from `avr-remote-specs` bring
       `aliases` (`AVR-X2700H DAB`, `AVC-X3700H`) that belong in the match; the models themselves are
       generated now (the classes marked "Originally generated" in `models/`), their aliases not yet.
-      An existing configuration is never checked against the description — no hint when the
-      hourly fetch in `StatusAreaManager` reports a different model than the one selected.
+      Until then `ConfigurationAssistant.checkReportedModel()`, which offers to switch when the
+      connected receiver names another list entry than the one selected, stays silent for them.
 
       `<presentationURL>` is worth taking as well, because it settles a guess made elsewhere:
       `menu/OptionsMenu.java:237` opens the receiver's web UI by probing the configured page and
@@ -109,15 +109,6 @@ What is left is the part no build can answer.
       a heuristic whose confirmation is still outstanding with the reporter of the AVR-1912. On the
       AVR-3310 `presentationURL` is exactly that bare base URL, which corroborates the fallback for
       this model. Fetching it would replace the probe entirely.
-- [ ] **Point a user once to a better-fitting model.** Until the generated models arrived, an owner
-      of, say, an AVR-X2700H could only pick a neighbour (`AVR-X2000`) or `AVR-Generic`, and that
-      choice is still stored. When the receiver's UPnP description (the `ModelSuggestion` match
-      above, or the hourly fetch in `StatusAreaManager`) names a list entry other than the selected
-      one, say so once and offer to switch, and mention that the
-      generated classes are unconfirmed. Remember a dismissal per pair (selected, suggested), so
-      the hint neither nags nor stays silent after a later update adds yet another match. Depends
-      on the matcher above being right for the newer generations; until it is, the hint simply
-      never fires for them.
 - [ ] The `NOTIFY` branch is untested against a real device in another sense too: `SSDPDiscovery`
       only ever looks at replies to its own `M-SEARCH`. If a receiver turns out to answer nothing
       (no `MulticastLock` — see [CONNECTION.md](CONNECTION.md)), the sweep fallback hides it, and

@@ -19,8 +19,11 @@ package de.pskiwi.avrremote;
 import java.io.File;
 import java.io.IOException;
 import java.net.UnknownHostException;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -720,6 +723,35 @@ public final class AVRSettings extends PreferenceActivity implements
 						model.trim()).commit();
 	}
 
+	/**
+	 * Hat der Anwender schon entschieden, bei {@code selected} zu bleiben,
+	 * obwohl sich der Receiver als {@code reported} meldet ? Gilt nur für
+	 * genau dieses Paar: ein später gewähltes oder neu hinzugekommenes Modell
+	 * ist eine neue Frage.
+	 */
+	public static boolean isModelKept(Context ctx, String selected,
+			String reported) {
+		return getKeptModels(ctx).contains(keptModel(selected, reported));
+	}
+
+	public static void setModelKept(Context ctx, String selected,
+			String reported) {
+		// Kopie: das Set aus getStringSet() darf man nicht ändern
+		final Set<String> kept = new HashSet<String>(getKeptModels(ctx));
+		kept.add(keptModel(selected, reported));
+		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
+				.putStringSet(KEPT_MODELS, kept).commit();
+	}
+
+	private static Set<String> getKeptModels(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx)
+				.getStringSet(KEPT_MODELS, Collections.<String> emptySet());
+	}
+
+	private static String keptModel(String selected, String reported) {
+		return selected + " / " + reported;
+	}
+
 	public static void setLevelPreset(Context ctx,
 			Map<String, Integer> presets, int receiverNr, int presetNr) {
 		StringBuilder b = new StringBuilder();
@@ -790,6 +822,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	private static final String MODEL_AREA = "AVRModelArea";
 	private static final String REPORTED_AREA = "AVRReportedArea";
 	private static final String REPORTED_AREA_IP = "AVRReportedAreaIP";
+	private static final String KEPT_MODELS = "AVRKeptModels";
 	private boolean visible;
 	private static final String AVR_INDEX = "AVRIndex";
 	private static final String AVR_BACKGROUND = "AVRBackground";

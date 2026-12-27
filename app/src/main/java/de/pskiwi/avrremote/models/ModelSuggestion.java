@@ -52,6 +52,18 @@ public final class ModelSuggestion {
 		return null;
 	}
 
+	/**
+	 * Der Listeneintrag für das gemeldete Modell, wenn er ein anderer ist als
+	 * der eingestellte, sonst null. Ohne Treffer in der Liste gibt es nichts zu
+	 * empfehlen, das ist also ebenfalls null.
+	 */
+	public static String other(String reportedModelName, String selected,
+			String[] modelNames) {
+		final String match = match(reportedModelName, modelNames);
+		return match == null || normalize(match).equals(normalize(selected)) ? null
+				: match;
+	}
+
 	/** "*AVR-3313" -> "AVR-3313". Nur am gemeldeten Namen, die Liste hat keinen. */
 	private static String withoutStar(String reported) {
 		final String name = reported.trim();

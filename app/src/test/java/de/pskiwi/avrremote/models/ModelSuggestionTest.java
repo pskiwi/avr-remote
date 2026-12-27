@@ -76,6 +76,19 @@ public final class ModelSuggestionTest {
 		assertNull(ModelSuggestion.match(null, NAMES));
 	}
 
+	@Test
+	public void otherModelOnlyWhenTheListEntryDiffers() {
+		assertEquals("AVR-3310",
+				ModelSuggestion.other("*AVR-3310", "AVR-Generic", NAMES));
+		// Schreibweise und Anmerkung sind kein anderes Modell
+		assertNull(ModelSuggestion.other("AVR-3310", "avr3310", NAMES));
+		assertNull(ModelSuggestion.other("ASD-51", "ASD-51 (experimental)",
+				NAMES));
+		// nicht in der Liste, nicht gemeldet: nichts zu empfehlen
+		assertNull(ModelSuggestion.other("AVR-X2700H", "AVR-3310", NAMES));
+		assertNull(ModelSuggestion.other(null, "AVR-3310", NAMES));
+	}
+
 	/**
 	 * Zwei Einträge, die nach der Normalisierung gleich aussehen, machten den
 	 * Vorschlag von der Reihenfolge in der Liste abhängig - und
