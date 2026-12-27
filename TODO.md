@@ -408,7 +408,7 @@ came later and are not counted). None of it is tested on hardware; the documents
       | 15 | `PreferenceActivity.findPreference()` / `getPreferenceScreen()` / `addPreferencesFromResource()` | 7 | `AVRSettings`, `PreferenceSummaryUpdater` |
       | 15 | `Display.getWidth()` / `getHeight()` | 4 | `AVRRemote` |
       | 15 | `LayoutParams.FILL_PARENT` | 3 | `LevelActivity`, `ScreenMenu` |
-      | 16 | `Configuration.ORIENTATION_SQUARE` | 1 | `AVRRemote.java:429` |
+      | 16 | `Configuration.ORIENTATION_SQUARE` | 1 | `AVRRemote.java:472` |
       | 22 | `Resources.getDrawable()` | 8 | `AVRTheme`, `IconManager`, `OnScreenDisplayActivity` |
       | 23 | `AlertDialog.Builder.setInverseBackgroundForced()` | 6 | 4 files |
       | 29/30 | `android.preference.*` (31× `PreferenceManager`), `AsyncTask`, `TabHost`, `ListActivity`, `ExpandableListActivity`, 12× `new Handler()` | 61 | this item |
@@ -417,7 +417,7 @@ came later and are not counted). None of it is tested on hardware; the documents
       **15 years**. It cannot be picked off on its own: it and the API 29/30 block are the same
       AppCompat migration, which is why the age does not translate into urgency.
 - [ ] The one entry in that table that is a genuine decision rather than a rename:
-      `Configuration.ORIENTATION_SQUARE` (`AVRRemote.java:429`) is **not** dead code. The app
+      `Configuration.ORIENTATION_SQUARE` (`AVRRemote.java:472`) is **not** dead code. The app
       computes the orientation itself from display width and height and returns that constant, so
       the branch can still fire on a square window. It is the *constant* that is obsolete — the
       platform has not reported it since Android 4.1 — so replacing it means deciding what a square
@@ -425,8 +425,11 @@ came later and are not counted). None of it is tested on hardware; the documents
 - [ ] The custom-background picker stores the picked URI (`AVRSettings.onActivityResult`) without `takePersistableUriPermission()`, so it does not survive a restart. Note the
       fix is not just an added call: the picker uses `ACTION_PICK`, and persistable permissions need
       `ACTION_OPEN_DOCUMENT`. Part of the same Activity-Result-API rewrite.
-- [ ] Two smaller leftovers from the same pass, neither of them broken, both of them arguable:
-      the dialog title carries the same red as the dialog's text buttons and is separated from them
-      only by size and position, where `textStyle bold` in `AVRDialogTitle` would help; and
-      `drawable/edit_text_avr.xml` has no `state_enabled="false"` variant, which the platform
-      nine-patch it replaced did have.
+- [ ] `drawable/edit_text_avr.xml` has no `state_enabled="false"` variant, which the platform
+      nine-patch it replaced did have. Not broken, and arguable.
+- [ ] Leaving the first setup without an address (Manual settings, then back) shows the "trying to
+      connect" progress over the main screen although there is nothing to connect to. It stays until
+      Back is pressed. `ConnectionProgressMonitor.checkOnResume()` does not ask whether a connection
+      is configured. Seen on an emulator, twice.
+- [ ] The release notes open on the first rotation after a first setup: `AVRRemote.onCreate` found no
+      address on the first start, so `showChangeLog()` had not noted the version yet.

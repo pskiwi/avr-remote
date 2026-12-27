@@ -69,7 +69,7 @@
 							android:startColor="@color/keyTop" />
 						<stroke
 							android:width="2dp"
-							android:color="@color/accent" />
+							android:color="@color/textPrimary" />
 						<corners android:radius="@dimen/round_corners" />
 					</shape>
 				</item>

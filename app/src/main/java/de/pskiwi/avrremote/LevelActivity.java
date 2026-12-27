@@ -210,7 +210,7 @@ public final class LevelActivity extends Activity {
 					TextView textView = new TextView(this);
 					textView.setText(ct.getGroup().getText());
 					textView.setTypeface(Typeface.DEFAULT_BOLD);
-					textView.setTextColor(getColor(R.color.accent));
+					textView.setTextColor(getColor(R.color.textPrimary));
 					textView.setPadding(0, dp(12), 0, dp(4));
 					content.addView(textView);
 
