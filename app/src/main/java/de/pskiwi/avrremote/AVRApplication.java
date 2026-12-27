@@ -107,6 +107,7 @@ public final class AVRApplication extends Application {
 		super.onCreate();
 
 		Logger.setDelegate(ADBLogger.INSTANCE);
+		KeyStyle.install(this);
 
 		// Der frühere DefaultHttpClient brachte einen Cookie-Store mit, so dass
 		// aufeinander folgende Requests eine Sitzung teilten. HttpURLConnection
@@ -202,6 +203,7 @@ public final class AVRApplication extends Application {
 			case ADB:
 				enableManager.setStatus(StatusFlag.Logging, false);
 				Logger.setDelegate(ADBLogger.INSTANCE);
+		KeyStyle.install(this);
 				break;
 			case LogFile:
 				enableManager.setStatus(StatusFlag.Logging, true);

@@ -658,6 +658,22 @@ public final class AVRSettings extends PreferenceActivity implements
 						.getString("AVRTextColor", ""));
 	}
 
+	/** Wurde der Tastenstil schon gewaehlt, siehe KeyStyleActivity */
+	public static boolean isKeyStyleChosen(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).contains(
+				KEY_STYLE);
+	}
+
+	public static void setKeyStyle(Context ctx, KeyStyle style) {
+		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
+				.putString(KEY_STYLE, style.name()).apply();
+	}
+
+	public static KeyStyle getKeyStyle(Context ctx) {
+		return KeyStyle.fromString(PreferenceManager
+				.getDefaultSharedPreferences(ctx).getString(KEY_STYLE, ""));
+	}
+
 	public static BackgroundTheme getBackgroundTheme(Context ctx) {
 		return BackgroundTheme.fromString(PreferenceManager
 				.getDefaultSharedPreferences(ctx).getString(
@@ -850,6 +866,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	private static final String AVR_BACKGROUND = "AVRBackground";
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
+	private final static String KEY_STYLE = "AVRKeyStyle";
 	private final static String AVRMACRO = "avrmacro_";
 	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";

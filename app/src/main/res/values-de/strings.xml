@@ -157,7 +157,13 @@
 	<string name="ReceiverSettings">Receiver</string>
 	<string name="MoreReceivers">Weitere Receiver</string>
 	<string name="MoreReceiversNone">Keine eingerichtet</string>
-	<string name="Background">Hintergrund</string>
+	<string name="Appearance">Aussehen</string>
+	<string name="KeyStyle">Tastenstil</string>
+	<string name="KeyStyleTitle">Welche Tasten gefallen Ihnen?</string>
+	<string name="KeyStyleHelp">Später änderbar in den Einstellungen unter „Aussehen“.</string>
+	<string name="KeyStyleFlat">Flach</string>
+	<string name="KeyStyleRaised">3D</string>
+	<string name="KeyStyleClassic">Classic</string>
 	<string name="OtherSettings">Weiteres</string>
 	<string name="ExtendedSettingsSummary">Verbindung, Eingänge, Diagnose</string>
 	<string name="InputSettings">Eingänge</string>
@@ -180,12 +186,12 @@
 	<string name="SettingTuner">Tunertyp</string>
 	<string name="SettingTunerSummary">Tunertyp für "Preset": $value$</string>
 
-	<string name="BackgroundTheme">Thema</string>
+	<string name="BackgroundTheme">Hintergrund</string>
 
 	<string name="CustomTextColor">Textfarbe</string>
 
 	<string name="CustomBackground">Eigenes Bild</string>
-	<string name="CustomBackgroundSummary">Nur beim Thema „Custom“</string>
+	<string name="CustomBackgroundSummary">Nur beim Hintergrund „Custom“</string>
 
 
 
@@ -205,7 +211,7 @@
 	<string name="LoggingMode">Protokollierung</string>
 	<string name="Rename">Umbenennen</string>
 
-	<string name="WhatsNew">Versionshistorie</string>
+	<string name="WhatsNew">Neuigkeiten</string>
 	<string name="ResetAllSettings">Alle Einstellungen zurücksetzen</string>
 	<string name="Confirm">Bestätigen</string>
 

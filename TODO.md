@@ -128,7 +128,7 @@ What is left is the part no build can answer.
       hourly fetch in `StatusAreaManager` reports a different model than the one selected.
 
       `<presentationURL>` is worth taking as well, because it settles a guess made elsewhere:
-      `menu/OptionsMenu.java:237` opens the receiver's web UI by probing the configured page and
+      `menu/OptionsMenu.java:223` opens the receiver's web UI by probing the configured page and
       treating **only** a 404 as proof that it is missing, then falling back to the bare base URL —
       a heuristic whose confirmation is still outstanding with the reporter of the AVR-1912. On the
       AVR-3310 `presentationURL` is exactly that bare base URL, which corroborates the fallback for

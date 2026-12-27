@@ -307,6 +307,12 @@ Consequences:
   own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
   `@color/button_text`, which also greys them out when disabled. The surfaces are translucent because
   the user can put a picture behind them.
+- **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
+  A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
+  `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. `KeyStyle.install()`
+  lays the chosen style over the theme of every activity. `KeyStyleActivity` asks once, for as long as
+  `AVRKeyStyle` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
+  permissions, setup and release notes only start once it is answered.
 - **JDK 17 builds the project, but the source level is Java 11** (`sourceCompatibility`/
   `targetCompatibility VERSION_11`). No records (16), no switch expressions (14), no text blocks (15)
   — Java 11 syntax only.

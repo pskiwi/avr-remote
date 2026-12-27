@@ -93,6 +93,14 @@ public final class AVRRemote extends TabActivity implements
 		showing = true;
 		super.onCreate(savedInstanceState);
 
+		// Erst der Tastenstil, er startet uns danach neu. Nach finish() in
+		// onCreate kommt nur noch onDestroy.
+		if (!AVRSettings.isKeyStyleChosen(this)) {
+			startActivity(new Intent(this, KeyStyleActivity.class));
+			finish();
+			return;
+		}
+
 		Logger.setLocation("AVRRemote-onCreate-1");
 
 		optionsMenu = new OptionsMenu(this, getApp().getModelConfigurator());

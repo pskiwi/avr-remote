@@ -50,7 +50,7 @@ public final class SettingsKeysTest {
 			expected.put(key, ModelListPreference.class.getName());
 		}
 		for (String key : new String[] { "AVRModelArea", "AVRZoneCount",
-				"AVRVolumeDisplay", "AVRBackgroundTheme", "AVRTextColor",
+				"AVRVolumeDisplay", "AVRKeyStyle", "AVRBackgroundTheme", "AVRTextColor",
 				"AVRDisconnectTimeout", "debugMode" }) {
 			expected.put(key, "ListPreference");
 		}

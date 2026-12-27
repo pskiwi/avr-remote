@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tastenstil "Classic": die Verlaeufe der App bis 1.9.0, eckig. Abstand und
+     padding wie bei custom_button, damit alle Stile dieselbe Anordnung haben. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+	android:inset="@dimen/button_inset">
+	<selector>
+		<item android:state_pressed="true">
+			<shape>
+				<gradient
+					android:angle="270"
+					android:endColor="@color/classicPressedBottom"
+					android:startColor="@color/classicPressedTop" />
+				<corners android:radius="@dimen/classic_corners" />
+				<padding
+					android:bottom="@dimen/button_margin"
+					android:left="@dimen/button_margin"
+					android:right="@dimen/button_margin"
+					android:top="@dimen/button_margin" />
+			</shape>
+		</item>
+		<item android:state_focused="true">
+			<shape>
+				<gradient
+					android:angle="270"
+					android:endColor="@color/classicFocusedBottom"
+					android:startColor="@color/classicFocusedTop" />
+				<corners android:radius="@dimen/classic_corners" />
+				<padding
+					android:bottom="@dimen/button_margin"
+					android:left="@dimen/button_margin"
+					android:right="@dimen/button_margin"
+					android:top="@dimen/button_margin" />
+			</shape>
+		</item>
+		<item android:state_enabled="false">
+			<shape>
+				<solid android:color="@color/classicFocusedBottom" />
+				<corners android:radius="@dimen/classic_corners" />
+				<padding
+					android:bottom="@dimen/button_margin"
+					android:left="@dimen/button_margin"
+					android:right="@dimen/button_margin"
+					android:top="@dimen/button_margin" />
+			</shape>
+		</item>
+		<item>
+			<shape>
+				<gradient
+					android:angle="270"
+					android:endColor="@color/classicBottom"
+					android:startColor="@color/classicTop" />
+				<corners android:radius="@dimen/classic_corners" />
+				<padding
+					android:bottom="@dimen/button_margin"
+					android:left="@dimen/button_margin"
+					android:right="@dimen/button_margin"
+					android:top="@dimen/button_margin" />
+			</shape>
+		</item>
+	</selector>
+</inset>
