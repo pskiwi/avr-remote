@@ -302,6 +302,11 @@ Consequences:
   `PreferenceActivity`, `TabHost`/`TabWidget` layouts, and pre-Holo platform themes
   (`Theme.NoTitleBar`, plus `Theme.Light` and `Theme.Dialog` used directly from the manifest).
   They still compile; match the surrounding style rather than modernising piecemeal.
+- **The look comes from drawables and `colors.xml`, not from the platform theme.** The gap between two
+  buttons is the inset inside `drawable/custom_button.xml`, so layouts must not add margins of their
+  own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
+  `@color/button_text`, which also greys them out when disabled. The surfaces are translucent because
+  the user can put a picture behind them.
 - **JDK 17 builds the project, but the source level is Java 11** (`sourceCompatibility`/
   `targetCompatibility VERSION_11`). No records (16), no switch expressions (14), no text blocks (15)
   — Java 11 syntax only.

@@ -72,6 +72,9 @@
 
 	<!-- ++++ -->
 	<!-- Menu -->
+	<string name="Menu">Menu</string>
+	<string name="MenuReceiver">Receiver</string>
+	<string name="MenuMore">More</string>
 	<!-- ++++ -->
 
 	<string name="Info">Info</string>

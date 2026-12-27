@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- custom_button, nur rund: Ein/Aus und Stumm -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="@dimen/button_inset">
+    <ripple android:color="@color/buttonRipple">
+        <item>
+            <selector>
+                <item android:state_enabled="false">
+                    <shape>
+                        <solid android:color="@color/buttonDisabled" />
+                        <corners android:radius="@dimen/round_corners" />
+                        <padding
+                            android:bottom="@dimen/button_margin"
+                            android:left="@dimen/button_margin"
+                            android:right="@dimen/button_margin"
+                            android:top="@dimen/button_margin" />
+                    </shape>
+                </item>
+                <item android:state_focused="true">
+                    <shape>
+                        <solid android:color="@color/button" />
+                        <stroke
+                            android:width="2dp"
+                            android:color="@color/accent" />
+                        <corners android:radius="@dimen/round_corners" />
+                        <padding
+                            android:bottom="@dimen/button_margin"
+                            android:left="@dimen/button_margin"
+                            android:right="@dimen/button_margin"
+                            android:top="@dimen/button_margin" />
+                    </shape>
+                </item>
+                <item>
+                    <shape>
+                        <solid android:color="@color/button" />
+                        <corners android:radius="@dimen/round_corners" />
+                        <padding
+                            android:bottom="@dimen/button_margin"
+                            android:left="@dimen/button_margin"
+                            android:right="@dimen/button_margin"
+                            android:top="@dimen/button_margin" />
+                    </shape>
+                </item>
+            </selector>
+        </item>
+    </ripple>
+</inset>

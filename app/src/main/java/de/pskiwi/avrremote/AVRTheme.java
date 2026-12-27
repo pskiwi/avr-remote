@@ -19,7 +19,7 @@ package de.pskiwi.avrremote;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.view.View;
+import android.view.LayoutInflater;
 import android.widget.TabHost;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -107,49 +107,17 @@ public final class AVRTheme {
 		return 90;
 	}
 
-	/**
-	 * Gibt den Reitern den Hintergrund der App. Die Grafiken der Plattform sind
-	 * nicht oeffentlich und sehen je nach Android-Version anders aus - ein Tint
-	 * darueber erbt genau diesen Unterschied, gemessen auf Android 11 gegen 17.
-	 */
-	private void styleTab(View tab) {
-		tab.setBackgroundResource(de.pskiwi.avrremote.R.drawable.tab_indicator_avr);
-	}
-
-	public void saveTabSettings(TabHost tabHost) {
-	}
-
-	public void updateTabSettings(final TabHost tabHost) {
-		int selected;
-		int unselected;
-		if (theme == BackgroundTheme.Custom || theme == BackgroundTheme.Water) {
-			selected = 0x70;
-			unselected = 0xb0;
-		} else {
-			selected = 0xff;
-			unselected = 0xff;
-		}
-
-		// Der Strich unter den Reitern gehoert der Plattform und sieht je nach
-		// Version anders aus - orange auf Android 11, weiss auf 17. Die Auswahl
-		// zeigt der Balken in styleTab an, also weg damit.
+	/** Reiter mit eigener View, die der Plattform sind je Version anders hoch. */
+	public static TabHost.TabSpec createTab(TabHost tabHost, String tag,
+			CharSequence title) {
+		// Der Strich darunter gehoert der Plattform: orange auf Android 11,
+		// weiss auf 17. Die Auswahl zeigt der Balken in tab_indicator_avr an.
 		tabHost.getTabWidget().setStripEnabled(false);
-
-		int currentTab = tabHost.getCurrentTab();
-		for (int i = 0; i < tabHost.getTabWidget().getChildCount(); i++) {
-			final View childAt = tabHost.getTabWidget().getChildAt(i);
-			styleTab(childAt);
-			final Drawable background = childAt.getBackground();
-			if (background != null) {
-				if (i == currentTab) {
-					background.setAlpha(selected);
-				} else {
-					background.setAlpha(unselected);
-				}
-			} else {
-				Logger.error("no tab background found", null);
-			}
-		}
+		final TextView tab = (TextView) LayoutInflater.from(
+				tabHost.getContext()).inflate(R.layout.tab_title,
+				tabHost.getTabWidget(), false);
+		tab.setText(title);
+		return tabHost.newTabSpec(tag).setIndicator(tab);
 	}
 
 	private int textColor;

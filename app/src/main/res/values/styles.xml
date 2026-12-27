@@ -1,8 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<style name="VolumeButtons">
-		<item name="android:textSize">30sp</item>
-		<item name="android:textStyle">bold</item>
+	<!-- Die Tasten des Hauptbildschirms, groesser als die in Leisten und Dialogen -->
+	<style name="MainButton" parent="MyButtonStyle">
+		<item name="android:minHeight">@dimen/main_button_height</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
+	<!-- Eingang und Modus: Bezeichnung und Wert untereinander, linksbuendig -->
+	<style name="SelectButton" parent="MyButtonStyle">
+		<item name="android:gravity">start|center_vertical</item>
+		<item name="android:minHeight">@dimen/select_min_height</item>
+		<item name="android:paddingLeft">20dp</item>
+		<item name="android:paddingRight">16dp</item>
+		<item name="android:paddingTop">8dp</item>
+		<item name="android:paddingBottom">8dp</item>
+		<item name="android:maxLines">2</item>
+		<item name="android:ellipsize">end</item>
+	</style>
+
+	<!-- Anzeige des Receivers: Trennlinien wie im Rest der App -->
+	<style name="DisplayList" parent="@android:style/Widget.ListView">
+		<item name="android:divider">@color/surface</item>
+		<item name="android:dividerHeight">1dp</item>
 	</style>
 
 	<!-- Alle Auswahllisten der App sind Plattform-Dialoge: Input/Mode
@@ -65,6 +84,8 @@
 	</style>
 
 	<style name="AVRTheme" parent="@android:style/Theme.NoTitleBar">
+		<item name="android:windowBackground">@color/background</item>
+		<item name="android:checkboxStyle">@style/AVRCheckBox</item>
 		<item name="android:buttonStyle">@style/MyButtonStyle</item>
 		<item name="android:alertDialogTheme">@style/AVRAlertDialog</item>
 		<item name="android:spinnerDropDownItemStyle">@style/AVRSpinnerDropDownItem</item>
@@ -101,16 +122,23 @@
 		<item name="android:colorAccent">@color/accent</item>
 	</style>
 
-	<!-- Das Gelb der Regler und der orange Fokusrahmen der Eingabefelder sind
-	     pre-Holo-Grafiken. Der Regler wird nur eingefaerbt - progressTint trifft
-	     allein die Fortschritts-Ebene, Knopf und Rille bleiben wie sie sind. Das
-	     Eingabefeld dagegen bekommt einen eigenen Hintergrund: sein Aussehen haengt
-	     an ?attr/editTextBackground, nicht am Widget-Style - Widget.Material.EditText
-	     ist ein leerer Alias von Widget.EditText und aendert nichts. Die Rille wird
-	     mit abgedunkelt, sonst traegt die Fuellung zu wenig gegen sie ab. -->
+	<!-- Regler und Eingabefelder waren pre-Holo-Grafiken und bekommen eigene
+	     Drawables. Beim Eingabefeld haengt das Aussehen an ?attr/editTextBackground,
+	     nicht am Widget-Style - Widget.Material.EditText ist ein leerer Alias von
+	     Widget.EditText und aendert nichts. thumbOffset ist der halbe Knopf: sonst
+	     faehrt er an den Enden ueber die Linie hinaus. -->
 	<style name="AVRSeekBar" parent="@android:style/Widget.SeekBar">
-		<item name="android:progressTint">@color/accent</item>
-		<item name="android:progressBackgroundTint">@color/surfaceRaised</item>
+		<item name="android:progressDrawable">@drawable/seekbar_progress</item>
+		<item name="android:thumb">@drawable/seekbar_thumb</item>
+		<item name="android:thumbOffset">10dp</item>
+		<item name="android:paddingLeft">10dp</item>
+		<item name="android:paddingRight">10dp</item>
+		<item name="android:paddingTop">6dp</item>
+		<item name="android:paddingBottom">6dp</item>
+	</style>
+
+	<style name="AVRCheckBox" parent="@android:style/Widget.CompoundButton.CheckBox">
+		<item name="android:button">@drawable/checkbox_avr</item>
 	</style>
 
 	<!-- editTextBackground gilt nur, solange Widget.EditText des Geraets dieses
@@ -128,6 +156,9 @@
 	<style name="MyButtonStyle" parent="@android:style/Widget.Button">
 		<item name="android:background">@drawable/custom_button</item>
 		<item name="android:textColor">@color/button_text</item>
+		<item name="android:textSize">15sp</item>
+		<item name="android:minHeight">@dimen/button_min_height</item>
+		<item name="android:minWidth">@dimen/button_min_height</item>
 	</style>
 
 	<style name="MyImageButtonStyle" parent="@android:style/Widget.ImageButton">

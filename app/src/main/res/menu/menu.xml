@@ -1,24 +1,25 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-	<item android:title="@string/Settings" android:id="@+id/itemSettings"
-		android:icon="@android:drawable/ic_menu_preferences"></item>
-	<item android:title="@string/AndroidAppSettings" android:id="@+id/itemAndroidAppSettings"></item>
-	<item android:title="AVR-Remote on GitHub" android:id="@+id/itemProjectPage"></item>
-	<item android:id="@+id/itemInfo" android:title="@string/Info"
-		android:icon="@android:drawable/ic_menu_info_details"></item>
-	<item android:title="@string/Feedback" android:id="@+id/itemFeedback"
-		android:icon="@android:drawable/ic_menu_send"></item>
-	<item android:title="@string/Rename" android:id="@+id/itemRename"
-		android:icon="@android:drawable/ic_menu_sort_alphabetically"></item>
-
-	<item android:title="@string/Power" android:id="@+id/itemPower"
-		android:icon="@android:drawable/ic_lock_power_off"></item>
-	<item android:title="@string/PDAMenu" android:id="@+id/itemPDAMenu"
-		android:icon="@android:drawable/ic_menu_manage"></item>
-	<item android:title="@string/ScanForReceiver" android:id="@+id/itemScan"></item>
-	<item android:title="@string/ScanForReceiver2" android:id="@+id/itemScan2"></item>
-	<item android:title="@string/ResetReceiver" android:id="@+id/itemResetAVR"></item>
-	<item android:title="@string/Reconnect" android:id="@+id/itemReconnect"
-		android:icon="@android:drawable/ic_menu_manage"></item>
-	<item android:title="@string/ResetSettings" android:id="@+id/itemResetSettings"></item>
+	<item android:title="@string/Settings" android:id="@+id/itemSettings"></item>
+	<item android:title="@string/Rename" android:id="@+id/itemRename"></item>
+	<item android:title="@string/MenuReceiver" android:id="@+id/itemReceiver">
+		<menu>
+			<item android:title="@string/Power" android:id="@+id/itemPower"></item>
+			<item android:title="@string/PDAMenu" android:id="@+id/itemPDAMenu"></item>
+			<item android:title="@string/Reconnect" android:id="@+id/itemReconnect"></item>
+			<item android:title="@string/ScanForReceiver" android:id="@+id/itemScan"></item>
+			<item android:title="@string/ScanForReceiver2" android:id="@+id/itemScan2"></item>
+			<item android:title="@string/ResetReceiver" android:id="@+id/itemResetAVR"></item>
+		</menu>
+	</item>
+	<!-- Bleibt oben: ModelListHint, README und FAQ nennen "Menü → Feedback" -->
+	<item android:title="@string/Feedback" android:id="@+id/itemFeedback"></item>
+	<item android:id="@+id/itemInfo" android:title="@string/Info"></item>
+	<item android:title="@string/MenuMore" android:id="@+id/itemMore">
+		<menu>
+			<item android:title="AVR-Remote on GitHub" android:id="@+id/itemProjectPage"></item>
+			<item android:title="@string/AndroidAppSettings" android:id="@+id/itemAndroidAppSettings"></item>
+			<item android:title="@string/ResetSettings" android:id="@+id/itemResetSettings"></item>
+		</menu>
+	</item>
 	<item android:title="@string/ExitApplication" android:id="@+id/itemExit"></item>
 </menu>

@@ -12,11 +12,9 @@
 		android:layout_width="fill_parent" android:layout_height="wrap_content"
 		android:id="@+id/btnBack" android:text="Back" android:layout_weight="1" />
 	<ImageButton android:id="@+id/btnVolDown" android:src="@drawable/minus"
-		android:layout_width="wrap_content" android:layout_height="wrap_content"
-		style="@style/VolumeButtons" />
+		android:layout_width="wrap_content" android:layout_height="wrap_content" />
 	<TextView android:layout_width="40dip" android:layout_height="fill_parent"
 		android:id="@+id/textVolume" android:gravity="center" />
 	<ImageButton android:id="@+id/btnVolUp" android:src="@drawable/plus"
-		android:layout_width="wrap_content" android:layout_height="wrap_content"
-		style="@style/VolumeButtons" />
+		android:layout_width="wrap_content" android:layout_height="wrap_content" />
 </LinearLayout>

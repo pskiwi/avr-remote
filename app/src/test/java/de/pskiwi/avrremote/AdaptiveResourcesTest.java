@@ -77,16 +77,25 @@ public final class AdaptiveResourcesTest {
 
 	/**
 	 * Jeder Knopf des Hauptbildschirms muss in beiden Ausrichtungen da sein.
-	 * Im Querformat fehlte der Menue-Knopf und damit der einzige Weg zu den
-	 * Einstellungen.
+	 * Der Menue-Knopf, der einzige Weg zu den Einstellungen, fehlte im
+	 * Querformat einmal; er steht jetzt neben den Reitern, und tab_panel darf
+	 * deshalb keine eigene Fassung je Ausrichtung bekommen, die ihn auslaesst.
 	 */
 	@Test
 	public void landscapeOffersEveryButtonOfPortrait() throws Exception {
 		final Set<String> portrait = ids("layout");
 		final Set<String> landscape = ids("layout" + LAND);
-		assertTrue(portrait.contains("@+id/btnMenu"));
+		assertTrue(portrait.contains("@+id/btnMacro1"));
 		portrait.removeAll(landscape);
 		assertEquals("fehlt im Querformat", new TreeSet<String>(), portrait);
+
+		for (File directory : file("res").listFiles()) {
+			final File tabPanel = new File(directory, "tab_panel.xml");
+			if (tabPanel.exists()) {
+				assertTrue("Menue-Knopf fehlt in " + directory.getName(),
+						ids(tabPanel).contains("@+id/btnMenu"));
+			}
+		}
 	}
 
 	/** Ohne Id sichert Android die Scroll-Position nicht. */
@@ -117,11 +126,16 @@ public final class AdaptiveResourcesTest {
 	private static Set<String> ids(String directory) throws Exception {
 		final Set<String> ids = new TreeSet<String>();
 		for (String name : new String[] { "remote.xml", "macro_panel.xml" }) {
-			for (Element e : elements(file("res/" + directory + "/" + name),
-					"*")) {
-				if (e.hasAttribute("android:id")) {
-					ids.add(e.getAttribute("android:id"));
-				}
+			ids.addAll(ids(file("res/" + directory + "/" + name)));
+		}
+		return ids;
+	}
+
+	private static Set<String> ids(File layout) throws Exception {
+		final Set<String> ids = new TreeSet<String>();
+		for (Element e : elements(layout, "*")) {
+			if (e.hasAttribute("android:id")) {
+				ids.add(e.getAttribute("android:id"));
 			}
 		}
 		return ids;

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wo die Hoehe reicht, groessere Tasten auf dem Hauptbildschirm. Auf kleineren
+         Schirmen passten damit nicht mehr alle Reihen ohne Scrollen. -->
+    <dimen name="main_button_height">64dp</dimen>
+    <dimen name="select_min_height">72dp</dimen>
+    <dimen name="round_button_size">80dp</dimen>
+</resources>

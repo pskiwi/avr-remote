@@ -2,10 +2,8 @@
 <resources>
     <!-- Kopie aus values-xlarge: "w550dp" schlägt "xlarge", ohne diese Datei
          bekämen Tablets im Querformat die Maße aus values-w550dp-land. -->
-    <dimen name="remote_bottom_margin">130dp</dimen>
-    <dimen name="neg_remote_bottom_margin">-130dp</dimen>
     <dimen name="remote_padding_small">30dip</dimen>
     <dimen name="remote_padding_normal">50dip</dimen>
     <dimen name="remote_padding_big">100dip</dimen>
-    <dimen name="remote_volume_btn_size">100dip</dimen>
+    <dimen name="remote_volume_btn_size">124dip</dimen>
 </resources>

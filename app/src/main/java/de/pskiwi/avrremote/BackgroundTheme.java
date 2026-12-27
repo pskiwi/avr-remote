@@ -19,7 +19,7 @@ package de.pskiwi.avrremote;
 import de.pskiwi.avrremote.log.Logger;
 
 public enum BackgroundTheme {
-	Default(R.drawable.background_gray), Black(R.drawable.background_black), Gray(
+	Default(R.drawable.background_default), Black(R.drawable.background_black), Gray(
 			R.drawable.background_gray), Red(R.drawable.background_red), Custom(
 			R.drawable.background_black), Water(R.drawable.background_black);
 

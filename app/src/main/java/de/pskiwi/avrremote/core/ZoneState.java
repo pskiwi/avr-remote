@@ -710,7 +710,7 @@ public final class ZoneState {
 				"Low Frequency Effect", 0, 10, dB, 0), EFF(LevelGroup.Effect,
 				EFFLevel.class, "EFF", "Effect", 1, 15, dB, 10), DEL(
 				LevelGroup.Effect, DELLevel.class, "DEL", "Delay", 0, 200,
-				"ms", 0), FL(LevelGroup.Channel, ChannelVolume.class, "FL",
+				" ms", 0), FL(LevelGroup.Channel, ChannelVolume.class, "FL",
 				"Front left", 38, 62, dB, 50), FR(LevelGroup.Channel,
 				ChannelVolume.class, "FR", "Front right", 38, 62, dB, 50), C(
 				LevelGroup.Channel, ChannelVolume.class, "C", "Center", 38, 62,
@@ -1436,7 +1436,7 @@ public final class ZoneState {
 	private final IGUIExecutor guiExecutor;
 
 	private static final String N_D = "n/d";
-	private static final String dB = "db";
+	private static final String dB = " dB";
 
 	private final static String[] NETWORK_SOURCES = { "NAPSTER", "RHAPSODY",
 			"PANDORA", "LASTFM", "SPOTIFY", "NET", "SERVER", "IRADIO", "USB",

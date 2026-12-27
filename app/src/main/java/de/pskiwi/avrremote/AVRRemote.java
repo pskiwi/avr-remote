@@ -170,6 +170,7 @@ public final class AVRRemote extends TabActivity implements
 		AVRState avrState = getApp().getAvrState();
 
 		textDisplayHandler = new TextDisplayHandler(
+				(TextView) findViewById(R.id.textDisplaySource),
 				(TextView) findViewById(R.id.textDisplay));
 
 		// Nur im Test-Build: Branch, Commit und Commit-Zeit über der Status-Zeile.
@@ -194,14 +195,11 @@ public final class AVRRemote extends TabActivity implements
 		getApp().getMacroGUI().initButtons(this, null, viewList,
 				R.id.btnMacro1, R.id.btnMacro2, R.id.btnMacro3);
 
-		final Button menuButton = (Button) findViewById(R.id.btnMenu);
-		// Im Querformat gibt es hier keinen, dann steht er bei den Knoepfen der
-		// Zone, siehe createZoneView()
-		final boolean menuInPanel = menuButton != null;
-		if (menuInPanel) {
-			initMenuButton(menuButton);
-		}
-
+		findViewById(R.id.btnMenu).setOnClickListener(new OnClickListener() {
+			public void onClick(View view) {
+				optionsMenu.showPopup(view);
+			}
+		});
 
 		final RenameService renameService = getApp().getRenameService();
 		zoneStates = new ZoneState[zoneCount];
@@ -211,19 +209,14 @@ public final class AVRRemote extends TabActivity implements
 			CharSequence zoneName = renameService.getZoneName(zone);
 			Logger.debug("create zone #" + i + " ["
 					+ Privacy.get().name(String.valueOf(zoneName)) + "]");
-			tabHost.addTab(tabHost.newTabSpec(zone.getTabTag())
-					.setIndicator(zoneName).setContent(zone.getLayoutId()));
+			tabHost.addTab(AVRTheme.createTab(tabHost, zone.getTabTag(),
+					zoneName).setContent(zone.getLayoutId()));
 
 			zoneStates[i] = avrState.getZone(zone);
 			zoneViews[i] = createZoneView(zoneStates[i],
-					(LinearLayout) findViewById(zone.getLayoutId()),
-					menuInPanel);
+					(LinearLayout) findViewById(zone.getLayoutId()));
 		}
 		Logger.debug("create " + zoneCount + " zones ok.");
-
-		getApp().getAvrTheme().saveTabSettings(tabHost);
-
-		getApp().getAvrTheme().updateTabSettings(tabHost);
 
 		tabHost.setCurrentTab(0);
 		Logger.info("AVRRemote:init tabs ok");
@@ -237,8 +230,6 @@ public final class AVRRemote extends TabActivity implements
 				currentZoneState = getCurrentFrontState();
 
 				updateDisplayListener();
-
-				getApp().getAvrTheme().updateTabSettings(tabHost);
 			}
 
 		});
@@ -441,8 +432,6 @@ public final class AVRRemote extends TabActivity implements
 						viewList, false, getApp().getAvrTheme());
 			}
 		}
-
-		getApp().getAvrTheme().updateTabSettings(getTabHost());
 	}
 
 	@Override
@@ -484,14 +473,6 @@ public final class AVRRemote extends TabActivity implements
 
 	}
 
-	private void initMenuButton(View menuButton) {
-		menuButton.setOnClickListener(new OnClickListener() {
-			public void onClick(View view) {
-				optionsMenu.showPopup(view);
-			}
-		});
-	}
-
 	@Override
 	protected Dialog onCreateDialog(int id, Bundle args) {
 		switch (id) {
@@ -507,8 +488,7 @@ public final class AVRRemote extends TabActivity implements
 		}
 	}
 
-	private View createZoneView(final ZoneState zone,
-			LinearLayout parentLayout, boolean menuInPanel) {
+	private View createZoneView(final ZoneState zone, LinearLayout parentLayout) {
 		final StatusFlag flag = getApp().getModelConfigurator().getModel()
 				.translateZoneFlag(zone.getZone().getFlag());
 
@@ -523,15 +503,6 @@ public final class AVRRemote extends TabActivity implements
 		scroll.setId(ZONE_SCROLL_IDS[zone.getZone().getZoneNumber()]);
 		scroll.addView(view);
 		parentLayout.addView(scroll);
-
-		final View menuButton = view.findViewById(R.id.btnMenu);
-		if (menuButton != null) {
-			if (menuInPanel) {
-				menuButton.setVisibility(View.GONE);
-			} else {
-				initMenuButton(menuButton);
-			}
-		}
 
 		final int orientation = getScreenOrientation();
 
@@ -700,12 +671,23 @@ public final class AVRRemote extends TabActivity implements
 		final TextView lblVolume = (TextView) view
 				.findViewById(R.id.textVolume);
 
-		avrTheme.setTextColor(lblVolume);
+		// Auf dem Hauptbildschirm steht der Wert auf einer eigenen dunklen
+		// Flaeche, dort waere eine zum eigenen Bild gewaehlte dunkle
+		// Schriftfarbe nicht zu lesen
+		if (small) {
+			avrTheme.setTextColor(lblVolume);
+		}
 		viewList.addView(lblVolume, flag);
+		// Die Wippe unter den beiden Knoepfen, nur auf dem Hauptbildschirm
+		final View panel = view.findViewById(R.id.panelVolume);
+		if (panel != null) {
+			viewList.addView(panel, flag);
+		}
 		zone.setListener(new IStateListener<Volume>() {
 			public void changedState(Volume state) {
-				lblVolume.setText(state
-						.getPrintableVolume(volumeDisplay, small));
+				final String text = state.getPrintableVolume(volumeDisplay,
+						small);
+				lblVolume.setText(small ? text : LabelledText.unitBelow(text));
 			}
 		}, Volume.class);
 	}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Die Lautstaerke-Wippe: eine Taste, auf der Lauter, Wert und Leiser liegen.
+     Die beiden Knoepfe darin zeichnen nur ihren Druck, siehe rocker_button. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="@dimen/button_inset">
+    <selector>
+        <item android:state_enabled="false">
+            <shape>
+                <solid android:color="@color/buttonDisabled" />
+                <corners android:radius="@dimen/panel_corners" />
+            </shape>
+        </item>
+        <item>
+            <shape>
+                <solid android:color="@color/button" />
+                <corners android:radius="@dimen/panel_corners" />
+            </shape>
+        </item>
+    </selector>
+</inset>

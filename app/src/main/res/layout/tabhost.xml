@@ -1,27 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
     android:layout_height="fill_parent"
     android:orientation="vertical" >
 
-    <include layout="@layout/tab_panel" />
+    <!-- nimmt, was die Leiste darunter uebrig laesst -->
+    <include
+        layout="@layout/tab_panel"
+        android:layout_width="fill_parent"
+        android:layout_height="0dip"
+        android:layout_weight="1" />
 
     <LinearLayout
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_marginTop="@dimen/neg_remote_bottom_margin"
-        android:orientation="vertical" >
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/screen_padding"
+        android:paddingRight="@dimen/screen_padding" >
 
         <include layout="@layout/macro_panel" />
 
-        <TextView
-            android:id="@+id/textDisplay"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:singleLine="true" />
+        <include layout="@layout/now_playing" />
 
         <!-- Nur im Test-Build sichtbar, siehe AVRRemote.onCreate -->
         <TextView
@@ -43,4 +42,4 @@
             android:singleLine="true" />
     </LinearLayout>
 
-</RelativeLayout>
+</LinearLayout>

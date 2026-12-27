@@ -7,23 +7,26 @@
 		android:paddingRight="20dip" android:paddingTop="20dip"
 		android:layout_weight="1">
 		<ImageButton android:id="@+id/btnZone"
-			android:layout_width="wrap_content" android:layout_height="wrap_content" />
+			android:layout_width="@dimen/round_button_size"
+			android:layout_height="@dimen/round_button_size"
+			android:background="@drawable/round_button" />
 		<ImageButton android:id="@+id/btnMute"
-			android:layout_width="wrap_content" android:layout_height="wrap_content" />
-		<!-- macro_panel ist hier leer, der Menü-Knopf steht deshalb in der Zone -->
-		<ImageButton android:id="@+id/btnMenu" android:src="@drawable/menu"
-			android:layout_width="wrap_content" android:layout_height="wrap_content"
-			android:contentDescription="@string/optionsSelect" />
+			android:layout_width="@dimen/round_button_size"
+			android:layout_height="@dimen/round_button_size"
+			android:background="@drawable/round_button" />
 	</LinearLayout>
 	<LinearLayout android:orientation="vertical"
 		android:layout_width="wrap_content" android:layout_height="fill_parent"
 		android:layout_weight="4" android:paddingTop="20dip"
 		android:paddingRight="20dip">
-		<Button android:id="@+id/btnInput" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnInput" style="@style/SelectButton"
+				android:text="@string/Input" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" />
-		<Button android:id="@+id/btnMode" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnMode" style="@style/SelectButton"
+				android:text="@string/SurroundMode" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" />
-		<Button android:id="@+id/btnDisplay" android:text="@string/OnScreenDisplay"
+		<Button android:id="@+id/btnDisplay" style="@style/MainButton" android:gravity="start|center_vertical"
+				android:paddingLeft="20dip" android:text="@string/OnScreenDisplay"
 			android:layout_width="fill_parent" android:layout_height="wrap_content" />
 	</LinearLayout>
 
@@ -31,12 +34,12 @@
 		android:paddingTop="20dip" android:layout_width="wrap_content"
 		android:layout_height="fill_parent" android:paddingRight="20dip"
 		android:layout_weight="1" android:id="@+id/panelMenus">
-		<Button android:id="@+id/btnQuick" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnQuick" style="@style/MainButton" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="@string/quickSelect" />
 
-		<Button android:id="@+id/btnLevels" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnLevels" style="@style/MainButton" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="@string/Level" />
-		<Button android:id="@+id/btnExtras" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnExtras" style="@style/MainButton" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="@string/optionsSelect" />
 	</LinearLayout>
 
@@ -44,27 +47,35 @@
 		android:paddingTop="20dip" android:layout_width="wrap_content"
 		android:layout_height="fill_parent" android:paddingRight="20dip"
 		android:layout_weight="1">
-		<Button android:id="@+id/btnMacro1" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnMacro1" style="@style/MainButton" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="F1" />
-		<Button android:id="@+id/btnMacro2" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnMacro2" style="@style/MainButton" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="F2" />
-		<Button android:id="@+id/btnMacro3" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnMacro3" style="@style/MainButton" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="F3" />
 	</LinearLayout>
 
 
-	<LinearLayout android:orientation="vertical"
-		android:layout_width="wrap_content" android:layout_height="fill_parent"
-		android:paddingTop="20dip" android:layout_weight="1">
+	<LinearLayout android:id="@+id/panelVolume" android:orientation="vertical"
+		android:layout_width="@dimen/remote_volume_btn_size"
+		android:layout_height="fill_parent"
+		android:layout_marginTop="20dip"
+		android:background="@drawable/volume_panel">
 		<ImageButton android:id="@+id/btnVolUp" android:src="@drawable/plus"
-			android:layout_width="100dip" android:layout_height="wrap_content"
-			android:layout_weight="1" style="@style/VolumeButtons" />
-		<TextView android:layout_width="wrap_content"
-			android:layout_height="wrap_content" android:id="@+id/textVolume"
-			android:gravity="center" />
+			android:layout_width="fill_parent" android:layout_height="64dip"
+			android:background="@drawable/rocker_button" />
+		<!-- autoSize greift ab Android 8, darunter bleibt es bei textSize -->
+		<TextView android:id="@+id/textVolume"
+			android:layout_width="fill_parent" android:layout_height="0dip"
+			android:layout_weight="1" android:minHeight="64dip"
+			android:gravity="center" android:paddingLeft="4dip"
+			android:paddingRight="4dip" android:textColor="@color/button_text"
+			android:textSize="28sp" android:maxLines="2"
+			android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+			android:autoSizeMaxTextSize="28sp" />
 		<ImageButton android:id="@+id/btnVolDown" android:src="@drawable/minus"
-			android:layout_width="100dip" android:layout_height="wrap_content"
-			android:layout_weight="1" style="@style/VolumeButtons" />
+			android:layout_width="fill_parent" android:layout_height="64dip"
+			android:background="@drawable/rocker_button" />
 	</LinearLayout>
 
 </LinearLayout>

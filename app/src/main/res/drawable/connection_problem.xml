@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-            <gradient
-                android:endColor="#000000"
-                android:startColor="#a0a0a0"
-                android:angle="270" />
-            <stroke
-                android:width="@dimen/button_stroke"
-            />
-            <corners
-                android:radius="@dimen/button_corners" />
-            <padding
-                android:left="12dip"
-                android:top="10dip"
-                android:right="12dip"
-                android:bottom="10dip" />
- </shape>
-	
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="@dimen/button_inset">
+    <ripple android:color="@color/buttonRipple">
+        <item>
+            <shape>
+                <solid android:color="@color/statusProblem" />
+                <corners android:radius="@dimen/button_corners" />
+                <padding
+                    android:bottom="@dimen/button_margin"
+                    android:left="@dimen/button_margin"
+                    android:right="@dimen/button_margin"
+                    android:top="@dimen/button_margin" />
+            </shape>
+        </item>
+    </ripple>
+</inset>

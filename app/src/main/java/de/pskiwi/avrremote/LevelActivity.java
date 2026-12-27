@@ -147,8 +147,7 @@ public final class LevelActivity extends Activity {
 				value = value / 10;
 			}
 			seekbar.setProgress(value - type.getMin());
-			text.setText(type.getText() + " : "
-					+ type.convertToDisplay(value, absoluteMode));
+			text.setText(type.convertToDisplay(value, absoluteMode));
 
 		}
 
@@ -211,12 +210,9 @@ public final class LevelActivity extends Activity {
 					TextView textView = new TextView(this);
 					textView.setText(ct.getGroup().getText());
 					textView.setTypeface(Typeface.DEFAULT_BOLD);
+					textView.setTextColor(getColor(R.color.accent));
+					textView.setPadding(0, dp(12), 0, dp(4));
 					content.addView(textView);
-					View ruler = new View(this);
-					ruler.setBackgroundColor(0xFFCCCCCC);
-					content.addView(ruler, new ViewGroup.LayoutParams(
-							ViewGroup.LayoutParams.FILL_PARENT,
-							ViewGroup.LayoutParams.WRAP_CONTENT));
 
 					lastGroup = ct.getGroup();
 				}
@@ -343,25 +339,29 @@ public final class LevelActivity extends Activity {
 		}
 	}
 
+	private int dp(int value) {
+		return Math.round(value * getResources().getDisplayMetrics().density);
+	}
+
 	private View createChannel(final LevelType ct) {
 		final LinearLayout ll = new LinearLayout(this);
 
 		ll.setOrientation(LinearLayout.VERTICAL);
-		ll.setPadding(30, 0, 30, 0);
 		TextView textView = new TextView(this);
 		textView.setText(ct.getText());
 		final LinearLayout textPanel = new LinearLayout(this);
 		textPanel.setOrientation(LinearLayout.HORIZONTAL);
 
-		textPanel.addView(textView);
+		textPanel.addView(textView, new LinearLayout.LayoutParams(0,
+				ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+		final TextView valueView = new TextView(this);
+		textPanel.addView(valueView);
 		ll.addView(textPanel);
 		SeekBar sb = new SeekBar(this);
-		sb.setThumbOffset(8);
-		sb.setPadding(8, 0, 8, 0);
 		sb.setMax(ct.getMax() - ct.getMin());
 		ll.addView(sb);
 
-		levelSeeker.put(ct, new Level(ct, sb, textView));
+		levelSeeker.put(ct, new Level(ct, sb, valueView));
 
 		return ll;
 	}

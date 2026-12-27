@@ -26,6 +26,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.TextView;
+import de.pskiwi.avrremote.LabelledText;
 import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.IStateListener;
 import de.pskiwi.avrremote.core.RenameService;
@@ -73,8 +74,8 @@ public class SelectButtonExtender {
 					Logger.debug("updateSelect: : " + selected + "->"
 							+ Privacy.get().name(toShow));
 				}
-				button.setText(ctx.getString(state.getDisplayId()) + " : "
-						+ toShow);
+				button.setText(LabelledText.labelAbove(
+						ctx.getString(state.getDisplayId()), toShow));
 				onUpdate.run();
 			}
 		}, s);
