@@ -40,9 +40,20 @@ import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.models.AudioRestorerMode;
 import de.pskiwi.avrremote.models.DynamicEQMode;
 import de.pskiwi.avrremote.models.DynamicEQOnOff;
+import de.pskiwi.avrremote.models.IAVRModel;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 
 public final class ZoneState {
+
+	/**
+	 * Ein State, dessen Kommando oder Werte vom Modell abhängen. Die States
+	 * leben so lange wie die App, das Modell nicht: es wechselt mit den
+	 * Einstellungen, dem Receiver und schon mit der Ersteinrichtung, die auf
+	 * AVRGeneric folgt.
+	 */
+	private interface IModelDependent {
+		void configure(IAVRModel model);
+	}
 
 	private final static class ClassMap {
 
@@ -81,6 +92,10 @@ public final class ZoneState {
 		}
 
 		private void checkDuplicatePrefix(IAVRState check) {
+			// Leer: das aktuelle Modell kennt das Kommando nicht
+			if (check.getReceivePrefix().isEmpty()) {
+				return;
+			}
 			for (IAVRState s : classMap.values()) {
 				if (s.getCommandPrefix().equals(check.getReceivePrefix())) {
 					throw new RuntimeException("duplicate prefix ["
@@ -98,10 +113,17 @@ public final class ZoneState {
 
 		public AbstractSelect(int id, String prefix, boolean encoded,
 				Selection selection) {
+			this.encoded = encoded;
+			configure(id, prefix, selection);
+		}
+
+		/** Neues Modell: der alte Wert stammt aus einem anderen Kommando. */
+		protected final void configure(int id, String prefix,
+				Selection selection) {
 			this.id = id;
 			this.prefix = prefix;
-			this.encoded = encoded;
 			this.selection = selection;
+			reset();
 		}
 
 		public int getDisplayId() {
@@ -174,10 +196,11 @@ public final class ZoneState {
 
 		private String selected;
 
-		private final int id;
-		private final String prefix;
+		// volatile: gesetzt auf dem Main-, gelesen auch auf dem Receiver-Thread
+		private volatile int id;
+		private volatile String prefix;
 		private final boolean encoded;
-		private final Selection selection;
+		private volatile Selection selection;
 	}
 
 	public enum OptionGroup {
@@ -205,6 +228,11 @@ public final class ZoneState {
 				String prefix, boolean encoded, Selection selection) {
 			super(id, prefix, encoded, selection);
 			this.optionType = optionType;
+		}
+
+		/** Für {@link IModelDependent}: Kommando und Werte folgen danach. */
+		private AbstractManualSelect(OptionType optionType, int id) {
+			this(optionType, id, "", false, new Selection());
 		}
 
 		@Override
@@ -245,23 +273,31 @@ public final class ZoneState {
 		}
 	}
 
-	public class MultEQMode extends AbstractManualSelect {
+	public final class MultEQMode extends AbstractManualSelect implements
+			IModelDependent {
 		public MultEQMode(ModelConfigurator modelConfigurator) {
-			super(
-					OptionType.MultiEQ,
-					R.string.MultiEQMode,
-					"PS" + modelConfigurator.getModel().getEqPrefix(),
-					false,
+			super(OptionType.MultiEQ, R.string.MultiEQMode);
+			configure(modelConfigurator.getModel());
+		}
+
+		public void configure(IAVRModel model) {
+			configure(R.string.MultiEQMode, "PS" + model.getEqPrefix(),
 					new Selection("AUDYSSEY", "BYP.LR", "FLAT", "MANUAL", "OFF"));
 		}
 	}
 
-	public class AudioRestorer extends AbstractManualSelect {
-		public AudioRestorer(AudioRestorerMode mode) {
-			super(OptionType.AudioRestorer,
-					mode == AudioRestorerMode.MDAX ? R.string.MDAX
-							: R.string.AudioRestorer, mode.getCommand(), false,
-					new Selection(mode.getValues(), mode.getDesc()));
+	public final class AudioRestorer extends AbstractManualSelect implements
+			IModelDependent {
+		public AudioRestorer(ModelConfigurator modelConfigurator) {
+			super(OptionType.AudioRestorer, R.string.AudioRestorer);
+			configure(modelConfigurator.getModel());
+		}
+
+		public void configure(IAVRModel model) {
+			final AudioRestorerMode mode = model.getAudioRestorerMode();
+			configure(mode == AudioRestorerMode.MDAX ? R.string.MDAX
+					: R.string.AudioRestorer, mode.getCommand(), new Selection(
+					mode.getValues(), mode.getDesc()));
 		}
 	}
 
@@ -272,10 +308,15 @@ public final class ZoneState {
 		}
 	}
 
-	public class CinemaEQMode extends AbstractManualSelect {
+	public final class CinemaEQMode extends AbstractManualSelect implements
+			IModelDependent {
 		public CinemaEQMode(ModelConfigurator modelConfigurator) {
-			super(OptionType.CinemaEQMode, R.string.CinemaEQMode, "PS"
-					+ modelConfigurator.getModel().getCinemaEQPrefix(), false,
+			super(OptionType.CinemaEQMode, R.string.CinemaEQMode);
+			configure(modelConfigurator.getModel());
+		}
+
+		public void configure(IAVRModel model) {
+			configure(R.string.CinemaEQMode, "PS" + model.getCinemaEQPrefix(),
 					new Selection("ON", "OFF"));
 		}
 	}
@@ -295,17 +336,31 @@ public final class ZoneState {
 		}
 	}
 
-	public class DynamicEQ extends AbstractManualSelect {
-		public DynamicEQ(DynamicEQOnOff mode) {
-			super(OptionType.DynamicVolume, R.string.DynamicEQ, mode
-					.getCommand(), false, new Selection(mode.getValues()));
+	public final class DynamicEQ extends AbstractManualSelect implements
+			IModelDependent {
+		public DynamicEQ(ModelConfigurator modelConfigurator) {
+			super(OptionType.DynamicVolume, R.string.DynamicEQ);
+			configure(modelConfigurator.getModel());
+		}
+
+		public void configure(IAVRModel model) {
+			final DynamicEQOnOff mode = model.getDynamicEQOnOff();
+			configure(R.string.DynamicEQ, mode.getCommand(), new Selection(
+					mode.getValues()));
 		}
 	}
 
-	public class DynamicEQSetting extends AbstractManualSelect {
-		public DynamicEQSetting(DynamicEQMode mode) {
+	public final class DynamicEQSetting extends AbstractManualSelect implements
+			IModelDependent {
+		public DynamicEQSetting(ModelConfigurator modelConfigurator) {
 			super(OptionType.DynamicVolumeSetting,
-					R.string.DynamicVolumeSetting, mode.getCommand(), false,
+					R.string.DynamicVolumeSetting);
+			configure(modelConfigurator.getModel());
+		}
+
+		public void configure(IAVRModel model) {
+			final DynamicEQMode mode = model.getDynamicEQMode();
+			configure(R.string.DynamicVolumeSetting, mode.getCommand(),
 					new Selection(mode.getValues(), mode.getDesc()));
 		}
 	}
@@ -535,9 +590,17 @@ public final class ZoneState {
 		}
 	}
 
-	public final class Volume implements IAVRState {
+	public final class Volume implements IAVRState, IModelDependent {
 		public Volume(ModelConfigurator config) {
-			adjust = config.getModel().needVolumeAdjust() ? 10 : 0;
+			configure(config.getModel());
+		}
+
+		/**
+		 * Der Wert bleibt stehen, nur seine Lesart wechselt: ohne neue
+		 * Verbindung fragt ihn nach dem Modellwechsel niemand neu ab.
+		 */
+		public void configure(IAVRModel model) {
+			adjust = model.needVolumeAdjust() ? 10 : 0;
 		}
 
 		public String getCommandPrefix() {
@@ -549,21 +612,19 @@ public final class ZoneState {
 		}
 
 		public boolean isDefined() {
-			return vol != -1;
+			return received != -1;
 		}
 
 		public boolean update(InData v) {
 			if (v.isNumber()) {
-				final int old = vol;
-				vol = v.asNumber();
+				final int old = received;
+				int value = v.asNumber();
 				int length = v.toString().length();
 				if (length < 3) {
-					vol *= 10;
+					value *= 10;
 				}
-				// Absolut ist der Wert "1" zu niedig,
-				// 0=99,0.5=995,1=00,1.5=005...
-				vol = (vol + adjust) % 1000;
-				return old != vol;
+				received = value;
+				return old != value;
 			}
 			return false;
 		}
@@ -581,9 +642,13 @@ public final class ZoneState {
 		}
 
 		public String getPrintableVolume(VolumeDisplay display, boolean small) {
-			if (vol == -1) {
+			if (received == -1) {
 				return "--";
 			}
+			final int adjust = this.adjust;
+			// Absolut ist der Wert "1" zu niedig,
+			// 0=99,0.5=995,1=00,1.5=005...
+			final int vol = (received + adjust) % 1000;
 			if (display == VolumeDisplay.Relative) {
 				// abs -> rel
 				final int db = (800+adjust - vol) * -1;
@@ -607,16 +672,16 @@ public final class ZoneState {
 		}
 
 		public void reset() {
-			vol = -1;
+			received = -1;
 		}
 
 		public boolean isAutoUpdate() {
 			return true;
 		}
 
-		// absoluter Wert * 10 (0-995)
-		private int vol = -1;
-		private final int adjust;
+		// absoluter Wert * 10 (0-995), wie empfangen
+		private int received = -1;
+		private volatile int adjust;
 	}
 
 	public enum LevelGroup {
@@ -826,9 +891,14 @@ public final class ZoneState {
 		}
 	}
 
-	public final class DELLevel extends AbstractLevel {
+	public final class DELLevel extends AbstractLevel implements
+			IModelDependent {
 		public DELLevel(ISender sender, ModelConfigurator cfg) {
 			super(cfg.getModel().getDelayCommand(), sender, LevelType.DEL);
+		}
+
+		public void configure(IAVRModel model) {
+			configure(model.getDelayCommand(), LevelType.DEL);
 		}
 
 		public int getValue() {
@@ -846,11 +916,16 @@ public final class ZoneState {
 		}
 	}
 
-	public final class BassLevel extends AbstractLevel {
+	public final class BassLevel extends AbstractLevel implements
+			IModelDependent {
 		public BassLevel(ISender sender, ModelConfigurator cfg) {
-			super("PSBAS", sender, cfg.getModel().getSupportedLevels()
-					.contains(LevelType.BAS_EXT) ? LevelType.BAS_EXT
-					: LevelType.BAS);
+			super("PSBAS", sender, LevelType.BAS);
+			configure(cfg.getModel());
+		}
+
+		public void configure(IAVRModel model) {
+			configure("PSBAS", model.getSupportedLevels().contains(
+					LevelType.BAS_EXT) ? LevelType.BAS_EXT : LevelType.BAS);
 		}
 
 		public int getValue() {
@@ -868,11 +943,16 @@ public final class ZoneState {
 		}
 	}
 
-	public final class TrebleLevel extends AbstractLevel {
+	public final class TrebleLevel extends AbstractLevel implements
+			IModelDependent {
 		public TrebleLevel(ISender sender, ModelConfigurator cfg) {
-			super("PSTRE", sender, cfg.getModel().getSupportedLevels()
-					.contains(LevelType.TRE_EXT) ? LevelType.TRE_EXT
-					: LevelType.TRE);
+			super("PSTRE", sender, LevelType.TRE);
+			configure(cfg.getModel());
+		}
+
+		public void configure(IAVRModel model) {
+			configure("PSTRE", model.getSupportedLevels().contains(
+					LevelType.TRE_EXT) ? LevelType.TRE_EXT : LevelType.TRE);
 		}
 
 		public int getValue() {
@@ -883,9 +963,15 @@ public final class ZoneState {
 	public abstract class AbstractLevel implements IAVRState {
 
 		public AbstractLevel(String cmd, ISender sender, LevelType singleType) {
-			this.cmd = cmd;
 			this.sender = sender;
+			configure(cmd, singleType);
+		}
+
+		/** Neues Modell: die alten Werte stammen aus einem anderen Kommando. */
+		protected final void configure(String cmd, LevelType singleType) {
+			this.cmd = cmd;
 			this.singleType = singleType;
+			reset();
 		}
 
 		public String getCommandPrefix() {
@@ -1023,9 +1109,10 @@ public final class ZoneState {
 			return "Level " + singleType + " (" + cmd + ")";
 		}
 
-		private final LevelType singleType;
+		// volatile: gesetzt auf dem Main-, gelesen auch auf dem Receiver-Thread
+		private volatile LevelType singleType;
 		private final ISender sender;
-		private final String cmd;
+		private volatile String cmd;
 		private final Map<LevelType, Integer> values = new ConcurrentHashMap<LevelType, Integer>();
 	}
 
@@ -1053,17 +1140,9 @@ public final class ZoneState {
 			addState(new DynamicBassBoost());
 			addState(new CinemaEQMode(modelConfigurator));
 			addState(new MultEQMode(modelConfigurator));
-
-			DynamicEQOnOff dynamicEQOnOff = modelConfigurator.getModel()
-					.getDynamicEQOnOff();
-			if (dynamicEQOnOff != DynamicEQOnOff.UNAVAILABLE) {
-				addState(new DynamicEQ(dynamicEQOnOff));
-			}
-			DynamicEQMode dynamicEQMode = modelConfigurator.getModel()
-					.getDynamicEQMode();
-			if (dynamicEQMode != DynamicEQMode.UNAVAILABLE) {
-				addState(new DynamicEQSetting(dynamicEQMode));
-			}
+			// Auch bei UNAVAILABLE: das nächste Modell kann sie haben
+			addState(new DynamicEQ(modelConfigurator));
+			addState(new DynamicEQSetting(modelConfigurator));
 
 			addState(new ReferenceLevelOffsetSetting());
 
@@ -1071,8 +1150,7 @@ public final class ZoneState {
 			addState(new SurroundBackMode());
 			addState(new ToneControl());
 
-			addState(new AudioRestorer(modelConfigurator.getModel()
-					.getAudioRestorerMode()));
+			addState(new AudioRestorer(modelConfigurator));
 			addState(new NightMode());
 			addState(new DCOSetting());
 			addState(new DRCSetting());
@@ -1120,6 +1198,22 @@ public final class ZoneState {
 		addState(new InputSelect(modelConfigurator));
 
 		prefixResolver = new PrefixResolver(classMap.values());
+	}
+
+	/**
+	 * Stellt die modellabhängigen States auf {@code model} um. Die Objekte
+	 * bleiben, weil an ihnen die Listener hängen und andere Threads über sie
+	 * iterieren.
+	 */
+	void modelChanged(IAVRModel model) {
+		synchronized (prefixLock) {
+			for (IAVRState s : classMap.values()) {
+				if (s instanceof IModelDependent) {
+					((IModelDependent) s).configure(model);
+				}
+			}
+			prefixResolver = new PrefixResolver(classMap.values());
+		}
 	}
 
 	private void addBDDisplay(ModelConfigurator modelConfigurator,
@@ -1222,7 +1316,7 @@ public final class ZoneState {
 	public List<IAVRState> getManualStates() {
 		LinkedList<IAVRState> ret = new LinkedList<IAVRState>();
 		for (IAVRState s : getAllStates()) {
-			if (!s.isAutoUpdate()) {
+			if (!s.isAutoUpdate() && !s.getCommandPrefix().isEmpty()) {
 				ret.add(s);
 			}
 		}
@@ -1277,10 +1371,18 @@ public final class ZoneState {
 	}
 
 	public void update(InData data) {
-		IAVRState e = prefixResolver.find(data.toString());
+		final IAVRState e;
+		boolean stateChange = false;
+		// Prefix und Wert müssen vom selben Modell stammen: ohne die Sperre
+		// schriebe eine Antwort an das alte in den schon umgestellten State
+		synchronized (prefixLock) {
+			e = prefixResolver.find(data.toString());
+			if (e != null) {
+				data.setOffset(e.getReceivePrefix().length());
+				stateChange = e.update(data);
+			}
+		}
 		if (e != null) {
-			data.setOffset(e.getReceivePrefix().length());
-			boolean stateChange = e.update(data);
 			Logger.info(zone + " ->[" + e.getClass().getSimpleName()
 					+ "] state:" + (stateChange ? "change" : "no change"));
 			if (stateChange) {
@@ -1320,7 +1422,9 @@ public final class ZoneState {
 	private final ClassMap classMap = new ClassMap();
 	@SuppressWarnings({ "rawtypes" })
 	private final Map<IAVRState, IStateListener> listener = new HashMap<IAVRState, IStateListener>();
-	private final PrefixResolver prefixResolver;
+	private final Object prefixLock = new Object();
+	/** nur unter prefixLock */
+	private PrefixResolver prefixResolver;
 	private final IGUIExecutor guiExecutor;
 
 	private static final String N_D = "n/d";

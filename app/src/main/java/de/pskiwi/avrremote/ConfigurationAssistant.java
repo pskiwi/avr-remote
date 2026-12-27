@@ -171,7 +171,7 @@ public final class ConfigurationAssistant {
 		if (currentStatus.is(StatusFlag.WLAN) || EmulationDetector.isEmulator()) {
 			Logger.info("checkStatus WLAN/EMU");
 			// isControlPortBusy() zusaetzlich zu Reachable: das Flag stuetzt
-			// sich allein auf Ping und Port 80, waehrend Reachable auch die
+			// sich allein auf Port 80, waehrend Reachable auch die
 			// UPnP-Ports verlangt. Ein neueres Modell, das die nicht anbietet,
 			// bekaeme sonst den IP-Dialog - obwohl die IP nachweislich stimmt,
 			// wir haben gerade mit dem Geraet gesprochen.

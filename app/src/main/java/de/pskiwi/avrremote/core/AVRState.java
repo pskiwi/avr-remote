@@ -28,6 +28,7 @@ import de.pskiwi.avrremote.EnableManager.IStatusListener;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
 import de.pskiwi.avrremote.core.display.DisplayManager;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.models.IAVRModel;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 
 public final class AVRState implements IEventListener {
@@ -37,6 +38,7 @@ public final class AVRState implements IEventListener {
 			ModelConfigurator modelConfigurator) {
 
 		this.modelConfigurator = modelConfigurator;
+		configuredModel = modelConfigurator.getModel().getClass();
 		ZoneState mainZone = new ZoneState(sender, Zone.Main, enableManager,
 				guiExecutor, displayManager, modelConfigurator);
 		zoneState.put(Zone.Main, mainZone);
@@ -152,6 +154,26 @@ public final class AVRState implements IEventListener {
 		activeZoneCount = count;
 	}
 
+	/**
+	 * Nach jedem {@link ModelConfigurator#update()} zu rufen, sonst senden die
+	 * States weiter die Kommandos des vorigen Modells. update() baut immer eine
+	 * neue Instanz, auch ohne Wechsel; verglichen wird deshalb die Klasse, damit
+	 * ein bloßes Verlassen der Einstellungen keine Werte verwirft.
+	 */
+	public void modelUpdated() {
+		final IAVRModel model = modelConfigurator.getModel();
+		if (model.getClass() == configuredModel) {
+			return;
+		}
+		Logger.info("AVRState:model changed " + configuredModel.getSimpleName()
+				+ " -> " + model.getClass().getSimpleName());
+		configuredModel = model.getClass();
+		// alle, nicht nur die aktiven: ihre Zahl kann mit dem Modell steigen
+		for (ZoneState zs : zoneState.values()) {
+			zs.modelChanged(model);
+		}
+	}
+
 	public void received(InData inData) {
 
 		final Zone zone;
@@ -242,6 +264,7 @@ public final class AVRState implements IEventListener {
 	// LinkedHashMap, damit die Zonen nach Priorität(MAIN=höchste) upgedated
 	// werden.
 	private int activeZoneCount;
+	private Class<? extends IAVRModel> configuredModel;
 	private final ModelConfigurator modelConfigurator;
 	private final Map<Zone, ZoneState> zoneState = new LinkedHashMap<Zone, ZoneState>();
 

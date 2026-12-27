@@ -41,6 +41,7 @@ import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.IAVRState;
 import de.pskiwi.avrremote.core.IStateListener;
+import de.pskiwi.avrremote.core.Selection;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.AbstractManualSelect;
@@ -179,19 +180,26 @@ public final class ExtrasMenu {
 
 	private void showMenu(final IAVRState state, String currentValue) {
 		final AbstractManualSelect ms = (AbstractManualSelect) state;
-		final String[] displayValues = ms.getDisplayValues();
+		// Ein Modellwechsel tauscht die Auswahl aus, auch bei offenem Dialog
+		final Selection selection = ms.getSelection();
+		final String[] values = selection.getValues();
+		final String[] displayValues = selection.getDisplayValues();
 		new AlertDialog.Builder(activity.getActivity())
 				.setTitle(
 						activity.getActivity().getString(R.string.Select)
 								+ " ["
-								+ ms.getSelection().getDisplay(currentValue)
+								+ selection.getDisplay(currentValue)
 								+ "]")
 				.setItems(displayValues, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						Logger.info("selected " + which);
+						if (ms.getSelection() != selection) {
+							Logger.info("model changed, selection ignored");
+							return;
+						}
 						if (which >= 0) {
-							Logger.info("selected " + ms.getValues()[which]);
-							ms.select(ms.getValues()[which]);
+							Logger.info("selected " + values[which]);
+							ms.select(values[which]);
 						}
 					}
 

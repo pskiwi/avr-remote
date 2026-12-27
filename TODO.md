@@ -247,20 +247,20 @@ What is left is the part no build can answer.
       that. Weigh it against the cost: a permanent notification, a foreground-service type Play has
       to accept, and the receiver's single telnet session blocked for every other app and device
       the whole time. The reconnect it would save took about 1 s in the same measurement.
-- [ ] **`AVRTargetTester.PING_TIMEOUT` (250 ms) may be too short for a phone waking from standby.**
-      Measured once in August 2026: right after waking, the ping failed entirely, so `checkAddress()`
-      reported "not reachable" for a receiver that was plainly there — see
-      [CONNECTION.md](CONNECTION.md) → *What Doze does*. A repeat on 2026-10-11 did **not** reproduce
-      it (33 ms on battery right after unlocking), so the value stays until a report shows the
-      failure. Every ping now logs its duration; `ping failed /… after 25x ms` lines right after an
-      `activity resumed` in a report from a working setup are the case. If it comes: the scan and
-      the connection path share the constant (SSDP candidates go through `testAddress()` too), so
-      raise it only for `ConnectionConfiguration.checkAddress()`. Separately: that ping is the one
-      socket operation that cannot be bound to the Wi-Fi at all, so it may be measuring the wrong
-      interface; see [CONNECTION.md](CONNECTION.md).
+- [ ] **The scan still drops a receiver that does not answer the ping within 250 ms**
+      (`AVRTargetTester.PING_TIMEOUT`), SSDP hits included. The connection path no longer depends on
+      it. A phone waking from standby can miss it (measured once in August 2026, not reproduced on
+      2026-10-11, see [CONNECTION.md](CONNECTION.md) → *What Doze does*), and the ping is the one
+      socket operation that cannot be bound to the Wi-Fi, so it may use the wrong interface. A
+      report with `ping failed /…` during a scan that misses a receiver is the case; SSDP hits
+      could then skip the ping at little cost, the sweep could not.
 
 ## Housekeeping
 
+- [ ] **Switching to or from the AVR-4308 needs an app restart for the tuner.** `hasMultiTunerMode()`
+      decides in the `ZoneState` constructor which tuner states exist at all, one FM/DAB display or
+      two separate ones. `AVRState.modelUpdated()` moves commands and values to the new model, not
+      this. Only the AVR-4308 answers true.
 - [ ] Lint reports 47 unused resources and 30 missing German translations. Four of them are gone:
       `disconnected`, `disconnectedReachable`, `connected` and `poweron` were removed once it turned
       out nothing referenced them — the status bar draws from drawables, see the entry below. One of the unused ones is
