@@ -303,9 +303,10 @@ Consequences:
   (`Theme.NoTitleBar`, plus `Theme.Light` and `Theme.Dialog` used directly from the manifest).
   They still compile; match the surrounding style rather than modernising piecemeal.
 - **The look comes from drawables and `colors.xml`, not from the platform theme.** The gap between two
-  buttons is the inset inside `drawable/custom_button.xml`, so layouts must not add margins of their
+  buttons is the inset inside the key drawables (`drawable/custom_button.xml`), so layouts must not add margins of their
   own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
-  `@color/button_text`, which also greys them out when disabled. The surfaces are translucent because
+  `@color/button_text`, which also greys them out when disabled. Red (`accentBright`) is for surfaces
+  and icons only; text is white and headings are bold, never tinted. The surfaces are translucent because
   the user can put a picture behind them.
 - **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
   A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,

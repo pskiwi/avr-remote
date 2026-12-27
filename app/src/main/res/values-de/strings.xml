@@ -173,7 +173,6 @@
 	<string name="NetworkSettings">Verbindung</string>
 	<string name="SecondReceiverSettings">2. Receiver</string>
 	<string name="ThirdReceiverSettings">3. Receiver</string>
-	<string name="DisplaySettings">Anzeige</string>
 	<string name="ExtendedSettings">Erweitert</string>
 	<string name="SettingIP">Adresse</string>
 	<string name="SettingPDA">Pfad der Receiver-Website</string>

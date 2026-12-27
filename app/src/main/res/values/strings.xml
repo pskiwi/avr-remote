@@ -168,7 +168,6 @@
 	<string name="NetworkSettings">Connection</string>
 	<string name="SecondReceiverSettings">Second receiver</string>
 	<string name="ThirdReceiverSettings">Third receiver</string>
-	<string name="DisplaySettings">Display</string>
 	<string name="ExtendedSettings">Advanced</string>
 	<string name="SettingIP">Address</string>
 	<string name="SettingPDA">Receiver website path</string>

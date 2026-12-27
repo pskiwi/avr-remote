@@ -11,7 +11,7 @@
             <solid android:color="@color/surfaceSunken" />
             <stroke
                 android:width="2dp"
-                android:color="@color/accent" />
+                android:color="@color/textPrimary" />
             <corners android:radius="2dp" />
             <padding
                 android:left="8dp"

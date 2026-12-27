@@ -8,6 +8,6 @@
     android:paddingLeft="24dip"
     android:paddingRight="24dip"
     android:paddingTop="16dip"
-    android:textColor="@color/accent"
+    android:textColor="@color/textPrimary"
     android:textSize="14sp"
     android:textStyle="bold" />

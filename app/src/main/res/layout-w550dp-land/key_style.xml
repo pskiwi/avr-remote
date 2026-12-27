@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quer reicht die Hoehe nicht fuer drei Karten uebereinander -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/keyStyleScroll"
+	android:layout_width="fill_parent" android:layout_height="fill_parent">
+	<LinearLayout android:orientation="vertical" android:layout_width="fill_parent"
+		android:layout_height="wrap_content" android:padding="16dip">
+		<TextView android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:text="@string/KeyStyleTitle"
+			android:textColor="@color/textPrimary" android:textSize="22sp" />
+		<TextView android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:paddingTop="4dip"
+			android:text="@string/KeyStyleHelp" android:textColor="@color/textSecondary"
+			android:textSize="14sp" />
+		<LinearLayout android:id="@+id/keyStyles"
+			android:orientation="horizontal" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" />
+	</LinearLayout>
+</ScrollView>

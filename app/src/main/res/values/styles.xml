@@ -37,19 +37,33 @@
 	     uebergebenen Context auf, deshalb steht es in beiden App-Themes. -->
 	<style name="AVRAlertDialog" parent="@android:style/Theme.Material.Dialog.Alert">
 		<item name="android:windowBackground">@drawable/dialog_background</item>
-		<item name="android:colorAccent">@color/accent</item>
+		<item name="android:colorAccent">@color/accentBright</item>
 		<item name="android:windowTitleStyle">@style/AVRDialogTitle</item>
 		<item name="android:textAppearanceListItemSmall">@style/AVRListItemText</item>
+		<item name="android:buttonBarButtonStyle">@style/AVRDialogButton</item>
+	</style>
+
+	<!-- Die Knoepfe eines Dialogs naehmen sonst das Rot von colorAccent, das ist fuer
+	     Schrift zu dunkel -->
+	<style name="AVRDialogButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:minWidth">64dp</item>
+	</style>
+
+	<style name="AVRPopupMenuHeader" parent="@android:style/TextAppearance.Material.Widget.PopupMenu.Small">
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:textStyle">bold</item>
 	</style>
 
 	<!-- Titel und Eintraege eines Auswahldialogs unterscheiden sich bei Material nur
 	     in Groesse und Schnitt, beide weiss - zu wenig, um den Titel als Titel zu
-	     lesen. Der Titel bekommt deshalb die hellere Akzentfarbe. Ohne parent, weil die
+	     lesen. Der Titel ist deshalb fett. Ohne parent, weil die
 	     Plattform ihren DialogWindowTitle.Material nicht oeffentlich macht; die drei
 	     Items sind genau das, was sie dort setzt. -->
 	<style name="AVRDialogTitle">
 		<item name="android:textAppearance">@android:style/TextAppearance.Material.DialogWindowTitle</item>
-		<item name="android:textColor">@color/accent</item>
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:textStyle">bold</item>
 		<item name="android:maxLines">1</item>
 		<item name="android:scrollHorizontally">true</item>
 	</style>
@@ -99,12 +113,13 @@
 		<item name="android:buttonStyle">@style/MyButtonStyle</item>
 		<item name="android:alertDialogTheme">@style/AVRAlertDialog</item>
 		<item name="android:spinnerDropDownItemStyle">@style/AVRSpinnerDropDownItem</item>
-		<item name="android:colorAccent">@color/accent</item>
+		<item name="android:colorAccent">@color/accentBright</item>
 		<item name="android:seekBarStyle">@style/AVRSeekBar</item>
 		<item name="android:popupMenuStyle">@style/AVRPopupMenu</item>
 		<item name="android:dropDownListViewStyle">@style/AVRDropDownList</item>
 		<item name="android:textAppearanceLargePopupMenu">@style/AVRListItemText</item>
 		<item name="android:textAppearanceSmallPopupMenu">@android:style/TextAppearance.Material.Widget.PopupMenu.Small</item>
+		<item name="android:textAppearancePopupMenuHeader">@style/AVRPopupMenuHeader</item>
 		<item name="android:textAppearanceListItem">@style/AVRListItemText</item>
 		<item name="android:textAppearanceLarge">@style/AVRListItemText</item>
 		<item name="android:textAppearanceListItemSmall">@style/AVRListItemText</item>
@@ -144,7 +159,7 @@
 		<item name="android:windowMinWidthMajor">65%</item>
 		<item name="android:alertDialogTheme">@style/AVRAlertDialog</item>
 		<item name="android:spinnerDropDownItemStyle">@style/AVRSpinnerDropDownItem</item>
-		<item name="android:colorAccent">@color/accent</item>
+		<item name="android:colorAccent">@color/accentBright</item>
 	</style>
 
 	<!-- Regler und Eingabefelder waren pre-Holo-Grafiken und bekommen eigene

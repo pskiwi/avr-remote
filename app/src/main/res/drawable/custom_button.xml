@@ -23,7 +23,7 @@
                         <solid android:color="@color/button" />
                         <stroke
                             android:width="2dp"
-                            android:color="@color/accent" />
+                            android:color="@color/textPrimary" />
                         <corners android:radius="@dimen/button_corners" />
                         <padding
                             android:bottom="@dimen/button_margin"
