@@ -279,12 +279,16 @@ public final class ResilentConnector implements ISender {
 						controlPortBusy = false;
 						fireConnected(newConnector, true);
 					}
-					newConnector.waitUntilClosed();
+					try {
+						newConnector.waitUntilClosed();
+					} finally {
+						// auch wenn stop() diesen Thread dabei unterbricht
+						history.add(isCurrent() ? "connection lost"
+								: "connection closed by the app",
+								SystemClock.elapsedRealtime() - connected);
+					}
 					Logger.info("Reconnector:connection to ["
 							+ connectionConfig + "] closed");
-					history.add(isCurrent() ? "connection lost"
-							: "connection closed by the app",
-							SystemClock.elapsedRealtime() - connected);
 
 					if (!isCurrent()) {
 						return;
