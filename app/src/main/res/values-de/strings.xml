@@ -309,6 +309,7 @@
 		ziehen sie den Stecker für etwa eine Minute.</string>
 	<string name="UseSearchButton">Bitte benutzen Sie den \'Suchen\'-Knopf</string>
 	<string name="CloseView">Schließen</string>
+	<string name="BackToMainView">Zurück zur Hauptansicht</string>
 	
 	<string name="DonationInfo">Falls Sie das Projekt unterstützen wollen, suchen Sie sich bitte eine angemessene Option aus. Vielen Dank.</string>
 	<string name="Donate">Spenden</string>
