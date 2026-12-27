@@ -202,6 +202,7 @@
 
 	<string name="Model">Model</string>
 	<string name="Region">Region</string>
+	<string name="RegionAutomatic">Automatisch (%1$s)</string>
 	<string name="ZoneCount">Angezeigte Zonen</string>
 	<string name="VolumeDisplay">Lautstärke Anzeige</string>
 	<string name="LoggingMode">Protokollierung</string>
@@ -309,6 +310,7 @@
 		ziehen sie den Stecker für etwa eine Minute.</string>
 	<string name="UseSearchButton">Bitte benutzen Sie den \'Suchen\'-Knopf</string>
 	<string name="CloseView">Schließen</string>
+	<string name="BackToMainView">Zurück zur Hauptansicht</string>
 	
 	<string name="DonationInfo">Falls Sie das Projekt unterstützen wollen, suchen Sie sich bitte eine angemessene Option aus. Vielen Dank.</string>
 	<string name="Donate">Spenden</string>

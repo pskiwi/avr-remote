@@ -193,6 +193,7 @@
 
 	<string name="Model">Model</string>
 	<string name="Region">Region</string>
+	<string name="RegionAutomatic">Automatic (%1$s)</string>
 	<string name="ZoneCount">Zone Count</string>
 	<string name="VolumeDisplay">Volume Display</string>
 	<string name="LoggingMode">Logging Mode</string>
@@ -320,6 +321,7 @@
 	<string name="ReceiverHangDetected">Your receiver does not respond correctly.\nPlease pull the plug for about a minute.</string>
 	<string name="UseSearchButton">Please use search button.</string>
 	<string name="CloseView">Close</string>	
+	<string name="BackToMainView">Back to main view</string>
 	
 	
 	<string name="DonationInfo">If you like to support the project please choose a reasonable option. Thank you.</string>
