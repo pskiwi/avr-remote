@@ -56,8 +56,7 @@ public final class ModelSuggestionTest {
 
 	/**
 	 * So melden sich AVR-3313 und NR1605 in Feedback-Berichten. Gegen die echte
-	 * Liste, ohne die Anmerkung zu erwarten: ob ein Eintrag "(experimental)"
-	 * trägt, ändert sich.
+	 * Liste.
 	 */
 	@Test
 	public void leadingStarInTheReportedNameDoesNotCount() throws Exception {
@@ -96,15 +95,13 @@ public final class ModelSuggestionTest {
 
 	/**
 	 * Ein AVR-3310 meldet sich als "AVR-3310", ein Marantz ohne Bindestrich:
-	 * beide finden das generierte Modell trotz des Zusatzes in der Liste.
+	 * beide finden das generierte Modell.
 	 */
 	@Test
 	public void reportedNameFindsTheGeneratedModel() throws Exception {
 		final String[] names = ModelConfiguratorTest.readModelNames().toArray(
 				new String[0]);
-		assertEquals("AVR-3310 (experimental)",
-				ModelSuggestion.match("AVR-3310", names));
-		assertEquals("SR6008 (experimental)",
-				ModelSuggestion.match("SR6008", names));
+		assertEquals("AVR-3310", ModelSuggestion.match("AVR-3310", names));
+		assertEquals("SR6008", ModelSuggestion.match("SR6008", names));
 	}
 }

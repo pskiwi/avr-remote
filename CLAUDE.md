@@ -238,8 +238,8 @@ uv run ./generate_java.py models/*.json --app ../avr-remote --check  # what woul
 ```
 
 The same run sorts the generated models into the receiver block of `@array/modelNames` (the part
-between its two comments, in natural order; entries carry `(experimental)` until a receiver confirms
-them). A model has exactly one class: where a hand-written one exists, the generated one replaces it.
+between its two comments, in natural order). A model has exactly one class: where a hand-written one
+exists, the generated one replaces it.
 Up to 1.8.0 the two stood side by side, the generated one as "AVR-3310-G (experimental)" →
 `AVR3310G`; `ModelConfigurator.currentListName` moves such a stored name to the one without `-G`.
 `GeneratedAVR3310Test` pins the AVR-3310, the only generated model checked on a receiver, so a
@@ -261,8 +261,8 @@ it keeps the old one.
 "AVR-3310"  --strip "-"--> "AVR3310"  -->  Class.forName("de.pskiwi.avrremote.models.AVR3310")
 ```
 
-A trailing `(experimental)` is stripped too, and any failure logs via `Logger.error` and falls back
-to `AVRGeneric` — silent to the user, but visible in the log.
+A trailing remark in parentheses is stripped too (up to 1.8.0 many entries carried
+`(experimental)`), and any failure logs via `Logger.error` and falls back to `AVRGeneric` — silent to the user, but visible in the log.
 
 Consequences:
 - Adding a receiver needs **two** changes: a class in `models/` *and* an entry in
@@ -276,7 +276,8 @@ Consequences:
   across 14 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
-  setup suggestion). So dropping `(experimental)` from an entry later needs no migration.
+  setup suggestion). That is how the `(experimental)` of 1.8.0 disappears; the
+  model list says once, in its title (`ModelListPreference`), that feedback is welcome.
   Renaming or removing a *class* does (the `-G` step in `currentListName` is one):
   `ReleasedModelNamesTest` holds every name ever released and
   fails when one of them would fall back to `AVRGeneric` — RELEASE.md step 3 appends to it.
