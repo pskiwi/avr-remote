@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wie values-xlarge: h700dp hat Vorrang vor xlarge und gaebe Tablets sonst
+     die Abstaende eines Telefons. -->
+<resources>
+    <dimen name="remote_padding_small">30dip</dimen>
+    <dimen name="remote_padding_normal">50dip</dimen>
+</resources>

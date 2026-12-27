@@ -7,7 +7,7 @@
     <dimen name="panel_corners">28dp</dimen>
     <dimen name="round_corners">40dp</dimen>
     <!-- mit Rand; groesser ab 700dp Hoehe -->
-    <dimen name="round_button_size">72dp</dimen>
+    <dimen name="round_button_size">64dp</dimen>
     <!-- mit Rand: sichtbar sind 48dp -->
     <dimen name="button_min_height">56dp</dimen>
     <!-- Groesser ab 700dp Hoehe, siehe values-h700dp -->
@@ -15,8 +15,9 @@
     <dimen name="select_min_height">64dp</dimen>
     <dimen name="screen_padding">8dp</dimen>
 
-    <dimen name="remote_padding_small">10dip</dimen>
-    <dimen name="remote_padding_normal">15dip</dimen>
+    <!-- groesser ab 700dp Hoehe -->
+    <dimen name="remote_padding_small">4dip</dimen>
+    <dimen name="remote_padding_normal">6dip</dimen>
     <dimen name="remote_padding_big">8dip</dimen>
     
     <dimen name="remote_land_padding_small">20dip</dimen>

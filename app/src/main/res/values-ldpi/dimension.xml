@@ -4,8 +4,6 @@
     <dimen name="button_min_height">46dp</dimen>
     <dimen name="select_min_height">56dp</dimen>
 
-    <dimen name="remote_padding_small">5dip</dimen>
-    <dimen name="remote_padding_normal">10dip</dimen>
     <dimen name="remote_padding_big">8dip</dimen>
     
     <dimen name="remote_volume_btn_size">100dip</dimen>
