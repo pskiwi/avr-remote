@@ -206,15 +206,15 @@ Up to 4 zones and up to 3 receivers are supported; the receiver index threads th
 
 ### Receiver models — reflection registry
 
-`models/` holds **41 hand-written receiver classes**, one per receiver family, each overriding
+`models/` holds **40 hand-written receiver classes**, one per receiver family, each overriding
 capability predicates (`hasZones()`, `hasQuick()`, `getSupportedLevels()`, `supportsDAB()`, …). Eight
 more files in that directory are infrastructure: `AbstractModel`, `IAVRModel`, `ModelArea`,
-`ModelConfigurator`, `ModelSuggestion` and the enums `AudioRestorerMode` and `DynamicEQ*`. All 41 reach `AbstractModel`,
+`ModelConfigurator`, `ModelSuggestion` and the enums `AudioRestorerMode` and `DynamicEQ*`. All 40 reach `AbstractModel`,
 some directly and some through another model class.
 
-Another **68 classes were generated**, one per model file — the AVR-3310 family, the 2014, 2015, 2018
-and FY20–FY23 Denon receivers and the Marantz receivers up to 2015. They live in `models/` like the
-others and are recognised by their header: a line starting with
+Another **98 classes were generated**, one per model file — the AVR-3310 family, the AVR-4520, the
+2014, 2015, 2017, 2018 and FY20–FY23 Denon receivers and the Marantz receivers up to 2019. They live
+in `models/` like the others and are recognised by their header: a line starting with
 `// Originally generated`, followed by a `// sha256` line, the hash of the file as
 generated. **Editing them is fine.** A new run replaces a class only while its hash still matches;
 once it has been edited, the run leaves it alone and says so. To take a newer generation into an
@@ -255,13 +255,13 @@ to `AVRGeneric` — silent to the user, but visible in the log.
 Consequences:
 - Adding a receiver needs **two** changes: a class in `models/` *and* an entry in
   `@array/modelNames` in `res/values/lists.xml`. The names must correspond after dash-stripping.
-  Both sides currently hold exactly 109 entries (41 hand-written, 68 generated) and resolve 1:1 — if they drift apart, the orphaned
+  Both sides currently hold exactly 138 entries (40 hand-written, 98 generated) and resolve 1:1 — if they drift apart, the orphaned
   name falls back to `AVRGeneric` and the user just silently misses features. `ModelConfiguratorTest`
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 179 `<item>`s
-  across 14 arrays; only the 109 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 208 `<item>`s
+  across 14 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
   setup suggestion). So dropping `(experimental)` from an entry later needs no migration.
