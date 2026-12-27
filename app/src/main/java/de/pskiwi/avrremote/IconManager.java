@@ -24,10 +24,17 @@ import de.pskiwi.avrremote.core.display.DisplayLine;
 public final class IconManager {
 
 	public IconManager(Context ctx) {
-		folder = ctx.getResources().getDrawable(R.drawable.folder_small);
-		listen = ctx.getResources().getDrawable(R.drawable.listen_small);
-		music = ctx.getResources().getDrawable(R.drawable.music_small);
-		cursor = ctx.getResources().getDrawable(R.drawable.cursor_small);
+		folder = load(ctx, R.drawable.folder_small);
+		listen = load(ctx, R.drawable.listen_small);
+		music = load(ctx, R.drawable.music_small);
+		cursor = load(ctx, R.drawable.cursor_small);
+	}
+
+	/** Zwei der vier Bilder sind schwarz, auf dem dunklen Grund also unsichtbar. */
+	private static Drawable load(Context ctx, int id) {
+		final Drawable ret = ctx.getDrawable(id).mutate();
+		ret.setTint(ctx.getColor(R.color.textPrimary));
+		return ret;
 	}
 
 	public void styleView(TextView v, DisplayLine dl, AVRTheme avrTheme) {
