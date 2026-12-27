@@ -25,6 +25,10 @@ public final class PrefixResolver {
 	public PrefixResolver(Collection<IAVRState> allStates) {
 		for (IAVRState s : allStates) {
 			final String commandPrefix = s.getCommandPrefix();
+			// Leer: das aktuelle Modell kennt das Kommando nicht
+			if (commandPrefix.isEmpty()) {
+				continue;
+			}
 			maxPrefix = Math.max(maxPrefix, commandPrefix.length());
 			prefixMap.put(commandPrefix, s);
 		}

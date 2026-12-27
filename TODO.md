@@ -238,6 +238,10 @@ What is left is the part no build can answer.
 
 ## Housekeeping
 
+- [ ] **Switching to or from the AVR-4308 needs an app restart for the tuner.** `hasMultiTunerMode()`
+      decides in the `ZoneState` constructor which tuner states exist at all, one FM/DAB display or
+      two separate ones. `AVRState.modelUpdated()` moves commands and values to the new model, not
+      this. Only the AVR-4308 answers true.
 - [ ] Lint reports 47 unused resources and 30 missing German translations. Four of them are gone:
       `disconnected`, `disconnectedReachable`, `connected` and `poweron` were removed once it turned
       out nothing referenced them — the status bar draws from drawables, see the entry below. One of the unused ones is

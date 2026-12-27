@@ -48,6 +48,21 @@ public final class ModelConfigurator {
 		update();
 	}
 
+	/**
+	 * Nur für Tests: ohne Context, das Modell kommt von außen über
+	 * {@link #setModel(IAVRModel)}.
+	 */
+	ModelConfigurator(IAVRModel model) {
+		this.ctx = null;
+		this.renameService = null;
+		this.model = model;
+	}
+
+	/** Nur für Tests, im Betrieb setzt {@link #update()} das Modell. */
+	void setModel(IAVRModel model) {
+		this.model = model;
+	}
+
 	public void update() {
 		// "North America" -> "NorthAmerica"
 		final String avrModelArea = AVRSettings.getAVRModelArea(ctx)

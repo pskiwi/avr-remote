@@ -47,9 +47,9 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds twenty-one JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
-`core/ThreadHandlerTest`, `core/ConnectorTest`, `core/InDataTest`, `core/LevelTypeTest`,
+`core/ThreadHandlerTest`, `core/ConnectorTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`,
 `ReceiverStatusTest`,
@@ -120,8 +120,9 @@ knowing before writing more tests:
   `largeLineStaysFast`. Its threshold sits between "no wait" and the `join(1000)` it replaced
   (measured 1003 ms), so keep that margin if you touch it. It reaches
   `ResilentConnector.ThreadHandler` because that nested class is package-private for exactly this
-  reason — the enclosing class cannot be built from a JVM test at all, because its constructor wants
-  an `EnableManager` and that one builds a `Handler` in a field initialiser. Same trick as
+  reason — the enclosing class could not be built from a JVM test, because its constructor wants
+  an `EnableManager`, which posts to a `Handler` (its second constructor, for tests, takes an
+  `IGUIExecutor` instead; it is what lets `core/AVRStateModelChangeTest` build an `AVRState`). Same trick as
   `ModelConfigurator.createModel(String)`. What it does *not* cover is the load-bearing half of the
   argument — that a detached thread publishes nothing after `stop()` returns — and no JVM test
   reaches that; see [CONNECTION.md](CONNECTION.md) → *The generation counter*.
@@ -187,6 +188,13 @@ fight over the display listener.
 
 `core/display/` parses the receiver's on-screen display into `DisplayLine`s. `NetDisplay`,
 `TunerDisplay` and `BDDisplay` are three separate, large parsers for different input types.
+
+The state objects are built once, in `AVRApplication.onCreate()`, and outlive the model: settings,
+receiver switch and first-time setup all change it later. A state whose command or values depend on
+the model therefore implements `ZoneState.IModelDependent`, and `AVRApplication.reconfigure()` moves
+it over through `AVRState.modelUpdated()`. Reading the model only in a constructor keeps sending the
+old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
+fresh start.
 
 Up to 4 zones and up to 3 receivers are supported; the receiver index threads through
 `AVRSettings.getAVRModel(ctx, receiverNr)` and the `receiverSuffix()` preference-key convention.
