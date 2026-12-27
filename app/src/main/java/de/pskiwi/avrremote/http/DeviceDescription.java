@@ -162,11 +162,14 @@ public final class DeviceDescription {
 		return presentationURL;
 	}
 
-	/** Eine Zeile für Log und Feedback-Bericht. */
+	/**
+	 * Eine Zeile für Log und Feedback-Bericht. Ohne friendlyName: den vergibt
+	 * der Anwender, und er steht oft ein Vorname darin.
+	 */
 	@Override
 	public String toString() {
-		return manufacturer + " / " + modelName + " (" + modelNumber + ") ["
-				+ friendlyName + "] " + presentationURL;
+		return manufacturer + " / " + modelName + " (" + modelNumber + ") "
+				+ presentationURL;
 	}
 
 	private final String friendlyName;

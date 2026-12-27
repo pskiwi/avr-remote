@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
 
 import de.pskiwi.avrremote.http.AVRXMLInfo.Input;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class Series08QuickSelectParser {
 
@@ -49,7 +50,6 @@ public final class Series08QuickSelectParser {
 	}
 
 	private Input parseLine(String line) {
-		Logger.debug("Series08QuickSelectRename [" + line + "]");
 		final Matcher matcher = OPTION_PATTERN.matcher(line);
 		String value = null;
 		// group(2) ist der Anzeigename
@@ -64,7 +64,8 @@ public final class Series08QuickSelectParser {
 		if (value == null) {
 			return null;
 		}
-		Logger.debug("Series08QuickSelectRename [" + value + "]->[" + display
+		Logger.debug("Series08QuickSelectRename [" + value + "]->["
+				+ Privacy.get().name(display)
 				+ "]");
 		return new Input(value, display, true);
 	}

@@ -24,6 +24,7 @@ import java.util.List;
 
 import de.pskiwi.avrremote.http.AVRXMLInfo.Input;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class Series08Reader {
 
@@ -104,7 +105,7 @@ public final class Series08Reader {
 		p.parse();
 		for (String s : p.get()) {
 			final String key = AVRXMLInfo.QUICK_SELECT_NAME + "0";
-			Logger.info("[" + key + "]->[" + s + "]");
+			Logger.info("[" + key + "]->[" + Privacy.get().name(s) + "]");
 			info.add(key, s);
 		}
 		Logger.debug("readSeries08QuickSelect done");

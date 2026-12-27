@@ -18,6 +18,10 @@ Denon and Marantz are trademarks of their respective owners.
 
 [Issues](https://github.com/pskiwi/avr-remote/issues)
 
+## Privacy
+
+[Privacy policy / Datenschutzerklärung](privacy.html)
+
 ## Code
 
 [Code](https://github.com/pskiwi/avr-remote)

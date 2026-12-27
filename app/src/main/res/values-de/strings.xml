@@ -280,9 +280,17 @@
 	<string name="FeedbackText">Bitte senden Sie mir Fragen, Probleme und
 		Anregungen. Vielen Dank.</string>
 
-	<string name="FeedbackQuestion">Möchten Sie eine Feedback-Email senden ?"</string>
-	<string name="FeedbackAttachLogs">Log-Datei anhängen</string>
-	<string name="FeedbackIncludeLogLines">Letzte Logzeilen mitsenden</string>
+	<string name="FeedbackTitle">Bericht per E-Mail senden</string>
+	<string name="FeedbackNotice">Die App bereitet eine E-Mail an den Entwickler vor. Sie wird erst gesendet, wenn Sie in Ihrer Mail-App auf Senden tippen. %1$s\n\nEnthalten: App-Version, Handymodell, Android-Version, Sprache, Receiver-Modell, App-Einstellungen, Makro-Befehle und der Zustand der Verbindung.\n\nNicht enthalten: IP-Adressen, von Ihnen vergebene Namen, Musiktitel, Sendernamen und Suchbegriffe.\n\nDer Entwickler sieht Ihre E-Mail-Adresse als Absender.</string>
+	<string name="FeedbackReview">Vorher können Sie alles lesen und ändern.</string>
+	<string name="FeedbackReviewZip">Vorher können Sie den Text lesen und ändern. Das Protokoll hängt als ZIP-Datei an.</string>
+	<string name="FeedbackIncludeLog">Technisches Protokoll mitsenden (hilft vor allem bei Verbindungsproblemen)</string>
+	<string name="CrashTitle">AVR-Remote wurde unerwartet beendet</string>
+	<string name="CrashNotice">Möchten Sie dem Entwickler einen Absturzbericht per E-Mail senden? Er enthält dieselben technischen Angaben wie ein Feedback-Bericht, dazu die Fehlerstelle im Programm und das technische Protokoll. IP-Adressen, von Ihnen vergebene Namen und Musiktitel sind nicht enthalten.\n\nDie E-Mail wird erst gesendet, wenn Sie in Ihrer Mail-App auf Senden tippen.</string>
+	<string name="OpenEmail">E-Mail öffnen</string>
+	<string name="DontSend">Nicht senden</string>
+	<string name="Privacy">Datenschutz</string>
+	<string name="NoMailApp">Keine Mail-App gefunden.</string>
 
 	<string name="LinkChannels">Linken und rechten Kanal verbinden</string>
 	<string name="LongPressToPreset">Lange drücken, um den Preset vorzubesetzen.

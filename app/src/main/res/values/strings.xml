@@ -291,9 +291,18 @@
 	<string name="RadioSearch">Station Search</string>
 	<string name="NapsterSearch">Napster Search</string>
 	<string name="JumpTo">Jump to</string>
-	<string name="FeedbackQuestion">Do you like to send a feedback-email ?"</string>
-	<string name="FeedbackAttachLogs">Attach log-file</string>
-	<string name="FeedbackIncludeLogLines">Include recent log lines</string>
+	<!-- What log/Privacy replaces, docs/privacy.md says the same -->
+	<string name="FeedbackTitle">Send a report by email</string>
+	<string name="FeedbackNotice">The app prepares an email to the developer. It is only sent when you tap Send in your mail app. %1$s\n\nIncluded: app version, phone model, Android version, language, receiver model, app settings, macro commands and the state of the connection.\n\nNot included: IP addresses, names you have chosen, music titles, station names and search terms.\n\nThe developer will see your email address as the sender.</string>
+	<string name="FeedbackReview">You can read and change everything first.</string>
+	<string name="FeedbackReviewZip">You can read and change the text first. The log is attached as a ZIP file.</string>
+	<string name="FeedbackIncludeLog">Include technical log (helps most with connection problems)</string>
+	<string name="CrashTitle">AVR-Remote closed unexpectedly</string>
+	<string name="CrashNotice">Would you like to email a crash report to the developer? It contains the same technical details as a feedback report, plus the place in the program where the error occurred and the technical log. IP addresses, names you have chosen and music titles are not included.\n\nThe email is only sent when you tap Send in your mail app.</string>
+	<string name="OpenEmail">Open email</string>
+	<string name="DontSend">Don\'t send</string>
+	<string name="Privacy">Privacy</string>
+	<string name="NoMailApp">No mail app found.</string>
 	<string name="FeedbackText">Please send questions, problems and suggestions.
 		Thank you.</string>
 

@@ -43,6 +43,7 @@ import android.preference.PreferenceManager;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.log.LogMode;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class AVRSettings extends PreferenceActivity implements
 		OnSharedPreferenceChangeListener {
@@ -91,7 +92,7 @@ public final class AVRSettings extends PreferenceActivity implements
 		if (requestCode == SELECT_IMAGE)
 			if (resultCode == Activity.RESULT_OK) {
 				Uri selectedImage = data.getData();
-				Logger.info("set background uri[" + selectedImage + "]");
+				Logger.info("set background: own image");
 				AVRSettings.setCustomBackground(this, selectedImage.toString());
 			}
 	}
@@ -479,8 +480,15 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static String getAVRIP(Context ctx, int receiverNr) {
-		return PreferenceManager.getDefaultSharedPreferences(ctx)
+		final String host = PreferenceManager.getDefaultSharedPreferences(ctx)
 				.getString(AVRIP + receiverSuffix(receiverNr), "").trim();
+		// Hier und nicht beim Setzen: jeder, der die Adresse benutzt und damit
+		// protokollieren kann, holt sie an dieser Stelle.
+		final String before = Privacy.get().receiver(receiverNr, host);
+		if (before != null) {
+			Logger.info(before + " is " + host);
+		}
+		return host;
 	}
 
 	public static String getMacro(Context ctx, int nr) {
@@ -699,7 +707,8 @@ public final class AVRSettings extends PreferenceActivity implements
 			for (Map.Entry<String, ?> e : all.entrySet()) {
 				ret.append("[" + e.getKey() + "]=["
 						+ e.getValue().getClass().getSimpleName() + ":"
-						+ e.getValue() + "]\n");
+						+ Privacy.get().setting(e.getKey(), e.getValue())
+						+ "]\n");
 			}
 			ret.append("-------------\n");
 			return ret.toString();

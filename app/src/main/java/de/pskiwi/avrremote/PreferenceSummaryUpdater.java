@@ -26,6 +26,7 @@ import android.preference.PreferenceActivity;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceGroup;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class PreferenceSummaryUpdater {
 
@@ -61,8 +62,8 @@ public final class PreferenceSummaryUpdater {
 					activity.getString(R.string.Undefined));
 
 			final String replaced = summary.replaceAll("\\$value\\$", value);
-			Logger.info("setting [" + key + "]=[" + value + "]" + " ("
-					+ summary + ")->(" + replaced + ")");
+			Logger.info("setting [" + key + "]=["
+					+ Privacy.get().setting(key, value) + "]");
 
 			preference.setSummary(replaced);
 		}

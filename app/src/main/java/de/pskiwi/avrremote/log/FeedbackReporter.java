@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.log;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -26,18 +27,24 @@ import java.io.StringWriter;
 import java.util.Date;
 import java.util.Locale;
 
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.Uri;
 import android.os.Build;
 import android.util.DisplayMetrics;
+import android.widget.Toast;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.ScreenInfo;
+import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.core.MacroManager;
 import de.pskiwi.avrremote.core.RenameService;
 import de.pskiwi.avrremote.core.ResilentConnector;
@@ -57,8 +64,8 @@ public final class FeedbackReporter {
 			try (FileOutputStream trace = ctx.openFileOutput(STACK_TRACE,
 					Context.MODE_PRIVATE)) {
 				Logger.info("save crash data...");
-				trace.write((createInfoString(ctx, CRASH_HEADER) + createCrashInfo())
-						.getBytes());
+				trace.write((createInfoString(ctx, CRASH_HEADER) + Privacy
+						.get().addresses(createCrashInfo())).getBytes());
 			}
 			Logger.info("save crash data ok.");
 		} catch (IOException x) {
@@ -89,6 +96,11 @@ public final class FeedbackReporter {
 		final Intent emailIntent = new Intent(
 				android.content.Intent.ACTION_SEND);
 		emailIntent.setType("plain/text");
+		// Nur Mail-Apps: der Hinweis davor spricht von einer E-Mail, und ohne
+		// den Selector bietet Android jede App an, die Text annimmt. SENDTO
+		// allein täte es auch, nähme aber keinen Anhang mit.
+		emailIntent.setSelector(new Intent(Intent.ACTION_SENDTO, Uri
+				.parse("mailto:")));
 		emailIntent.putExtra(android.content.Intent.EXTRA_EMAIL,
 				new String[] { EMAIL });
 		emailIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, subject);
@@ -100,6 +112,7 @@ public final class FeedbackReporter {
 				final Uri uri = sdLogger.getLogURI();
 				if (uri != null) {
 					emailIntent.putExtra(Intent.EXTRA_STREAM, uri);
+					emailIntent.setClipData(ClipData.newRawUri("", uri));
 					emailIntent
 							.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 				}
@@ -110,6 +123,7 @@ public final class FeedbackReporter {
 			ctx.startActivity(emailIntent);
 		} catch (ActivityNotFoundException x) {
 			Logger.error("No EMAIL-APP found", x);
+			Toast.makeText(ctx, R.string.NoMailApp, Toast.LENGTH_LONG).show();
 		}
 	}
 
@@ -145,8 +159,16 @@ public final class FeedbackReporter {
 		out.println("Zones   : " + AVRSettings.getAVRZoneCount(ctx));
 
 		for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {
-			out.println("IP-" + i + "    : [" + AVRSettings.getAVRIP(ctx, i)
-					+ "]");
+			final String host = AVRSettings.getAVRIP(ctx, i);
+			out.println("IP-"
+					+ i
+					+ "    : ["
+					+ host
+					+ "]"
+					+ (host.isEmpty() ? "" : " same subnet:"
+							+ LocalNetwork
+									.describeSubnet(new ConnectionConfiguration(
+											host).getIP())));
 			out.println("Model-" + i + " : " + AVRSettings.getAVRModel(ctx, i));
 		}
 
@@ -204,16 +226,12 @@ public final class FeedbackReporter {
 		out.println("Model   : " + android.os.Build.MODEL);
 		out.println("SDK     : " + Build.VERSION.SDK_INT);
 		out.println("Version : " + android.os.Build.VERSION.RELEASE);
-		out.println("Inc     : " + Build.VERSION.INCREMENTAL);
 
 		final ScreenInfo screenInfo = new ScreenInfo(ctx);
 		final DisplayMetrics metrics = screenInfo.getMetrics();
 
-		out.println("PXPI    : " + metrics.density);
-		out.println("Density : " + metrics.xdpi + "/" + metrics.ydpi);
-		out.println("ScaleD  : " + metrics.scaledDensity);
-		out.println("phy  : " + screenInfo.getPhyWidth() + "/"
-				+ screenInfo.getPhyHeight() + " " + screenInfo.getSquareWidth());
+		out.println("Density : " + metrics.density + " font:"
+				+ metrics.scaledDensity);
 		out.println("ScreenInfo   : " + screenInfo);
 
 		out.println("Locale  : " + Locale.getDefault());
@@ -227,7 +245,7 @@ public final class FeedbackReporter {
 
 		out.close();
 
-		return result.toString();
+		return Privacy.get().addresses(result.toString());
 	}
 
 	private static String mem(long m) {
@@ -245,7 +263,7 @@ public final class FeedbackReporter {
 				String l;
 				int nr = 1;
 				while ((l = r.readLine()) != null) {
-					out.println(nr++ + ":[" + l + "]");
+					out.println(nr++ + ":[" + Privacy.get().macroLine(l) + "]");
 				}
 			}
 		} catch (Exception e) {
@@ -275,33 +293,59 @@ public final class FeedbackReporter {
 		return result.toString();
 	}
 
-	public static void checkForCrash(Context ctx) {
-		final File file = new File(ctx.getFilesDir(), STACK_TRACE);
-		if (file.exists()) {
-			Logger.info("found crash file");
-			try {
-				final BufferedReader reader = new BufferedReader(
-						new InputStreamReader(ctx.openFileInput(STACK_TRACE)));
-				String line;
-				String trace = "";
-				while ((line = reader.readLine()) != null) {
-					trace += line + "\n";
-				}
-				reader.close();
-
-				boolean deleted = file.delete();
-				if (!deleted) {
-					Logger.error("could not delete stack trace",
-							new Throwable());
-				}
-				Logger.info("send mail ...");
-				sendMail(ctx, CRASH_SUBJECT, trace, false);
-
-			} catch (Exception x) {
-				Logger.error("sendmail failed", x);
-			}
+	/**
+	 * Liegt ein Absturzbericht vor, fragen, ob er gesendet werden soll. Die
+	 * Datei geht erst mit der Antwort weg: dreht der Anwender das Gerät, ist der
+	 * Dialog verschwunden, und die neue Activity fragt noch einmal.
+	 */
+	public static void checkForCrash(final Activity activity) {
+		new File(activity.getFilesDir(), OLD_STACK_TRACE).delete();
+		final File file = new File(activity.getFilesDir(), STACK_TRACE);
+		if (!file.exists()) {
+			return;
 		}
+		Logger.info("found crash file");
+		new AlertDialog.Builder(activity)
+				.setTitle(R.string.CrashTitle)
+				.setMessage(R.string.CrashNotice)
+				.setCancelable(false)
+				.setPositiveButton(R.string.OpenEmail,
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface dialog,
+									int which) {
+								sendCrash(activity, file);
+							}
+						})
+				.setNegativeButton(R.string.DontSend,
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface dialog,
+									int which) {
+								delete(file);
+							}
+						}).show();
+	}
 
+	private static void sendCrash(Context ctx, File file) {
+		final StringBuilder trace = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+				new FileInputStream(file)))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				trace.append(line).append("\n");
+			}
+		} catch (IOException x) {
+			Logger.error("read crash file failed", x);
+		}
+		delete(file);
+		if (trace.length() > 0) {
+			sendMail(ctx, CRASH_SUBJECT, trace.toString(), false);
+		}
+	}
+
+	private static void delete(File file) {
+		if (!file.delete()) {
+			Logger.error("could not delete crash file", null);
+		}
 	}
 
 	private final Context ctx;
@@ -309,7 +353,10 @@ public final class FeedbackReporter {
 	private final Throwable xpt;
 	private final Thread thread;
 
-	private static final String STACK_TRACE = "stack.trace";
+	private static final String STACK_TRACE = "crash.txt";
+
+	// Vor Privacy geschrieben, mit Titeln und Adressen: nur noch löschen
+	private static final String OLD_STACK_TRACE = "stack.trace";
 
 	private static final String EMAIL = "andreas.pillath@gmail.com";
 	private static final String FEEDBACK_SUBJECT = "AVR-Remote Feedback";

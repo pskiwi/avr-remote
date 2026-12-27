@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
 
 import de.pskiwi.avrremote.http.AVRXMLInfo.Input;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 
 public final class Series08InputParser {
 
@@ -60,7 +61,8 @@ public final class Series08InputParser {
 			// group(2)->selected
 			String display = matcher.group(3).trim();
 			start = matcher.end();
-			Logger.debug("Series08Rename [" + value + "]->[" + display + "]");
+			Logger.debug("Series08Rename [" + value + "]->["
+					+ Privacy.get().name(display) + "]");
 			return new Input(value, display, true);
 		} else {
 			return null;
@@ -87,7 +89,9 @@ public final class Series08InputParser {
 
 	@Override
 	public String toString() {
-		return "Series08Parser [" + inputs + "]";
+		// nur die Länge: in der Zeile stehen die Eingangsnamen, und jeder
+		// Treffer wird in next() einzeln protokolliert
+		return "Series08Parser [" + inputs.length() + " chars]";
 	}
 
 	private int start = 0;

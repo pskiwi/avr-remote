@@ -49,6 +49,7 @@ import de.pskiwi.avrremote.core.ZoneState.InputSelect;
 import de.pskiwi.avrremote.core.display.DisplayManager.DisplayType;
 import de.pskiwi.avrremote.http.HTTPSupport;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 
 public final class NetDisplay implements IAVRState, IDisplay {
@@ -350,10 +351,11 @@ public final class NetDisplay implements IAVRState, IDisplay {
 			if (matcher.matches()) {
 				LineNumber ln = new LineNumber(Integer.parseInt(matcher
 						.group(1)) - 1, Integer.parseInt(matcher.group(2)));
-				Logger.info("line [" + line + "]->" + ln);
+				Logger.info("line [" + Privacy.get().text(line) + "]->" + ln);
 				return ln;
 			}
-			Logger.info("no line info found[" + line + "]");
+			Logger.info("no line info found["
+					+ Privacy.get().text(line) + "]");
 			// Fallback
 			return new LineNumber(0, 7);
 		}
@@ -497,11 +499,11 @@ public final class NetDisplay implements IAVRState, IDisplay {
 
 		public String toDebugString() {
 			final StringBuilder ret = new StringBuilder();
-			ret.append("[title:" + title + "]");
+			ret.append("[title:" + Privacy.get().text(title) + "]");
 			for (LineState s : display) {
-				ret.append("[" + s.getLine() + "]");
+				ret.append("[" + Privacy.get().text(s.getLine()) + "]");
 			}
-			ret.append("[info:" + info + "]");
+			ret.append("[info:" + Privacy.get().text(info) + "]");
 			return ret.toString();
 		}
 
@@ -763,7 +765,7 @@ public final class NetDisplay implements IAVRState, IDisplay {
 			this.sender.send("MNENT");
 		} else {
 			final String cursorText = currentStatus.getCursorText();
-			Logger.info("selected [" + cursorText + "]");
+			Logger.info("selected [" + Privacy.get().text(cursorText) + "]");
 
 			// Nach dem nächsten Screen-Update
 			requestInputUpdate = true;
@@ -1094,7 +1096,7 @@ public final class NetDisplay implements IAVRState, IDisplay {
 
 	public void musicSearch(Activity activity) {
 		final TrackInfo trackInfo = currentStatus.getTrackInfo();
-		Logger.info("musicSearch " + trackInfo);
+		Logger.info("musicSearch " + (trackInfo != null));
 		if (trackInfo != null) {
 			Intent i = new Intent();
 			i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

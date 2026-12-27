@@ -399,6 +399,16 @@ logs carry only the message — `reading macros.txt failed` there could be the h
 appear in the same order and two status lines can be diffed as text. Over the map they could not:
 3 of the 11 flag sets in that field log show up in more than one order, two of them in three.
 
+### What is replaced
+
+From the first release with `log/Privacy` on, a release build writes no address and no text into the
+log, the report or the crash file. `receiver-1` is the first configured receiver, `phone` this
+device, `host-<n>` any other address, always the same one within a process; when a scan result
+becomes the receiver, a line says `host-3 is receiver-1`. The `IP-<n>` header lines carry
+`same subnet:` instead of the numbers. Titles and chosen names leave their length, `<14 chars>`;
+factory names, page counters and play times stay. If the text itself matters, the user has to be
+asked for it. Debug builds show everything. The examples below are from before.
+
 ### What the thread names tell you
 
 The name is captured in `SDLogger.withThread()` at log time rather than in the formatter, so it
@@ -452,7 +462,7 @@ So: **a teardown line that is not followed by a new generation starting is the s
 ### What the network and permission lines tell you
 
 First, what arrives at all. The log mode defaults to `adb`, so there is no log file. What a feedback
-mail carries instead is the report header and — unless the user unticks *Include recent log lines*
+mail carries instead is the report header and — unless the user unticks *Include technical log*
 — the in-memory ring buffer at the end of the text (`Logger.RING_SIZE` lines, oldest first; crash
 reports carry it too). Its lines look like the file's, minus the `#seq` and with other level
 names — `DEBUG`/`INFO`/`ERROR` here, `FINE`/`WARNING` there:

@@ -39,7 +39,7 @@ public final class SDLogger implements ILogger {
 	private final class SDHandler extends FileHandler {
 
 		public SDHandler() throws IOException {
-			super(logdir.getAbsolutePath() + File.separator + LOG_NAME
+			super(logdir.getAbsolutePath() + File.separator + FILE_NAME
 					+ "-%g.log", FILE_SIZE, MAX_FILE, true);
 			setFormatter(new Formatter() {
 
@@ -76,7 +76,8 @@ public final class SDLogger implements ILogger {
 				private void appendStackTrace(StringBuilder ret, Throwable t) {
 					for (Throwable x = t; x != null; x = x.getCause()) {
 						ret.append(x == t ? "\t" : "\tCaused by: ");
-						ret.append(x).append("\n");
+						ret.append(Privacy.get().addresses(x.toString()))
+									.append("\n");
 						final StackTraceElement[] trace = x.getStackTrace();
 						final int show = Math.min(trace.length, MAX_TRACE);
 						for (int i = 0; i < show; i++) {
@@ -109,6 +110,7 @@ public final class SDLogger implements ILogger {
 
 	public SDLogger(Context ctx) {
 		logdir = getLogDir(ctx);
+		deleteOldLogs();
 		logger.setLevel(Level.FINE);
 		try {
 			currentHandler = new SDHandler();
@@ -123,6 +125,19 @@ public final class SDLogger implements ILogger {
 	}
 
 	/**
+	 * Logs aus Versionen vor {@link Privacy}. Der Handler hängt an die
+	 * vorhandene Datei an, also gingen deren Titel und Adressen mit dem ersten
+	 * Bericht nach dem Update mit. Der andere Dateiname sorgt dafür, dass sie
+	 * auch dann liegen bleiben, wenn das Löschen scheitert.
+	 */
+	private void deleteOldLogs() {
+		for (int i = 0; i < MAX_FILE; i++) {
+			new File(logdir, "avrremote-" + i + ".log").delete();
+		}
+		new File(logdir, "avrremote-0.log.lck").delete();
+	}
+
+	/**
 	 * App-eigenes Verzeichnis auf dem externen Speicher - unter Scoped Storage
 	 * (Android 10+) der einzige Ort, an den ohne Permission geschrieben werden
 	 * darf. Ist kein externer Speicher da, geht es nach intern.
@@ -133,7 +148,7 @@ public final class SDLogger implements ILogger {
 	}
 
 	public Uri getLogURI() {
-		final File f = new File(logdir, LOG_NAME + "-0.log");
+		final File f = new File(logdir, FILE_NAME + "-0.log");
 		Log.i(ADBLogger.TAG, "log: " + f.getAbsolutePath() + " " + f.canRead());
 		if (f.canRead()) {
 			final File copy = createZip(f);
@@ -216,6 +231,7 @@ public final class SDLogger implements ILogger {
 	private final static java.text.DateFormat DATE_FORMAT = new SimpleDateFormat(
 			"yyyy-MM-dd  HH:mm:ss.SSS");
 	private final static String LOG_NAME = "avrremote";
+	private final static String FILE_NAME = "report";
 	final static String ZIP_NAME = LOG_NAME + ".zip";
 
 }

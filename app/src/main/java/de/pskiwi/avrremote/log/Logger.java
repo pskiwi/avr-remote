@@ -50,7 +50,8 @@ public final class Logger {
 		public synchronized void append(String level, String txt, Throwable x) {
 			location[locPos] = dateFormat.format(new Date()) + " - " + level
 					+ " : [" + Thread.currentThread().getName() + "] " + txt
-					+ (x == null ? "" : " -> " + x);
+					+ (x == null ? "" : " -> "
+							+ Privacy.get().addresses(x.toString()));
 			locPos = (locPos + 1) % RING_SIZE;
 		}
 
@@ -73,17 +74,20 @@ public final class Logger {
 				"yyyy-MM-dd  HH:mm:ss.SSS", Locale.US);
 	}
 
-	public static void debug(String s) {
+	public static void debug(String line) {
+		final String s = Privacy.get().addresses(line);
 		DELEGATE.debug(s);
 		ROUND_ROBIN_LOGGER.append("DEBUG", s, null);
 	}
 
-	public static void info(String s) {
+	public static void info(String line) {
+		final String s = Privacy.get().addresses(line);
 		DELEGATE.info(s);
 		ROUND_ROBIN_LOGGER.append("INFO", s, null);
 	}
 
-	public static void error(String s, Throwable x) {
+	public static void error(String line, Throwable x) {
+		final String s = Privacy.get().addresses(line);
 		DELEGATE.error(s, x);
 		ROUND_ROBIN_LOGGER.append("ERROR", s, x);
 	}
