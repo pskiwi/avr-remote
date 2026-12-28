@@ -86,7 +86,27 @@ public final class AVRSettings extends PreferenceActivity implements
 					}
 
 				});
+		findPreference("rename").setOnPreferenceClickListener(
+				new OnPreferenceClickListener() {
+					public boolean onPreferenceClick(Preference preference) {
+						showRename();
+						return true;
+					}
+				});
 		updateEnablement();
+	}
+
+	/**
+	 * Die Liste nennt die Eingaenge und Modi des Modells. Ein eben erst
+	 * gewaehltes uebernimmt sonst erst onStop(), und das laeuft, nachdem der
+	 * naechste Bildschirm seine Liste schon aufgebaut hat.
+	 */
+	private void showRename() {
+		if (changed) {
+			getApp().reconfigure();
+			changed = false;
+		}
+		startActivity(new Intent(this, RenameActivity.class));
 	}
 
 	/**
@@ -182,6 +202,7 @@ public final class AVRSettings extends PreferenceActivity implements
 
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
+		changed = true;
 		updateEnablement();
 		// Meldet eine neue Adresse bei Privacy an, bevor die nächste Zeile sie
 		// protokolliert: einen Hostnamen erkennt sie sonst nicht.
@@ -493,6 +514,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	protected void onStop() {
 		super.onStop();
 		getApp().reconfigure();
+		changed = false;
 		Logger.info("stop preferences");
 	}
 
@@ -856,6 +878,8 @@ public final class AVRSettings extends PreferenceActivity implements
 
 	}
 
+	/** Seit dem letzten reconfigure() etwas geaendert? */
+	private boolean changed;
 	private PreferenceSummaryUpdater summaryUpdater;
 	static final String DEFAULT_DEBUG_MODE = "adb";
 	private static final String[] PAGES = { "pageReceivers", "pageBackground",

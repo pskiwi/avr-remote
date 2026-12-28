@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.util.Scanner;
 
 import android.app.TabActivity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -31,33 +32,48 @@ import android.widget.TabHost;
 import android.widget.Toast;
 import de.pskiwi.avrremote.log.Logger;
 
+/**
+ * Zwei Menuepunkte, ein Bildschirm: "Hilfe" zeigt nur die FAQ, "Ueber" die
+ * Angaben zur App und daneben die Neuigkeiten.
+ */
 public final class AboutActivity extends TabActivity {
+
+	public static final String HELP = "faq";
+	public static final String ABOUT = "about";
+	public static final String WHATS_NEW = "whatsnew";
+
+	public static Intent createIntent(Context ctx, String page) {
+		return new Intent(ctx, AboutActivity.class).putExtra(TO_SHOW, page);
+	}
+
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.infotabhost);
 		EdgeToEdge.apply(this);
 
-		initTab(R.id.info_about, "about",
-				getString(R.string.About));
-		initTab(R.id.info_faq, "faq", getString(R.string.FAQ));
-		initTab(R.id.info_whatsnew, "whatsnew",
-				getString(R.string.WhatsNew));
+		final String page = getIntent().getStringExtra(TO_SHOW);
+		if (HELP.equals(page)) {
+			setTitle(R.string.Help);
+			initTab(R.id.info_faq, HELP, getString(R.string.Help));
+			// ein einzelner Reiter saehe aus, als fehlten die anderen
+			getTabWidget().setVisibility(View.GONE);
+			findViewById(R.id.info_title).setVisibility(View.VISIBLE);
+		} else {
+			setTitle(R.string.AboutApp);
+			initTab(R.id.info_about, ABOUT, getString(R.string.About));
+			initTab(R.id.info_whatsnew, WHATS_NEW,
+					getString(R.string.WhatsNew));
+			if (WHATS_NEW.equals(page)) {
+				getTabHost().setCurrentTabByTag(WHATS_NEW);
+			}
+		}
 
 		findViewById(R.id.btnAboutOk).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				finish();
 			}
-		});	
-
-		// Whatsnew nach vorne
-		final Bundle extras = getIntent().getExtras();
-		if (extras != null) {
-			String param = extras.getString("toShow");
-			if ("whatsnew".equals(param)) {
-				getTabHost().setCurrentTab(2);
-			}
-		}
+		});
 	}
 
 	private void initTab(int webviewId, String toShow, String title) {
@@ -72,7 +88,7 @@ public final class AboutActivity extends TabActivity {
 			final WebView webview = (WebView) findViewById(webviewId);
 			// sonst blitzt es weiss auf, bis die Seite geladen ist
 			webview.setBackgroundColor(getColor(R.color.background));
-			if ("about".equals(toShow)) {
+			if (ABOUT.equals(toShow)) {
 				webview.loadDataWithBaseURL(ASSETS, loadAbout(), "text/html",
 						"utf-8", null);
 			} else {
@@ -102,6 +118,7 @@ public final class AboutActivity extends TabActivity {
 		}
 	}
 
+	private static final String TO_SHOW = "toShow";
 	private static final String ASSETS = "file:///android_asset/";
 
 	private AVRApplication getApp() {

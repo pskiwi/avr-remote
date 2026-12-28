@@ -75,9 +75,9 @@
 	<string name="MenuMore">More</string>
 	<!-- ++++ -->
 
-	<string name="Info">Info</string>
+	<string name="Help">Help</string>
+	<string name="AboutApp">About AVR-Remote</string>
 	<string name="About">About</string>
-	<string name="FAQ">FAQ</string>
 	<string name="WhatsNew">Release notes</string>
 	
 	<string name="Timer">Timer</string>
@@ -202,6 +202,7 @@
 	<string name="LoggingMode">Logging Mode</string>
 
 	<string name="Rename">Rename</string>
+	<string name="RenameSummary">Inputs, zones, modes and Quick Select</string>
 
 	<string name="ResetAllSettings">Reset all settings.</string>
 	<string name="Confirm">Confirm</string>
@@ -277,7 +278,7 @@
 	<string name="categoryDeleted">not shown</string>
 	<string name="categoryDelete">Don\'t show</string>
 	<string name="renameItem">Rename</string>
-	<string name="levelHelp"><i>Hint: Not every control works in every mode (see FAQ).</i></string>
+	<string name="levelHelp"><i>Hint: Not every control works in every mode (see Help in the menu).</i></string>
 
 
 	<!--  Buttons -->

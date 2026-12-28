@@ -82,7 +82,9 @@
 	<string name="MenuMore">Weiteres</string>
 	<!-- ++++ -->
 
-	<string name="About">Info</string>
+	<string name="Help">Hilfe</string>
+	<string name="AboutApp">Über AVR-Remote</string>
+	<string name="About">Über</string>
 	<string name="Settings">Einstellungen</string>
 	<string name="Quick">Quick Select</string>
 	<string name="Power">Ein/Aus</string>
@@ -209,6 +211,7 @@
 	<string name="VolumeDisplay">Lautstärkeanzeige</string>
 	<string name="LoggingMode">Protokollierung</string>
 	<string name="Rename">Umbenennen</string>
+	<string name="RenameSummary">Eingänge, Zonen, Modi und Quick Select</string>
 
 	<string name="WhatsNew">Neuigkeiten</string>
 	<string name="ResetAllSettings">Alle Einstellungen zurücksetzen</string>
@@ -262,7 +265,7 @@
 	<string name="categoryDeleted">wird nicht angezeigt</string>
 	<string name="categoryDelete">Nicht anzeigen</string>
 	<string name="renameItem">Umbenennen von</string>
-	<string name="levelHelp"><i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe FAQ).</i></string>
+	<string name="levelHelp"><i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe „Hilfe“ im Menü).</i></string>
 
 	<string name="longPressHelp">Knopf lange drücken, um die Einstellungen zu
 		definieren.</string>

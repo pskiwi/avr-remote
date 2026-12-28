@@ -12,6 +12,7 @@
         <LinearLayout
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal" >
 
             <ImageButton
@@ -27,6 +28,21 @@
                 android:layout_width="0dip"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
+
+            <!-- statt der Reiter, wenn es nur eine Seite gibt -->
+            <TextView
+                android:id="@+id/info_title"
+                android:layout_width="0dip"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:paddingLeft="8dp"
+                android:paddingRight="16dp"
+                android:text="@string/Help"
+                android:textColor="@color/textPrimary"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <FrameLayout

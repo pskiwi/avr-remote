@@ -343,9 +343,8 @@ public final class AVRRemote extends TabActivity implements
 	private void showChangeLog() {
 		if (getApp().getModelConfigurator().getConnectionConfig().isDefined()
 				&& AVRSettings.isShowChangeLog(this)) {
-			Intent intent = new Intent(AVRRemote.this, AboutActivity.class);
-			intent.putExtra("toShow", "whatsnew");
-			startActivity(intent);
+			startActivity(AboutActivity.createIntent(this,
+					AboutActivity.WHATS_NEW));
 		}
 	}
 
