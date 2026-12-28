@@ -36,9 +36,10 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
 /**
- * Öffnet jeden Bildschirm aus dem Manifest in einem simulierten Android, baut
- * ihn wie beim Drehen neu auf und schließt ihn wieder. Findet Abstürze, mehr
- * nicht: ob etwas richtig aussieht oder tut, was es soll, prüft hier niemand.
+ * Öffnet jeden Bildschirm aus dem Manifest in einem simulierten Android, dreht
+ * ihn ins Querformat und schließt ihn wieder. Findet Abstürze im Hauptthread,
+ * mehr nicht: ob etwas richtig aussieht oder tut, was es soll, prüft hier
+ * niemand, und was ein Bildschirm erst später nachlädt, auch nicht.
  *
  * 24 ist minSdk. 35 ist das neueste, was Robolectric mit dem JDK 17 des
  * CI-Builds kann, 36 verlangt JDK 21.
@@ -59,8 +60,8 @@ public final class ScreenStartTest {
 	@Test
 	public void everyScreenStartsWithAReceiver() throws Exception {
 		final AVRApplication app = getApp();
-		// Port 1 für Telnet und HTTP: auf dem Rechner, der testet, darf nichts
-		// antworten
+		// Verbunden wird hier nie, 127.0.0.1 liegt in keinem Netz des
+		// simulierten Telefons. Port 1, damit auch sonst nichts antwortet.
 		PreferenceManager.getDefaultSharedPreferences(app).edit()
 				.putString("AVRModel", "AVR-3310")
 				.putString("avrip", "127.0.0.1:1:1").commit();
@@ -79,6 +80,7 @@ public final class ScreenStartTest {
 				continue;
 			}
 			try {
+				RuntimeEnvironment.setQualifiers("+port");
 				start(Class.forName(info.name).asSubclass(Activity.class));
 			} catch (Throwable x) {
 				errors.addError(new AssertionError(info.name, x));
@@ -89,11 +91,17 @@ public final class ScreenStartTest {
 	private static void start(Class<? extends Activity> screen) {
 		final ActivityController<? extends Activity> controller = Robolectric
 				.buildActivity(screen).setup();
+		checkOpen(controller);
+		// recreate() allein bliebe im Hochformat, layout-land käme nie dran
+		RuntimeEnvironment.setQualifiers("+land");
+		controller.recreate();
+		checkOpen(controller);
+		controller.pause().stop().destroy();
+	}
+
+	private static void checkOpen(ActivityController<?> controller) {
 		ShadowLooper.idleMainLooper();
 		assertFalse("closed itself", controller.get().isFinishing());
-		controller.recreate();
-		ShadowLooper.idleMainLooper();
-		controller.pause().stop().destroy();
 	}
 
 	private static AVRApplication getApp() {

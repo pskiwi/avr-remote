@@ -57,17 +57,19 @@ for one of them, Robolectric, the only dependencies in the project — `ScreenSt
 `scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
 and `log/PrivacyTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
 dozen cases and nothing else (once: since AGP 9 only the debug variant has unit tests), so do not report a change as
-verified because the build passed; verify on a device or emulator instead. Seven limits are worth
+verified because the build passed; verify on a device or emulator instead. Eight limits are worth
 knowing before writing more tests:
 
-- `ScreenStartTest` opens every activity of the manifest in Robolectric's simulated Android 7 and 15,
-  recreates it as a rotation does and closes it. It finds crashes, layouts that do not inflate and
-  framework calls newer than `minSdk` on that path, not wrong looks or behaviour, and it has no
-  receiver to talk to. A new activity is covered without being named there; one that needs extras or a
-  setting to stay open has to get them in the test. Robolectric downloads the Android images from
-  Maven Central on the first run, and 35 is the newest that runs on JDK 17. The other tests do
-  without it and see the stub `android.jar` described below.
-- The others run on the desktop JVM, not on Android's OkHttp-backed stack. Anything Android-specific —
+- `ScreenStartTest` opens every activity of the manifest in Robolectric's simulated Android 7 and
+  15, turns it to landscape and closes it. It finds crashes on the main thread, layouts that do not
+  inflate and framework calls newer than `minSdk` on that path, not wrong looks or behaviour. A
+  crash on a background thread stays green, no connection is ever attempted, and what a screen shows
+  only later is not covered: the tuner and Blu-ray layouts of the OSD, dialogs, menus. A new
+  activity is covered without being named there; one that needs extras or a setting to stay open has
+  to get them in the test. Robolectric downloads the Android images from Maven Central on the first
+  run, in CI and the release workflow on every run, and 35 is the newest that runs on JDK 17. The
+  other tests do without it and see the stub `android.jar` described below.
+- All of them run on the desktop JVM, not on Android's OkHttp-backed stack. Anything Android-specific —
   the implicit `Accept-Encoding: gzip`, chunked request bodies — cannot be pinned here, only
   documented. `HTTPSupportTest` says so at the assertions concerned.
 - `http/AVRXMLInfoParser` cannot be driven from a JVM test without changing the class: it reads only
