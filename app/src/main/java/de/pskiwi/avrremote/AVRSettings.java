@@ -744,13 +744,13 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	/**
-	 * Lief hier schon eine aeltere Version ? Gemerkt wird sie erst mit dem
-	 * Changelog, also mit eingerichtetem Receiver. Eine Neuinstallation hat bei
-	 * der Frage nach dem Tastenstil noch nichts gespeichert.
+	 * versionCode, dessen Neuigkeiten zuletzt gezeigt wurden, siehe
+	 * isShowChangeLog(). Gemerkt wird er nur mit eingerichtetem Receiver, eine
+	 * Neuinstallation hat bei der Frage nach dem Aussehen also noch 0.
 	 */
-	static boolean isUpdated(Context ctx) {
+	static int getLastVersion(Context ctx) {
 		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(
-				LAST_VERSION, 0) > 0;
+				LAST_VERSION, 0);
 	}
 
 	/** versionCode vor dem letzten Update, 0 nach einer Neuinstallation. */

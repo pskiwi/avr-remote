@@ -56,10 +56,18 @@ import de.pskiwi.avrremote.log.Logger;
  *
  * Zu erreichen ueber die Einstellungen, und einmal von selbst nach der
  * Installation und nach dem ersten Update auf eine Version, die das kennt. Dann
- * laeuft er vor AVRRemote und nicht darueber: Permissions, Einrichtung und
- * Changelog beginnen erst danach, es liegt nie etwas uebereinander.
+ * laeuft er vor AVRRemote und nicht darueber: Permissions und Einrichtung
+ * beginnen erst danach, es liegt nie etwas uebereinander. Nach einem Update
+ * kommen davor noch die Neuigkeiten (NewsActivity).
  */
 public final class KeyStyleActivity extends Activity {
+
+	/** Nach den Neuigkeiten, die darunter offen bleiben. */
+	static Intent createAfterNewsIntent(Context ctx) {
+		// SINGLE_TOP: ein doppelter Tipp soll ihn nicht zweimal oeffnen
+		return new Intent(ctx, KeyStyleActivity.class).putExtra(AFTER_NEWS,
+				true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+	}
 
 	/** Der Aufruf aus den Einstellungen, dorthin fuehrt auch der Pfeil. */
 	static Intent createSettingsIntent(Context ctx) {
@@ -82,7 +90,7 @@ public final class KeyStyleActivity extends Activity {
 		}
 		// Wer die alte Version kannte, sucht vielleicht etwas. Hier und nicht in
 		// einem eigenen Fenster; zurueck kommt man wieder zur Auswahl.
-		if (!isFromSettings() && AVRSettings.isUpdated(this)) {
+		if (!isFromSettings() && AVRSettings.getLastVersion(this) > 0) {
 			final View moved = findViewById(R.id.keyStyleMoved);
 			moved.setVisibility(View.VISIBLE);
 			moved.setOnClickListener(new OnClickListener() {
@@ -419,9 +427,12 @@ public final class KeyStyleActivity extends Activity {
 		}
 	}
 
-	/** Beim ersten Start gibt es nichts, wohin es zurueck ginge. */
+	/**
+	 * Zurueck in die Einstellungen oder zu den Neuigkeiten. Nach einer
+	 * Neuinstallation gibt es nichts, wohin es zurueck ginge.
+	 */
 	private void back() {
-		if (isFromSettings()) {
+		if (isFromSettings() || getIntent().getBooleanExtra(AFTER_NEWS, false)) {
 			finish();
 		} else {
 			done();
@@ -440,7 +451,12 @@ public final class KeyStyleActivity extends Activity {
 		startActivity(new Intent(this, AVRRemote.class)
 				.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
 						| Intent.FLAG_ACTIVITY_SINGLE_TOP));
-		finish();
+		if (isFromSettings()) {
+			finish();
+		} else {
+			// samt den Neuigkeiten darunter
+			finishAffinity();
+		}
 	}
 
 	private static final String STYLE = "style";
@@ -448,6 +464,7 @@ public final class KeyStyleActivity extends Activity {
 	private static final String OWN_IMAGE = "ownImage";
 	private static final String CROP = "crop";
 	private static final String FROM_SETTINGS = "fromSettings";
+	private static final String AFTER_NEWS = "afterNews";
 	private static final int SELECT_IMAGE = 6789;
 	private static final int CROP_IMAGE = 6790;
 

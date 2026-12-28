@@ -417,5 +417,6 @@
 	<string name="NewsAll">Alle Neuigkeiten ansehen</string>
 	<string name="NewsNext">Weiter</string>
 	<string name="NewsDone">Fertig</string>
+	<string name="NewsChooseLook">Aussehen wählen</string>
 	<string name="NewsPosition">Seite %1$d von %2$d</string>
 </resources>

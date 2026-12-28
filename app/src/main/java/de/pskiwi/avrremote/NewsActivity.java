@@ -39,6 +39,9 @@ import de.pskiwi.avrremote.extender.SwitchImageButtonExtender;
  *
  * Einmal nach dem Update auf VERSION_CODE oder darueber hinweg, danach ueber
  * "Ueber AVR-Remote", "Neuigkeiten". Alle Versionen stehen in whatsnew.html.
+ *
+ * Ist das Aussehen noch nicht gewaehlt, laufen die Seiten vor AVRRemote und
+ * fuehren zur Auswahl (KeyStyleActivity) statt zu "Fertig".
  */
 public final class NewsActivity extends Activity {
 
@@ -60,7 +63,7 @@ public final class NewsActivity extends Activity {
 		((TextView) findViewById(R.id.dialogTitle)).setText(R.string.NewsTitle);
 		final View close = findViewById(R.id.btnDialogClose);
 		close.setVisibility(View.VISIBLE);
-		close.setOnClickListener(v -> finish());
+		close.setOnClickListener(v -> leave());
 
 		final ViewGroup pages = (ViewGroup) findViewById(R.id.newsRow);
 		addStyles(addPage(pages, R.id.newsPage1, R.string.NewsStyles,
@@ -96,10 +99,25 @@ public final class NewsActivity extends Activity {
 
 	private void next() {
 		if (pager.getPage() == pager.getPageCount() - 1) {
-			finish();
+			leave();
 		} else {
 			pager.show(pager.getPage() + 1);
 		}
+	}
+
+	private void leave() {
+		if (isBeforeLook()) {
+			// Erst jetzt als gezeigt merken: wer die App vorher beendet, sieht
+			// die Seiten beim naechsten Start noch einmal
+			AVRSettings.isShowChangeLog(this);
+			startActivity(KeyStyleActivity.createAfterNewsIntent(this));
+		} else {
+			finish();
+		}
+	}
+
+	private boolean isBeforeLook() {
+		return getIntent().getBooleanExtra(BEFORE_LOOK, false);
 	}
 
 	private void showPosition(int page) {
@@ -114,7 +132,8 @@ public final class NewsActivity extends Activity {
 		dots.requestLayout();
 		dots.setContentDescription(getString(R.string.NewsPosition, page + 1,
 				count));
-		next.setText(page == count - 1 ? R.string.NewsDone : R.string.NewsNext);
+		next.setText(page < count - 1 ? R.string.NewsNext
+				: isBeforeLook() ? R.string.NewsChooseLook : R.string.NewsDone);
 	}
 
 	/** Gibt die Flaeche fuer das Bild zurueck. */
@@ -219,18 +238,29 @@ public final class NewsActivity extends Activity {
 		return new Intent(ctx, NewsActivity.class);
 	}
 
+	/** Beim ersten Start nach dem Update, danach geht es zum Aussehen. */
+	static Intent createStartIntent(Context ctx) {
+		return createIntent(ctx).putExtra(BEFORE_LOOK, true);
+	}
+
+	/** Vor der Auswahl noch keine Verbindung, siehe KeyStyleActivity.onResume() */
 	@Override
 	protected void onResume() {
 		super.onResume();
-		((AVRApplication) getApplication()).activityResumed(this);
+		if (!isBeforeLook()) {
+			((AVRApplication) getApplication()).activityResumed(this);
+		}
 	}
 
 	@Override
 	protected void onPause() {
 		super.onPause();
-		((AVRApplication) getApplication()).activityPaused(this);
+		if (!isBeforeLook()) {
+			((AVRApplication) getApplication()).activityPaused(this);
+		}
 	}
 
+	private static final String BEFORE_LOOK = "beforeLook";
 	private static final String PAGE = "page";
 
 	private PagedScrollView pager;

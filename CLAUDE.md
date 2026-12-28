@@ -328,7 +328,8 @@ Consequences:
   the volume rocker (`?attr/volumeBar`) shows only, hence its darker red, and is absent in classic. `KeyStyle.install()`
   lays the chosen style over the theme of every activity. `KeyStyleActivity` sets the style and
   the background, from the settings and once by itself, for as long as `AVRLookChosen` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
-  permissions, setup and release notes only start once it is answered.
+  permissions and setup only start once it is answered. After an update the news pages come first and lead
+  to it (`NewsActivity.createStartIntent`); neither reports to `ActiveHandler` then, as nothing may connect yet.
 - **JDK 17 builds the project, but the source level is Java 11** (`sourceCompatibility`/
   `targetCompatibility VERSION_11`). No records (16), no switch expressions (14), no text blocks (15)
   — Java 11 syntax only.

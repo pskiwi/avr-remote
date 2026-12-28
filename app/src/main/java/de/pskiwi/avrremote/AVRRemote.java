@@ -96,10 +96,14 @@ public final class AVRRemote extends TabActivity implements
 		showing = true;
 		super.onCreate(savedInstanceState);
 
-		// Erst das Aussehen, es startet uns danach neu. Nach finish() in
-		// onCreate kommt nur noch onDestroy.
+		// Erst das Aussehen, es startet uns danach neu. Nach einem Update davor
+		// die Neuigkeiten, sie stellen vor, was dort zur Wahl steht. Nach
+		// finish() in onCreate kommt nur noch onDestroy.
 		if (!AVRSettings.isLookChosen(this)) {
-			startActivity(new Intent(this, KeyStyleActivity.class));
+			final int last = AVRSettings.getLastVersion(this);
+			startActivity(last > 0 && NewsActivity.isNewFor(last) ? NewsActivity
+					.createStartIntent(this) : new Intent(this,
+					KeyStyleActivity.class));
 			finish();
 			return;
 		}
