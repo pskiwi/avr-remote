@@ -47,18 +47,12 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds thirty JVM test classes on JUnit 4 and,
-for one of them, Robolectric, the only dependencies in the project — `ScreenStartTest`, `core/MacroManagerTest`, `http/HTTPSupportTest`, `http/Series08ParserTest`,
-`core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/PersonalDataInLogTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
-`core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
-`models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
-`ReceiverStatusTest`,
-`http/AVRXMLInfoParserTest`, `http/AVRXMLInfoTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
-`scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
-and `log/PrivacyTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
-dozen cases and nothing else (once: since AGP 9 only the debug variant has unit tests), so do not report a change as
-verified because the build passed; verify on a device or emulator instead. Eight limits are worth
-knowing before writing more tests:
+**The tests cover the logic, hardly the screens.** They live in `app/src/test`, in the package of
+the class they test, and run on the JVM with `./gradlew test` (since AGP 9 only for the debug
+variant); there is no `src/androidTest`. Parsers, model lookup and the socket layer are covered
+best. The reconnect loop, the menus and most of the tuner and Blu-ray displays are not, and the
+screens are only started. So do not report a change as verified because the build passed; verify on
+a device or emulator instead. Worth knowing before writing more tests:
 
 - `ScreenStartTest` opens every activity of the manifest in Robolectric's simulated Android 7 and
   15, turns it to landscape and closes it. It finds crashes on the main thread, layouts that do not
