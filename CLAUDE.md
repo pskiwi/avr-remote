@@ -367,6 +367,8 @@ Consequences:
   device is attached to. The question is deliberately about the address and not about the default
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
+- **The news pages show the real keys and backgrounds** (`NewsActivity`, `PagedScrollView`), not pictures of
+  them. When to replace them: [RELEASE.md](RELEASE.md) step 2.
 - **The help exists once per language** (`features`, `faq` and `moved` in `assets/`, German with `-de`; the
   string resources `Help…File` pick the file). It puts the names of keys and menu items in
   `<b>`, and `HelpPagesTest` fails when one no longer exists in the app. It does not notice an item that
@@ -407,8 +409,9 @@ Google Play's "Adaptive ready" tier (April 2027, see [TODO.md](TODO.md)):
    or Android does not save their content.
 
 The main screen's landscape layout is `layout-w550dp-land`, not `layout-land`: a split-screen window
-can be landscape and still too narrow for five columns. `w550dp` outranks `xlarge`, hence the
-`-w550dp-xlarge-land` copies that keep tablets as they were.
+can be landscape and still too narrow for five columns. `w550dp` outranks `xlarge`, hence
+`values-w550dp-xlarge-land`, which gives tablets their dimensions back. Its F1 to F3 stand beside the
+other keys, so no `macro_panel` for landscape may have them again.
 
 ## What comes next
 
