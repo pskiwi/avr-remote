@@ -52,8 +52,6 @@ public final class RestorableDialog {
 	static final int CLASSIC_SEARCH = 6;
 	/** Direkter Befehl im Entwicklermodus (ExtrasMenu). */
 	public static final int COMMAND = 7;
-	/** Textfarbe auf dem eigenen Bild ({@link KeyStyleActivity}). */
-	static final int TEXT_COLOR = 8;
 
 	/**
 	 * Oeffnet den Dialog, den onCreateDialog(id, args) der Activity baut.

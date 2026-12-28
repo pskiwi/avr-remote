@@ -16,27 +16,28 @@
  */
 package de.pskiwi.avrremote;
 
-import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Outline;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Layout;
 import android.view.ContextThemeWrapper;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -50,6 +51,9 @@ import de.pskiwi.avrremote.log.Logger;
  * Tastenstil und Hintergrund. Gewaehlt ist anfangs, was gespeichert ist, und der
  * Bildschirm zeigt die Auswahl gleich an sich selbst.
  *
+ * "Uebernehmen" speichert und zeigt den Hauptbildschirm. Zurueck in die
+ * Einstellungen geht es ohne Aenderung.
+ *
  * Zu erreichen ueber die Einstellungen, und einmal von selbst nach der
  * Installation und nach dem ersten Update auf eine Version, die das kennt. Dann
  * laeuft er vor AVRRemote und nicht darueber: Permissions, Einrichtung und
@@ -57,7 +61,7 @@ import de.pskiwi.avrremote.log.Logger;
  */
 public final class KeyStyleActivity extends Activity {
 
-	/** Der Aufruf aus den Einstellungen, dorthin geht es auch zurueck. */
+	/** Der Aufruf aus den Einstellungen, dorthin fuehrt auch der Pfeil. */
 	static Intent createSettingsIntent(Context ctx) {
 		return new Intent(ctx, KeyStyleActivity.class).putExtra(FROM_SETTINGS,
 				true);
@@ -71,7 +75,7 @@ public final class KeyStyleActivity extends Activity {
 
 		if (isFromSettings()) {
 			ScreenTitle.init(findViewById(android.R.id.content),
-					getString(R.string.Look), this::done);
+					getString(R.string.Look), this::back);
 			findViewById(R.id.lookQuestion).setVisibility(View.GONE);
 		} else {
 			findViewById(R.id.lookTitle).setVisibility(View.GONE);
@@ -92,15 +96,17 @@ public final class KeyStyleActivity extends Activity {
 		style = AVRSettings.getKeyStyle(this);
 		background = AVRSettings.getBackgroundTheme(this);
 		ownImage = AVRSettings.getCustomBackground(this);
-		textColor = AVRSettings.getTextColor(this);
 		if (savedInstanceState != null) {
 			style = KeyStyle.fromString(savedInstanceState.getString(STYLE));
 			background = BackgroundTheme.fromString(savedInstanceState
 					.getString(BACKGROUND));
 			ownImage = savedInstanceState.getString(OWN_IMAGE);
-			textColor = ColorType.fromString(savedInstanceState
-					.getString(TEXT_COLOR));
 		}
+
+		((TextView) findViewById(R.id.keyStyleHeading))
+				.setText(R.string.KeyStyleHeading);
+		((TextView) findViewById(R.id.backgroundHeading))
+				.setText(R.string.BackgroundTheme);
 
 		final CharSequence[] names = getResources().getTextArray(
 				R.array.keyStyleNames);
@@ -132,9 +138,6 @@ public final class KeyStyleActivity extends Activity {
 		}
 		addSamples();
 		findViewById(R.id.btnPickImage).setOnClickListener(v -> pickImage());
-		findViewById(R.id.btnTextColor).setOnClickListener(
-				v -> RestorableDialog.show(this, RestorableDialog.TEXT_COLOR,
-						null));
 		findViewById(R.id.btnLookDone).setOnClickListener(
 				new OnClickListener() {
 					public void onClick(View v) {
@@ -142,18 +145,19 @@ public final class KeyStyleActivity extends Activity {
 					}
 				});
 		showSelection();
+		showSelectedSample();
 
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
 					OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-					this::done);
+					this::back);
 		}
 	}
 
 	/** Bis Android 12, danach gilt der Callback aus onCreate. */
 	@Override
 	public void onBackPressed() {
-		done();
+		back();
 	}
 
 	@Override
@@ -162,24 +166,6 @@ public final class KeyStyleActivity extends Activity {
 		outState.putString(STYLE, style.name());
 		outState.putString(BACKGROUND, background.name());
 		outState.putString(OWN_IMAGE, ownImage);
-		outState.putString(TEXT_COLOR, textColor.name());
-	}
-
-	/** Die Farbe gilt nur auf dem eigenen Bild, siehe AVRTheme.update(). */
-	@Override
-	protected Dialog onCreateDialog(int id, Bundle args) {
-		if (id != RestorableDialog.TEXT_COLOR) {
-			return super.onCreateDialog(id, args);
-		}
-		final List<String> values = Arrays.asList(getResources()
-				.getStringArray(R.array.colorList));
-		return RestorableDialog.createList(this, id, new AlertDialog.Builder(
-				this).setSingleChoiceItems(R.array.colorNames,
-				values.indexOf(textColor.name()), (dialog, which) -> {
-					textColor = ColorType.fromString(values.get(which));
-					showSelection();
-					dialog.dismiss();
-				}), getString(R.string.CustomTextColor));
 	}
 
 	/**
@@ -224,25 +210,22 @@ public final class KeyStyleActivity extends Activity {
 		return getIntent().getBooleanExtra(FROM_SETTINGS, false);
 	}
 
-	/** Je Hintergrund ein Feld, in Reihen, die gleich breit bleiben. */
+	/**
+	 * Je Hintergrund ein hochkantes Feld wie ein kleiner Bildschirm, der Name
+	 * darunter, alle in einer Reihe zum Wischen.
+	 */
 	private void addSamples() {
 		final String[] values = getResources().getStringArray(
 				R.array.backgroundTheme);
 		final CharSequence[] names = getResources().getTextArray(
 				R.array.backgroundThemeNames);
-		final int columns = getResources().getInteger(
-				R.integer.background_columns);
 		final float density = getResources().getDisplayMetrics().density;
 		final int gap = Math.round(4 * density);
-		final ViewGroup rows = (ViewGroup) findViewById(R.id.backgrounds);
-		LinearLayout row = null;
+		final int width = Math.round(sampleWidth(getResources()
+				.getConfiguration(), values.length) * density) - 2 * gap;
+		final ViewGroup row = (ViewGroup) findViewById(R.id.backgrounds);
 		for (int i = 0; i < values.length; i++) {
 			final BackgroundTheme theme = BackgroundTheme.fromString(values[i]);
-			if (row == null || row.getChildCount() == columns) {
-				row = new LinearLayout(this);
-				row.setWeightSum(columns);
-				rows.addView(row);
-			}
 			final ImageView sample = new ImageView(this);
 			sample.setScaleType(ImageView.ScaleType.CENTER);
 			if (theme != BackgroundTheme.Custom) {
@@ -271,12 +254,54 @@ public final class KeyStyleActivity extends Activity {
 					showSelection();
 				}
 			});
+			final TextView name = new TextView(this);
+			name.setText(names[i]);
+			name.setTextSize(14);
+			name.setTextColor(getColor(R.color.textPrimary));
+			name.setGravity(Gravity.CENTER_HORIZONTAL);
+			name.setPadding(0, gap, 0, gap);
+			name.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_FULL);
+			// vorgelesen wird er schon am Feld
+			name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+			name.setOnClickListener(v -> sample.performClick());
+			name.setFocusable(false);
+
+			final LinearLayout cell = new LinearLayout(this);
+			cell.setOrientation(LinearLayout.VERTICAL);
+			cell.addView(sample, width, Math.round(144 * density));
+			cell.addView(name, width, ViewGroup.LayoutParams.WRAP_CONTENT);
 			final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-					0, Math.round(56 * density), 1);
-			params.setMargins(gap, gap, gap, gap);
-			row.addView(sample, params);
-			samples.put(sample, names[i]);
+					width, ViewGroup.LayoutParams.WRAP_CONTENT);
+			params.setMargins(gap, 0, gap, 0);
+			row.addView(cell, params);
+			samples.put(sample, name);
 		}
+	}
+
+	/**
+	 * Breite eines Feldes samt Abstand in dp, so bemessen, dass am rechten Rand
+	 * ein halbes steht: daran sieht man, dass es weitergeht. Mit der Schrift
+	 * waechst es mit, damit die Namen hineinpassen.
+	 */
+	private static float sampleWidth(Configuration config, int count) {
+		final float wanted = 108 * Math.max(1, Math.min(1.5f, config.fontScale));
+		final float available = config.screenWidthDp - 12;
+		final int whole = (int) (available / wanted);
+		return whole >= count ? wanted : available / (whole + 0.5f);
+	}
+
+	/** Beim Oeffnen kann das gewaehlte Feld ausserhalb der Reihe liegen. */
+	private void showSelectedSample() {
+		final HorizontalScrollView scroll = findViewById(R.id.backgroundScroll);
+		scroll.post(() -> {
+			for (View sample : samples.keySet()) {
+				if (sample.isSelected()) {
+					final View cell = (View) sample.getParent();
+					scroll.scrollTo(cell.getLeft()
+							- (scroll.getWidth() - cell.getWidth()) / 2, 0);
+				}
+			}
+		});
 	}
 
 	private void showSelection() {
@@ -285,31 +310,21 @@ public final class KeyStyleActivity extends Activity {
 			final View card = styles.getChildAt(i);
 			card.setSelected(card.getTag() == style);
 		}
-		for (Map.Entry<View, CharSequence> e : samples.entrySet()) {
+		for (Map.Entry<View, TextView> e : samples.entrySet()) {
 			final boolean selected = e.getKey().getTag() == background;
 			e.getKey().setSelected(selected);
-			if (selected) {
-				((TextView) findViewById(R.id.backgroundName))
-						.setText(LabelledText.labelAbove(
-								getString(R.string.BackgroundTheme),
-								String.valueOf(e.getValue())));
-			}
+			e.getValue().setTypeface(null,
+					selected ? Typeface.BOLD : Typeface.NORMAL);
 		}
 		final boolean own = background == BackgroundTheme.Custom;
-		final View buttons = findViewById(R.id.ownImageButtons);
-		if (own && buttons.getVisibility() == View.GONE) {
-			// sie erscheinen ganz unten, auf kleinen Bildschirmen ausserhalb
+		final View pick = findViewById(R.id.btnPickImage);
+		if (own && pick.getVisibility() == View.GONE) {
+			// er erscheint ganz unten, auf kleinen Bildschirmen ausserhalb
 			final ScrollView scroll = findViewById(R.id.keyStyleScroll);
 			scroll.post(() -> scroll.smoothScrollTo(0, scroll.getChildAt(0)
 					.getHeight()));
 		}
-		buttons.setVisibility(own ? View.VISIBLE : View.GONE);
-		final int color = Arrays.asList(
-				getResources().getStringArray(R.array.colorList)).indexOf(
-				textColor.name());
-		((TextView) findViewById(R.id.btnTextColor)).setText(LabelledText
-				.labelAbove(getString(R.string.CustomTextColor), getResources()
-						.getStringArray(R.array.colorNames)[color]));
+		pick.setVisibility(own ? View.VISIBLE : View.GONE);
 		if (!ownImage.equals(sampledImage)) {
 			sampledImage = ownImage;
 			showOwnSample();
@@ -351,32 +366,41 @@ public final class KeyStyleActivity extends Activity {
 		}
 	}
 
+	/** Beim ersten Start gibt es nichts, wohin es zurueck ginge. */
+	private void back() {
+		if (isFromSettings()) {
+			finish();
+		} else {
+			done();
+		}
+	}
+
 	private void done() {
 		if (isFinishing()) {
 			return;
 		}
 		Logger.info("key style " + style + " background " + background);
-		AVRSettings.setLook(this, style, background, ownImage, textColor);
+		AVRSettings.setLook(this, style, background, ownImage);
 		getApp().getAvrTheme().update();
-		if (!isFromSettings()) {
-			startActivity(new Intent(this, AVRRemote.class));
-		}
+		// Raeumt die Einstellungen dazwischen weg. Was dort sonst geaendert
+		// wurde, gilt schon: ihr onStop() lief, als dieser Bildschirm aufging.
+		startActivity(new Intent(this, AVRRemote.class)
+				.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+						| Intent.FLAG_ACTIVITY_SINGLE_TOP));
 		finish();
 	}
 
 	private static final String STYLE = "style";
 	private static final String BACKGROUND = "background";
 	private static final String OWN_IMAGE = "ownImage";
-	private static final String TEXT_COLOR = "textColor";
 	private static final String FROM_SETTINGS = "fromSettings";
 	private static final int SELECT_IMAGE = 6789;
 
-	private final Map<View, CharSequence> samples = new LinkedHashMap<View, CharSequence>();
+	private final Map<View, TextView> samples = new LinkedHashMap<View, TextView>();
 	private KeyStyle style;
 	private BackgroundTheme background;
 	/** Adresse des eigenen Bildes, leer ohne eines */
 	private String ownImage;
-	private ColorType textColor;
 	/** was das Fenster und das Feld fuer das eigene Bild gerade zeigen */
 	private BackgroundTheme shown;
 	private String sampledImage;

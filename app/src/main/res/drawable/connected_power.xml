@@ -4,7 +4,10 @@
     <ripple android:color="@color/buttonRipple">
         <item>
             <shape>
-                <solid android:color="@color/statusOn" />
+                <solid android:color="@color/statusSurface" />
+                <stroke
+                    android:width="1dp"
+                    android:color="@color/statusOnEdge" />
                 <corners android:radius="@dimen/button_corners" />
                 <padding
                     android:bottom="@dimen/button_margin"

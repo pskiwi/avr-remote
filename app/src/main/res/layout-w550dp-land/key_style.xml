@@ -9,7 +9,8 @@
 	android:layout_width="fill_parent" android:layout_height="0dip"
 	android:layout_weight="1">
 	<LinearLayout android:orientation="vertical" android:layout_width="fill_parent"
-		android:layout_height="wrap_content" android:padding="16dip">
+		android:layout_height="wrap_content" android:clipToPadding="false"
+		android:padding="16dip">
 		<!-- nur beim ersten Start -->
 		<LinearLayout android:id="@+id/lookQuestion"
 			android:orientation="vertical" android:layout_width="fill_parent"
@@ -29,29 +30,34 @@
 			android:minHeight="48dip" android:padding="12dip"
 			android:text="@string/KeyStyleMoved" android:textColor="@color/textPrimary"
 			android:textSize="14sp" android:visibility="gone" />
+		<!-- Baender ueber die ganze Breite, den Text setzt KeyStyleActivity -->
+		<include android:id="@+id/keyStyleHeading" layout="@layout/section_heading"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginLeft="-16dip" android:layout_marginRight="-16dip"
+			android:layout_marginTop="16dip" />
 		<LinearLayout android:id="@+id/keyStyles"
 			android:orientation="horizontal" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" />
-		<TextView android:id="@+id/backgroundName"
+		<include android:id="@+id/backgroundHeading" layout="@layout/section_heading"
 			android:layout_width="fill_parent" android:layout_height="wrap_content"
-			android:accessibilityLiveRegion="polite" android:paddingTop="16dip"
-			android:paddingBottom="4dip" android:textColor="@color/textPrimary"
-			android:textSize="16sp" />
+			android:layout_marginLeft="-16dip" android:layout_marginRight="-16dip"
+			android:layout_marginTop="16dip"
+			android:layout_marginBottom="8dip" />
 		<!-- fuellt KeyStyleActivity -->
-		<LinearLayout android:id="@+id/backgrounds"
-			android:orientation="vertical" android:layout_width="fill_parent"
-			android:layout_height="wrap_content" />
-		<LinearLayout android:id="@+id/ownImageButtons"
-			android:baselineAligned="false" android:visibility="gone"
-			android:orientation="horizontal" android:layout_width="fill_parent"
-			android:layout_height="wrap_content" android:layout_marginTop="8dip">
-			<Button android:id="@+id/btnPickImage" style="@style/MainButton"
-				android:layout_width="0dip" android:layout_height="fill_parent"
-				android:layout_weight="1" android:text="@string/PickImage" />
-			<Button android:id="@+id/btnTextColor" style="@style/SelectButton"
-				android:layout_width="0dip" android:layout_height="wrap_content"
-				android:layout_weight="1" />
-		</LinearLayout>
+		<HorizontalScrollView android:id="@+id/backgroundScroll"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginLeft="-16dip" android:layout_marginRight="-16dip"
+			android:clipToPadding="false" android:fadingEdgeLength="24dip"
+			android:paddingLeft="12dip" android:paddingRight="12dip"
+			android:requiresFadingEdge="horizontal" android:scrollbars="none">
+			<LinearLayout android:id="@+id/backgrounds"
+				android:orientation="horizontal" android:layout_width="wrap_content"
+				android:layout_height="wrap_content" />
+		</HorizontalScrollView>
+		<Button android:id="@+id/btnPickImage" style="@style/MainButton"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginTop="8dip" android:text="@string/PickImage"
+			android:visibility="gone" />
 	</LinearLayout>
 </ScrollView>
 	<Button android:id="@+id/btnLookDone" style="@style/MainButton"

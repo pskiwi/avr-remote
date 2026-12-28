@@ -47,12 +47,12 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds thirty-one JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds thirty-two JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/PersonalDataInLogTest`, `core/InDataTest`, `core/ZoneNameTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
-`ReceiverStatusTest`, `AdaptiveResourcesTest`, `SettingsKeysTest`, `HelpPagesTest`,
+`ReceiverStatusTest`, `AdaptiveResourcesTest`, `SettingsKeysTest`, `HelpPagesTest`, `DrawableLoaderTest`,
 `http/AVRXMLInfoParserTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
 `scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
 and `log/PrivacyTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
@@ -276,8 +276,8 @@ Consequences:
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 278 `<item>`s
-  across 21 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 264 `<item>`s
+  across 19 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
   setup suggestion). That is how the `(experimental)` of 1.8.0 disappears; the
@@ -311,7 +311,8 @@ Consequences:
   own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
   `@color/button_text`, which also greys them out when disabled. Red (`accentBright`) is for surfaces
   and icons only; text is white and headings are bold, never tinted. The surfaces are translucent because
-  the user can put a picture behind them. A background of our own (`BackgroundTheme`, `drawable/background_*`)
+  the user can put a picture behind them (`OwnImageDrawable` crops it to the window and darkens bright ones, as the
+  text on it is always white). A background of our own (`BackgroundTheme`, `drawable/background_*`)
   is clearly darker or clearly lighter than the keys (#2E2E2E), or the flat ones disappear in it. Groups are headed by a band (`layout/section_heading`), as in the
   settings, and a view of our own in a dialog goes through `DialogContent.inset()`.
 - **Every screen and dialog shows how to close it**: a full screen has the back arrow (`ScreenTitle`,
@@ -322,7 +323,8 @@ Consequences:
   A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
   `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. The power key has a
   red icon and a fine red ring while its zone is on, a light grey icon while it is off and a dark one
-  until the receiver has answered (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. The bar in
+  until the receiver has answered (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. The status
+  bar follows the same idea: a surface slightly darker than the keys, with the state in its dot and hinted at in its edge; classic keeps the coloured gradients. The bar in
   the volume rocker (`?attr/volumeBar`) shows only, hence its darker red, and is absent in classic. `KeyStyle.install()`
   lays the chosen style over the theme of every activity. `KeyStyleActivity` sets the style and
   the background, from the settings and once by itself, for as long as `AVRLookChosen` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
@@ -369,8 +371,8 @@ Consequences:
   string resources `Help…File` pick the file). It puts the names of keys and menu items in
   `<b>`, and `HelpPagesTest` fails when one no longer exists in the app. It does not notice an item that
   only moved, so change the paths there along with the menu or the settings. `moved` lists what changed since 1.9.0.
-- **Lists that are stored and shown are two arrays**: `colorList` holds the stored values and stays
-  out of `values-de`, `colorNames` is what the user reads (`SettingsKeysTest` compares the lengths).
+- **Lists that are stored and shown are two arrays**: `regions` holds the stored values and stays
+  out of `values-de`, `regionNames` is what the user reads (`SettingsKeysTest` compares the lengths).
   The values of an option (`ON`, `LOW`) are translated on display by `menu/OptionText`; what is missing
   in `optionValues` is treated as a name and shown as it is. Feature names (Dynamic EQ, Audio Restorer,
   Source Direct, Quick Select) stay English in German.

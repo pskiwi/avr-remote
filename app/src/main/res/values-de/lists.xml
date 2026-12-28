@@ -16,6 +16,7 @@
 
 	<string-array name="backgroundThemeNames">
 		<item>Standard</item>
+		<item>Lautsprecher</item>
 		<item>Schwarz</item>
 		<item>Grau</item>
 		<item>Rot</item>
@@ -23,7 +24,6 @@
 		<item>Metall, dunkel</item>
 		<item>Metall, hell</item>
 		<item>Feuer</item>
-		<item>Lautsprecher</item>
 		<item>Eigenes Bild</item>
 	</string-array>
 
@@ -47,16 +47,6 @@
 		<item>2</item>
 		<item>3</item>
 		<item>4</item>
-	</string-array>
-
-	<string-array name="colorNames">
-		<item>Standard</item>
-		<item>Weiß</item>
-		<item>Grau</item>
-		<item>Schwarz</item>
-		<item>Rot</item>
-		<item>Blau</item>
-		<item>Grün</item>
 	</string-array>
 
 	<string-array name="optionValueNames">

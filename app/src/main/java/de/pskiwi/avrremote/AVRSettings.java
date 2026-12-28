@@ -672,12 +672,6 @@ public final class AVRSettings extends PreferenceActivity implements
 		}
 	}
 
-	public static ColorType getTextColor(Context ctx) {
-		return ColorType
-				.fromString(PreferenceManager.getDefaultSharedPreferences(ctx)
-						.getString(TEXT_COLOR, ""));
-	}
-
 	/** Wurde das Aussehen schon gewaehlt, siehe KeyStyleActivity */
 	public static boolean isLookChosen(Context ctx) {
 		return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(
@@ -685,12 +679,11 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static void setLook(Context ctx, KeyStyle style,
-			BackgroundTheme background, String ownImage, ColorType textColor) {
+			BackgroundTheme background, String ownImage) {
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
 				.putString(KEY_STYLE, style.name())
 				.putString(BACKGROUND_THEME, background.name())
 				.putString(AVR_BACKGROUND, ownImage)
-				.putString(TEXT_COLOR, textColor.name())
 				.putBoolean(LOOK_CHOSEN, true).apply();
 	}
 
@@ -893,7 +886,6 @@ public final class AVRSettings extends PreferenceActivity implements
 	private boolean visible;
 	private static final String AVR_INDEX = "AVRIndex";
 	private static final String AVR_BACKGROUND = "AVRBackground";
-	private static final String TEXT_COLOR = "AVRTextColor";
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
 	private final static String KEY_STYLE = "AVRKeyStyle";

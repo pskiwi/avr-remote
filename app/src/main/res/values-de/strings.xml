@@ -158,6 +158,7 @@
 	<string name="MoreReceiversNone">Keine eingerichtet</string>
 	<string name="Appearance">Aussehen</string>
 	<string name="Look">Tastenstil und Hintergrund</string>
+	<string name="KeyStyleHeading">Tastenstil</string>
 	<string name="KeyStyleTitle">Wie soll die App aussehen?</string>
 	<!-- nur nach einem Update -->
 	<string name="KeyStyleMoved">Manches liegt jetzt woanders. „Wo ist was?“ ansehen, später auch im Menü unter „Hilfe“.</string>
@@ -186,8 +187,6 @@
 
 
 	<string name="BackgroundTheme">Hintergrund</string>
-
-	<string name="CustomTextColor">Textfarbe</string>
 
 	<string name="PickImage">Bild wählen</string>
 
