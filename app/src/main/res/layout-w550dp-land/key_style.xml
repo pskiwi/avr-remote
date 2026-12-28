@@ -54,10 +54,17 @@
 				android:orientation="horizontal" android:layout_width="wrap_content"
 				android:layout_height="wrap_content" />
 		</HorizontalScrollView>
-		<Button android:id="@+id/btnPickImage" style="@style/MainButton"
-			android:layout_width="fill_parent" android:layout_height="wrap_content"
-			android:layout_marginTop="8dip" android:text="@string/PickImage"
-			android:visibility="gone" />
+		<LinearLayout android:id="@+id/ownImageButtons"
+			android:orientation="horizontal" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:layout_marginTop="8dip"
+			android:visibility="gone">
+			<Button android:id="@+id/btnPickImage" style="@style/MainButton"
+				android:layout_width="0dip" android:layout_height="wrap_content"
+				android:layout_weight="1" android:text="@string/PickImage" />
+			<Button android:id="@+id/btnCropImage" style="@style/MainButton"
+				android:layout_width="0dip" android:layout_height="wrap_content"
+				android:layout_weight="1" android:text="@string/CropImage" />
+		</LinearLayout>
 	</LinearLayout>
 </ScrollView>
 	<Button android:id="@+id/btnLookDone" style="@style/MainButton"

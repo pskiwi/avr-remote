@@ -201,6 +201,8 @@
 	<string name="BackgroundTheme">Hintergrund</string>
 
 	<string name="PickImage">Bild wählen</string>
+	<string name="CropImage">Ausschnitt</string>
+	<string name="CropHelp">Mit einem Finger verschieben, mit zwei Fingern vergrößern.</string>
 
 
 

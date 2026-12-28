@@ -47,11 +47,13 @@ public final class AVRTheme {
 
 	public void setBackground(Activity activity) {
 		setBackground(activity, AVRSettings.getBackgroundTheme(activity),
-				AVRSettings.getCustomBackground(activity));
+				AVRSettings.getCustomBackground(activity),
+				AVRSettings.getBackgroundCrop(activity));
 	}
 
 	/** Auch fuer einen, der nur zur Vorschau gewaehlt ist. */
-	void setBackground(Activity activity, BackgroundTheme theme, String uri) {
+	void setBackground(Activity activity, BackgroundTheme theme, String uri,
+			String crop) {
 		boolean cacheOk = false;
 		try {
 			if (theme != BackgroundTheme.Custom) {
@@ -60,7 +62,7 @@ public final class AVRTheme {
 				activity.getWindow().setBackgroundDrawableResource(
 						theme.getResource());
 			} else {
-				cacheOk = setBackgroundByURI(activity, uri);
+				cacheOk = setBackgroundByURI(activity, uri, crop);
 			}
 			// hier kann es zu OutOfMemory kommen
 		} catch (Throwable t) {
@@ -74,15 +76,15 @@ public final class AVRTheme {
 		}
 	}
 
-	/** Zum Verkleinern als Muster, null ohne lesbares Bild. */
-	Drawable getOwnImage(Activity activity, String uri) {
+	/** null ohne lesbares Bild */
+	OwnImageDrawable getOwnImage(Activity activity, String uri, String crop) {
 		return uri.length() == 0 ? null : drawableLoader.getDrawable(activity,
-				uri);
+				uri, ImageCrop.fromString(crop));
 	}
 
-	private boolean setBackgroundByURI(Activity activity, final String uri) {
+	private boolean setBackgroundByURI(Activity activity, String uri, String crop) {
 		if (uri.length() > 0) {
-			final Drawable drawable = drawableLoader.getDrawable(activity, uri);
+			final Drawable drawable = getOwnImage(activity, uri, crop);
 			if (drawable != null) {
 				activity.getWindow().setBackgroundDrawable(drawable);
 				return true;

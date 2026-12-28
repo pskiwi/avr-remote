@@ -679,11 +679,12 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static void setLook(Context ctx, KeyStyle style,
-			BackgroundTheme background, String ownImage) {
+			BackgroundTheme background, String ownImage, String crop) {
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
 				.putString(KEY_STYLE, style.name())
 				.putString(BACKGROUND_THEME, background.name())
 				.putString(AVR_BACKGROUND, ownImage)
+				.putString(BACKGROUND_CROP, crop)
 				.putBoolean(LOOK_CHOSEN, true).apply();
 	}
 
@@ -774,6 +775,12 @@ public final class AVRSettings extends PreferenceActivity implements
 	public static String getCustomBackground(Context ctx) {
 		return PreferenceManager.getDefaultSharedPreferences(ctx).getString(
 				AVR_BACKGROUND, "");
+	}
+
+	/** Ausschnitt des eigenen Bildes, siehe {@link ImageCrop} */
+	public static String getBackgroundCrop(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getString(
+				BACKGROUND_CROP, "");
 	}
 
 	public static boolean isShowHelp(Context ctx, HelpType help) {
@@ -886,6 +893,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	private boolean visible;
 	private static final String AVR_INDEX = "AVRIndex";
 	private static final String AVR_BACKGROUND = "AVRBackground";
+	private static final String BACKGROUND_CROP = "AVRBackgroundCrop";
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
 	private final static String KEY_STYLE = "AVRKeyStyle";

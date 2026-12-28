@@ -194,6 +194,8 @@
 	<string name="BackgroundTheme">Background</string>
 
 	<string name="PickImage">Choose image</string>
+	<string name="CropImage">Position image</string>
+	<string name="CropHelp">Move it with one finger, zoom with two.</string>
 
 
 	<string name="UseReceiverSettings">Names and inputs from the receiver</string>
