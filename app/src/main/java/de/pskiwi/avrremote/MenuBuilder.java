@@ -19,11 +19,17 @@ package de.pskiwi.avrremote;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.AlertDialog.Builder;
-import android.content.Context;
+import android.app.Dialog;
 import android.content.DialogInterface;
 
+/**
+ * Eine Auswahlliste aus Texten und dem, was sie ausloesen. Gebaut wird sie in
+ * Activity.onCreateDialog(), damit sie das Drehen uebersteht, siehe
+ * {@link RestorableDialog}.
+ */
 public final class MenuBuilder {
 
 	private final class MenuEntry {
@@ -38,8 +44,8 @@ public final class MenuBuilder {
 
 	}
 
-	public MenuBuilder(Context activity, String title) {
-		this.ctx = activity;
+	public MenuBuilder(Activity activity, String title) {
+		this.activity = activity;
 		this.title = title;
 	}
 
@@ -47,7 +53,8 @@ public final class MenuBuilder {
 		entries.add(new MenuEntry(text, r));
 	}
 
-	public void showMenu() {
+	/** @param id die, unter der die Activity ihn oeffnet */
+	public Dialog create(int id) {
 		final String[] texts = new String[entries.size()];
 		int c = 0;
 		for (MenuEntry e : entries) {
@@ -55,7 +62,7 @@ public final class MenuBuilder {
 			c++;
 		}
 
-		Builder builder = new AlertDialog.Builder(ctx)
+		Builder builder = new AlertDialog.Builder(activity)
 				.setItems(texts, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						if (which >= 0) {
@@ -64,10 +71,10 @@ public final class MenuBuilder {
 						}
 					}
 				});
-		DialogTitle.create(builder, title).show();
+		return RestorableDialog.createList(activity, id, builder, title);
 	}
 
-	private final Context ctx;
+	private final Activity activity;
 	private final String title;
 	private final List<MenuEntry> entries = new ArrayList<MenuEntry>();
 }

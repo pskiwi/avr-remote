@@ -16,8 +16,10 @@
  */
 package de.pskiwi.avrremote;
 
+import android.app.Dialog;
 import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
+import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -41,33 +43,38 @@ public final class StatusAreaManager implements IStatusListener {
 		infoView.setOnClickListener(new OnClickListener() {
 
 			public void onClick(View v) {
-
-				MenuBuilder menuBuilder = new MenuBuilder(activity,
-						activity.getString(R.string.SelectReceiver));
-				for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {
-					final String ip = AVRSettings.getAVRIP(activity, i);
-					final String model = AVRSettings.getAVRModel(activity, i);
-					final int currentIndex = i;
-					if (ip.length() > 0) {
-						menuBuilder.add(
-								"[" + (i + 1) + "] " + model + " " + ip,
-								new Runnable() {
-									public void run() {
-										// neu laden der Eingänge ermöglichen
-										nextXMLUpdate = 0;
-										xmlRetried = false;
-										final AVRApplication app = activity
-												.getApp();
-										app.getModelConfigurator()
-												.selectReceiver(currentIndex);
-										app.reconfigure();
-									}
-								});
-					}
-				}
-				menuBuilder.showMenu();
+				RestorableDialog.show(activity, RestorableDialog.RECEIVER,
+						new Bundle());
 			}
 		});
+	}
+
+	/** Fuer AVRRemote.onCreateDialog(). */
+	Dialog createReceiverDialog() {
+		MenuBuilder menuBuilder = new MenuBuilder(activity,
+				activity.getString(R.string.SelectReceiver));
+		for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {
+			final String ip = AVRSettings.getAVRIP(activity, i);
+			final String model = AVRSettings.getAVRModel(activity, i);
+			final int currentIndex = i;
+			if (ip.length() > 0) {
+				menuBuilder.add(
+						"[" + (i + 1) + "] " + model + " " + ip,
+						new Runnable() {
+							public void run() {
+								// neu laden der Eingänge ermöglichen
+								nextXMLUpdate = 0;
+								xmlRetried = false;
+								final AVRApplication app = activity
+										.getApp();
+								app.getModelConfigurator()
+										.selectReceiver(currentIndex);
+								app.reconfigure();
+							}
+						});
+			}
+		}
+		return menuBuilder.create(RestorableDialog.RECEIVER);
 	}
 
 	public void statusChanged(ReceiverStatus currentStatus) {

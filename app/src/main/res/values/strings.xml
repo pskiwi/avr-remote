@@ -91,6 +91,7 @@
 	<string name="Settings">Settings</string>
 	<string name="Quick">Quick Select</string>
 	<string name="Power">Power</string>
+	<string name="AllZonesPower">All zones on/off</string>
 	<string name="Feedback">Feedback</string>
 	<string name="PDAMenu">Receiver website</string>
 

@@ -400,10 +400,11 @@ Google Play's "Adaptive ready" tier (April 2027, see [TODO.md](TODO.md)):
    including the one duplicate request this accepts; do not "fix" it back.
 4. `android:configChanges="keyboard|keyboardHidden|navigation|touchscreen"`, so that connecting a
    keyboard or mouse does not restart it. `AdaptiveResourcesTest` checks this.
-5. A dialog with a text field, or a list worth scrolling, goes through `RestorableDialog` and the
-   activity's `onCreateDialog(int, Bundle)`, never `AlertDialog.Builder.show()`: rotating and
-   unfolding recreate the activity, and a plain dialog vanishes with everything typed into it. Views
-   built in code need an id from `res/values/ids.xml`, or Android does not save their content.
+5. A dialog the user opens goes through `RestorableDialog` and the activity's
+   `onCreateDialog(int, Bundle)`, never `AlertDialog.Builder.show()`: rotating and unfolding recreate
+   the activity, and a plain dialog vanishes with everything typed into it. Its id must differ from
+   the one of the dialog it is opened from. Views built in code need an id from `res/values/ids.xml`,
+   or Android does not save their content.
 
 The main screen's landscape layout is `layout-w550dp-land`, not `layout-land`: a split-screen window
 can be landscape and still too narrow for five columns. `w550dp` outranks `xlarge`, hence the

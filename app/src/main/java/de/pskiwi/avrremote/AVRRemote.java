@@ -247,9 +247,9 @@ public final class AVRRemote extends TabActivity implements
 
 		});
 
-		getApp().getEnableManager().setClassListener(
-				new StatusAreaManager((Button) findViewById(R.id.btnConnect),
-						this));
+		statusArea = new StatusAreaManager(
+				(Button) findViewById(R.id.btnConnect), this);
+		getApp().getEnableManager().setClassListener(statusArea);
 
 		connectionProgressMonitor = new ConnectionProgressMonitor(this);
 		getApp().getEnableManager().setClassListener(connectionProgressMonitor);
@@ -499,8 +499,17 @@ public final class AVRRemote extends TabActivity implements
 		case RestorableDialog.SELECT:
 			return SelectButtonExtender.createDialog(this, zoneStates, getApp()
 					.getRenameService(), args);
+		case RestorableDialog.QUICK:
+			return QuickMenu.createDialog(getApp().getConnector(), this,
+					getApp().getRenameService(), args);
+		case RestorableDialog.OPTION:
+			return new ExtrasMenu(this).createOptionDialog(args);
+		case RestorableDialog.RECEIVER:
+			return statusArea.createReceiverDialog();
+		case RestorableDialog.MACRO_RECORD:
+			return getApp().getMacroGUI().createRecordDialog(args);
 		default:
-			return super.onCreateDialog(id, args);
+			return optionsMenu.createDialog(id);
 		}
 	}
 
@@ -656,7 +665,6 @@ public final class AVRRemote extends TabActivity implements
 			public void onClick(View v) {
 				Intent intent = new Intent(AVRRemote.this, OptionActivity.class);
 				startActivity(intent);
-				// new ExtrasMenu(AVRRemote.this).show();
 			}
 		});
 
@@ -791,6 +799,7 @@ public final class AVRRemote extends TabActivity implements
 	private VolumeDisplay volumeDisplay = VolumeDisplay.Relative;
 	private ConnectionProgressMonitor connectionProgressMonitor;
 	private ConfigurationAssistant configurationAssistant;
+	private StatusAreaManager statusArea;
 	private boolean showing;
 	/** Die Berechtigungskette aus onCreate laeuft noch, siehe dort. */
 	private boolean notificationRequestPending;

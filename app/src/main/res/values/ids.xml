@@ -3,6 +3,7 @@
     <!-- Für im Code erzeugte Views: ohne Id sichert Android ihren Zustand
          beim Drehen oder Aufklappen nicht, siehe RestorableDialog. -->
     <item name="dialogInput" type="id" />
+    <item name="dialogCheckBox" type="id" />
     <item name="dialogSpinner" type="id" />
     <item name="zoneScroll1" type="id" />
     <item name="zoneScroll2" type="id" />

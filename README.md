@@ -20,6 +20,7 @@ Runs on Android 7.0 (API 24) and newer.
 * The receiver's network, USB and tuner display on the phone, with text search
 * Macros, your own names for inputs and zones, and volume control from a notification
 * Up to three receivers
+* Three button styles (flat, 3D and classic) and a choice of backgrounds, or your own picture
 
 What is offered depends on the model. The app talks to the receiver directly over your own Wi-Fi;
 there is no account and no server.
@@ -62,7 +63,7 @@ DAB is not supported on these yet.
 
 Network and media players: M-CR603, M-ER803, NA-7004
 
-Something not working with your model? Please send a report from the app: *Menu → Feedback*.
+Something not working with your model? Please send a report from the app: *⋮ → Feedback*.
 
 Not listed? **AVR-Generic** is the fallback and speaks the common subset of the protocol — usually
 enough for power, volume, mute and input selection.

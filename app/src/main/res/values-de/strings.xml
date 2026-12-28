@@ -95,6 +95,7 @@
 	<string name="Settings">Einstellungen</string>
 	<string name="Quick">Quick Select</string>
 	<string name="Power">Ein/Aus</string>
+	<string name="AllZonesPower">Alle Zonen ein/aus</string>
 	<string name="PDAMenu">Receiver-Website</string>
 
 	<string name="about_title">AVR-Remote</string>

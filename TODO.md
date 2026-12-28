@@ -27,10 +27,9 @@ screen, the rename list and the input list were checked.
       density; without hardware acceleration the emulator's WebView crashes on that page, with or
       without a resize), and mouse and stylus input.
 - [ ] **Three foldable screenshots** for the listing - sizes in [RELEASE.md](RELEASE.md).
-- [ ] Still lost when folding with one of them open: the short menus (`MenuBuilder`, `QuickMenu`,
-      the value list in `ExtrasMenu`), the letter grid in `ScreenMenu.doKeySearch()`, the feedback
-      question and a running receiver scan with its result list. None holds typed text and all are
-      one tap away again, except the scan, which has to be restarted.
+- [ ] Still lost when folding or rotating with one of them open: the three-dot menu (a `PopupMenu`)
+      and a running receiver scan with its result list. The menu is one tap away again, the scan has
+      to be restarted.
 
 ## Android 17: Local Network Protection
 

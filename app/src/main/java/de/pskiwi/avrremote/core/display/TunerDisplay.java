@@ -26,7 +26,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.graphics.Typeface;
+import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -41,6 +43,7 @@ import android.widget.Toast;
 import de.pskiwi.avrremote.IScreenMenu;
 import de.pskiwi.avrremote.MenuBuilder;
 import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.GUIDisplayListener;
 import de.pskiwi.avrremote.core.IAVRState;
 import de.pskiwi.avrremote.core.ISender;
@@ -632,6 +635,32 @@ public final class TunerDisplay implements IDisplay {
 		return new IScreenMenu() {
 
 			public void showMenu(boolean extended) {
+				RestorableDialog.show(activity,
+						RestorableDialog.DISPLAY_MENU, new Bundle());
+			}
+
+			public void showExtraMenu() {
+				RestorableDialog.show(activity,
+						RestorableDialog.DISPLAY_EXTRA_MENU, new Bundle());
+			}
+
+			@Override
+			public Dialog createDialog(int id, Bundle args) {
+				switch (id) {
+				case RestorableDialog.DISPLAY_MENU:
+					return createMenu();
+				case RestorableDialog.DISPLAY_EXTRA_MENU:
+					return createExtraMenu();
+				case RestorableDialog.DAB_MODE:
+					return createDABModeMenu();
+				case RestorableDialog.PRESETS:
+					return createPresetMenu();
+				default:
+					return null;
+				}
+			}
+
+			private Dialog createMenu() {
 				final MenuBuilder menuBuilder = new MenuBuilder(activity,
 						activity.getString(R.string.Options));
 
@@ -655,37 +684,9 @@ public final class TunerDisplay implements IDisplay {
 					if (configurator.getModel().supportsDABMode()) {
 						menuBuilder.add(activity.getString(R.string.DABMode), new Runnable() {
 							public void run() {
-								final MenuBuilder menuBuilder = new MenuBuilder(
-										activity, activity
-												.getString(R.string.DABMode));
-								menuBuilder.add("Multiplex", new Runnable() {
-									public void run() {
-										tunerState.setDABMode("MULTIPLEX");
-									}
-								});
-								menuBuilder.add(activity.getString(R.string.DABAlphanumeric), new Runnable() {
-									public void run() {
-										tunerState.setDABMode("ALPHA");
-									}
-								});
-								menuBuilder.add(activity.getString(R.string.DABProgramType), new Runnable() {
-									public void run() {
-										tunerState.setDABMode("PTY");
-									}
-								});
-								menuBuilder.add(activity.getString(R.string.DABActiveStation),
-										new Runnable() {
-											public void run() {
-												tunerState.setDABMode("AS");
-											}
-										});
-								menuBuilder.add(activity.getString(R.string.DABFavoriteStation),
-										new Runnable() {
-											public void run() {
-												tunerState.setDABMode("FS");
-											}
-										});
-								menuBuilder.showMenu();
+								RestorableDialog.show(activity,
+										RestorableDialog.DAB_MODE,
+										new Bundle());
 							}
 						});
 					}
@@ -711,35 +712,74 @@ public final class TunerDisplay implements IDisplay {
 					}
 
 				});
-				menuBuilder.showMenu();
+				return menuBuilder.create(RestorableDialog.DISPLAY_MENU);
 			}
 
-			public void showExtraMenu() {
+			private Dialog createDABModeMenu() {
+				final MenuBuilder menuBuilder = new MenuBuilder(
+						activity, activity
+								.getString(R.string.DABMode));
+				menuBuilder.add("Multiplex", new Runnable() {
+					public void run() {
+						tunerState.setDABMode("MULTIPLEX");
+					}
+				});
+				menuBuilder.add(activity.getString(R.string.DABAlphanumeric), new Runnable() {
+					public void run() {
+						tunerState.setDABMode("ALPHA");
+					}
+				});
+				menuBuilder.add(activity.getString(R.string.DABProgramType), new Runnable() {
+					public void run() {
+						tunerState.setDABMode("PTY");
+					}
+				});
+				menuBuilder.add(activity.getString(R.string.DABActiveStation),
+						new Runnable() {
+							public void run() {
+								tunerState.setDABMode("AS");
+							}
+						});
+				menuBuilder.add(activity.getString(R.string.DABFavoriteStation),
+						new Runnable() {
+							public void run() {
+								tunerState.setDABMode("FS");
+							}
+						});
+				return menuBuilder.create(RestorableDialog.DAB_MODE);
+			}
+
+			private Dialog createPresetMenu() {
+				final MenuBuilder mb = new MenuBuilder(activity,
+						"Presets");
+				for (char letter = 'A'; letter <= 'G'; letter++) {
+					addPresets(mb, "" + letter);
+				}
+				return mb.create(RestorableDialog.PRESETS);
+			}
+
+			private void addPresets(final MenuBuilder mb, String letter) {
+				for (int i = 1; i < 8; i++) {
+					final String preset = letter + i;
+					mb.add(activity.getString(R.string.SetPreset, preset), new Runnable() {
+						public void run() {
+							tunerPreset.presetMemory(preset);
+						}
+					});
+				}
+			}
+
+			private Dialog createExtraMenu() {
 				final MenuBuilder menuBuilder = new MenuBuilder(activity,
 						activity.getString(R.string.Options));
 
 				menuBuilder.add("Preset", new Runnable() {
 					public void run() {
-						final MenuBuilder mb = new MenuBuilder(activity,
-								"Presets");
-						for (char letter = 'A'; letter <= 'G'; letter++) {
-							addPresets(mb, "" + letter);
-						}
-						mb.showMenu();
-					}
-
-					private void addPresets(final MenuBuilder mb, String letter) {
-						for (int i = 1; i < 8; i++) {
-							final String preset = letter + i;
-							mb.add(activity.getString(R.string.SetPreset, preset), new Runnable() {
-								public void run() {
-									tunerPreset.presetMemory(preset);
-								}
-							});
-						}
+						RestorableDialog.show(activity,
+								RestorableDialog.PRESETS, new Bundle());
 					}
 				});
-				menuBuilder.showMenu();
+				return menuBuilder.create(RestorableDialog.DISPLAY_EXTRA_MENU);
 			}
 
 			public boolean handleKey(ZoneState zoneState, int keyCode,
