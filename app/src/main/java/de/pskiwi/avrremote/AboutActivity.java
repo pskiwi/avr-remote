@@ -34,8 +34,8 @@ import de.pskiwi.avrremote.log.Logger;
 
 /**
  * Zwei Menuepunkte, ein Bildschirm mit Reitern: "Hilfe" zeigt die
- * Funktionen, die Problemloesung und was seit 1.9.0 umgezogen ist, "Ueber" die Angaben zur App und die
- * Neuigkeiten.
+ * Funktionen, die Problemloesung und was seit 1.9.0 umgezogen ist, "Ueber"
+ * die Angaben zur App und die Neuigkeiten.
  */
 public final class AboutActivity extends TabActivity {
 

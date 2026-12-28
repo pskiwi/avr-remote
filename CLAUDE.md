@@ -364,10 +364,10 @@ Consequences:
   device is attached to. The question is deliberately about the address and not about the default
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
-- **The help exists once per language** (`assets/features*.html`, `assets/faq*.html`; the string resources
-  `HelpFeaturesFile` and `HelpProblemsFile` pick the file). It puts the names of keys and menu items in
+- **The help exists once per language** (`features`, `faq` and `moved` in `assets/`, German with `-de`; the
+  string resources `Help…File` pick the file). It puts the names of keys and menu items in
   `<b>`, and `HelpPagesTest` fails when one no longer exists in the app. It does not notice an item that
-  only moved, so change the paths in all four files along with the menu or the settings.
+  only moved, so change the paths there along with the menu or the settings. `moved` lists what changed since 1.9.0.
 - **Lists that are stored and shown are two arrays**: `colorList` holds the stored values and stays
   out of `values-de`, `colorNames` is what the user reads (`SettingsKeysTest` compares the lengths).
   The values of an option (`ON`, `LOW`) are translated on display by `menu/OptionText`; what is missing
