@@ -24,6 +24,8 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.io.InputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
@@ -135,7 +137,10 @@ public final class SavedDataTest {
 		final Macro macro = new MacroManager(app).getMacro(AVRSettings
 				.getMacro(app, 1));
 		assertNotNull(macro);
-		assertFalse(macro.isEmpty());
+		final StringWriter commands = new StringWriter();
+		macro.save(new PrintWriter(commands));
+		assertEquals("NAME:Kino|CMD:SIDVD|DELAY:10|CMD:MV45", commands
+				.toString().trim().replaceAll("\\R", "|"));
 
 		checkSettingsScreen();
 	}
@@ -150,10 +155,7 @@ public final class SavedDataTest {
 				.getAll());
 		final AVRSettings screen = Robolectric.buildActivity(AVRSettings.class)
 				.create().get();
-		final Map<String, ?> after = getPrefs().getAll();
-		for (Map.Entry<String, ?> e : before.entrySet()) {
-			assertEquals(e.getKey(), e.getValue(), after.get(e.getKey()));
-		}
+		assertEquals(before, getPrefs().getAll());
 		for (String key : new String[] { "AVRModel", "AVRModel_2",
 				"AVRModelArea", "AVRZoneCount", "AVRVolumeDisplay",
 				"AVRDisconnectTimeout", "debugMode" }) {

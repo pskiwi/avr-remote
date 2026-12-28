@@ -414,9 +414,10 @@ public final class RenameService {
 		final RenameEntry ret = check(zone.getRenameKey(), s,
 				RenameCategory.ZONE);
 		if (!s.equals(ret.target)) {
+			// erst ändern, dann melden, siehe doSave()
+			ret.target = s;
 			dirty = true;
 		}
-		ret.target = s;
 	}
 
 	public void setQuickName(Zone zone, List<String> list) {
@@ -426,9 +427,9 @@ public final class RenameService {
 				final String key = "Quick_" + zone + "_" + i;
 				final RenameEntry ret = check(key, name, RenameCategory.QUICK);
 				if (!name.equals(ret.getTarget())) {
+					ret.setTarget(name);
 					dirty = true;
 				}
-				ret.setTarget(name);
 			}
 			i++;
 		}

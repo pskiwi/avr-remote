@@ -109,6 +109,20 @@ public final class RenameServiceTest {
 		assertEquals("Platten", get(restarted, "CD"));
 	}
 
+	/** Scheitert das Speichern doch einmal, bleibt der letzte Stand liegen. */
+	@Test
+	public void failedSaveLeavesTheOldFile() {
+		final RenameService service = new RenameService(ctx);
+		rename(service, "DVD", "Kino");
+		service.doSave();
+		// daran scheitert das Schreiben, ein Name ist sonst nie null
+		rename(service, "TV", null);
+		assertEquals("Kino", get(restart(service), "DVD"));
+		// und danach geht das Speichern wieder
+		rename(service, "TV", "Fernsehen");
+		assertEquals("Fernsehen", get(restart(service), "TV"));
+	}
+
 	@Test
 	public void resetSurvivesARestart() {
 		final RenameService service = new RenameService(ctx);
