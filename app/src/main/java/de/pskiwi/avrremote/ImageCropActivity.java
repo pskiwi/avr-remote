@@ -91,6 +91,22 @@ public final class ImageCropActivity extends Activity {
 	}
 
 	@Override
+	protected void onResume() {
+		super.onResume();
+		if (getIntent().getBooleanExtra(CONNECTED, false)) {
+			((AVRApplication) getApplication()).activityResumed(this);
+		}
+	}
+
+	@Override
+	protected void onPause() {
+		super.onPause();
+		if (getIntent().getBooleanExtra(CONNECTED, false)) {
+			((AVRApplication) getApplication()).activityPaused(this);
+		}
+	}
+
+	@Override
 	protected void onSaveInstanceState(Bundle outState) {
 		super.onSaveInstanceState(outState);
 		if (image != null) {
@@ -173,6 +189,8 @@ public final class ImageCropActivity extends Activity {
 	private static final String IMAGE = "image";
 	private static final String CROP = "crop";
 	private static final String STYLE = "style";
+	/** Die Verbindung bestehen lassen, siehe KeyStyleActivity.onResume() */
+	static final String CONNECTED = "connected";
 
 	private OwnImageDrawable image;
 	private ScaleGestureDetector scaleDetector;

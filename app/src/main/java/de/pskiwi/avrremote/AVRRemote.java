@@ -743,8 +743,15 @@ public final class AVRRemote extends TabActivity implements
 	 * Die Reiter entstehen in onCreate. Andere Zahl oder andere Namen - aus den
 	 * Einstellungen, dem Umbenennen, der Einrichtung oder beim Wechsel des
 	 * Receivers - brauchen deshalb einen neuen Aufbau.
+	 *
+	 * Nur im Vordergrund: verdeckt neu gebaut, nimmt diese Activity dem
+	 * Bildschirm darueber die Listener weg und plant das Trennen der
+	 * Verbindung. onResume() holt es nach.
 	 */
 	private void checkZones() {
+		if (!showing) {
+			return;
+		}
 		final List<String> names = new ArrayList<String>();
 		final int zoneCount = getApp().getModelConfigurator().getZoneCount();
 		for (int i = 0; i < zoneCount; i++) {
@@ -754,6 +761,16 @@ public final class AVRRemote extends TabActivity implements
 		if (!names.equals(zoneNames) && !isFinishing()) {
 			Logger.info("zones changed, " + zoneNames.size() + " -> "
 					+ zoneCount);
+			// Nicht sofort: aus dem Klick eines Dialogs heraus kaeme der
+			// Neuaufbau vor dessen Dismiss-Meldung, und RestorableDialog
+			// verwuerfe ihn nicht mehr.
+			getWindow().getDecorView().removeCallbacks(rebuild);
+			getWindow().getDecorView().post(rebuild);
+		}
+	}
+
+	private void rebuild() {
+		if (showing && !isFinishing() && !isDestroyed()) {
 			recreate();
 		}
 	}
@@ -798,6 +815,7 @@ public final class AVRRemote extends TabActivity implements
 			R.id.zoneScroll2, R.id.zoneScroll3, R.id.zoneScroll4 };
 
 	private final Runnable zoneCheck = this::checkZones;
+	private final Runnable rebuild = this::rebuild;
 	/** Die Reiter, wie sie gerade zu sehen sind. */
 	private final List<String> zoneNames = new ArrayList<String>();
 	private View[] zoneViews = new View[4];

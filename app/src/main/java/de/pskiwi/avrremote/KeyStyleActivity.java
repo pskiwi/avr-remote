@@ -147,6 +147,10 @@ public final class KeyStyleActivity extends Activity {
 						done();
 					}
 				});
+		if (background == BackgroundTheme.Custom) {
+			// schon gewaehlt: showSelection() soll nicht nach unten schieben
+			findViewById(R.id.ownImageButtons).setVisibility(View.VISIBLE);
+		}
 		showSelection();
 		showSelectedSample();
 
@@ -226,7 +230,29 @@ public final class KeyStyleActivity extends Activity {
 
 	private void cropImage() {
 		startActivityForResult(ImageCropActivity.createIntent(this, ownImage,
-				crop, style), CROP_IMAGE);
+				crop, style).putExtra(ImageCropActivity.CONNECTED,
+						isFromSettings()), CROP_IMAGE);
+	}
+
+	/**
+	 * Aus den Einstellungen bleibt die Verbindung bestehen. Beim ersten Start
+	 * gibt es noch keine, und vor der Frage nach den Permissions soll auch
+	 * keine entstehen.
+	 */
+	@Override
+	protected void onResume() {
+		super.onResume();
+		if (isFromSettings()) {
+			getApp().activityResumed(this);
+		}
+	}
+
+	@Override
+	protected void onPause() {
+		super.onPause();
+		if (isFromSettings()) {
+			getApp().activityPaused(this);
+		}
 	}
 
 	private boolean isFromSettings() {

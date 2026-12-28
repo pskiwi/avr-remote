@@ -8,6 +8,7 @@
 	<dimen name="remote_volume_btn_size">124dip</dimen>
 
 	<dimen name="button_margin">25dp</dimen>
+	<dimen name="select_min_height">80dp</dimen>
 
 	<dimen name="news_picture_height">300dp</dimen>
 	<dimen name="news_screen_height">200dp</dimen>

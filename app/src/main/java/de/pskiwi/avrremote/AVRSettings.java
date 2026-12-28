@@ -579,8 +579,10 @@ public final class AVRSettings extends PreferenceActivity implements
 		Logger.info("reset all settings ...");
 		// nur 1. IP behalten
 		final String avrip = getAVRIP(ctx, 0);
+		// Die Frage nach dem Aussehen gehoert zum ersten Start, sonst kaeme sie
+		// irgendwann danach, beim naechsten Drehen.
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit().clear()
-				.commit();
+				.putBoolean(LOOK_CHOSEN, true).commit();
 		setAVRIP(ctx, avrip, 0);
 		Logger.info("reset all settings ok.");
 	}

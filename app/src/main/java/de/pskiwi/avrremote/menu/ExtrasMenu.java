@@ -124,18 +124,25 @@ public final class ExtrasMenu {
 		return null;
 	}
 
+	/** Bei der Videoauswahl sind es Eingaenge, GAME ist dort ein Name. */
+	private String getText(AbstractManualSelect ms, String value) {
+		return ms instanceof ZoneState.VideoSelect && "GAME".equals(value) ? value
+				: OptionText.translate(activity.getActivity(), value);
+	}
+
 	private Dialog createOptionDialog(final AbstractManualSelect ms,
 			String currentValue) {
 		// Ein Modellwechsel tauscht die Auswahl aus, auch bei offenem Dialog
 		final Selection selection = ms.getSelection();
 		final String[] values = selection.getValues();
-		final String[] displayValues = OptionText.translate(
-				activity.getActivity(), selection.getDisplayValues());
+		final String[] displayValues = selection.getDisplayValues().clone();
+		for (int i = 0; i < displayValues.length; i++) {
+			displayValues[i] = getText(ms, displayValues[i]);
+		}
 		final String title = activity.getActivity().getString(
 				ms.getDisplayId())
 				+ ": "
-				+ OptionText.translate(activity.getActivity(),
-						selection.getDisplay(currentValue));
+				+ getText(ms, selection.getDisplay(currentValue));
 		return RestorableDialog.createList(activity.getActivity(),
 				RestorableDialog.OPTION, new AlertDialog.Builder(activity.getActivity())
 				.setItems(displayValues, new DialogInterface.OnClickListener() {
