@@ -104,14 +104,17 @@ public final class FeedbackReporter {
 		return ret.toString();
 	}
 
-	public static void sendMail(Context ctx, String subject, String message,
+	/** @return false ohne Mail-App */
+	private static boolean sendMail(Context ctx, String subject, String message,
 			boolean attachLogs) {
 		final Intent emailIntent = new Intent(
 				android.content.Intent.ACTION_SEND);
-		emailIntent.setType("plain/text");
 		// Nur Mail-Apps: der Hinweis davor spricht von einer E-Mail, und ohne
 		// den Selector bietet Android jede App an, die Text annimmt. SENDTO
 		// allein täte es auch, nähme aber keinen Anhang mit.
+		// Kein setType(): Android sucht mit dem Selector, aber mit dem Typ des
+		// äußeren Intents, und die mailto-Filter der Mail-Apps kennen keinen.
+		// In 1.9.0 fand sich deshalb nie eine.
 		emailIntent.setSelector(new Intent(Intent.ACTION_SENDTO, Uri
 				.parse("mailto:")));
 		emailIntent.putExtra(android.content.Intent.EXTRA_EMAIL,
@@ -134,9 +137,11 @@ public final class FeedbackReporter {
 		}
 		try {
 			ctx.startActivity(emailIntent);
+			return true;
 		} catch (ActivityNotFoundException x) {
 			Logger.error("No EMAIL-APP found", x);
 			Toast.makeText(ctx, R.string.NoMailApp, Toast.LENGTH_LONG).show();
+			return false;
 		}
 	}
 
@@ -370,9 +375,10 @@ public final class FeedbackReporter {
 		} catch (IOException x) {
 			Logger.error("read crash file failed", x);
 		}
-		delete(file);
-		if (trace.length() > 0) {
-			sendMail(ctx, CRASH_SUBJECT, trace.toString(), false);
+		// Ohne Mail-App bleibt der Bericht liegen, der nächste Start fragt wieder
+		if (trace.length() == 0
+				|| sendMail(ctx, CRASH_SUBJECT, trace.toString(), false)) {
+			delete(file);
 		}
 	}
 
