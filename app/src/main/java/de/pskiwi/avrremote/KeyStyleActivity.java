@@ -27,16 +27,21 @@ import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Outline;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Layout;
 import android.view.ContextThemeWrapper;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -102,6 +107,11 @@ public final class KeyStyleActivity extends Activity {
 					.getString(TEXT_COLOR));
 		}
 
+		((TextView) findViewById(R.id.keyStyleHeading))
+				.setText(R.string.KeyStyleHeading);
+		((TextView) findViewById(R.id.backgroundHeading))
+				.setText(R.string.BackgroundTheme);
+
 		final CharSequence[] names = getResources().getTextArray(
 				R.array.keyStyleNames);
 		final ViewGroup list = (ViewGroup) findViewById(R.id.keyStyles);
@@ -142,6 +152,7 @@ public final class KeyStyleActivity extends Activity {
 					}
 				});
 		showSelection();
+		showSelectedSample();
 
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -224,25 +235,22 @@ public final class KeyStyleActivity extends Activity {
 		return getIntent().getBooleanExtra(FROM_SETTINGS, false);
 	}
 
-	/** Je Hintergrund ein Feld, in Reihen, die gleich breit bleiben. */
+	/**
+	 * Je Hintergrund ein hochkantes Feld wie ein kleiner Bildschirm, der Name
+	 * darunter, alle in einer Reihe zum Wischen.
+	 */
 	private void addSamples() {
 		final String[] values = getResources().getStringArray(
 				R.array.backgroundTheme);
 		final CharSequence[] names = getResources().getTextArray(
 				R.array.backgroundThemeNames);
-		final int columns = getResources().getInteger(
-				R.integer.background_columns);
 		final float density = getResources().getDisplayMetrics().density;
 		final int gap = Math.round(4 * density);
-		final ViewGroup rows = (ViewGroup) findViewById(R.id.backgrounds);
-		LinearLayout row = null;
+		final int width = Math.round(sampleWidth(getResources()
+				.getConfiguration(), values.length) * density) - 2 * gap;
+		final ViewGroup row = (ViewGroup) findViewById(R.id.backgrounds);
 		for (int i = 0; i < values.length; i++) {
 			final BackgroundTheme theme = BackgroundTheme.fromString(values[i]);
-			if (row == null || row.getChildCount() == columns) {
-				row = new LinearLayout(this);
-				row.setWeightSum(columns);
-				rows.addView(row);
-			}
 			final ImageView sample = new ImageView(this);
 			sample.setScaleType(ImageView.ScaleType.CENTER);
 			if (theme != BackgroundTheme.Custom) {
@@ -271,12 +279,54 @@ public final class KeyStyleActivity extends Activity {
 					showSelection();
 				}
 			});
+			final TextView name = new TextView(this);
+			name.setText(names[i]);
+			name.setTextSize(14);
+			name.setTextColor(getColor(R.color.textPrimary));
+			name.setGravity(Gravity.CENTER_HORIZONTAL);
+			name.setPadding(0, gap, 0, gap);
+			name.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_FULL);
+			// vorgelesen wird er schon am Feld
+			name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+			name.setOnClickListener(v -> sample.performClick());
+			name.setFocusable(false);
+
+			final LinearLayout cell = new LinearLayout(this);
+			cell.setOrientation(LinearLayout.VERTICAL);
+			cell.addView(sample, width, Math.round(144 * density));
+			cell.addView(name, width, ViewGroup.LayoutParams.WRAP_CONTENT);
 			final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-					0, Math.round(56 * density), 1);
-			params.setMargins(gap, gap, gap, gap);
-			row.addView(sample, params);
-			samples.put(sample, names[i]);
+					width, ViewGroup.LayoutParams.WRAP_CONTENT);
+			params.setMargins(gap, 0, gap, 0);
+			row.addView(cell, params);
+			samples.put(sample, name);
 		}
+	}
+
+	/**
+	 * Breite eines Feldes samt Abstand in dp, so bemessen, dass am rechten Rand
+	 * ein halbes steht: daran sieht man, dass es weitergeht. Mit der Schrift
+	 * waechst es mit, damit die Namen hineinpassen.
+	 */
+	private static float sampleWidth(Configuration config, int count) {
+		final float wanted = 108 * Math.max(1, Math.min(1.5f, config.fontScale));
+		final float available = config.screenWidthDp - 12;
+		final int whole = (int) (available / wanted);
+		return whole >= count ? wanted : available / (whole + 0.5f);
+	}
+
+	/** Beim Oeffnen kann das gewaehlte Feld ausserhalb der Reihe liegen. */
+	private void showSelectedSample() {
+		final HorizontalScrollView scroll = findViewById(R.id.backgroundScroll);
+		scroll.post(() -> {
+			for (View sample : samples.keySet()) {
+				if (sample.isSelected()) {
+					final View cell = (View) sample.getParent();
+					scroll.scrollTo(cell.getLeft()
+							- (scroll.getWidth() - cell.getWidth()) / 2, 0);
+				}
+			}
+		});
 	}
 
 	private void showSelection() {
@@ -285,15 +335,11 @@ public final class KeyStyleActivity extends Activity {
 			final View card = styles.getChildAt(i);
 			card.setSelected(card.getTag() == style);
 		}
-		for (Map.Entry<View, CharSequence> e : samples.entrySet()) {
+		for (Map.Entry<View, TextView> e : samples.entrySet()) {
 			final boolean selected = e.getKey().getTag() == background;
 			e.getKey().setSelected(selected);
-			if (selected) {
-				((TextView) findViewById(R.id.backgroundName))
-						.setText(LabelledText.labelAbove(
-								getString(R.string.BackgroundTheme),
-								String.valueOf(e.getValue())));
-			}
+			e.getValue().setTypeface(null,
+					selected ? Typeface.BOLD : Typeface.NORMAL);
 		}
 		final boolean own = background == BackgroundTheme.Custom;
 		final View buttons = findViewById(R.id.ownImageButtons);
@@ -371,7 +417,7 @@ public final class KeyStyleActivity extends Activity {
 	private static final String FROM_SETTINGS = "fromSettings";
 	private static final int SELECT_IMAGE = 6789;
 
-	private final Map<View, CharSequence> samples = new LinkedHashMap<View, CharSequence>();
+	private final Map<View, TextView> samples = new LinkedHashMap<View, TextView>();
 	private KeyStyle style;
 	private BackgroundTheme background;
 	/** Adresse des eigenen Bildes, leer ohne eines */

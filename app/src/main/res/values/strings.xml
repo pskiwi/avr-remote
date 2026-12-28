@@ -161,6 +161,7 @@
 	<string name="MoreReceiversNone">None set up</string>
 	<string name="Appearance">Appearance</string>
 	<string name="Look">Button style and background</string>
+	<string name="KeyStyleHeading">Button style</string>
 	<string name="KeyStyleTitle">Choose your look</string>
 	<!-- nur nach einem Update -->
 	<string name="KeyStyleMoved">Some things have moved. See “What moved?”, later also in the menu under Help.</string>
