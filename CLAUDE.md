@@ -47,8 +47,8 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty-eight JVM test classes on JUnit 4, the
-only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
+**There is almost no test coverage.** `src/test` holds thirty JVM test classes on JUnit 4 and,
+for one of them, Robolectric, the only dependencies in the project — `ScreenStartTest`, `core/MacroManagerTest`, `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/PersonalDataInLogTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
@@ -57,10 +57,17 @@ only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserT
 `scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
 and `log/PrivacyTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
 dozen cases and nothing else (once: since AGP 9 only the debug variant has unit tests), so do not report a change as
-verified because the build passed; verify on a device or emulator instead. Six limits are worth
+verified because the build passed; verify on a device or emulator instead. Seven limits are worth
 knowing before writing more tests:
 
-- These run on the desktop JVM, not on Android's OkHttp-backed stack. Anything Android-specific —
+- `ScreenStartTest` opens every activity of the manifest in Robolectric's simulated Android 7 and 15,
+  recreates it as a rotation does and closes it. It finds crashes, layouts that do not inflate and
+  framework calls newer than `minSdk` on that path, not wrong looks or behaviour, and it has no
+  receiver to talk to. A new activity is covered without being named there; one that needs extras or a
+  setting to stay open has to get them in the test. Robolectric downloads the Android images from
+  Maven Central on the first run, and 35 is the newest that runs on JDK 17. The other tests do
+  without it and see the stub `android.jar` described below.
+- The others run on the desktop JVM, not on Android's OkHttp-backed stack. Anything Android-specific —
   the implicit `Accept-Encoding: gzip`, chunked request bodies — cannot be pinned here, only
   documented. `HTTPSupportTest` says so at the assertions concerned.
 - `http/AVRXMLInfoParser` cannot be driven from a JVM test without changing the class: it reads only
@@ -286,8 +293,8 @@ Consequences:
 
 ## Conventions and constraints
 
-- **No AndroidX, no third-party dependencies.** `app/build.gradle`'s `dependencies {}` block holds a
-  single line, `testImplementation 'junit:junit:4.13.2'` — nothing ships in the APK.
+- **No AndroidX, no third-party dependencies.** `app/build.gradle`'s `dependencies {}` block holds two
+  lines, `testImplementation` for JUnit and Robolectric — nothing ships in the APK.
   Everything is raw framework API. Keep it that way unless explicitly asked — adding AndroidX
   would pull the whole legacy UI stack into a migration. This is why `log/LogFileProvider` is a
   hand-written `ContentProvider` and not `androidx.core.content.FileProvider`: it exists only to hand

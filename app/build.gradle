@@ -92,6 +92,9 @@ android {
         targetCompatibility JavaVersion.VERSION_11
     }
 
+    // Robolectric braucht Manifest und Layouts
+    testOptions.unitTests.includeAndroidResources = true
+
     lint {
         abortOnError = false
     }
@@ -125,6 +128,8 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+    // Simuliertes Android für ScreenStartTest, nur für Tests, nichts davon kommt ins APK
+    testImplementation 'org.robolectric:robolectric:4.17'
 }
 
 // ModelConfiguratorTest liest lists.xml direkt von der Platte, nicht über den
