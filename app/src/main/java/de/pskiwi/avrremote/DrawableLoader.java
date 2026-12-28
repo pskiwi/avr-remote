@@ -16,9 +16,16 @@
  */
 package de.pskiwi.avrremote;
 
+import java.io.IOException;
+import java.io.InputStream;
+
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.util.DisplayMetrics;
 import de.pskiwi.avrremote.log.Logger;
 
 /** Laden von Drawables über URI mit Cache für ein Element */
@@ -47,9 +54,7 @@ public final class DrawableLoader {
 	private static Drawable loadImageFromUri(Context ctx, String uri) {
 		try {
 			Logger.info("DrawableLoader:load own image ...");
-			final Drawable drawable = Drawable
-					.createFromStream(ctx.getContentResolver().openInputStream(
-							Uri.parse(uri)), null);
+			final Drawable drawable = decode(ctx, Uri.parse(uri));
 			Logger.info("DrawableLoader:loaded own image : " + drawable);
 			return drawable;
 
@@ -62,6 +67,37 @@ public final class DrawableLoader {
 			return null;
 		}
 
+	}
+
+	/**
+	 * Verkleinert auf etwa die Bildschirmgroesse: ein Canvas nimmt Bitmaps ab
+	 * rund 100 MB nicht mehr an, und das Foto einer Handykamera kommt darueber.
+	 */
+	private static Drawable decode(Context ctx, Uri uri) throws IOException {
+		final BitmapFactory.Options options = new BitmapFactory.Options();
+		options.inJustDecodeBounds = true;
+		try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
+			BitmapFactory.decodeStream(in, null, options);
+		}
+		final DisplayMetrics display = ctx.getResources().getDisplayMetrics();
+		options.inSampleSize = sampleSize(
+				Math.max(options.outWidth, options.outHeight),
+				Math.max(display.widthPixels, display.heightPixels));
+		options.inJustDecodeBounds = false;
+		try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
+			final Bitmap bitmap = BitmapFactory.decodeStream(in, null, options);
+			return bitmap == null ? null : new BitmapDrawable(
+					ctx.getResources(), bitmap);
+		}
+	}
+
+	/** Zweierpotenz, mit der das Bild nicht kleiner als der Bildschirm wird. */
+	static int sampleSize(int image, int screen) {
+		int ret = 1;
+		while (screen > 0 && image / (ret * 2) >= screen) {
+			ret *= 2;
+		}
+		return ret;
 	}
 
 	private String cachedURI;

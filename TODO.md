@@ -434,8 +434,6 @@ came later and are not counted). None of it is tested on hardware; the documents
       the branch can still fire on a square window. It is the *constant* that is obsolete — the
       platform has not reported it since Android 4.1 — so replacing it means deciding what a square
       window should mean here.
-- [ ] An own background image is decoded in full (`DrawableLoader`). A canvas refuses bitmaps above
-      about 100 MB, so a 50-megapixel photo should crash the main screen. Not tried on a device.
 - [ ] `drawable/edit_text_avr.xml` has no `state_enabled="false"` variant, which the platform
       nine-patch it replaced did have. Not broken, and arguable.
 - [ ] Leaving the first setup without an address (Manual settings, then back) shows the "trying to
