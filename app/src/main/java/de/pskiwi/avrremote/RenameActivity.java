@@ -47,6 +47,8 @@ public final class RenameActivity extends ListActivity {
 		super.onCreate(savedInstanceState);
 		renameService = getApp().getRenameService();
 		setContentView(R.layout.rename);
+		ScreenTitle.init(getWindow().getDecorView(),
+				getString(R.string.Rename), this::finish);
 		EdgeToEdge.apply(this);
 		if (savedInstanceState != null) {
 			renameCategory = RenameCategory.valueOf(savedInstanceState

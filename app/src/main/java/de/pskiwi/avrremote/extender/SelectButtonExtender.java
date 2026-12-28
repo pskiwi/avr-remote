@@ -107,8 +107,8 @@ public class SelectButtonExtender {
 			p++;
 		}
 
-		return RestorableDialog.create(ctx, RestorableDialog.SELECT,
-				new AlertDialog.Builder(ctx).setTitle(in.getDisplayId()).setItems(show,
+		return RestorableDialog.createList(ctx, RestorableDialog.SELECT,
+				new AlertDialog.Builder(ctx).setItems(show,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
 									int which) {
@@ -119,7 +119,7 @@ public class SelectButtonExtender {
 									in.select(selection.get(which).getKey());
 								}
 							}
-						}));
+						}), ctx.getString(in.getDisplayId()));
 	}
 
 	private static final String ZONE = "ZONE";

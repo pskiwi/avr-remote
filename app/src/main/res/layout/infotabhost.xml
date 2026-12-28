@@ -20,7 +20,7 @@
                 android:layout_width="48dip"
                 android:layout_height="48dip"
                 android:background="@drawable/menu_button"
-                android:contentDescription="@string/CloseView"
+                android:contentDescription="@string/GoBack"
                 android:src="@drawable/arrow_left" />
 
             <TabWidget

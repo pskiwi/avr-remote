@@ -36,6 +36,7 @@ import android.widget.Toast;
 
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
+import de.pskiwi.avrremote.DialogTitle;
 import de.pskiwi.avrremote.EmulationDetector;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.http.DeviceDescription;
@@ -516,7 +517,7 @@ public final class AVRScanner {
 					for (int i = 0; i < result.size(); i++) {
 						values[i] = result.get(i).info;
 					}
-					new AlertDialog.Builder(ctx)
+					DialogTitle.create(new AlertDialog.Builder(ctx)
 							.setCancelable(true)
 							.setOnCancelListener(new OnCancelListener() {
 
@@ -524,7 +525,6 @@ public final class AVRScanner {
 									runFinished.run();
 								}
 							})
-							.setTitle(R.string.SelectAVRIP)
 							.setItems(values,
 									new DialogInterface.OnClickListener() {
 										public void onClick(
@@ -553,7 +553,7 @@ public final class AVRScanner {
 														selected);
 											}
 										}
-									}).show();
+									}), ctx.getString(R.string.SelectAVRIP)).show();
 
 				}
 

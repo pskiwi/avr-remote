@@ -21,6 +21,7 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.widget.Toast;
 import de.pskiwi.avrremote.AVRSettings;
+import de.pskiwi.avrremote.DialogTitle;
 import de.pskiwi.avrremote.HelpType;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.core.RenameService;
@@ -64,7 +65,7 @@ public final class QuickMenu {
 			title = activity.getString(R.string.QuickSelect);
 		}
 
-		new AlertDialog.Builder(activity).setTitle(title).setItems(
+		DialogTitle.create(new AlertDialog.Builder(activity).setItems(
 				quickSelect.getValues(), new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						if (which >= 0) {
@@ -82,7 +83,7 @@ public final class QuickMenu {
 							}
 						}
 					}
-				}).show();
+				}), title).show();
 	}
 
 	private void quick(int i) {

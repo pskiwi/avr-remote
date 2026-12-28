@@ -1,25 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Titel der Modellliste samt Hinweis, siehe ModelListPreference. Abstände wie
-     beim Titel eines Material-Dialogs. -->
+<!-- Titel der Modellliste samt Hinweis, siehe ModelListPreference. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
 	android:orientation="vertical"
-	android:paddingBottom="8dp"
-	android:paddingEnd="24dp"
-	android:paddingStart="24dp"
-	android:paddingTop="18dp">
+	android:paddingBottom="8dp">
 
-	<TextView
-		android:id="@+id/textModelListTitle"
-		style="@style/AVRDialogTitle"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content" />
+	<include layout="@layout/dialog_title" />
 
 	<TextView
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:paddingTop="4dp"
+		android:paddingEnd="@dimen/dialog_side"
+		android:paddingStart="@dimen/dialog_side"
 		android:text="@string/ModelListHint"
 		android:textAppearance="@android:style/TextAppearance.Material.Body1"
 		android:textColor="?android:attr/textColorSecondary" />

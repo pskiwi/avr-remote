@@ -315,6 +315,7 @@
 	<string name="ReceiverHangDetected">Ihr Receiver reagiert nicht mehr korrekt.\nBitte
 		ziehen sie den Stecker für etwa eine Minute.</string>
 	<string name="UseSearchButton">Bitte benutzen Sie den \'Suchen\'-Knopf</string>
+	<string name="GoBack">Zurück</string>
 	<string name="CloseView">Schließen</string>
 	<string name="BackToMainView">Zurück zur Hauptansicht</string>
 	

@@ -16,6 +16,7 @@
  */
 package de.pskiwi.avrremote;
 
+import android.view.View;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.app.AlertDialog;
@@ -140,7 +141,7 @@ public final class ConfigurationAssistant {
 		final AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
 		visible.set(true);
 		builder.setCancelable(true);
-		ModelListPreference.setTitleWithHint(builder,
+		final View title = ModelListPreference.setTitleWithHint(builder,
 				ctx.getText(R.string.SetupMessageModel));
 		Logger.setLocation("showSetupDialog-1");
 
@@ -165,7 +166,11 @@ public final class ConfigurationAssistant {
 
 			}
 		});
-		return RestorableDialog.create(ctx, RestorableDialog.MODEL_LIST, builder);
+		RestorableDialog.discardOnDismiss(ctx, RestorableDialog.MODEL_LIST,
+				builder);
+		final Dialog dialog = builder.create();
+		DialogTitle.connect(title, dialog);
+		return dialog;
 	}
 
 	public void checkStatus(ReceiverStatus currentStatus) {

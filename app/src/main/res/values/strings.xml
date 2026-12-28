@@ -328,6 +328,7 @@
 	
 	<string name="ReceiverHangDetected">Your receiver does not respond correctly.\nPlease pull the plug for about a minute.</string>
 	<string name="UseSearchButton">Please use search button.</string>
+	<string name="GoBack">Back</string>
 	<string name="CloseView">Close</string>	
 	<string name="BackToMainView">Back to main view</string>
 	

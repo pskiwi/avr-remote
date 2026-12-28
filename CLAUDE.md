@@ -313,6 +313,10 @@ Consequences:
   and icons only; text is white and headings are bold, never tinted. The surfaces are translucent because
   the user can put a picture behind them. Groups are headed by a band (`layout/section_heading`), as in the
   settings, and a view of our own in a dialog goes through `DialogContent.inset()`.
+- **Every screen and dialog shows how to close it**: a full screen has the back arrow (`ScreenTitle`,
+  `layout/screen_title`), a dialog that is only a list has an X (`DialogTitle.create()` instead of
+  `setTitle()` and `create()`), any other dialog has its buttons. A dialog with a text field ignores
+  a tap beside it (`RestorableDialog.create()`), or the typed text would be gone.
 - **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
   A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
   `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. The power key has a
