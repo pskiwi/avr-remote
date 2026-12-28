@@ -377,8 +377,24 @@ public final class RenameService {
 	}
 
 	public CharSequence getZoneName(Zone z) {
-		return rename(z.getRenameKey(), ctx.getString(z.getRessource()),
+		final String defaultName = ctx.getString(z.getRessource());
+		final RenameEntry e = check(z.getRenameKey(), defaultName,
 				RenameCategory.ZONE);
+		if (isUntouchedZoneName(z, e.target) && !defaultName.equals(e.target)) {
+			e.target = defaultName;
+			dirty = true;
+		}
+		return rename(z.getRenameKey(), defaultName, RenameCategory.ZONE);
+	}
+
+	/**
+	 * check() speichert auch einen Namen, den niemand vergeben hat. Bis 1.9.0
+	 * war das in jeder Sprache "Main Zone", und nach einem Wechsel der Sprache
+	 * ist es der Name aus der vorigen.
+	 */
+	static boolean isUntouchedZoneName(Zone z, String name) {
+		return z == Zone.Main
+				&& ("Main Zone".equals(name) || "Hauptzone".equals(name));
 	}
 
 	public void setZoneName(Zone zone, String s) {
