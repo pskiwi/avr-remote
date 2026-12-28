@@ -26,7 +26,7 @@ screen, the rename list and the input list were checked.
       keeps its scroll position (its activity is not recreated, unless the two displays differ in
       density; without hardware acceleration the emulator's WebView crashes on that page, with or
       without a resize), and mouse and stylus input.
-- [ ] **Upload the foldable screenshots** with the release that brings the new look. They are made, rendered
+- [ ] **Upload the foldable screenshots** with 2.0.0, which brings the new look. They are made, rendered
       from the real layouts in a simulation; sizes in [RELEASE.md](RELEASE.md).
 - [ ] Still lost when folding or rotating with one of them open: the three-dot menu (a `PopupMenu`)
       and a running receiver scan with its result list. The menu is one tap away again, the scan has
