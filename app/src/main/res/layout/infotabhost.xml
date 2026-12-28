@@ -51,20 +51,25 @@
             android:layout_height="0dip"
             android:layout_weight="1" >
 
+            <!-- Der TabHost zeigt und versteckt nur Seiten mit einem Reiter. Eine
+                 ohne laege sichtbar und leer ueber den anderen. -->
             <WebView
                 android:id="@+id/info_about"
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent" />
+                android:layout_height="fill_parent"
+                android:visibility="gone" />
 
             <WebView
                 android:id="@+id/info_faq"
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent" />
+                android:layout_height="fill_parent"
+                android:visibility="gone" />
 
             <WebView
                 android:id="@+id/info_whatsnew"
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent" />
+                android:layout_height="fill_parent"
+                android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 
