@@ -169,7 +169,8 @@ public final class ModelConfigurator {
 			Logger.info("update zone state from XML");
 			Logger.info("inputs:" + xmlState.getInputSelection());
 
-			inputSelection.update(xmlState.getInputSelection());
+			inputSelection.update(xmlState.getInputSelection(model
+					.getInputSelection(area)));
 			Logger.info("input selection : " + inputSelection);
 			int zone = 0;
 			for (String s : xmlState.getZoneRenames()) {
