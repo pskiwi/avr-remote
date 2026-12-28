@@ -166,7 +166,7 @@ What is left is the part no build can answer.
 
 ## Structural
 
-- [ ] **Test coverage is twenty-one JVM classes and no instrumentation tests.** The cheapest places to add
+- [ ] **Large parts have no test, and there are no instrumentation tests.** The cheapest places to add
       more are `models/` (pure capability logic, no Android types) and `core/ZoneState.java`
       (1237 lines). `core/display/` is now part done: `NetDisplayTest` covers the line reader and
       `TunerDisplayTest` the frequency conversion, but the rest of `TunerDisplay` (presets, HD Radio,
