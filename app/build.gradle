@@ -136,6 +136,8 @@ tasks.withType(Test).configureEach {
     // für SettingsKeysTest liegt unter res.
     inputs.file("src/main/AndroidManifest.xml")
     inputs.dir("src/main/res")
+    // HelpPagesTest liest die Hilfeseiten
+    inputs.dir("src/main/assets")
 }
 
 

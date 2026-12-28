@@ -10,7 +10,7 @@
     android:paddingRight="8dip"
     android:maxLines="1"
     android:autoSizeTextType="uniform"
-    android:autoSizeMinTextSize="12sp"
+    android:autoSizeMinTextSize="12dip"
     android:autoSizeMaxTextSize="16sp"
     android:textColor="@color/tab_text"
     android:textSize="16sp" />

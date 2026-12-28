@@ -76,6 +76,13 @@
 	<!-- ++++ -->
 
 	<string name="Help">Help</string>
+	<string name="HelpFeatures">Features</string>
+	<string name="HelpProblems">Problems</string>
+	<!-- Dateien in assets, je Sprache eigene (HelpPagesTest) -->
+	<string name="HelpFeaturesFile">features</string>
+	<string name="HelpProblemsFile">faq</string>
+	<string name="HelpMoved">What moved?</string>
+	<string name="HelpMovedFile">moved</string>
 	<string name="AboutApp">About AVR-Remote</string>
 	<string name="About">About</string>
 	<string name="WhatsNew">Release notes</string>
@@ -155,6 +162,8 @@
 	<string name="Appearance">Appearance</string>
 	<string name="KeyStyle">Button style</string>
 	<string name="KeyStyleTitle">Choose your buttons</string>
+	<!-- nur nach einem Update -->
+	<string name="KeyStyleMoved">Some things have moved. See “What moved?”, later also in the menu under Help.</string>
 	<string name="KeyStyleHelp">You can change this later in the settings under Appearance.</string>
 	<string name="KeyStyleFlat">Flat</string>
 	<string name="KeyStyleRaised">3D</string>

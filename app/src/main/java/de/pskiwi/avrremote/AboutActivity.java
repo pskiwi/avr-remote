@@ -33,12 +33,15 @@ import android.widget.Toast;
 import de.pskiwi.avrremote.log.Logger;
 
 /**
- * Zwei Menuepunkte, ein Bildschirm: "Hilfe" zeigt nur die FAQ, "Ueber" die
- * Angaben zur App und daneben die Neuigkeiten.
+ * Zwei Menuepunkte, ein Bildschirm mit Reitern: "Hilfe" zeigt die
+ * Funktionen, die Problemloesung und was seit 1.9.0 umgezogen ist, "Ueber" die Angaben zur App und die
+ * Neuigkeiten.
  */
 public final class AboutActivity extends TabActivity {
 
-	public static final String HELP = "faq";
+	public static final String HELP = "help";
+	/** Die Hilfe, aufgeschlagen bei "Wo ist was?" */
+	public static final String MOVED = "moved";
 	public static final String ABOUT = "about";
 	public static final String WHATS_NEW = "whatsnew";
 
@@ -53,17 +56,22 @@ public final class AboutActivity extends TabActivity {
 		EdgeToEdge.apply(this);
 
 		final String page = getIntent().getStringExtra(TO_SHOW);
-		if (HELP.equals(page)) {
+		if (HELP.equals(page) || MOVED.equals(page)) {
 			setTitle(R.string.Help);
-			initTab(R.id.info_faq, HELP, getString(R.string.Help));
-			// ein einzelner Reiter saehe aus, als fehlten die anderen
-			getTabWidget().setVisibility(View.GONE);
-			findViewById(R.id.info_title).setVisibility(View.VISIBLE);
+			// welche Datei, sagt die Sprache
+			initTab(R.id.info_page1, getString(R.string.HelpFeaturesFile),
+					getString(R.string.HelpFeatures));
+			initTab(R.id.info_page2, getString(R.string.HelpProblemsFile),
+					getString(R.string.HelpProblems));
+			final String movedFile = getString(R.string.HelpMovedFile);
+			initTab(R.id.info_page3, movedFile, getString(R.string.HelpMoved));
+			if (MOVED.equals(page)) {
+				getTabHost().setCurrentTabByTag(movedFile);
+			}
 		} else {
 			setTitle(R.string.AboutApp);
-			initTab(R.id.info_about, ABOUT, getString(R.string.About));
-			initTab(R.id.info_whatsnew, WHATS_NEW,
-					getString(R.string.WhatsNew));
+			initTab(R.id.info_page1, ABOUT, getString(R.string.About));
+			initTab(R.id.info_page2, WHATS_NEW, getString(R.string.WhatsNew));
 			if (WHATS_NEW.equals(page)) {
 				getTabHost().setCurrentTabByTag(WHATS_NEW);
 			}

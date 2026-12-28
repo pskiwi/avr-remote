@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="help">
+<details>
+<summary>Der Receiver wird nicht gefunden</summary>
+<ul>
+	<li>Receiver und Handy müssen im selben Netzwerk sein. Ein Gast-WLAN trennt Geräte oft voneinander.</li>
+	<li>Schalten Sie am Receiver das Netzwerk-Standby ein. Je nach Modell steht es unter „Manual Setup“, „Network Setup“ oder „Other“.</li>
+	<li>Erlauben Sie AVR-Remote den Zugriff auf das lokale Netzwerk. Android nennt die Berechtigung „Geräte in der Nähe“, sie steht unter <b>Menü</b> &#8594; <b>Weiteres</b> &#8594; <b>Android-App-Einstellungen</b>.</li>
+	<li>Öffnen Sie die Webseite des Receivers im Browser. Klappt das, tragen Sie dieselbe Adresse unter <b>Einstellungen</b> &#8594; <b>Adresse</b> ein.</li>
+	<li>Der Router muss die TCP-Ports 23 und 80 zwischen Handy und Receiver durchlassen.</li>
+	<li>Trennen Sie Receiver und Router etwa eine Minute vom Strom.</li>
+</ul>
+</details>
+<details>
+<summary>Der Receiver reagiert nicht mehr</summary>
+<ul>
+	<li>Tippen Sie auf <b>Menü</b> &#8594; <b>Weiteres</b> &#8594; <b>Neu verbinden</b>.</li>
+	<li>Viele Receiver erlauben nur eine Steuerverbindung. Beenden Sie andere Apps und Geräte, die ihn steuern.</li>
+	<li>Trennen Sie den Receiver mindestens eine Minute vom Strom. Standby genügt oft nicht.</li>
+	<li>Prüfen Sie, ob es für den Receiver eine neue Firmware gibt.</li>
+</ul>
+</details>
+<details>
+<summary>Einschalten klappt nicht</summary>
+<ul>
+	<li>Am Receiver muss das Netzwerk-Standby eingeschaltet sein, sonst ist er ausgeschaltet nicht erreichbar.</li>
+</ul>
+</details>
+<details>
+<summary>Mit meinem Modell stimmt etwas nicht</summary>
+<ul>
+	<li>Die meisten Modelle folgen den Protokollen der Hersteller und wurden nie an einem Gerät geprüft.</li>
+	<li>Manche Geräte verstehen nicht alle Befehle.</li>
+	<li>Schreiben Sie uns, was nicht stimmt: <b>Menü</b> &#8594; <b>Feedback</b>.</li>
+</ul>
+</details>
+<details>
+<summary>Eingänge fehlen in der Liste</summary>
+<ul>
+	<li>Schalten Sie <b>Namen und Eingänge vom Receiver</b> unter <b>Einstellungen</b> &#8594; <b>Erweitert</b> aus. Dann zeigt die App alle Eingänge des Modells.</li>
+	<li>Prüfen Sie <b>Modell</b> und <b>Region</b> in den Einstellungen.</li>
+	<li>Prüfen Sie unter <b>Einstellungen</b> &#8594; <b>Umbenennen</b>, ob der Eingang ausgeblendet ist.</li>
+</ul>
+</details>
+<details>
+<summary>Pegelregler bewegen sich nicht</summary>
+<ul>
+	<li>Welche Regler gehen, hängt vom Modus ab. Probieren Sie einen Modus wie „Matrix“ oder „Rock Arena“.</li>
+	<li>Bei Bass und Höhen hilft oft <b>Optionen</b> &#8594; <b>Klangregelung</b> auf <b>Ein</b>, sonst <b>MultiEQ</b> auf <b>Manuell</b>.</li>
+</ul>
+</details>
+<details>
+<summary>Das Symbol in der Statuszeile stört</summary>
+<ul>
+	<li>Schalten Sie <b>Symbol in der Statuszeile</b> in den Einstellungen unter <b>Aussehen</b> aus.</li>
+</ul>
+</details>
+<details>
+<summary>Musik vom Handy abspielen</summary>
+<ul>
+	<li>Das kann AVR-Remote nicht. Nutzen Sie dafür eine App für DLNA oder AirPlay und wählen Sie hier den passenden Eingang.</li>
+</ul>
+</details>
+<details>
+<summary>Zugriff von unterwegs (VPN, Portweiterleitung)</summary>
+<ul>
+	<li>Schalten Sie <b>Mobilfunk nutzen</b> unter <b>Einstellungen</b> &#8594; <b>Erweitert</b> ein.</li>
+	<li>Die Adresse darf Ports enthalten: IP[:Steuerport[:HTTP-Port[:HTTP-IP]]], zum Beispiel 192.168.1.12:23:80:192.168.1.12.</li>
+	<li>Leiten Sie die Ports nicht offen ins Internet weiter, der Receiver kennt kein Passwort. Ein VPN ist sicherer.</li>
+</ul>
+</details>
+<details>
+<summary>Problem melden oder Funktion wünschen</summary>
+<ol>
+	<li>Bei einem Problem stellen Sie <b>Einstellungen</b> &#8594; <b>Erweitert</b> &#8594; <b>Protokollierung</b> auf <b>Datei</b> und wiederholen, was nicht klappt.</li>
+	<li>Tippen Sie auf <b>Menü</b> &#8594; <b>Feedback</b> und lassen Sie das technische Protokoll angehakt.</li>
+	<li>Wünsche schicken Sie auf demselben Weg. Für manche Funktion brauche ich Ihre Hilfe beim Testen.</li>
+</ol>
+</details>
+</body>
+</html>

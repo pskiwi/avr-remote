@@ -1,12 +1,12 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 	<item android:title="@string/Settings" android:id="@+id/itemSettings"></item>
-	<item android:title="@string/Reconnect" android:id="@+id/itemReconnect"></item>
 	<!-- Bleibt oben: ModelListHint, README und FAQ nennen "Menü → Feedback" -->
 	<item android:title="@string/Feedback" android:id="@+id/itemFeedback"></item>
 	<item android:title="@string/Help" android:id="@+id/itemHelp"></item>
 	<item android:title="@string/AboutApp" android:id="@+id/itemAbout"></item>
 	<item android:title="@string/MenuMore" android:id="@+id/itemMore">
 		<menu>
+			<item android:title="@string/Reconnect" android:id="@+id/itemReconnect"></item>
 			<item android:title="@string/PDAMenu" android:id="@+id/itemPDAMenu"></item>
 			<item android:title="@string/ScanForReceiver" android:id="@+id/itemScan"></item>
 			<item android:title="@string/ScanForReceiver2" android:id="@+id/itemScan2"></item>

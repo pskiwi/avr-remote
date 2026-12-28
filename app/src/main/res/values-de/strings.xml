@@ -83,6 +83,13 @@
 	<!-- ++++ -->
 
 	<string name="Help">Hilfe</string>
+	<string name="HelpFeatures">Funktionen</string>
+	<string name="HelpProblems">Probleme lösen</string>
+	<!-- Dateien in assets, je Sprache eigene (HelpPagesTest) -->
+	<string name="HelpFeaturesFile">features-de</string>
+	<string name="HelpProblemsFile">faq-de</string>
+	<string name="HelpMoved">Wo ist was?</string>
+	<string name="HelpMovedFile">moved-de</string>
 	<string name="AboutApp">Über AVR-Remote</string>
 	<string name="About">Über</string>
 	<string name="Settings">Einstellungen</string>
@@ -162,6 +169,8 @@
 	<string name="Appearance">Aussehen</string>
 	<string name="KeyStyle">Tastenstil</string>
 	<string name="KeyStyleTitle">Welche Tasten gefallen Ihnen?</string>
+	<!-- nur nach einem Update -->
+	<string name="KeyStyleMoved">Manches liegt jetzt woanders. „Wo ist was?“ ansehen, später auch im Menü unter „Hilfe“.</string>
 	<string name="KeyStyleHelp">Später änderbar in den Einstellungen unter „Aussehen“.</string>
 	<string name="KeyStyleFlat">Flach</string>
 	<string name="KeyStyleRaised">3D</string>

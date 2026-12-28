@@ -752,8 +752,6 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static boolean isShowChangeLog(Context ctx) {
-		final String settingsKey = "AVRLastVersionCode";
-
 		final int versionCode;
 		try {
 			versionCode = ctx.getPackageManager().getPackageInfo(
@@ -763,14 +761,24 @@ public final class AVRSettings extends PreferenceActivity implements
 			return false;
 		}
 		int lastCode = PreferenceManager.getDefaultSharedPreferences(ctx)
-				.getInt(settingsKey, 0);
+				.getInt(LAST_VERSION, 0);
 		if (lastCode == versionCode) {
 			return false;
 		}
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
 				.putInt(PREVIOUS_VERSION, lastCode)
-				.putInt(settingsKey, versionCode).commit();
+				.putInt(LAST_VERSION, versionCode).commit();
 		return true;
+	}
+
+	/**
+	 * Lief hier schon eine aeltere Version ? Gemerkt wird sie erst mit dem
+	 * Changelog, also mit eingerichtetem Receiver. Eine Neuinstallation hat bei
+	 * der Frage nach dem Tastenstil noch nichts gespeichert.
+	 */
+	static boolean isUpdated(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(
+				LAST_VERSION, 0) > 0;
 	}
 
 	/** versionCode vor dem letzten Update, 0 nach einer Neuinstallation. */
@@ -919,6 +927,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	private final static String AVRIP = "avrip";
 	private final static String KEY_STYLE = "AVRKeyStyle";
 	private final static String AVRMACRO = "avrmacro_";
+	private final static String LAST_VERSION = "AVRLastVersionCode";
 	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";
 	private final static String LOCAL_NETWORK_ASKED = "local-network-asked";

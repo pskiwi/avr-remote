@@ -28,21 +28,6 @@
                 android:layout_width="0dip"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
-
-            <!-- statt der Reiter, wenn es nur eine Seite gibt -->
-            <TextView
-                android:id="@+id/info_title"
-                android:layout_width="0dip"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:accessibilityHeading="true"
-                android:paddingLeft="8dp"
-                android:paddingRight="16dp"
-                android:text="@string/Help"
-                android:textColor="@color/textPrimary"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
         </LinearLayout>
 
         <FrameLayout
@@ -51,22 +36,21 @@
             android:layout_height="0dip"
             android:layout_weight="1" >
 
-            <!-- Der TabHost zeigt und versteckt nur Seiten mit einem Reiter. Eine
-                 ohne laege sichtbar und leer ueber den anderen. -->
+            <!-- Je Reiter eine Seite. Der TabHost versteckt nur Seiten mit einem
+                 Reiter: ohne "gone" laege die dritte bei "Ueber" leer ueber den
+                 anderen. -->
             <WebView
-                android:id="@+id/info_about"
+                android:id="@+id/info_page1"
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent"
-                android:visibility="gone" />
+                android:layout_height="fill_parent" />
 
             <WebView
-                android:id="@+id/info_faq"
+                android:id="@+id/info_page2"
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent"
-                android:visibility="gone" />
+                android:layout_height="fill_parent" />
 
             <WebView
-                android:id="@+id/info_whatsnew"
+                android:id="@+id/info_page3"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent"
                 android:visibility="gone" />
