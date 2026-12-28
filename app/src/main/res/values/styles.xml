@@ -6,6 +6,15 @@
 		<item name="android:textSize">16sp</item>
 	</style>
 
+	<style name="NewsMenuItem">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:paddingTop">6dp</item>
+		<item name="android:paddingBottom">6dp</item>
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
 	<!-- Eingang und Modus: Bezeichnung und Wert untereinander, linksbuendig -->
 	<style name="SelectButton" parent="MyButtonStyle">
 		<item name="android:gravity">start|center_vertical</item>

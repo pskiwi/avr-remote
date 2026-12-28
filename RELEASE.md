@@ -79,9 +79,17 @@ the alias CI actually signs with comes from the `KEY_ALIAS` secret and cannot be
    and it waits until the permission dialogs of that start are answered.
    `isShowChangeLog()` compares `packageInfo.versionCode` against the stored `AVRLastVersionCode`
    preference, so **an unchanged `versionCode` means nobody ever sees the notes**.
+   A fresh installation gets nothing, there is no older version to compare with.
+
+   A big release can have pages to swipe through as well, one picture and one sentence each, in both
+   languages (`NewsActivity`, `News…` in `strings.xml`, `newsMore` in `lists.xml`). They are shown
+   instead of the list to anyone who updates from before `NewsActivity.VERSION_CODE`, so a later small
+   release leaves them alone: whoever has seen them gets the list, whoever skipped that version still
+   gets the pages. If the `versionCode` they were written for changes before the release, change the
+   constant with it. For the next big release, replace the pages, `NewsTitle` and the constant.
 
    **English only.** The app ships two locales, but this file is not one of the localised resources —
-   there is a single `assets/whatsnew.html`, and German readers get the English text in the dialog
+   there is a single `assets/whatsnew.html`, and German readers get the English list in the app
    just as they do on the release page. Adding a German block would show it to everyone, twice. The
    German wording belongs in `version.xml` below, where the Console splits it by language tag.
 

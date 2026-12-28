@@ -59,19 +59,28 @@ public final class AboutActivity extends TabActivity {
 		if (HELP.equals(page) || MOVED.equals(page)) {
 			setTitle(R.string.Help);
 			// welche Datei, sagt die Sprache
-			initTab(R.id.info_page1, getString(R.string.HelpFeaturesFile),
+			initTab(R.id.info_page1, R.id.info_page1,
+					getString(R.string.HelpFeaturesFile),
 					getString(R.string.HelpFeatures));
-			initTab(R.id.info_page2, getString(R.string.HelpProblemsFile),
+			initTab(R.id.info_tab2, R.id.info_page2,
+					getString(R.string.HelpProblemsFile),
 					getString(R.string.HelpProblems));
 			final String movedFile = getString(R.string.HelpMovedFile);
-			initTab(R.id.info_page3, movedFile, getString(R.string.HelpMoved));
+			initTab(R.id.info_page3, R.id.info_page3, movedFile,
+					getString(R.string.HelpMoved));
 			if (MOVED.equals(page)) {
 				getTabHost().setCurrentTabByTag(movedFile);
 			}
 		} else {
 			setTitle(R.string.AboutApp);
-			initTab(R.id.info_page1, ABOUT, getString(R.string.About));
-			initTab(R.id.info_page2, WHATS_NEW, getString(R.string.WhatsNew));
+			initTab(R.id.info_page1, R.id.info_page1, ABOUT,
+					getString(R.string.About));
+			initTab(R.id.info_tab2, R.id.info_page2, WHATS_NEW,
+					getString(R.string.WhatsNew));
+			final View news = findViewById(R.id.btnNews);
+			news.setVisibility(View.VISIBLE);
+			news.setOnClickListener(v -> startActivity(NewsActivity
+					.createIntent(this)));
 			if (WHATS_NEW.equals(page)) {
 				getTabHost().setCurrentTabByTag(WHATS_NEW);
 			}
@@ -84,14 +93,15 @@ public final class AboutActivity extends TabActivity {
 		});
 	}
 
-	private void initTab(int webviewId, String toShow, String title) {
+	private void initTab(int contentId, int webviewId, String toShow,
+			String title) {
 		// http://code.google.com/p/android/issues/detail?id=10789 #26
 		final WebViewDatabase webViewDB = WebViewDatabase.getInstance(this);
 		if (webViewDB != null) {
 
 			TabHost tabHost = getTabHost();
 			tabHost.addTab(AVRTheme.createTab(tabHost, toShow, title)
-					.setContent(webviewId));
+					.setContent(contentId));
 
 			final WebView webview = (WebView) findViewById(webviewId);
 			// sonst blitzt es weiss auf, bis die Seite geladen ist

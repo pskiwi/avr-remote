@@ -6,4 +6,8 @@
     <dimen name="remote_padding_big">40dip</dimen>
     
     <dimen name="remote_volume_btn_size">124dip</dimen>
+
+    <!-- niedriges Querformat: Bild und Weiter passen untereinander -->
+    <dimen name="news_picture_height">240dp</dimen>
+    <dimen name="news_screen_height">160dp</dimen>
 </resources>

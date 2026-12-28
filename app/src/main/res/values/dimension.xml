@@ -44,4 +44,9 @@
     <dimen name="dialog_side">24dp</dimen>
     <dimen name="dialog_checkbox_side">17dp</dimen>
     <dimen name="dialog_content_top">8dp</dimen>
+
+    <!-- NewsActivity; breiter ab 600dp, damit die Zeilen lesbar bleiben -->
+    <dimen name="news_side">24dp</dimen>
+    <dimen name="news_picture_height">300dp</dimen>
+    <dimen name="news_screen_height">200dp</dimen>
 </resources>

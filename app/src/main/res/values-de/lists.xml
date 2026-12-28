@@ -91,4 +91,12 @@
 		<item>Titel</item>
 		<item>Stichwort</item>
 	</string-array>
+
+	<!-- Letzte Seite von NewsActivity -->
+	<string-array name="newsMore">
+		<item>Offene Dialoge bleiben beim Drehen und Aufklappen offen</item>
+		<item>Kürzere Einstellungen, Seltenes liegt auf eigenen Seiten</item>
+		<item>Neue Hilfe mit kurzen Anleitungen</item>
+		<item>Entfallen: Napster und die Textfarbe</item>
+	</string-array>
 </resources>

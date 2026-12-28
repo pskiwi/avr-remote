@@ -6,4 +6,6 @@
     <dimen name="remote_padding_normal">50dip</dimen>
     <dimen name="remote_padding_big">100dip</dimen>
     <dimen name="remote_volume_btn_size">124dip</dimen>
+    <dimen name="news_picture_height">300dp</dimen>
+    <dimen name="news_screen_height">200dp</dimen>
 </resources>

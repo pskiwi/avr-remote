@@ -347,4 +347,12 @@
 		<item>Full</item>
 		<item>SOURCE</item>
 	</string-array>
+
+	<!-- Letzte Seite von NewsActivity -->
+	<string-array name="newsMore">
+		<item>Open dialogs stay open when you rotate or unfold</item>
+		<item>Shorter settings, rarely used ones have their own pages</item>
+		<item>New help with short instructions</item>
+		<item>Removed: Napster and the text colour</item>
+	</string-array>
 </resources>

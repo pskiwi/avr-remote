@@ -44,10 +44,30 @@
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent" />
 
-            <WebView
-                android:id="@+id/info_page2"
+            <LinearLayout
+                android:id="@+id/info_tab2"
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent" />
+                android:layout_height="fill_parent"
+                android:orientation="vertical" >
+
+                <!-- nur ueber den Neuigkeiten -->
+                <Button
+                    android:id="@+id/btnNews"
+                    style="@style/MainButton"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/screen_padding"
+                    android:layout_marginRight="@dimen/screen_padding"
+                    android:layout_marginTop="8dip"
+                    android:text="@string/NewsTitle"
+                    android:visibility="gone" />
+
+                <WebView
+                    android:id="@+id/info_page2"
+                    android:layout_width="fill_parent"
+                    android:layout_height="0dip"
+                    android:layout_weight="1" />
+            </LinearLayout>
 
             <WebView
                 android:id="@+id/info_page3"
