@@ -17,6 +17,7 @@
 package de.pskiwi.avrremote.core;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -103,37 +104,41 @@ public final class MacroManager {
 		try {
 			try (BufferedReader r = new BufferedReader(new InputStreamReader(
 					avrApplication.openFileInput(MACRO_FILE)))) {
-				String line;
-				Macro macro = null;
 				macros.clear();
-				while ((line = r.readLine()) != null) {
-					line = line.trim();
-					Logger.info("macro read ["
-							+ Privacy.get().macroLine(line) + "]");
-					if (line.length() > 0 && !line.startsWith("#")) {
-						String[] split = line.split(":");
-						if (split.length == 2) {
-							String cmd = split[0].toUpperCase();
-							String param = split[1];
-							if (cmd.equals("NAME")) {
-								macro = new Macro(param);
-								macros.add(macro);
-							} else {
-								if (macro != null) {
-									macro.add(cmd, param);
-								}
-							}
-
-						} else {
-							Logger.error("illegal line["
-									+ Privacy.get().macroLine(line) + "]", null);
-						}
-					}
-				}
-
+				parse(r, macros);
 			}
 		} catch (Exception e) {
 			Logger.error("reading " + MACRO_FILE + " failed", e);
+		}
+	}
+
+	/**
+	 * Eine Zeile ist "Schlüssel:Wert", und nur der erste Doppelpunkt trennt:
+	 * der Name eines Makros darf selbst welche enthalten. Paketsichtbar für
+	 * den Test, read() braucht einen Context.
+	 */
+	static void parse(BufferedReader r, List<Macro> macros) throws IOException {
+		String line;
+		Macro macro = null;
+		while ((line = r.readLine()) != null) {
+			line = line.trim();
+			Logger.info("macro read [" + Privacy.get().macroLine(line) + "]");
+			if (line.length() > 0 && !line.startsWith("#")) {
+				final String[] split = line.split(":", 2);
+				if (split.length == 2 && !split[1].isEmpty()) {
+					final String cmd = split[0].toUpperCase();
+					final String param = split[1];
+					if (cmd.equals("NAME")) {
+						macro = new Macro(param);
+						macros.add(macro);
+					} else if (macro != null) {
+						macro.add(cmd, param);
+					}
+				} else {
+					Logger.error("illegal line["
+							+ Privacy.get().macroLine(line) + "]", null);
+				}
+			}
 		}
 	}
 
