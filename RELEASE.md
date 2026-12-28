@@ -10,10 +10,10 @@ the release APK from the repository secrets, renames it to `avr-remote-<tag>.apk
 a **GitHub Release**, whose description it fills from the release notes (see below). A tag containing
 `rc` produces a pre-release.
 
-The description is generated from `app/src/main/assets/whatsnew.html`, the same file the in-app
-dialog renders: `misc/release-notes.py` cuts out the block whose `<b>version</b>` heading matches the
+The description is generated from `app/src/main/assets/whatsnew.html`, the same file the English
+in-app list renders: `misc/release-notes.py` cuts out the block whose `<b>version</b>` heading matches the
 tag without its leading `v` and turns the `<li>` items into Markdown bullets. So the notes are
-written once, in step 2 below, and both places get them.
+written once, in step 2 below, and both places get them; the German list in the app is a file of its own.
 
 **This is a deliberate trade, and it costs.** The workflow used to set no description at all, so the
 1.6.0 and 1.6.1 pages were written by hand afterwards — and written *longer* than the in-app dialog:
@@ -69,7 +69,7 @@ the alias CI actually signs with comes from the `KEY_ALIAS` secret and cannot be
    `app/src/main/AndroidManifest.xml` and nowhere else — there is no `versionCode` in
    `app/build.gradle`. Both must be raised; Play rejects a `versionCode` that is not higher than the
    last one.
-2. **Add release notes** in two places, which say the same thing at different lengths.
+2. **Add release notes** in three places, which say the same thing at different lengths.
 
    `app/src/main/assets/whatsnew.html` is the in-app list **and the GitHub release description** —
    a new `<b>version</b>` block at the top of the list, with the version written exactly as in the
