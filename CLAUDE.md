@@ -50,8 +50,8 @@ puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 101
 **The tests cover the logic, hardly the screens.** They live in `app/src/test`, in the package of
 the class they test, and run on the JVM with `./gradlew test` (since AGP 9 only for the debug
 variant); there is no `src/androidTest`. Parsers, model lookup and the socket layer are covered
-best. The reconnect loop, the menus and most of the tuner and Blu-ray displays are not, and the
-screens are only started. So do not report a change as verified because the build passed; verify on
+best, the reconnect loop against a receiver on localhost. The menus and most of the tuner and
+Blu-ray displays are not covered, and the screens are only started. So do not report a change as verified because the build passed; verify on
 a device or emulator instead. Worth knowing before writing more tests:
 
 - `ScreenStartTest` opens every activity of the manifest in Robolectric's simulated Android 7 and
@@ -124,12 +124,15 @@ a device or emulator instead. Worth knowing before writing more tests:
   `largeLineStaysFast`. Its threshold sits between "no wait" and the `join(1000)` it replaced
   (measured 1003 ms), so keep that margin if you touch it. It reaches
   `ResilentConnector.ThreadHandler` because that nested class is package-private for exactly this
-  reason — the enclosing class could not be built from a JVM test, because its constructor wants
-  an `EnableManager`, which posts to a `Handler` (its second constructor, for tests, takes an
-  `IGUIExecutor` instead; it is what lets `core/AVRStateModelChangeTest` build an `AVRState`). Same trick as
-  `ModelConfigurator.createModel(String)`. What it does *not* cover is the load-bearing half of the
-  argument — that a detached thread publishes nothing after `stop()` returns — and no JVM test
-  reaches that; see [CONNECTION.md](CONNECTION.md) → *The generation counter*.
+  reason — the enclosing class wants an `EnableManager`, which posts to a `Handler` (its second
+  constructor, for tests, takes an `IGUIExecutor` instead; it is what lets
+  `core/AVRStateModelChangeTest` build an `AVRState`). Same trick as
+  `ModelConfigurator.createModel(String)`. The load-bearing half of the argument — that a detached
+  thread publishes nothing after `stop()` returns — is in `core/ResilentConnectorTest`: it fails
+  with the generation checks removed; see [CONNECTION.md](CONNECTION.md) → *The generation counter*.
+  That test runs the real loop under Robolectric with the real pauses, so each case takes seconds.
+  Its address carries a port, which switches the probing off: `Reachable`, `controlPortBusy` and
+  everything Doze does still need a device.
   `core/ConnectorTest` is on the clock as well. It injects its three timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
   minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
