@@ -428,7 +428,8 @@ public final class KeyStyleActivity extends Activity {
 	}
 
 	/**
-	 * Zurueck in die Einstellungen oder zu den Neuigkeiten. Nach einer
+	 * Zurueck in die Einstellungen oder zu den Neuigkeiten, beides verwirft die
+	 * Auswahl. Nach einer
 	 * Neuinstallation gibt es nichts, wohin es zurueck ginge.
 	 */
 	private void back() {

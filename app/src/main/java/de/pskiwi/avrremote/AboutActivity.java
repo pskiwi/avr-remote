@@ -59,9 +59,11 @@ public final class AboutActivity extends TabActivity {
 		if (HELP.equals(page) || MOVED.equals(page)) {
 			setTitle(R.string.Help);
 			// welche Datei, sagt die Sprache
-			initTab(R.id.info_page1, R.id.info_page1,
+			initTab(R.id.info_tab1, R.id.info_page1,
 					getString(R.string.HelpFeaturesFile),
 					getString(R.string.HelpFeatures));
+			// die Einfuehrung nach dem Update sucht man auch hier
+			initTour(R.id.btnHelpNews);
 			initTab(R.id.info_tab2, R.id.info_page2,
 					getString(R.string.HelpProblemsFile),
 					getString(R.string.HelpProblems));
@@ -73,16 +75,14 @@ public final class AboutActivity extends TabActivity {
 			}
 		} else {
 			setTitle(R.string.AboutApp);
-			initTab(R.id.info_page1, R.id.info_page1, ABOUT,
+			initTab(R.id.info_tab1, R.id.info_page1, ABOUT,
 					getString(R.string.About));
-			initTab(R.id.info_tab2, R.id.info_page2, WHATS_NEW,
+			final String newsFile = getString(R.string.WhatsNewFile);
+			initTab(R.id.info_tab2, R.id.info_page2, newsFile,
 					getString(R.string.WhatsNew));
-			final View news = findViewById(R.id.btnNews);
-			news.setVisibility(View.VISIBLE);
-			news.setOnClickListener(v -> startActivity(NewsActivity
-					.createIntent(this)));
+			initTour(R.id.btnNews);
 			if (WHATS_NEW.equals(page)) {
-				getTabHost().setCurrentTabByTag(WHATS_NEW);
+				getTabHost().setCurrentTabByTag(newsFile);
 			}
 		}
 
@@ -91,6 +91,13 @@ public final class AboutActivity extends TabActivity {
 				finish();
 			}
 		});
+	}
+
+	private void initTour(int buttonId) {
+		final View news = findViewById(buttonId);
+		news.setVisibility(View.VISIBLE);
+		news.setOnClickListener(v -> startActivity(NewsActivity
+				.createIntent(this)));
 	}
 
 	private void initTab(int contentId, int webviewId, String toShow,
@@ -143,16 +150,24 @@ public final class AboutActivity extends TabActivity {
 		return (AVRApplication) getApplication();
 	}
 
+	/**
+	 * Aus den Neuigkeiten oder der Auswahl des Aussehens geoeffnet, darf noch
+	 * keine Verbindung entstehen, siehe KeyStyleActivity.onResume().
+	 */
 	@Override
 	protected void onResume() {
 		super.onResume();
-		getApp().activityResumed(this);
+		if (AVRSettings.isLookChosen(this)) {
+			getApp().activityResumed(this);
+		}
 	}
 
 	@Override
 	protected void onPause() {
 		super.onPause();
-		getApp().activityPaused(this);
+		if (AVRSettings.isLookChosen(this)) {
+			getApp().activityPaused(this);
+		}
 	}
 
 }

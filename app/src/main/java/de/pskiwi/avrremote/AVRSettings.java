@@ -745,8 +745,9 @@ public final class AVRSettings extends PreferenceActivity implements
 
 	/**
 	 * versionCode, dessen Neuigkeiten zuletzt gezeigt wurden, siehe
-	 * isShowChangeLog(). Gemerkt wird er nur mit eingerichtetem Receiver, eine
-	 * Neuinstallation hat bei der Frage nach dem Aussehen also noch 0.
+	 * isShowChangeLog(). Gemerkt wird er mit eingerichtetem Receiver oder
+	 * beim Verlassen der Neuigkeiten vor der Auswahl des Aussehens; beides gab
+	 * es bei einer Neuinstallation noch nicht, sie hat dort also 0.
 	 */
 	static int getLastVersion(Context ctx) {
 		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(

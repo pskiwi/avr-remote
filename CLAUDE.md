@@ -371,7 +371,7 @@ Consequences:
 - **The news pages show the real keys and backgrounds** (`NewsActivity`, `PagedScrollView`), not pictures of
   them. When to replace them: [RELEASE.md](RELEASE.md) step 2.
 - **The help exists once per language** (`features`, `faq` and `moved` in `assets/`, German with `-de`; the
-  string resources `Help…File` pick the file). It puts the names of keys and menu items in
+  string resources `Help…File` pick the file), and so do the release notes (`whatsnew`, `WhatsNewFile`). The help puts the names of keys and menu items in
   `<b>`, and `HelpPagesTest` fails when one no longer exists in the app. It does not notice an item that
   only moved, so change the paths there along with the menu or the settings. `moved` lists what changed since 1.9.0.
 - **Lists that are stored and shown are two arrays**: `regions` holds the stored values and stays

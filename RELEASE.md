@@ -71,7 +71,7 @@ the alias CI actually signs with comes from the `KEY_ALIAS` secret and cannot be
    last one.
 2. **Add release notes** in two places, which say the same thing at different lengths.
 
-   `app/src/main/assets/whatsnew.html` is the in-app dialog **and the GitHub release description** —
+   `app/src/main/assets/whatsnew.html` is the in-app list **and the GitHub release description** —
    a new `<b>version</b>` block at the top of the list, with the version written exactly as in the
    tag but without the `v`. `AboutActivity` renders the file (*⋮ → About AVR-Remote*, second tab), and `AVRRemote` opens it automatically
    on the first start after an update, but only once a receiver is configured: the check in
@@ -84,15 +84,16 @@ the alias CI actually signs with comes from the `KEY_ALIAS` secret and cannot be
    A big release can have pages to swipe through as well, one picture and one sentence each, in both
    languages (`NewsActivity`, `News…` in `strings.xml`, `newsMore` in `lists.xml`). They are shown
    instead of the list to anyone who updates from before `NewsActivity.VERSION_CODE`, so a later small
-   release leaves them alone (whoever has not chosen a look yet gets them before that choice, see
+   release leaves them alone (anyone among them who has not chosen a look yet gets the pages
+   before that choice, ahead of the permission dialogs and with or without a receiver, see
    `AVRRemote.onCreate`): whoever has seen them gets the list, whoever skipped that version still
    gets the pages. If the `versionCode` they were written for changes before the release, change the
-   constant with it. For the next big release, replace the pages, `NewsTitle` and the constant.
+   constant with it. For the next big release, replace the pages, `NewsTitle`,
+   `NewsWelcome`, `NewsTour` and the constant.
 
-   **English only.** The app ships two locales, but this file is not one of the localised resources —
-   there is a single `assets/whatsnew.html`, and German readers get the English list in the app
-   just as they do on the release page. Adding a German block would show it to everyone, twice. The
-   German wording belongs in `version.xml` below, where the Console splits it by language tag.
+   **`assets/whatsnew-de.html` is the same list in German**, for the app only; the release page takes the
+   English one. Every new block goes into both, `HelpPagesTest` compares the versions and the number
+   of entries. Versions before 1.6.0 were left in English there.
 
    `version.xml` is the Play Store wording, 500 characters per language. It is **not** checked in;
    `.gitignore` covers it, because it is input for the Console rather than part of the app. Its

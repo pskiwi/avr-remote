@@ -10,6 +10,7 @@
     <item name="zoneScroll3" type="id" />
     <item name="zoneScroll4" type="id" />
     <!-- Die Seiten von NewsActivity, jede merkt sich, wie weit sie geschoben ist -->
+    <item name="newsWelcome" type="id" />
     <item name="newsPage1" type="id" />
     <item name="newsPage2" type="id" />
     <item name="newsPage3" type="id" />

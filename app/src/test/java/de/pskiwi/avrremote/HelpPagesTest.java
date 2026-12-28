@@ -22,8 +22,10 @@ import static org.junit.Assert.assertTrue;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -44,6 +46,8 @@ public final class HelpPagesTest {
 	/** Im Code oder im Layout vergeben, nicht in strings.xml. */
 	private static final Set<String> FIXED = new HashSet<String>(
 			Arrays.asList("F1", "F2", "F3", "P1", "P2"));
+	private static final Pattern RELEASE = Pattern.compile(
+			"<b>([0-9.]+)</b>\\s*<ul>(.*?)</ul>", Pattern.DOTALL);
 	private static final Pattern LABEL = Pattern.compile("<b>([^<]*)</b>");
 
 	@Test
@@ -68,6 +72,23 @@ public final class HelpPagesTest {
 						count(german, tag));
 			}
 		}
+	}
+
+	/** Beide Listen bekommen jede neue Version, siehe RELEASE.md. */
+	@Test
+	public void releaseNotesAreCompleteInBothLanguages() throws Exception {
+		assertEquals(releases("whatsnew.html"), releases("whatsnew-de.html"));
+	}
+
+	/** Je Version ihre Nummer und die Zahl der Eintraege. */
+	private static List<String> releases(String name) throws Exception {
+		final List<String> ret = new ArrayList<String>();
+		final Matcher m = RELEASE.matcher(page(name));
+		while (m.find()) {
+			ret.add(m.group(1) + ": " + count(m.group(2), "<li>"));
+		}
+		assertTrue(name, ret.size() > 0);
+		return ret;
 	}
 
 	private static void checkLabels(String page, Set<String> known)

@@ -38,7 +38,8 @@ import de.pskiwi.avrremote.extender.SwitchImageButtonExtender;
  * und einem Satz. Die Bilder bestehen aus den echten Tasten und Hintergruenden.
  *
  * Einmal nach dem Update auf VERSION_CODE oder darueber hinweg, danach ueber
- * "Ueber AVR-Remote", "Neuigkeiten". Alle Versionen stehen in whatsnew.html.
+ * "Hilfe" oder "Ueber AVR-Remote", "Neuigkeiten". Alle Versionen stehen in
+ * whatsnew.html.
  *
  * Ist das Aussehen noch nicht gewaehlt, laufen die Seiten vor AVRRemote und
  * fuehren zur Auswahl (KeyStyleActivity) statt zu "Fertig".
@@ -66,6 +67,7 @@ public final class NewsActivity extends Activity {
 		close.setOnClickListener(v -> leave());
 
 		final ViewGroup pages = (ViewGroup) findViewById(R.id.newsRow);
+		addWelcome(pages);
 		addStyles(addPage(pages, R.id.newsPage1, R.string.NewsStyles,
 				getString(R.string.NewsStylesText,
 						getString(R.string.KeyStyleClassic),
@@ -130,10 +132,21 @@ public final class NewsActivity extends Activity {
 					* density);
 		}
 		dots.requestLayout();
+		// auf der Startseite steht er schon gross
+		findViewById(R.id.dialogTitle).setVisibility(
+				page == 0 ? View.INVISIBLE : View.VISIBLE);
 		dots.setContentDescription(getString(R.string.NewsPosition, page + 1,
 				count));
 		next.setText(page < count - 1 ? R.string.NewsNext
 				: isBeforeLook() ? R.string.NewsChooseLook : R.string.NewsDone);
+	}
+
+	private void addWelcome(ViewGroup pages) {
+		final ViewGroup picture = addPage(pages, R.id.newsWelcome,
+				R.string.NewsWelcome, getString(R.string.NewsWelcomeText));
+		getLayoutInflater().inflate(R.layout.news_welcome, picture);
+		((TextView) pages.findViewById(R.id.newsWelcome).findViewById(
+				R.id.newsHeading)).setTextSize(32);
 	}
 
 	/** Gibt die Flaeche fuer das Bild zurueck. */
@@ -247,7 +260,7 @@ public final class NewsActivity extends Activity {
 	@Override
 	protected void onResume() {
 		super.onResume();
-		if (!isBeforeLook()) {
+		if (AVRSettings.isLookChosen(this)) {
 			((AVRApplication) getApplication()).activityResumed(this);
 		}
 	}
@@ -255,7 +268,7 @@ public final class NewsActivity extends Activity {
 	@Override
 	protected void onPause() {
 		super.onPause();
-		if (!isBeforeLook()) {
+		if (AVRSettings.isLookChosen(this)) {
 			((AVRApplication) getApplication()).activityPaused(this);
 		}
 	}
