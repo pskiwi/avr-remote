@@ -37,7 +37,8 @@
 			android:layout_width="@dimen/remote_volume_btn_size"
 			android:layout_height="fill_parent"
 			android:layout_marginLeft="@dimen/remote_padding_big"
-			android:background="?attr/volumePanelBackground">
+			android:background="?attr/volumePanelBackground"
+			android:foreground="?attr/volumeBar">
 			<ImageButton android:id="@+id/btnVolUp" android:src="@drawable/plus"
 				android:layout_width="fill_parent" android:layout_height="64dip"
 				android:background="?attr/rockerBackground" />

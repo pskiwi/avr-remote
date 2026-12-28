@@ -17,13 +17,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingBottom="12dip"
-            android:paddingLeft="16dip"
-            android:paddingRight="16dip"
             android:paddingTop="8dip" >
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:paddingBottom="12dip"
+                android:paddingLeft="16dip"
+                android:paddingRight="16dip"
                 android:text="@string/levelHelp" />
         </LinearLayout>
     </ScrollView>

@@ -14,7 +14,7 @@
 		android:layout_width="fill_parent" android:layout_height="wrap_content"
 		android:gravity="center_vertical"
 		android:importantForAccessibility="noHideDescendants">
-		<ImageButton android:layout_width="64dip"
+		<ImageButton android:id="@+id/keyStylePower" android:layout_width="64dip"
 			android:layout_height="64dip" android:background="?attr/roundKeyBackground"
 			android:src="@drawable/power" />
 		<Button android:id="@+id/keyStyleInput" style="@style/SelectButton"

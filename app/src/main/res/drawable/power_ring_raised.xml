@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- power_ring, der Sockel von round_key_raised bleibt frei -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+	<item android:state_enabled="true">
+		<inset
+			android:insetBottom="@dimen/power_ring_raised_bottom"
+			android:insetLeft="@dimen/button_inset"
+			android:insetRight="@dimen/button_inset"
+			android:insetTop="@dimen/button_inset">
+			<shape>
+				<stroke
+					android:width="1dp"
+					android:color="@color/powerRing" />
+				<corners android:radius="@dimen/round_corners" />
+			</shape>
+		</inset>
+	</item>
+</selector>

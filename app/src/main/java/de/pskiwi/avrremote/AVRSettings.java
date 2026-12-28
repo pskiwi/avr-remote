@@ -97,17 +97,19 @@ public final class AVRSettings extends PreferenceActivity implements
 	private void initRegions() {
 		final ListPreference pref = (ListPreference) findPreference(MODEL_AREA);
 		final String[] regions = getResources().getStringArray(R.array.regions);
+		final String[] names = getResources().getStringArray(
+				R.array.regionNames);
 		final String automatic = getApp().getModelConfigurator()
 				.getAutomaticArea().name();
 		final String[] entries = new String[regions.length + 1];
 		final String[] values = new String[regions.length + 1];
 		values[0] = "";
 		for (int i = 0; i < regions.length; i++) {
-			entries[i + 1] = regions[i];
+			entries[i + 1] = names[i];
 			values[i + 1] = regions[i];
 			// "North America" -> "NorthAmerica"
 			if (regions[i].replace(" ", "").equals(automatic)) {
-				entries[0] = getString(R.string.RegionAutomatic, regions[i]);
+				entries[0] = getString(R.string.RegionAutomatic, names[i]);
 			}
 		}
 		pref.setEntries(entries);

@@ -36,6 +36,7 @@ import java.net.HttpURLConnection;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.AboutActivity;
+import de.pskiwi.avrremote.DialogContent;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RenameActivity;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
@@ -151,7 +152,7 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		}
 		new AlertDialog.Builder(activity)
 				.setTitle(R.string.FeedbackTitle).setCancelable(true)
-				.setMessage(notice).setView(cb)
+				.setMessage(notice).setView(DialogContent.inset(cb))
 				.setPositiveButton(R.string.OpenEmail, new OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						FeedbackReporter.sendFeedback(activity, getApp(),

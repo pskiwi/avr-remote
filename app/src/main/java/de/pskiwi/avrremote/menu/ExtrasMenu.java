@@ -33,9 +33,11 @@ import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.os.Handler;
 import android.widget.EditText;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
+import de.pskiwi.avrremote.DialogContent;
 import de.pskiwi.avrremote.MenuBuilder;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RestorableDialog;
@@ -72,7 +74,7 @@ public final class ExtrasMenu {
 
 		for (final OptionGroup ot : ZoneState.OptionGroup.values()) {
 			if (activity.getApp().getModelConfigurator().hasOptionGroup(ot)) {
-				mb.add(ot.getTitle(), new Runnable() {
+				mb.add(activity.getActivity().getString(ot.getTitle()), new Runnable() {
 					public void run() {
 						showOptionMenu(ot);
 					}
@@ -183,12 +185,14 @@ public final class ExtrasMenu {
 		// Ein Modellwechsel tauscht die Auswahl aus, auch bei offenem Dialog
 		final Selection selection = ms.getSelection();
 		final String[] values = selection.getValues();
-		final String[] displayValues = selection.getDisplayValues();
+		final String[] displayValues = OptionText.translate(
+				activity.getActivity(), selection.getDisplayValues());
 		new AlertDialog.Builder(activity.getActivity())
 				.setTitle(
 						activity.getActivity().getString(state.getDisplayId())
 								+ ": "
-								+ selection.getDisplay(currentValue))
+								+ OptionText.translate(activity.getActivity(),
+										selection.getDisplay(currentValue)))
 				.setItems(displayValues, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						Logger.info("selected " + which);
@@ -219,7 +223,7 @@ public final class ExtrasMenu {
 				RestorableDialog.COMMAND, new AlertDialog.Builder(activity.getActivity())
 				.setTitle("Denon protocol command")
 				.setMessage("Enter Denon protocol command")
-				.setView(input)
+				.setView(DialogContent.inset(input))
 				.setPositiveButton(R.string.OK,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
@@ -229,7 +233,7 @@ public final class ExtrasMenu {
 								activity.getApp().getConnector().send(code);
 							}
 						})
-				.setNegativeButton("Cancel",
+				.setNegativeButton(R.string.Cancel,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
 									int whichButton) {
@@ -239,11 +243,28 @@ public final class ExtrasMenu {
 	}
 
 	private void query(final IAVRState state, final IMenu menu) {
-		final ProgressDialog progress = ProgressDialog.show(activity
-				.getActivity(),
-				activity.getActivity().getString(R.string.PleaseWait), activity
-						.getActivity().getString(R.string.QueryValue), true,
-				false);
+		// Der Fortschritt hielt bis 1.9.0 den zweiten Tipp ab, jetzt kommt er
+		// zu spaet dafuer
+		if (queryRunning) {
+			return;
+		}
+		queryRunning = true;
+		final ProgressDialog progress = new ProgressDialog(
+				activity.getActivity());
+		progress.setTitle(R.string.PleaseWait);
+		progress.setMessage(activity.getActivity().getString(
+				R.string.QueryValue));
+		progress.setIndeterminate(true);
+		progress.setCancelable(false);
+		// Meist ist die Antwort in Millisekunden da. Ein Dialog, der nur so
+		// lange aufblitzt, laesst das Bild vor der Auswahl zittern.
+		final Runnable showProgress = () -> {
+			final Activity a = activity.getActivity();
+			if (!a.isDestroyed() && !a.isFinishing()) {
+				progress.show();
+			}
+		};
+		handler.postDelayed(showProgress, PROGRESS_DELAY_MS);
 
 		final CountDownLatch latch = new CountDownLatch(1);
 		final AtomicReference<String> result = new AtomicReference<String>(null);
@@ -278,6 +299,8 @@ public final class ExtrasMenu {
 			@Override
 			protected void onPostExecute(String result) {
 				super.onPostExecute(result);
+				queryRunning = false;
+				handler.removeCallbacks(showProgress);
 				// Wie in AVRScanner: nicht "angezeigt", sondern "Fenster noch
 				// da". Wer waehrend der drei Sekunden auf Home drueckte, kam
 				// sonst zu einem Fortschritt zurueck, der sich weder abbrechen
@@ -319,5 +342,8 @@ public final class ExtrasMenu {
 
 	private final Map<Integer, IAVRState> map = new HashMap<Integer, IAVRState>();
 	private int manualId = -1;
+	private boolean queryRunning;
+	private final Handler handler = new Handler();
+	private static final int PROGRESS_DELAY_MS = 500;
 
 }

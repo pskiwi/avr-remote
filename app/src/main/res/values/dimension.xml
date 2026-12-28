@@ -7,6 +7,8 @@
     <dimen name="panel_corners">28dp</dimen>
     <dimen name="classic_corners">0dp</dimen>
     <dimen name="round_corners">40dp</dimen>
+    <!-- button_inset und die 3dp Sockel aus round_key_raised -->
+    <dimen name="power_ring_raised_bottom">7dp</dimen>
     <!-- mit Rand; groesser ab 700dp Hoehe -->
     <dimen name="round_button_size">64dp</dimen>
     <!-- mit Rand: sichtbar sind 48dp -->
@@ -14,7 +16,8 @@
     <!-- Groesser ab 700dp Hoehe, siehe values-h700dp -->
     <dimen name="main_button_height">56dp</dimen>
     <dimen name="select_min_height">64dp</dimen>
-    <dimen name="screen_padding">8dp</dimen>
+    <!-- mit button_inset 16dp bis zur sichtbaren Kante der Tasten -->
+    <dimen name="screen_padding">12dp</dimen>
 
     <!-- groesser ab 700dp Hoehe -->
     <dimen name="remote_padding_small">4dip</dimen>
@@ -30,4 +33,10 @@
 
     
 
+    <dimen name="option_list_top">12dp</dimen>
+    <dimen name="volume_bar_margin">44dp</dimen>
+    <!-- Rand des Textes in den AlertDialogs von Material -->
+    <dimen name="dialog_side">24dp</dimen>
+    <dimen name="dialog_checkbox_side">17dp</dimen>
+    <dimen name="dialog_content_top">8dp</dimen>
 </resources>

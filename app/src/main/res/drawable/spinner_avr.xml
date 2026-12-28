@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eine Taste mit Pfeil. Das padding der Taste gilt auch fuer den Text. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"
+	android:paddingMode="stack">
+	<item android:drawable="?attr/keyBackground" />
+	<item
+		android:width="24dp"
+		android:height="24dp"
+		android:drawable="@drawable/dropdown"
+		android:end="16dp"
+		android:gravity="center_vertical|end" />
+</layer-list>

@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 
 import android.app.Activity;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
@@ -207,12 +206,10 @@ public final class LevelActivity extends Activity {
 		for (LevelType ct : LevelType.values()) {
 			if (supportedLevels.contains(ct)) {
 				if (lastGroup != ct.getGroup()) {
-					TextView textView = new TextView(this);
-					textView.setText(ct.getGroup().getText());
-					textView.setTypeface(Typeface.DEFAULT_BOLD);
-					textView.setTextColor(getColor(R.color.textPrimary));
-					textView.setPadding(0, dp(12), 0, dp(4));
-					content.addView(textView);
+					final TextView heading = (TextView) getLayoutInflater()
+							.inflate(R.layout.section_heading, content, false);
+					heading.setText(ct.getGroup().getText());
+					content.addView(heading);
 
 					lastGroup = ct.getGroup();
 				}
@@ -347,6 +344,8 @@ public final class LevelActivity extends Activity {
 		final LinearLayout ll = new LinearLayout(this);
 
 		ll.setOrientation(LinearLayout.VERTICAL);
+		// nicht am ganzen Inhalt: die Ueberschriften gehen bis zum Rand
+		ll.setPadding(dp(16), dp(4), dp(16), dp(4));
 		TextView textView = new TextView(this);
 		textView.setText(ct.getText());
 		final LinearLayout textPanel = new LinearLayout(this);

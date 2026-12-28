@@ -16,6 +16,8 @@
  */
 package de.pskiwi.avrremote;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.app.Activity;
@@ -25,6 +27,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.KeyEvent;
@@ -215,6 +218,7 @@ public final class AVRRemote extends TabActivity implements
 		for (int i = 0; i < zoneCount; i++) {
 			final Zone zone = Zone.fromNumber(i);
 			CharSequence zoneName = renameService.getZoneName(zone);
+			zoneNames.add(String.valueOf(zoneName));
 			Logger.debug("create zone #" + i + " ["
 					+ Privacy.get().name(String.valueOf(zoneName)) + "]");
 			tabHost.addTab(AVRTheme.createTab(tabHost, zone.getTabTag(),
@@ -225,6 +229,7 @@ public final class AVRRemote extends TabActivity implements
 					(LinearLayout) findViewById(zone.getLayoutId()));
 		}
 		Logger.debug("create " + zoneCount + " zones ok.");
+		getApp().setReconfigureListener(zoneCheck);
 
 		tabHost.setCurrentTab(0);
 		Logger.info("AVRRemote:init tabs ok");
@@ -440,6 +445,10 @@ public final class AVRRemote extends TabActivity implements
 						viewList, false, getApp().getAvrTheme());
 			}
 		}
+
+		// Meist steht die neue Einstellung hier schon fest, der Umweg ueber
+		// reconfigure() dauert je nach Geraet einige Sekunden.
+		checkZones();
 	}
 
 	@Override
@@ -524,15 +533,16 @@ public final class AVRRemote extends TabActivity implements
 				.getModelConfigurator().getModel().hasZones()
 				|| zone.getZone() != Zone.Main ? ZoneMode.class
 				: PowerState.class;
-		SwitchImageButtonExtender.extend(zoneButton, this, zone, powerClass,
-				R.drawable.power, R.drawable.power);
+		SwitchImageButtonExtender.extendPower(zoneButton, zone, powerClass);
 
 		final ImageView muteButton = (ImageView) view
 				.findViewById(R.id.btnMute);
 		viewList.addView(muteButton, flag);
 		SwitchImageButtonExtender.extend(muteButton, this, zone,
 				MuteState.class, R.drawable.volume_mute,
-				R.drawable.volume_muted);
+				R.drawable.volume_muted,
+				// stumm: der Balken der Lautstaerke wird grau
+				view.findViewById(R.id.panelVolume)::setActivated);
 		final TextView inputSelect = (TextView) view
 				.findViewById(R.id.btnInput);
 		viewList.addView(inputSelect, flag);
@@ -697,8 +707,42 @@ public final class AVRRemote extends TabActivity implements
 				final String text = state.getPrintableVolume(volumeDisplay,
 						small);
 				lblVolume.setText(small ? text : LabelledText.unitBelow(text));
+				if (panel != null) {
+					showVolumeBar(panel.getForeground(), state);
+				}
 			}
 		}, Volume.class);
+	}
+
+	/** Nur Anzeige, kein Regler: ein falscher Griff waere sofort laut. */
+	private static void showVolumeBar(Drawable bar, Volume volume) {
+		bar.setAlpha(volume.isDefined() ? 255 : 0);
+		bar.setLevel(Math.round(volume.getFraction() * 10000));
+	}
+
+	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		getApp().clearReconfigureListener(zoneCheck);
+	}
+
+	/**
+	 * Die Reiter entstehen in onCreate. Andere Zahl oder andere Namen - aus den
+	 * Einstellungen, dem Umbenennen, der Einrichtung oder beim Wechsel des
+	 * Receivers - brauchen deshalb einen neuen Aufbau.
+	 */
+	private void checkZones() {
+		final List<String> names = new ArrayList<String>();
+		final int zoneCount = getApp().getModelConfigurator().getZoneCount();
+		for (int i = 0; i < zoneCount; i++) {
+			names.add(String.valueOf(getApp().getRenameService().getZoneName(
+					Zone.fromNumber(i))));
+		}
+		if (!names.equals(zoneNames) && !isFinishing()) {
+			Logger.info("zones changed, " + zoneNames.size() + " -> "
+					+ zoneCount);
+			recreate();
+		}
 	}
 
 	@Override
@@ -740,6 +784,9 @@ public final class AVRRemote extends TabActivity implements
 	private static final int[] ZONE_SCROLL_IDS = { R.id.zoneScroll1,
 			R.id.zoneScroll2, R.id.zoneScroll3, R.id.zoneScroll4 };
 
+	private final Runnable zoneCheck = this::checkZones;
+	/** Die Reiter, wie sie gerade zu sehen sind. */
+	private final List<String> zoneNames = new ArrayList<String>();
 	private View[] zoneViews = new View[4];
 	private ZoneState[] zoneStates;
 	private VolumeDisplay volumeDisplay = VolumeDisplay.Relative;

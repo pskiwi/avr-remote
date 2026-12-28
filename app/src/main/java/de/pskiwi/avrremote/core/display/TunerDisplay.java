@@ -633,7 +633,7 @@ public final class TunerDisplay implements IDisplay {
 
 			public void showMenu(boolean extended) {
 				final MenuBuilder menuBuilder = new MenuBuilder(activity,
-						"Options");
+						activity.getString(R.string.Options));
 
 				menuBuilder.add("AM", new Runnable() {
 					public void run() {
@@ -653,57 +653,59 @@ public final class TunerDisplay implements IDisplay {
 						}
 					});
 					if (configurator.getModel().supportsDABMode()) {
-						menuBuilder.add("DAB Mode", new Runnable() {
+						menuBuilder.add(activity.getString(R.string.DABMode), new Runnable() {
 							public void run() {
 								final MenuBuilder menuBuilder = new MenuBuilder(
-										activity, "DAB Mode");
+										activity, activity
+												.getString(R.string.DABMode));
 								menuBuilder.add("Multiplex", new Runnable() {
 									public void run() {
 										tunerState.setDABMode("MULTIPLEX");
 									}
 								});
-								menuBuilder.add("Alphanumeric", new Runnable() {
+								menuBuilder.add(activity.getString(R.string.DABAlphanumeric), new Runnable() {
 									public void run() {
 										tunerState.setDABMode("ALPHA");
 									}
 								});
-								menuBuilder.add("Program Type", new Runnable() {
+								menuBuilder.add(activity.getString(R.string.DABProgramType), new Runnable() {
 									public void run() {
 										tunerState.setDABMode("PTY");
 									}
 								});
-								menuBuilder.add("Active Station",
+								menuBuilder.add(activity.getString(R.string.DABActiveStation),
 										new Runnable() {
 											public void run() {
 												tunerState.setDABMode("AS");
 											}
 										});
-								menuBuilder.add("Favorite Station",
+								menuBuilder.add(activity.getString(R.string.DABFavoriteStation),
 										new Runnable() {
 											public void run() {
 												tunerState.setDABMode("FS");
 											}
 										});
+								menuBuilder.showMenu();
 							}
 						});
 					}
 				}
 
 				if (tunerMode == TunerDisplayMode.HDRadio) {
-					menuBuilder.add("HD Auto Tuning", new Runnable() {
+					menuBuilder.add(activity.getString(R.string.HDAutoTuning), new Runnable() {
 						public void run() {
 							tunerState.setHDAuto();
 						}
 					});
 				}
 
-				menuBuilder.add("Auto Tuning", new Runnable() {
+				menuBuilder.add(activity.getString(R.string.AutoTuning), new Runnable() {
 					public void run() {
 						tunerState.setAuto();
 					}
 				});
 
-				menuBuilder.add("Manual Tuning", new Runnable() {
+				menuBuilder.add(activity.getString(R.string.ManualTuning), new Runnable() {
 					public void run() {
 						tunerState.setManual();
 					}
@@ -714,7 +716,7 @@ public final class TunerDisplay implements IDisplay {
 
 			public void showExtraMenu() {
 				final MenuBuilder menuBuilder = new MenuBuilder(activity,
-						"Options");
+						activity.getString(R.string.Options));
 
 				menuBuilder.add("Preset", new Runnable() {
 					public void run() {
@@ -729,7 +731,7 @@ public final class TunerDisplay implements IDisplay {
 					private void addPresets(final MenuBuilder mb, String letter) {
 						for (int i = 1; i < 8; i++) {
 							final String preset = letter + i;
-							mb.add("Set " + preset, new Runnable() {
+							mb.add(activity.getString(R.string.SetPreset, preset), new Runnable() {
 								public void run() {
 									tunerPreset.presetMemory(preset);
 								}

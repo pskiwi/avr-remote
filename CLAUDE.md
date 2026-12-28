@@ -208,6 +208,10 @@ it over through `AVRState.modelUpdated()`. Reading the model only in a construct
 old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
 fresh start.
 
+The zone tabs are built only in `AVRRemote.onCreate`. `checkZones()` recreates the screen when the
+number or the names of the zones have changed, on resume and after every `reconfigure()`: leaving the
+settings calls that in `onStop`, which comes after the main screen's `onResume`.
+
 The region (`ModelArea`) decides which inputs and whether DAB are offered. The one picked in the
 settings wins, then the one the receiver reported (`SalesArea` on the status page, stored per
 receiver together with its address), then the country of the phone's locale. Only `SalesArea` 0 and
@@ -272,8 +276,8 @@ Consequences:
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 198 `<item>`s
-  across 13 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 270 `<item>`s
+  across 21 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
   setup suggestion). That is how the `(experimental)` of 1.8.0 disappears; the
@@ -307,10 +311,14 @@ Consequences:
   own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
   `@color/button_text`, which also greys them out when disabled. Red (`accentBright`) is for surfaces
   and icons only; text is white and headings are bold, never tinted. The surfaces are translucent because
-  the user can put a picture behind them.
+  the user can put a picture behind them. Groups are headed by a band (`layout/section_heading`), as in the
+  settings, and a view of our own in a dialog goes through `DialogContent.inset()`.
 - **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
   A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
-  `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. `KeyStyle.install()`
+  `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. The power key has a
+  red icon and a fine red ring while its zone is on, a light grey icon while it is off and a dark one
+  until the receiver has answered (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. The bar in
+  the volume rocker (`?attr/volumeBar`) shows only, and is absent in classic. `KeyStyle.install()`
   lays the chosen style over the theme of every activity. `KeyStyleActivity` asks once, for as long as
   `AVRKeyStyle` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
   permissions, setup and release notes only start once it is answered.
@@ -352,6 +360,11 @@ Consequences:
   device is attached to. The question is deliberately about the address and not about the default
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
+- **Lists that are stored and shown are two arrays**: `colorList` holds the stored values and stays
+  out of `values-de`, `colorNames` is what the user reads (`SettingsKeysTest` compares the lengths).
+  The values of an option (`ON`, `LOW`) are translated on display by `menu/OptionText`; what is missing
+  in `optionValues` is treated as a name and shown as it is. Feature names (Dynamic EQ, Audio Restorer,
+  Source Direct, Quick Select) stay English in German.
 - Indentation is tabs. Comments are a mix of German and English.
 - `R` fields are not final (the AGP default), so `switch`/`case R.id.*` does not compile. Compare with
   `if`/`else`, as `menu/OptionsMenu.java` does.

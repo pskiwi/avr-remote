@@ -163,7 +163,7 @@
 	<string name="UseMobileNetwork">Use mobile network</string>
 	<string name="UseMobileNetworkSummary">Only for a receiver reachable from outside (VPN, forwarded port)</string>
 
-	<string name="SettingZoneCountSummary">$value$ (needs restart)</string>
+	<string name="SettingZoneCountSummary">$value$</string>
 	<string name="VolumeDisplaySummary">$value$ (-80..18 dB or 0..99)</string>
 
 
@@ -255,14 +255,11 @@
 	<string name="Cancel">Cancel</string>
 
 	<!--  Rename -->
-	<string name="categorySelect">Select category</string>
+	<string name="categorySelect">Category</string>
+	<string name="categoryDeleted">not shown</string>
 	<string name="categoryDelete">Don\'t show</string>
 	<string name="renameItem">Rename</string>
-	<string name="renameHelp">Hint: Zone name settings require app restart.
-	</string>
-	<string name="levelHelp">
-		<i>Hint: Not every control works in every mode (see FAQ).</i>
-	</string>
+	<string name="levelHelp"><i>Hint: Not every control works in every mode (see FAQ).</i></string>
 
 
 	<!--  Buttons -->
@@ -315,4 +312,57 @@
 	
 	
 	    
+	<string name="LevelGroupTone">Tone control</string>
+	<string name="LevelGroupEffect">Effect control</string>
+	<string name="LevelGroupChannel">Channel control</string>
+	<string name="LevelBalance">Balance</string>
+	<string name="LevelBass">Bass</string>
+	<string name="LevelTreble">Treble</string>
+	<string name="LevelLowFrequencyEffect">Low Frequency Effect</string>
+	<string name="LevelEffect">Effect</string>
+	<string name="LevelDelay">Delay</string>
+	<string name="LevelFrontLeft">Front left</string>
+	<string name="LevelFrontRight">Front right</string>
+	<string name="LevelCenter">Center</string>
+	<string name="LevelSubwoofer">Subwoofer</string>
+	<string name="LevelSurroundLeft">Surround left</string>
+	<string name="LevelSurroundRight">Surround right</string>
+	<string name="LevelSurroundBackLeft">Surround back left</string>
+	<string name="LevelSurroundBack">Surround back</string>
+	<string name="LevelSurroundBackRight">Surround back right</string>
+	<string name="LevelFrontHeightLeft">Front height left</string>
+	<string name="LevelFrontHeightRight">Front height right</string>
+	<string name="LevelFrontWideLeft">Front wide left</string>
+	<string name="LevelFrontWideRight">Front wide right</string>
+	<string name="OptionGroupAudio">Audio</string>
+	<string name="OptionGroupVideo">Video</string>
+	<string name="OptionGroupMisc">Misc</string>
+	<string name="MenuPlay">Play</string>
+	<string name="MenuPause">Pause</string>
+	<string name="MenuStop">Stop</string>
+	<string name="RepeatOne">Repeat one</string>
+	<string name="RepeatAll">Repeat all</string>
+	<string name="RepeatOff">Repeat off</string>
+	<string name="RandomOn">Random on</string>
+	<string name="RandomOff">Random off</string>
+	<string name="SkipPlus">Skip plus</string>
+	<string name="SkipMinus">Skip minus</string>
+	<string name="MusicSearch">Music search \'%1$s\'</string>
+	<string name="StationSearch">Station search \'%1$s\'</string>
+	<string name="DABActiveStation">Active Station</string>
+	<string name="DABProgramType">Program Type</string>
+	<string name="DABAlphanumeric">Alphanumeric</string>
+	<string name="DABFavoriteStation">Favorite Station</string>
+	<string name="HDAutoTuning">HD Auto Tuning</string>
+	<string name="AutoTuning">Auto Tuning</string>
+	<string name="ManualTuning">Manual Tuning</string>
+	<string name="DABMode">DAB Mode</string>
+	<string name="SetPreset">Set %1$s</string>
+	<string name="MenuRepeat">Repeat</string>
+	<string name="MenuRandom">Random</string>
+	<string name="NoTrackInfo">No track info available</string>
+	<string name="SelectReceiver">Select Receiver</string>
+	<string name="NotificationText">Switch to AVR-Remote !</string>
+	<string name="ThemeFailed">Theme failed. Please try again</string>
+	<string name="LoggingActive">Logging</string>
 </resources>

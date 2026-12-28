@@ -204,22 +204,19 @@ public final class ZoneState {
 	}
 
 	public enum OptionGroup {
-		AUDIO("Audio"), VIDEO("Video"), MISC("Misc");
+		AUDIO(R.string.OptionGroupAudio), VIDEO(R.string.OptionGroupVideo), MISC(
+				R.string.OptionGroupMisc);
 
-		private OptionGroup(String title) {
+		private OptionGroup(int title) {
 			this.title = title;
 		}
 
-		public String getTitle() {
+		/** String-Ressource */
+		public int getTitle() {
 			return title;
 		}
 
-		@Override
-		public String toString() {
-			return title;
-		}
-
-		private final String title;
+		private final int title;
 	}
 
 	public abstract class AbstractManualSelect extends AbstractSelect {
@@ -618,15 +615,41 @@ public final class ZoneState {
 		public boolean update(InData v) {
 			if (v.isNumber()) {
 				final int old = received;
-				int value = v.asNumber();
-				int length = v.toString().length();
-				if (length < 3) {
-					value *= 10;
+				received = tenths(v.toString());
+				return old != received;
+			}
+			// "MVMAX 80" oder "MVMAX 805": neuere Receiver schicken die
+			// eingestellte Grenze zu jedem Wert mit
+			final String text = v.toString();
+			if (text.startsWith(MAX)) {
+				final String limit = text.substring(MAX.length()).trim();
+				if (limit.matches("[0-9]{2,3}")) {
+					final int old = reportedMax;
+					reportedMax = tenths(limit);
+					return old != reportedMax;
 				}
-				received = value;
-				return old != value;
 			}
 			return false;
+		}
+
+		private int tenths(String digits) {
+			final int value = Integer.parseInt(digits);
+			return digits.length() < 3 ? value * 10 : value;
+		}
+
+		/**
+		 * Anteil der lautesten Einstellung, 0 bis 1: der, die der Receiver
+		 * gemeldet hat, sonst des Endes der Skala (98 = +18 dB).
+		 */
+		public float getFraction() {
+			if (received == -1) {
+				return 0;
+			}
+			final int adjust = this.adjust;
+			final int max = (reportedMax > 0 ? reportedMax : SCALE_END)
+					+ adjust;
+			final int vol = (received + adjust) % 1000;
+			return Math.min(1f, vol / (float) max);
 		}
 
 		public void up() {
@@ -673,6 +696,7 @@ public final class ZoneState {
 
 		public void reset() {
 			received = -1;
+			reportedMax = -1;
 		}
 
 		public boolean isAutoUpdate() {
@@ -681,58 +705,62 @@ public final class ZoneState {
 
 		// absoluter Wert * 10 (0-995), wie empfangen
 		private int received = -1;
+		// "MVMAX", ebenso * 10
+		private int reportedMax = -1;
+		private static final int SCALE_END = 980;
+		private static final String MAX = "MAX";
 		private volatile int adjust;
 	}
 
 	public enum LevelGroup {
-		Tone("Tone control"), Effect("Effect control"), Channel(
-				"Channel control");
+		Tone(R.string.LevelGroupTone), Effect(R.string.LevelGroupEffect), Channel(
+				R.string.LevelGroupChannel);
 
-		private LevelGroup(String text) {
+		private LevelGroup(int text) {
 			this.text = text;
 		}
 
-		public String getText() {
+		public int getText() {
 			return text;
 		}
 
-		private final String text;
+		private final int text;
 	}
 
 	public enum LevelType {
-		BAL(LevelGroup.Channel, BalanceLevel.class, "BAL", "Balance", 44, 56,
-				dB, 50), BAS(LevelGroup.Tone, BassLevel.class, "BAS", "Bass",
+		BAL(LevelGroup.Channel, BalanceLevel.class, "BAL", R.string.LevelBalance, 44, 56,
+				dB, 50), BAS(LevelGroup.Tone, BassLevel.class, "BAS", R.string.LevelBass,
 				44, 56, dB, 50), TRE(LevelGroup.Tone, TrebleLevel.class, "TRE",
-				"Treble", 44, 56, dB, 50), BAS_EXT(LevelGroup.Tone,
-				BassLevel.class, "BAS", "Bass", 40, 60, dB, 50), TRE_EXT(
-				LevelGroup.Tone, TrebleLevel.class, "TRE", "Treble", 40, 60,
+				R.string.LevelTreble, 44, 56, dB, 50), BAS_EXT(LevelGroup.Tone,
+				BassLevel.class, "BAS", R.string.LevelBass, 40, 60, dB, 50), TRE_EXT(
+				LevelGroup.Tone, TrebleLevel.class, "TRE", R.string.LevelTreble, 40, 60,
 				dB, 50), LFE(LevelGroup.Effect, LFELevel.class, "LFE",
-				"Low Frequency Effect", 0, 10, dB, 0), EFF(LevelGroup.Effect,
-				EFFLevel.class, "EFF", "Effect", 1, 15, dB, 10), DEL(
-				LevelGroup.Effect, DELLevel.class, "DEL", "Delay", 0, 200,
+				R.string.LevelLowFrequencyEffect, 0, 10, dB, 0), EFF(LevelGroup.Effect,
+				EFFLevel.class, "EFF", R.string.LevelEffect, 1, 15, dB, 10), DEL(
+				LevelGroup.Effect, DELLevel.class, "DEL", R.string.LevelDelay, 0, 200,
 				" ms", 0), FL(LevelGroup.Channel, ChannelVolume.class, "FL",
-				"Front left", 38, 62, dB, 50), FR(LevelGroup.Channel,
-				ChannelVolume.class, "FR", "Front right", 38, 62, dB, 50), C(
-				LevelGroup.Channel, ChannelVolume.class, "C", "Center", 38, 62,
+				R.string.LevelFrontLeft, 38, 62, dB, 50), FR(LevelGroup.Channel,
+				ChannelVolume.class, "FR", R.string.LevelFrontRight, 38, 62, dB, 50), C(
+				LevelGroup.Channel, ChannelVolume.class, "C", R.string.LevelCenter, 38, 62,
 				dB, 50), SW(LevelGroup.Channel, ChannelVolume.class, "SW",
-				"Subwoofer", 38, 62, dB, 50), SL(LevelGroup.Channel,
-				ChannelVolume.class, "SL", "Surround left", 38, 62, dB, 50), SR(
+				R.string.LevelSubwoofer, 38, 62, dB, 50), SL(LevelGroup.Channel,
+				ChannelVolume.class, "SL", R.string.LevelSurroundLeft, 38, 62, dB, 50), SR(
 				LevelGroup.Channel, ChannelVolume.class, "SR",
-				"Surround right", 38, 62, dB, 50), SBL(LevelGroup.Channel,
-				ChannelVolume.class, "SBL", "Surround back left", 38, 62, dB,
+				R.string.LevelSurroundRight, 38, 62, dB, 50), SBL(LevelGroup.Channel,
+				ChannelVolume.class, "SBL", R.string.LevelSurroundBackLeft, 38, 62, dB,
 				50), SB(LevelGroup.Channel, ChannelVolume.class, "SB",
-				"Surround back", 38, 62, dB, 50), SBR(LevelGroup.Channel,
-				ChannelVolume.class, "SBR", "Surround back right", 38, 62, dB,
+				R.string.LevelSurroundBack, 38, 62, dB, 50), SBR(LevelGroup.Channel,
+				ChannelVolume.class, "SBR", R.string.LevelSurroundBackRight, 38, 62, dB,
 				50), FHL(LevelGroup.Channel, ChannelVolume.class, "FHL",
-				"Front height left", 38, 62, dB, 50), FHR(LevelGroup.Channel,
-				ChannelVolume.class, "FHR", "Front height right", 38, 62, dB, 50), FWL(
+				R.string.LevelFrontHeightLeft, 38, 62, dB, 50), FHR(LevelGroup.Channel,
+				ChannelVolume.class, "FHR", R.string.LevelFrontHeightRight, 38, 62, dB, 50), FWL(
 				LevelGroup.Channel, ChannelVolume.class, "FWL",
-				"Front wide left", 38, 62, dB, 50), FWR(LevelGroup.Channel,
-				ChannelVolume.class, "FWR", "Front wide right", 38, 62, dB, 50);
+				R.string.LevelFrontWideLeft, 38, 62, dB, 50), FWR(LevelGroup.Channel,
+				ChannelVolume.class, "FWR", R.string.LevelFrontWideRight, 38, 62, dB, 50);
 
 		private LevelType(LevelGroup group,
 				Class<? extends AbstractLevel> levelClass, String key,
-				String text, int min, int max, String unit, int zero) {
+				int text, int min, int max, String unit, int zero) {
 			this.group = group;
 			this.levelClass = levelClass;
 			this.key = key;
@@ -830,7 +858,8 @@ public final class ZoneState {
 					+ type.digits(over ? type.max : type.clamp(whole));
 		}
 
-		public String getText() {
+		/** String-Ressource */
+		public int getText() {
 			return text;
 		}
 
@@ -848,7 +877,7 @@ public final class ZoneState {
 
 		public String convertToDisplay(int value, boolean absolute) {
 			if (value < min || value > max) {
-				return "undefined";
+				return "--";
 			}
 
 			if (absolute) {
@@ -867,7 +896,7 @@ public final class ZoneState {
 		private final LevelGroup group;
 		private final Class<? extends AbstractLevel> levelClass;
 		private final String key;
-		private final String text;
+		private final int text;
 		private final int min;
 		private final int max;
 		private final String unit;

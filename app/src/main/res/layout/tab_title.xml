@@ -8,6 +8,9 @@
     android:gravity="center"
     android:paddingLeft="8dip"
     android:paddingRight="8dip"
-    android:singleLine="true"
+    android:maxLines="1"
+    android:autoSizeTextType="uniform"
+    android:autoSizeMinTextSize="12sp"
+    android:autoSizeMaxTextSize="16sp"
     android:textColor="@color/tab_text"
-    android:textSize="15sp" />
+    android:textSize="16sp" />

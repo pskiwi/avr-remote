@@ -108,6 +108,13 @@
 		<item name="roundKeyBackground">@drawable/round_button</item>
 		<item name="volumePanelBackground">@drawable/volume_panel</item>
 		<item name="rockerBackground">@drawable/rocker_button</item>
+		<item name="volumeBar">@drawable/volume_bar</item>
+		<item name="statusOnBackground">@drawable/connected_power</item>
+		<item name="statusOffBackground">@drawable/connected_poweroff</item>
+		<item name="statusProblemBackground">@drawable/connection_problem</item>
+		<item name="powerOnRing">@drawable/power_ring</item>
+		<item name="powerOffIcon">@color/textSecondary</item>
+		<item name="powerUnknownIcon">@color/textDisabled</item>
 		<item name="android:windowBackground">@color/background</item>
 		<item name="android:checkboxStyle">@style/AVRCheckBox</item>
 		<item name="android:buttonStyle">@style/MyButtonStyle</item>
@@ -124,6 +131,9 @@
 		<item name="android:textAppearanceLarge">@style/AVRListItemText</item>
 		<item name="android:textAppearanceListItemSmall">@style/AVRListItemText</item>
 		<item name="android:editTextStyle">@style/AVREditText</item>
+		<item name="android:spinnerItemStyle">@style/AVRSpinnerItem</item>
+		<item name="android:spinnerStyle">@style/AVRSpinner</item>
+		<item name="android:listChoiceIndicatorSingle">@drawable/radio_avr</item>
 		<item name="android:editTextBackground">@drawable/edit_text_avr</item>
 		<item name="android:editTextColor">@android:color/primary_text_dark</item>
 	</style>
@@ -133,6 +143,7 @@
 		<item name="keyBackground">@drawable/key_raised</item>
 		<item name="roundKeyBackground">@drawable/round_key_raised</item>
 		<item name="volumePanelBackground">@drawable/volume_panel_raised</item>
+		<item name="powerOnRing">@drawable/power_ring_raised</item>
 	</style>
 
 	<style name="KeysClassic">
@@ -140,6 +151,13 @@
 		<item name="roundKeyBackground">@drawable/key_classic</item>
 		<item name="volumePanelBackground">@drawable/volume_panel_classic</item>
 		<item name="rockerBackground">@drawable/rocker_classic</item>
+		<item name="volumeBar">@android:color/transparent</item>
+		<item name="statusOnBackground">@drawable/connected_power_classic</item>
+		<item name="statusOffBackground">@drawable/connected_poweroff_classic</item>
+		<item name="statusProblemBackground">@drawable/connection_problem_classic</item>
+		<item name="powerOnRing">@android:color/transparent</item>
+		<item name="powerOffIcon">@color/accentBright</item>
+		<item name="powerUnknownIcon">@color/accentBright</item>
 	</style>
 
 
@@ -173,6 +191,19 @@
 		<item name="android:paddingRight">10dp</item>
 		<item name="android:paddingTop">6dp</item>
 		<item name="android:paddingBottom">6dp</item>
+	</style>
+
+	<!-- der gewaehlte Eintrag, sonst schwarz aus dem pre-Holo-Theme -->
+	<style name="AVRSpinnerItem" parent="@android:style/Widget.TextView.SpinnerItem">
+		<item name="android:textColor">@color/button_text</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
+	<style name="AVRSpinner" parent="@android:style/Widget.Spinner">
+		<item name="android:background">@drawable/spinner_avr</item>
+		<item name="android:minHeight">@dimen/button_min_height</item>
+		<item name="android:paddingLeft">16dp</item>
+		<item name="android:paddingRight">48dp</item>
 	</style>
 
 	<style name="AVRCheckBox" parent="@android:style/Widget.CompoundButton.CheckBox">

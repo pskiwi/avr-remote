@@ -4,7 +4,7 @@
 
 	<string name="app_name">AVR-Remote</string>
 
-	<string name="Zone1">Main Zone</string>
+	<string name="Zone1">Hauptzone</string>
 	<string name="Zone2">Zone 2</string>
 	<string name="Zone3">Zone 3</string>
 	<string name="Zone4">Zone 4</string>
@@ -76,7 +76,7 @@
 
 	<string name="About">Info</string>
 	<string name="Settings">Einstellungen</string>
-	<string name="Power">Power</string>
+	<string name="Power">Ein/Aus</string>
 	<string name="PDAMenu">Receiver-Website</string>
 
 	<string name="about_title">AVR-Remote</string>
@@ -153,7 +153,7 @@
 	<string name="KeyStyleHelp">Später änderbar in den Einstellungen unter „Aussehen“.</string>
 	<string name="KeyStyleFlat">Flach</string>
 	<string name="KeyStyleRaised">3D</string>
-	<string name="KeyStyleClassic">Classic</string>
+	<string name="KeyStyleClassic">Klassisch</string>
 	<string name="OtherSettings">Weiteres</string>
 	<string name="ExtendedSettingsSummary">Verbindung, Eingänge, Diagnose</string>
 	<string name="InputSettings">Eingänge</string>
@@ -169,7 +169,7 @@
 	<string name="UseMobileNetwork">Mobilfunk nutzen</string>
 	<string name="UseMobileNetworkSummary">Nur für einen Receiver, der von außen erreichbar ist (VPN, Portweiterleitung)</string>
 
-	<string name="SettingZoneCountSummary">$value$ (benötigt Neustart)</string>
+	<string name="SettingZoneCountSummary">$value$</string>
 	<string name="VolumeDisplaySummary">$value$ (-80..18 dB oder 0..99)</string>
 
 
@@ -178,7 +178,7 @@
 	<string name="CustomTextColor">Textfarbe</string>
 
 	<string name="CustomBackground">Eigenes Bild</string>
-	<string name="CustomBackgroundSummary">Nur beim Hintergrund „Custom“</string>
+	<string name="CustomBackgroundSummary">Nur beim Hintergrund „Eigenes Bild“</string>
 
 
 
@@ -218,14 +218,14 @@
 	<!-- States -->
 	<!-- ++++++++ -->
 
-	<string name="AudioMode">Audio Mode</string>
-	<string name="MultiEQMode">MultiEQ Mode</string>
+	<string name="AudioMode">Audiomodus</string>
+	<string name="MultiEQMode">MultiEQ</string>
 	<string name="AudioRestorer">Audio Restorer</string>
-	<string name="CinemaEQMode">Cinema EQ Mode</string>
-	<string name="SurroundBackSPMode">Surround Back SP Mode</string>
+	<string name="CinemaEQMode">Cinema EQ</string>
+	<string name="SurroundBackSPMode">Surround hinten</string>
 	<string name="DynamicVolume">Dynamic Volume</string>
-	<string name="DynamicVolumeSetting">Dynamic Volume Setting</string>
-	<string name="SleepSetting">Sleep Setting</string>
+	<string name="DynamicVolumeSetting">Dynamic Volume</string>
+	<string name="SleepSetting">Sleep-Timer</string>
 	<string name="Input">Eingang</string>
 	<string name="SurroundMode">Modus</string>
 	<string name="Mute">Stumm</string>
@@ -239,18 +239,14 @@
 		nicht.</string>
 	<string name="OK">OK</string>
 	<string name="No">Nein</string>
-	<string name="Cancel">Abbruch</string>
+	<string name="Cancel">Abbrechen</string>
 
 	<!--  Rename -->
-	<string name="categorySelect">Kategrorie auswählen</string>
+	<string name="categorySelect">Kategorie</string>
+	<string name="categoryDeleted">wird nicht angezeigt</string>
 	<string name="categoryDelete">Nicht anzeigen</string>
 	<string name="renameItem">Umbenennen von</string>
-	<string name="renameHelp">Hinweis: Änderungen an den Zonen-Namen erfordern
-		einen App-Neustart.</string>
-	<string name="levelHelp">
-		<i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe
-			FAQ).</i>
-	</string>
+	<string name="levelHelp"><i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe FAQ).</i></string>
 
 	<string name="longPressHelp">Knopf lange drücken, um die Einstellungen zu
 		definieren.</string>
@@ -302,4 +298,70 @@
 	<string name="CloseView">Schließen</string>
 	<string name="BackToMainView">Zurück zur Hauptansicht</string>
 	
+	<string name="AutoScanNotSupported">Die Suche geht nur in Netzen der Klasse C (255.255.255.0).\nBitte geben Sie die IP-Adresse des Receivers von Hand ein.</string>
+	<string name="Level">Pegel</string>
+	<string name="NightMode">Nachtmodus</string>
+	<string name="ToneControl">Klangregelung</string>
+	<string name="FrontSpeakerSetting">Frontlautsprecher</string>
+	<string name="DRCSetting">Dynamikkompression (DRC)</string>
+	<string name="DCOSetting">Dynamikkompression (DCO)</string>
+	<string name="ReferenceLevelOffsetSetting">Referenzpegel-Offset</string>
+	<string name="VideoSelect">Videoauswahl</string>
+	<string name="VideoMode">Videomodus</string>
+	<string name="VideoResolution">Videoauflösung</string>
+	<string name="HDMIAudioOutputMode">HDMI-Audioausgabe</string>
+	<string name="HDMIVideoResolution">HDMI-Videoauflösung</string>
+	<string name="LevelGroupTone">Klang</string>
+	<string name="LevelGroupEffect">Effekte</string>
+	<string name="LevelGroupChannel">Kanäle</string>
+	<string name="LevelBalance">Balance</string>
+	<string name="LevelBass">Bass</string>
+	<string name="LevelTreble">Höhen</string>
+	<string name="LevelLowFrequencyEffect">Tieftoneffekt (LFE)</string>
+	<string name="LevelEffect">Effekt</string>
+	<string name="LevelDelay">Verzögerung</string>
+	<string name="LevelFrontLeft">Front links</string>
+	<string name="LevelFrontRight">Front rechts</string>
+	<string name="LevelCenter">Center</string>
+	<string name="LevelSubwoofer">Subwoofer</string>
+	<string name="LevelSurroundLeft">Surround links</string>
+	<string name="LevelSurroundRight">Surround rechts</string>
+	<string name="LevelSurroundBackLeft">Surround hinten links</string>
+	<string name="LevelSurroundBack">Surround hinten</string>
+	<string name="LevelSurroundBackRight">Surround hinten rechts</string>
+	<string name="LevelFrontHeightLeft">Front Height links</string>
+	<string name="LevelFrontHeightRight">Front Height rechts</string>
+	<string name="LevelFrontWideLeft">Front Wide links</string>
+	<string name="LevelFrontWideRight">Front Wide rechts</string>
+	<string name="OptionGroupAudio">Audio</string>
+	<string name="OptionGroupVideo">Video</string>
+	<string name="OptionGroupMisc">Sonstiges</string>
+	<string name="MenuPlay">Wiedergabe</string>
+	<string name="MenuPause">Pause</string>
+	<string name="MenuStop">Stopp</string>
+	<string name="RepeatOne">Titel wiederholen</string>
+	<string name="RepeatAll">Alle wiederholen</string>
+	<string name="RepeatOff">Wiederholen aus</string>
+	<string name="RandomOn">Zufallswiedergabe ein</string>
+	<string name="RandomOff">Zufallswiedergabe aus</string>
+	<string name="SkipPlus">Nächster Titel</string>
+	<string name="SkipMinus">Vorheriger Titel</string>
+	<string name="MusicSearch">Musik suchen: „%1$s“</string>
+	<string name="StationSearch">Sender suchen: „%1$s“</string>
+	<string name="DABActiveStation">Aktive Sender</string>
+	<string name="DABProgramType">Programmtyp</string>
+	<string name="DABAlphanumeric">Alphabetisch</string>
+	<string name="DABFavoriteStation">Lieblingssender</string>
+	<string name="HDAutoTuning">HD-Sendersuchlauf</string>
+	<string name="AutoTuning">Automatische Sendersuche</string>
+	<string name="ManualTuning">Manuelle Sendersuche</string>
+	<string name="DABMode">DAB-Modus</string>
+	<string name="SetPreset">%1$s speichern</string>
+	<string name="MenuRepeat">Wiederholen</string>
+	<string name="MenuRandom">Zufallswiedergabe</string>
+	<string name="NoTrackInfo">Keine Angaben zum Titel vorhanden</string>
+	<string name="SelectReceiver">Receiver wählen</string>
+	<string name="NotificationText">Zu AVR-Remote wechseln</string>
+	<string name="ThemeFailed">Der Hintergrund konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.</string>
+	<string name="LoggingActive">Protokoll läuft</string>
 </resources>

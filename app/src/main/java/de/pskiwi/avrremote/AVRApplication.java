@@ -233,6 +233,7 @@ public final class AVRApplication extends Application {
 		modelConfigurator.update();
 		// vor dem Connector: der fragt über die States neu ab
 		avrState.modelUpdated();
+		avrState.setActiveZoneCount(modelConfigurator.getZoneCount());
 		connector.reconfigure(this);
 		enableManager.reinitListener();
 		
@@ -242,7 +243,26 @@ public final class AVRApplication extends Application {
 		avrState.updateAll();
 		
 		updateDebugMode();
+		if (reconfigureListener != null) {
+			reconfigureListener.run();
+		}
 		Logger.info("reconfigure ...");
+	}
+
+	/**
+	 * Wird nach jedem {@link #reconfigure()} gerufen. Die Einstellungen rufen
+	 * es erst in onStop, also nach dem onResume des Bildschirms darunter - der
+	 * saehe dort noch den alten Stand.
+	 */
+	void setReconfigureListener(Runnable listener) {
+		reconfigureListener = listener;
+	}
+
+	/** Nur den eigenen: eine neue Activity kann sich schon angemeldet haben. */
+	void clearReconfigureListener(Runnable listener) {
+		if (reconfigureListener == listener) {
+			reconfigureListener = null;
+		}
 	}
 
 	public void activityResumed(Context context) {
@@ -396,6 +416,7 @@ public final class AVRApplication extends Application {
 	private AVRState avrState;
 	private LocalNetwork localNetwork;
 	private ResilentConnector connector;
+	private Runnable reconfigureListener;
 	private ModelConfigurator modelConfigurator;
 
 }
