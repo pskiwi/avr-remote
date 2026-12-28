@@ -158,9 +158,10 @@
 	<string name="MoreReceiversNone">Keine eingerichtet</string>
 	<string name="Appearance">Aussehen</string>
 	<string name="KeyStyle">Tastenstil</string>
-	<string name="KeyStyleTitle">Welche Tasten gefallen Ihnen?</string>
+	<string name="KeyStyleTitle">Wie soll die App aussehen?</string>
 	<!-- nur nach einem Update -->
 	<string name="KeyStyleMoved">Manches liegt jetzt woanders. „Wo ist was?“ ansehen, später auch im Menü unter „Hilfe“.</string>
+	<string name="LookDone">Übernehmen</string>
 	<string name="KeyStyleHelp">Später änderbar in den Einstellungen unter „Aussehen“.</string>
 	<string name="KeyStyleFlat">Flach</string>
 	<string name="KeyStyleRaised">3D</string>

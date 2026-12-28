@@ -276,7 +276,7 @@ Consequences:
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 270 `<item>`s
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 276 `<item>`s
   across 21 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
@@ -311,7 +311,8 @@ Consequences:
   own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
   `@color/button_text`, which also greys them out when disabled. Red (`accentBright`) is for surfaces
   and icons only; text is white and headings are bold, never tinted. The surfaces are translucent because
-  the user can put a picture behind them. Groups are headed by a band (`layout/section_heading`), as in the
+  the user can put a picture behind them. A background of our own (`BackgroundTheme`, `drawable/background_*`)
+  is clearly darker or clearly lighter than the keys (#2E2E2E), or the flat ones disappear in it. Groups are headed by a band (`layout/section_heading`), as in the
   settings, and a view of our own in a dialog goes through `DialogContent.inset()`.
 - **Every screen and dialog shows how to close it**: a full screen has the back arrow (`ScreenTitle`,
   `layout/screen_title`), a dialog that is only a list has an X (`DialogTitle.create()` instead of
@@ -323,8 +324,8 @@ Consequences:
   red icon and a fine red ring while its zone is on, a light grey icon while it is off and a dark one
   until the receiver has answered (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. The bar in
   the volume rocker (`?attr/volumeBar`) shows only, hence its darker red, and is absent in classic. `KeyStyle.install()`
-  lays the chosen style over the theme of every activity. `KeyStyleActivity` asks once, for as long as
-  `AVRKeyStyle` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
+  lays the chosen style over the theme of every activity. `KeyStyleActivity` asks once for the style and
+  the background, for as long as `AVRLookChosen` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
   permissions, setup and release notes only start once it is answered.
 - **JDK 17 builds the project, but the source level is Java 11** (`sourceCompatibility`/
   `targetCompatibility VERSION_11`). No records (16), no switch expressions (14), no text blocks (15)

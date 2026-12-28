@@ -50,20 +50,18 @@ public final class AVRTheme {
 	}
 
 	public void setBackground(Activity activity) {
-		final BackgroundTheme theme = AVRSettings.getBackgroundTheme(activity);
+		setBackground(activity, AVRSettings.getBackgroundTheme(activity));
+	}
+
+	/** Auch fuer einen, der nur zur Vorschau gewaehlt ist. */
+	void setBackground(Activity activity, BackgroundTheme theme) {
 		boolean cacheOk = false;
 		try {
 			if (theme != BackgroundTheme.Custom) {
 				// bestehenden Cache vor dem Laden der Resource löschen
 				drawableLoader.clearCache();
-				if (theme == BackgroundTheme.Water) {
-					activity.getWindow().setBackgroundDrawable(
-							activity.getResources().getDrawable(
-									de.pskiwi.avrremote.R.drawable.background));
-				} else {
-					activity.getWindow().setBackgroundDrawableResource(
-							theme.getResource());
-				}
+				activity.getWindow().setBackgroundDrawableResource(
+						theme.getResource());
 			} else {
 				final String uri = AVRSettings.getCustomBackground(activity);
 				cacheOk = setBackgroundByURI(activity, uri);
@@ -80,6 +78,19 @@ public final class AVRTheme {
 		}
 	}
 
+	/** Verkleinert als Muster zur Auswahl. */
+	Drawable getSample(Activity activity, BackgroundTheme theme) {
+		if (theme == BackgroundTheme.Custom) {
+			final Drawable own = drawableLoader.getDrawable(activity,
+					AVRSettings.getCustomBackground(activity));
+			if (own != null && own.getConstantState() != null) {
+				// eigene Instanz, dieselbe liegt auch hinter dem Fenster
+				return own.getConstantState().newDrawable();
+			}
+		}
+		return activity.getDrawable(theme.getResource());
+	}
+
 	private boolean setBackgroundByURI(Activity activity, final String uri) {
 		if (uri.length() > 0) {
 			final Drawable drawable = drawableLoader.getDrawable(activity, uri);
@@ -88,19 +99,14 @@ public final class AVRTheme {
 				return true;
 			} else {
 				activity.getWindow().setBackgroundDrawableResource(
-						theme.getResource());
+						BackgroundTheme.Custom.getResource());
 			}
 		}
 		return false;
 	}
 
-	public Drawable getTabDrawable(Activity activity) {
-		return activity.getResources().getDrawable(
-				de.pskiwi.avrremote.R.drawable.background);
-	}
-
 	public int getIconAlpha() {
-		if (theme == BackgroundTheme.Water) {
+		if (theme == BackgroundTheme.MetalLight || theme == BackgroundTheme.Fire) {
 			return 240;
 		}
 

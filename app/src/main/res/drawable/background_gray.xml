@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-        android:shape="rectangle">
-        <gradient
-         android:startColor="#505050"
-         android:endColor="#000000"
-         android:angle="90"
-        />
-</shape>
+<!-- Anthrazit, zur Mitte etwas heller. Bleibt dunkler als die Tasten (#2E2E2E), sonst verschwinden sie darin -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+	<item>
+		<shape>
+			<solid android:color="#0C0D0E" />
+		</shape>
+	</item>
+	<item>
+		<shape>
+			<gradient android:type="radial"
+				android:centerX="0.5"
+				android:centerY="0.45"
+				android:gradientRadius="135%p"
+				android:startColor="#FF212429"
+				android:endColor="#00212429" />
+		</shape>
+	</item>
+</layer-list>

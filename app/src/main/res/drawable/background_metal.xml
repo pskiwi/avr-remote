@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gebuerstetes Metall, dunkler als die Tasten (#2E2E2E), sonst verschwinden sie darin -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+	<item>
+		<shape>
+			<gradient android:angle="90"
+				android:startColor="#0B0C0D"
+				android:centerColor="#0F1011"
+				android:endColor="#141517" />
+		</shape>
+	</item>
+	<item>
+		<shape>
+			<gradient android:angle="0"
+				android:startColor="#00FFFFFF"
+				android:centerColor="#0AFFFFFF"
+				android:endColor="#00FFFFFF" />
+		</shape>
+	</item>
+	<item>
+		<bitmap android:src="@drawable/brushed" android:alpha="0.45"
+			android:tileMode="repeat" />
+	</item>
+</layer-list>
