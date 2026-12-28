@@ -192,6 +192,7 @@
 
 	<string-array name="backgroundTheme">
 		<item>Default</item>
+		<item>Speaker</item>
 		<item>Black</item>
 		<item>Gray</item>
 		<item>Red</item>
@@ -199,11 +200,11 @@
 		<item>Metal</item>
 		<item>MetalLight</item>
 		<item>Fire</item>
-		<item>Speaker</item>
 		<item>Custom</item>
 	</string-array>
 	<string-array name="backgroundThemeNames">
 		<item>Default</item>
+		<item>Speaker</item>
 		<item>Black</item>
 		<item>Gray</item>
 		<item>Red</item>
@@ -211,7 +212,6 @@
 		<item>Metal, dark</item>
 		<item>Metal, light</item>
 		<item>Fire</item>
-		<item>Speaker</item>
 		<item>Own image</item>
 	</string-array>
 

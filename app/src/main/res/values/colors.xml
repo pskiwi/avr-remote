@@ -54,13 +54,15 @@
         <color name="textPrimary">#F2F2F2</color>
         <color name="textSecondary">#B4B4B4</color>
         <color name="textDisabled">#707070</color>
-        <!-- Die Status-Leiste: Flaeche wie die Tasten, die Farbe tragen nur Rand
-             und Punkt. Als Flaeche war das Gruen der einzige grosse Farbfleck
-             und biss sich mit rotem Hintergrund. -->
-        <color name="statusOnEdge">#3E8A48</color>
+        <!-- Die Status-Leiste: etwas dunkler als die Tasten, damit sie als
+             Anzeige und nicht als Taste wirkt. Den Zustand zeigt der helle
+             Punkt, der Rand deutet ihn nur an. Als Flaeche war das Gruen der
+             einzige grosse Farbfleck und biss sich mit rotem Hintergrund. -->
+        <color name="statusSurface">#D0262626</color>
+        <color name="statusOnEdge">#2A4F2F</color>
         <color name="statusOnDot">#5CB867</color>
-        <color name="statusOffEdge">#9A3030</color>
+        <color name="statusOffEdge">#5E2626</color>
         <color name="statusOffDot">#E05050</color>
-        <color name="statusProblemEdge">#5A5A5A</color>
+        <color name="statusProblemEdge">#424242</color>
         <color name="statusProblemDot">#8A8A8A</color>
 </resources>

@@ -16,6 +16,7 @@
 
 	<string-array name="backgroundThemeNames">
 		<item>Standard</item>
+		<item>Lautsprecher</item>
 		<item>Schwarz</item>
 		<item>Grau</item>
 		<item>Rot</item>
@@ -23,7 +24,6 @@
 		<item>Metall, dunkel</item>
 		<item>Metall, hell</item>
 		<item>Feuer</item>
-		<item>Lautsprecher</item>
 		<item>Eigenes Bild</item>
 	</string-array>
 

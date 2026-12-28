@@ -323,7 +323,7 @@ Consequences:
   `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. The power key has a
   red icon and a fine red ring while its zone is on, a light grey icon while it is off and a dark one
   until the receiver has answered (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. The status
-  bar follows the same idea: a surface like the keys, with the state in its edge and dot; classic keeps the coloured gradients. The bar in
+  bar follows the same idea: a surface slightly darker than the keys, with the state in its dot and hinted at in its edge; classic keeps the coloured gradients. The bar in
   the volume rocker (`?attr/volumeBar`) shows only, hence its darker red, and is absent in classic. `KeyStyle.install()`
   lays the chosen style over the theme of every activity. `KeyStyleActivity` sets the style and
   the background, from the settings and once by itself, for as long as `AVRLookChosen` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
