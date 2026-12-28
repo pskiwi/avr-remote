@@ -12,6 +12,13 @@
 			android:layout_height="wrap_content" android:paddingTop="4dip"
 			android:text="@string/KeyStyleHelp" android:textColor="@color/textSecondary"
 			android:textSize="14sp" />
+		<TextView android:id="@+id/keyStyleMoved"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginTop="8dip" android:background="@drawable/key_style_card"
+			android:drawableEnd="@drawable/chevron_right" android:gravity="center_vertical"
+			android:minHeight="48dip" android:padding="12dip"
+			android:text="@string/KeyStyleMoved" android:textColor="@color/textPrimary"
+			android:textSize="14sp" android:visibility="gone" />
 		<LinearLayout android:id="@+id/keyStyles"
 			android:orientation="horizontal" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" />

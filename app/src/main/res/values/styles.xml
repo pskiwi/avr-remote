@@ -169,6 +169,8 @@
 
 	<!-- Sieht aus wie die Auswahldialoge, ist aber eine Activity. -->
 	<style name="AVROptionActivity" parent="@android:style/Theme.Material.Dialog">
+		<!-- die Titelzeile mit dem X bringt layout/options mit -->
+		<item name="android:windowNoTitle">true</item>
 		<item name="android:windowBackground">@drawable/dialog_background</item>
 		<item name="android:windowTitleStyle">@style/AVRDialogTitle</item>
 		<item name="android:windowMinWidthMinor">90%</item>

@@ -60,6 +60,7 @@ public final class SettingsKeysTest {
 			expected.put(key, "CheckBoxPreference");
 		}
 		expected.put("customBackground", "Preference");
+		expected.put("rename", "Preference");
 		expected.put("pageReceivers", "PreferenceScreen");
 		expected.put("pageBackground", "PreferenceScreen");
 		expected.put("pageAdvanced", "PreferenceScreen");

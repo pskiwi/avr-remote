@@ -203,7 +203,6 @@ public final class AVRApplication extends Application {
 			case ADB:
 				enableManager.setStatus(StatusFlag.Logging, false);
 				Logger.setDelegate(ADBLogger.INSTANCE);
-		KeyStyle.install(this);
 				break;
 			case LogFile:
 				enableManager.setStatus(StatusFlag.Logging, true);

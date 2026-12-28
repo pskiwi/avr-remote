@@ -25,10 +25,12 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.app.ExpandableListActivity;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ExpandableListAdapter;
 import android.widget.ExpandableListView;
 import android.widget.SimpleExpandableListAdapter;
+import android.widget.TextView;
 import de.pskiwi.avrremote.core.IAVRState;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.OptionGroup;
@@ -60,6 +62,13 @@ public final class OptionActivity extends ExpandableListActivity implements
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		setContentView(R.layout.options);
+		((TextView) findViewById(R.id.dialogTitle)).setText(R.string.Options);
+		final View close = findViewById(R.id.btnDialogClose);
+		close.setVisibility(View.VISIBLE);
+		close.setOnClickListener(v -> finish());
+		setFinishOnTouchOutside(true);
 
 		extrasMenu = new ExtrasMenu(this);
 
@@ -132,6 +141,27 @@ public final class OptionActivity extends ExpandableListActivity implements
 			}
 		}
 		return super.onChildClick(parent, v, groupPosition, childPosition, id);
+	}
+
+	/**
+	 * Der Rand um die sichtbare Flaeche (dialog_background) gehoert schon zum
+	 * Fenster, fuer die Plattform ist ein Tipp dorthin nicht daneben. Neben
+	 * dieser Liste ist aber kaum mehr Platz als dieser Rand.
+	 */
+	@Override
+	public boolean onTouchEvent(MotionEvent event) {
+		final View content = findViewById(android.R.id.content);
+		final int[] at = new int[2];
+		content.getLocationInWindow(at);
+		final float x = event.getX() - at[0];
+		final float y = event.getY() - at[1];
+		if (event.getAction() == MotionEvent.ACTION_UP
+				&& (x < 0 || y < 0 || x > content.getWidth() || y > content
+						.getHeight())) {
+			finish();
+			return true;
+		}
+		return super.onTouchEvent(event);
 	}
 
 	@Override

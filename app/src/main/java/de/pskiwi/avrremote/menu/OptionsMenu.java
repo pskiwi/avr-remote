@@ -38,7 +38,6 @@ import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.AboutActivity;
 import de.pskiwi.avrremote.DialogContent;
 import de.pskiwi.avrremote.R;
-import de.pskiwi.avrremote.RenameActivity;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
@@ -83,8 +82,10 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		final int id = item.getItemId();
 		if (id == R.id.itemSettings) {
 			showSettings();
-		} else if (id == R.id.itemInfo) {
-			showAbout();
+		} else if (id == R.id.itemHelp) {
+			showInfo(AboutActivity.HELP);
+		} else if (id == R.id.itemAbout) {
+			showInfo(AboutActivity.ABOUT);
 		} else if (id == R.id.itemAndroidAppSettings) {
 			Logger.info("menu: opening app settings");
 			AVRSettings.openAppSettings(activity);
@@ -94,8 +95,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 			switchPower();
 		} else if (id == R.id.itemReconnect) {
 			getApp().getConnector().reconnect();
-		} else if (id == R.id.itemRename) {
-			activity.startActivity(new Intent(activity, RenameActivity.class));
 		} else if (id == R.id.itemScan) {
 			AVRScanner.scanIP(activity, getApp(), new Runnable() {
 				public void run() {
@@ -283,9 +282,8 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		}
 	}
 
-	private void showAbout() {
-		Intent about = new Intent(activity, AboutActivity.class);
-		activity.startActivity(about);
+	private void showInfo(String page) {
+		activity.startActivity(AboutActivity.createIntent(activity, page));
 	}
 
 	private void showSettings() {

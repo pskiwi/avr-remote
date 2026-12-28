@@ -74,7 +74,16 @@
 	<string name="MenuMore">Weiteres</string>
 	<!-- ++++ -->
 
-	<string name="About">Info</string>
+	<string name="Help">Hilfe</string>
+	<string name="HelpFeatures">Funktionen</string>
+	<string name="HelpProblems">Probleme lösen</string>
+	<!-- Dateien in assets, je Sprache eigene (HelpPagesTest) -->
+	<string name="HelpFeaturesFile">features-de</string>
+	<string name="HelpProblemsFile">faq-de</string>
+	<string name="HelpMoved">Wo ist was?</string>
+	<string name="HelpMovedFile">moved-de</string>
+	<string name="AboutApp">Über AVR-Remote</string>
+	<string name="About">Über</string>
 	<string name="Settings">Einstellungen</string>
 	<string name="Power">Ein/Aus</string>
 	<string name="PDAMenu">Receiver-Website</string>
@@ -150,6 +159,8 @@
 	<string name="Appearance">Aussehen</string>
 	<string name="KeyStyle">Tastenstil</string>
 	<string name="KeyStyleTitle">Welche Tasten gefallen Ihnen?</string>
+	<!-- nur nach einem Update -->
+	<string name="KeyStyleMoved">Manches liegt jetzt woanders. „Wo ist was?“ ansehen, später auch im Menü unter „Hilfe“.</string>
 	<string name="KeyStyleHelp">Später änderbar in den Einstellungen unter „Aussehen“.</string>
 	<string name="KeyStyleFlat">Flach</string>
 	<string name="KeyStyleRaised">3D</string>
@@ -195,6 +206,7 @@
 	<string name="VolumeDisplay">Lautstärkeanzeige</string>
 	<string name="LoggingMode">Protokollierung</string>
 	<string name="Rename">Umbenennen</string>
+	<string name="RenameSummary">Eingänge, Zonen, Modi und Quick Select</string>
 
 	<string name="WhatsNew">Neuigkeiten</string>
 	<string name="ResetAllSettings">Alle Einstellungen zurücksetzen</string>
@@ -246,7 +258,7 @@
 	<string name="categoryDeleted">wird nicht angezeigt</string>
 	<string name="categoryDelete">Nicht anzeigen</string>
 	<string name="renameItem">Umbenennen von</string>
-	<string name="levelHelp"><i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe FAQ).</i></string>
+	<string name="levelHelp"><i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe „Hilfe“ im Menü).</i></string>
 
 	<string name="longPressHelp">Knopf lange drücken, um die Einstellungen zu
 		definieren.</string>
@@ -295,6 +307,7 @@
 	<string name="ReceiverHangDetected">Ihr Receiver reagiert nicht mehr korrekt.\nBitte
 		ziehen sie den Stecker für etwa eine Minute.</string>
 	<string name="UseSearchButton">Bitte benutzen Sie den \'Suchen\'-Knopf</string>
+	<string name="GoBack">Zurück</string>
 	<string name="CloseView">Schließen</string>
 	<string name="BackToMainView">Zurück zur Hauptansicht</string>
 	

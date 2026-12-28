@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zurueck-Pfeil und Titel ueber einem ganzen Bildschirm, siehe ScreenTitle -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:gravity="center_vertical"
+	android:orientation="horizontal">
+
+	<ImageButton
+		android:id="@+id/btnScreenBack"
+		android:layout_width="48dp"
+		android:layout_height="48dp"
+		android:background="@drawable/menu_button"
+		android:contentDescription="@string/GoBack"
+		android:src="@drawable/arrow_left" />
+
+	<TextView
+		android:id="@+id/screenTitle"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_weight="1"
+		android:accessibilityHeading="true"
+		android:paddingLeft="8dp"
+		android:paddingRight="16dp"
+		android:textColor="@color/textPrimary"
+		android:textSize="20sp"
+		android:textStyle="bold" />
+</LinearLayout>

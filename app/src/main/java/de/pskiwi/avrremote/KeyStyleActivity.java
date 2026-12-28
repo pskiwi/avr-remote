@@ -45,6 +45,19 @@ public final class KeyStyleActivity extends Activity {
 		setContentView(R.layout.key_style);
 		EdgeToEdge.apply(this);
 
+		// Wer die alte Version kannte, sucht vielleicht etwas. Hier und nicht in
+		// einem eigenen Fenster; zurueck kommt man wieder zur Auswahl.
+		if (AVRSettings.isUpdated(this)) {
+			final View moved = findViewById(R.id.keyStyleMoved);
+			moved.setVisibility(View.VISIBLE);
+			moved.setOnClickListener(new OnClickListener() {
+				public void onClick(View v) {
+					startActivity(AboutActivity.createIntent(
+							KeyStyleActivity.this, AboutActivity.MOVED));
+				}
+			});
+		}
+
 		final CharSequence[] names = getResources().getTextArray(
 				R.array.keyStyleNames);
 		final ViewGroup list = (ViewGroup) findViewById(R.id.keyStyles);

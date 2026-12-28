@@ -37,16 +37,17 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.preference.EditTextPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceClickListener;
 import android.preference.PreferenceActivity;
+import android.preference.PreferenceGroup;
 import android.preference.PreferenceManager;
 import android.preference.PreferenceScreen;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.log.LogMode;
 import de.pskiwi.avrremote.log.Logger;
@@ -60,6 +61,8 @@ public final class AVRSettings extends PreferenceActivity implements
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		addPreferencesFromResource(R.xml.settings);
+		addTitle(findViewById(android.R.id.content),
+				getString(R.string.Settings), this::finish);
 		EdgeToEdge.apply(this);
 
 		getPreferenceScreen().getSharedPreferences()
@@ -86,7 +89,27 @@ public final class AVRSettings extends PreferenceActivity implements
 					}
 
 				});
+		findPreference("rename").setOnPreferenceClickListener(
+				new OnPreferenceClickListener() {
+					public boolean onPreferenceClick(Preference preference) {
+						showRename();
+						return true;
+					}
+				});
 		updateEnablement();
+	}
+
+	/**
+	 * Die Liste nennt die Eingaenge und Modi des Modells. Ein eben erst
+	 * gewaehltes uebernimmt sonst erst onStop(), und das laeuft, nachdem der
+	 * naechste Bildschirm seine Liste schon aufgebaut hat.
+	 */
+	private void showRename() {
+		if (changed) {
+			getApp().reconfigure();
+			changed = false;
+		}
+		startActivity(new Intent(this, RenameActivity.class));
 	}
 
 	/**
@@ -122,14 +145,17 @@ public final class AVRSettings extends PreferenceActivity implements
 		final boolean ret = super.onPreferenceTreeClick(screen, preference);
 		// Der Dialog ist hier schon offen: performClick() zeigt ihn vorher.
 		preparePages();
+		keepInput(getPreferenceScreen());
 		return ret;
 	}
 
 	@Override
 	protected void onRestoreInstanceState(Bundle state) {
 		super.onRestoreInstanceState(state);
-		// nach einer Drehung öffnet das Framework die Unterseite von selbst
+		// nach einer Drehung öffnet das Framework Unterseite und Eingabefeld
+		// von selbst
 		preparePages();
+		keepInput(getPreferenceScreen());
 	}
 
 	/**
@@ -146,19 +172,38 @@ public final class AVRSettings extends PreferenceActivity implements
 			}
 			final ViewGroup content = dialog.findViewById(android.R.id.content);
 			if (content == null || content.getChildCount() != 1
-					|| content.findViewById(R.id.settingsPageTitle) != null) {
+					|| content.findViewById(R.id.screenTitle) != null) {
 				continue;
 			}
-			final View list = content.getChildAt(0);
-			content.removeView(list);
-			final ViewGroup titled = (ViewGroup) getLayoutInflater().inflate(
-					R.layout.settings_page, content, false);
-			((TextView) titled.findViewById(R.id.settingsPageTitle))
-					.setText(page.getTitle());
-			titled.addView(list, new LinearLayout.LayoutParams(
-					ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-			content.addView(titled);
+			addTitle(content, page.getTitle(), dialog::dismiss);
 			EdgeToEdge.apply(content);
+		}
+	}
+
+	/** Setzt die Titelzeile über die Liste, die das Framework gebaut hat. */
+	private void addTitle(ViewGroup content, CharSequence title, Runnable back) {
+		final View list = content.getChildAt(0);
+		content.removeView(list);
+		final ViewGroup titled = (ViewGroup) getLayoutInflater().inflate(
+				R.layout.settings_page, content, false);
+		ScreenTitle.init(titled, title, back);
+		titled.addView(list, new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+		content.addView(titled);
+	}
+
+	/** Ein Tipp neben ein offenes Eingabefeld verwürfe das Getippte. */
+	private static void keepInput(PreferenceGroup group) {
+		for (int i = 0; i < group.getPreferenceCount(); i++) {
+			final Preference p = group.getPreference(i);
+			if (p instanceof PreferenceGroup) {
+				keepInput((PreferenceGroup) p);
+			} else if (p instanceof EditTextPreference) {
+				final Dialog dialog = ((EditTextPreference) p).getDialog();
+				if (dialog != null) {
+					dialog.setCanceledOnTouchOutside(false);
+				}
+			}
 		}
 	}
 
@@ -182,6 +227,7 @@ public final class AVRSettings extends PreferenceActivity implements
 
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
+		changed = true;
 		updateEnablement();
 		// Meldet eine neue Adresse bei Privacy an, bevor die nächste Zeile sie
 		// protokolliert: einen Hostnamen erkennt sie sonst nicht.
@@ -493,6 +539,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	protected void onStop() {
 		super.onStop();
 		getApp().reconfigure();
+		changed = false;
 		Logger.info("stop preferences");
 	}
 
@@ -705,8 +752,6 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static boolean isShowChangeLog(Context ctx) {
-		final String settingsKey = "AVRLastVersionCode";
-
 		final int versionCode;
 		try {
 			versionCode = ctx.getPackageManager().getPackageInfo(
@@ -716,14 +761,24 @@ public final class AVRSettings extends PreferenceActivity implements
 			return false;
 		}
 		int lastCode = PreferenceManager.getDefaultSharedPreferences(ctx)
-				.getInt(settingsKey, 0);
+				.getInt(LAST_VERSION, 0);
 		if (lastCode == versionCode) {
 			return false;
 		}
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
 				.putInt(PREVIOUS_VERSION, lastCode)
-				.putInt(settingsKey, versionCode).commit();
+				.putInt(LAST_VERSION, versionCode).commit();
 		return true;
+	}
+
+	/**
+	 * Lief hier schon eine aeltere Version ? Gemerkt wird sie erst mit dem
+	 * Changelog, also mit eingerichtetem Receiver. Eine Neuinstallation hat bei
+	 * der Frage nach dem Tastenstil noch nichts gespeichert.
+	 */
+	static boolean isUpdated(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(
+				LAST_VERSION, 0) > 0;
 	}
 
 	/** versionCode vor dem letzten Update, 0 nach einer Neuinstallation. */
@@ -856,6 +911,8 @@ public final class AVRSettings extends PreferenceActivity implements
 
 	}
 
+	/** Seit dem letzten reconfigure() etwas geaendert? */
+	private boolean changed;
 	private PreferenceSummaryUpdater summaryUpdater;
 	static final String DEFAULT_DEBUG_MODE = "adb";
 	private static final String[] PAGES = { "pageReceivers", "pageBackground",
@@ -870,6 +927,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	private final static String AVRIP = "avrip";
 	private final static String KEY_STYLE = "AVRKeyStyle";
 	private final static String AVRMACRO = "avrmacro_";
+	private final static String LAST_VERSION = "AVRLastVersionCode";
 	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";
 	private final static String LOCAL_NETWORK_ASKED = "local-network-asked";

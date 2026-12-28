@@ -30,6 +30,8 @@
 					android:entries="@array/modelNames" android:summary="@string/SettingValue"></de.pskiwi.avrremote.ModelListPreference>
 			</PreferenceCategory>
 		</PreferenceScreen>
+		<Preference android:title="@string/Rename"
+			android:summary="@string/RenameSummary" android:key="rename" />
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/Appearance">

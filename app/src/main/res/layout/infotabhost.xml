@@ -12,6 +12,7 @@
         <LinearLayout
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal" >
 
             <ImageButton
@@ -19,7 +20,7 @@
                 android:layout_width="48dip"
                 android:layout_height="48dip"
                 android:background="@drawable/menu_button"
-                android:contentDescription="@string/CloseView"
+                android:contentDescription="@string/GoBack"
                 android:src="@drawable/arrow_left" />
 
             <TabWidget
@@ -35,20 +36,24 @@
             android:layout_height="0dip"
             android:layout_weight="1" >
 
+            <!-- Je Reiter eine Seite. Der TabHost versteckt nur Seiten mit einem
+                 Reiter: ohne "gone" laege die dritte bei "Ueber" leer ueber den
+                 anderen. -->
             <WebView
-                android:id="@+id/info_about"
+                android:id="@+id/info_page1"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent" />
 
             <WebView
-                android:id="@+id/info_faq"
+                android:id="@+id/info_page2"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent" />
 
             <WebView
-                android:id="@+id/info_whatsnew"
+                android:id="@+id/info_page3"
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent" />
+                android:layout_height="fill_parent"
+                android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 

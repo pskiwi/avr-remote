@@ -47,12 +47,12 @@ AGP 9.4 or newer; the project is on 9.5.3 with Gradle 9.9.4.
 `enableKotlin = false` in `app/build.gradle` is load-bearing: AGP 9 has Kotlin built in and otherwise
 puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 1012 KB, measured).
 
-**There is almost no test coverage.** `src/test` holds twenty-nine JVM test classes on JUnit 4, the
+**There is almost no test coverage.** `src/test` holds thirty JVM test classes on JUnit 4, the
 only dependency in the project — `http/HTTPSupportTest`, `http/Series08ParserTest`,
 `core/ThreadHandlerTest`, `core/ConnectorTest`, `core/ConnectionHistoryTest`, `core/UnknownMessagesTest`, `core/PersonalDataInLogTest`, `core/InDataTest`, `core/LevelTypeTest`, `core/AVRStateModelChangeTest`,
 `core/display/NetDisplayTest`, `core/display/TunerDisplayTest`, `models/ModelConfiguratorTest`, `models/ModelSuggestionTest`,
 `models/ReleasedModelNamesTest`, `models/GeneratedModelTest`, `models/GeneratedAVR3310Test`, `models/ModelAreaTest`,
-`ReceiverStatusTest`, `AdaptiveResourcesTest`, `SettingsKeysTest`,
+`ReceiverStatusTest`, `AdaptiveResourcesTest`, `SettingsKeysTest`, `HelpPagesTest`,
 `http/AVRXMLInfoParserTest`, `http/DeviceDescriptionTest`, `scan/ScanRangeTest`,
 `scan/SSDPDiscoveryTest`, `scan/AVRTargetTesterTest`, `scan/LocalNetworkTest`, `log/LoggerTest`
 and `log/PrivacyTest` — and there is no `src/androidTest` at all. `./gradlew test` runs a few
@@ -313,12 +313,16 @@ Consequences:
   and icons only; text is white and headings are bold, never tinted. The surfaces are translucent because
   the user can put a picture behind them. Groups are headed by a band (`layout/section_heading`), as in the
   settings, and a view of our own in a dialog goes through `DialogContent.inset()`.
+- **Every screen and dialog shows how to close it**: a full screen has the back arrow (`ScreenTitle`,
+  `layout/screen_title`), a dialog that is only a list has an X (`DialogTitle.create()` instead of
+  `setTitle()` and `create()`), any other dialog has its buttons. A dialog with a text field ignores
+  a tap beside it (`RestorableDialog.create()`), or the typed text would be gone.
 - **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
   A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
   `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. The power key has a
   red icon and a fine red ring while its zone is on, a light grey icon while it is off and a dark one
   until the receiver has answered (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. The bar in
-  the volume rocker (`?attr/volumeBar`) shows only, and is absent in classic. `KeyStyle.install()`
+  the volume rocker (`?attr/volumeBar`) shows only, hence its darker red, and is absent in classic. `KeyStyle.install()`
   lays the chosen style over the theme of every activity. `KeyStyleActivity` asks once, for as long as
   `AVRKeyStyle` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
   permissions, setup and release notes only start once it is answered.
@@ -360,6 +364,10 @@ Consequences:
   device is attached to. The question is deliberately about the address and not about the default
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
+- **The help exists once per language** (`features`, `faq` and `moved` in `assets/`, German with `-de`; the
+  string resources `Help…File` pick the file). It puts the names of keys and menu items in
+  `<b>`, and `HelpPagesTest` fails when one no longer exists in the app. It does not notice an item that
+  only moved, so change the paths there along with the menu or the settings. `moved` lists what changed since 1.9.0.
 - **Lists that are stored and shown are two arrays**: `colorList` holds the stored values and stays
   out of `values-de`, `colorNames` is what the user reads (`SettingsKeysTest` compares the lengths).
   The values of an option (`ON`, `LOW`) are translated on display by `menu/OptionText`; what is missing

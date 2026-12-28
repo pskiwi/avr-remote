@@ -66,18 +66,35 @@ public final class RestorableDialog {
 	}
 
 	/**
-	 * Fuer onCreateDialog(). Ein geschlossener Dialog wird verworfen: die
-	 * Plattform hielte ihn sonst vor und zeigte beim naechsten Mal den alten
-	 * Inhalt.
+	 * Fuer onCreateDialog(), ein Dialog mit Eingabefeld und Knoepfen. Ein Tipp
+	 * daneben schliesst ihn nicht, das Getippte waere verloren.
 	 */
-	public static Dialog create(final Activity activity, final int id,
+	public static Dialog create(Activity activity, int id,
+			AlertDialog.Builder builder) {
+		discardOnDismiss(activity, id, builder);
+		final Dialog dialog = builder.create();
+		dialog.setCanceledOnTouchOutside(false);
+		return dialog;
+	}
+
+	/** Fuer onCreateDialog(), eine Auswahlliste mit X im Titel. */
+	public static Dialog createList(Activity activity, int id,
+			AlertDialog.Builder builder, CharSequence title) {
+		discardOnDismiss(activity, id, builder);
+		return DialogTitle.create(builder, title);
+	}
+
+	/**
+	 * Ein geschlossener Dialog wird verworfen: die Plattform hielte ihn sonst
+	 * vor und zeigte beim naechsten Mal den alten Inhalt.
+	 */
+	static void discardOnDismiss(final Activity activity, final int id,
 			AlertDialog.Builder builder) {
 		builder.setOnDismissListener(new OnDismissListener() {
 			public void onDismiss(DialogInterface dialog) {
 				activity.removeDialog(id);
 			}
 		});
-		return builder.create();
 	}
 
 	private RestorableDialog() {

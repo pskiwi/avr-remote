@@ -257,7 +257,7 @@ What is left is the part no build can answer.
       decides in the `ZoneState` constructor which tuner states exist at all, one FM/DAB display or
       two separate ones. `AVRState.modelUpdated()` moves commands and values to the new model, not
       this. Only the AVR-4308 answers true.
-- [ ] Lint reports 13 missing German translations and one unused string, `DynamicVolume`. That one
+- [ ] Lint reports 11 missing German translations and one unused string, `DynamicVolume`. That one
       stays: splitting Dynamic Volume from Dynamic EQ needs it.
 - [ ] `allowBackup="true"` without `dataExtractionRules`. Not a bug — the API 31 default backs
       everything up, including receiver IPs in the SharedPreferences — but an explicit rule would be

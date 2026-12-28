@@ -38,6 +38,7 @@ import android.widget.EditText;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.DialogContent;
+import de.pskiwi.avrremote.DialogTitle;
 import de.pskiwi.avrremote.MenuBuilder;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RestorableDialog;
@@ -90,8 +91,7 @@ public final class ExtrasMenu {
 
 		final String[] valueArray = values.toArray(new String[values.size()]);
 
-		new AlertDialog.Builder(activity.getActivity())
-				.setTitle(activity.getActivity().getString(R.string.Options))
+		DialogTitle.create(new AlertDialog.Builder(activity.getActivity())
 				.setItems(valueArray, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						if (which >= 0) {
@@ -100,7 +100,7 @@ public final class ExtrasMenu {
 							select(mode);
 						}
 					}
-				}).show();
+				}), activity.getActivity().getString(R.string.Options)).show();
 	}
 
 	private  List<String> getValues(ZoneState.OptionGroup optionGroup) {
@@ -187,12 +187,12 @@ public final class ExtrasMenu {
 		final String[] values = selection.getValues();
 		final String[] displayValues = OptionText.translate(
 				activity.getActivity(), selection.getDisplayValues());
-		new AlertDialog.Builder(activity.getActivity())
-				.setTitle(
-						activity.getActivity().getString(state.getDisplayId())
-								+ ": "
-								+ OptionText.translate(activity.getActivity(),
-										selection.getDisplay(currentValue)))
+		final String title = activity.getActivity().getString(
+				state.getDisplayId())
+				+ ": "
+				+ OptionText.translate(activity.getActivity(),
+						selection.getDisplay(currentValue));
+		DialogTitle.create(new AlertDialog.Builder(activity.getActivity())
 				.setItems(displayValues, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						Logger.info("selected " + which);
@@ -206,7 +206,7 @@ public final class ExtrasMenu {
 						}
 					}
 
-				}).show();
+				}), title).show();
 	}
 
 	/** Die Activity muss {@link #createCommandDialog()} liefern. */

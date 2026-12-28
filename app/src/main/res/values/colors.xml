@@ -28,6 +28,9 @@
         <color name="button">#D0343434</color>
         <color name="buttonDisabled">#D0202020</color>
         <color name="buttonRipple">#40FFFFFF</color>
+        <!-- Der Balken zeigt nur an, also leiser als accentBright: dunkler im selben
+             Ton, nicht durchscheinend oder heller, das wird rosa. -->
+        <color name="volumeBar">#C81414</color>
         <!-- dunkle Rille: auf einer hellen hebt sich das Rot zu wenig ab -->
         <color name="volumeBarTrack">#80000000</color>
         <!-- Rand der Ein/Aus-Taste, leiser als das Symbol darin -->
