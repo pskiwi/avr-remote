@@ -251,15 +251,15 @@ public final class BDDisplay implements IDisplay {
 
 			public void showMenu(boolean extended) {
 				final MenuBuilder menuBuilder = new MenuBuilder(activity,
-						"Options");
+						activity.getString(R.string.Options));
 
-				menuBuilder.add("Repeat", new Runnable() {
+				menuBuilder.add(activity.getString(R.string.MenuRepeat), new Runnable() {
 					public void run() {
 						sender.send("BDREPEAT");
 						queryStatus();
 					}
 				});
-				menuBuilder.add("Random", new Runnable() {
+				menuBuilder.add(activity.getString(R.string.MenuRandom), new Runnable() {
 					public void run() {
 						sender.send("BDRANDOM");
 						queryStatus();

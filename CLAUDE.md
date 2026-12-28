@@ -276,8 +276,8 @@ Consequences:
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 208 `<item>`s
-  across 14 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 286 `<item>`s
+  across 24 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
   setup suggestion). That is how the `(experimental)` of 1.8.0 disappears; the
@@ -360,6 +360,11 @@ Consequences:
   device is attached to. The question is deliberately about the address and not about the default
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
+- **Lists that are stored and shown are two arrays**: `colorList` holds the stored values and stays
+  out of `values-de`, `colorNames` is what the user reads (`SettingsKeysTest` compares the lengths).
+  The values of an option (`ON`, `LOW`) are translated on display by `menu/OptionText`; what is missing
+  in `optionValues` is treated as a name and shown as it is. Feature names (Dynamic EQ, Audio Restorer,
+  Source Direct, Quick Select) stay English in German.
 - Indentation is tabs. Comments are a mix of German and English.
 - `R` fields are not final (the AGP default), so `switch`/`case R.id.*` does not compile. Compare with
   `if`/`else`, as `menu/OptionsMenu.java` does.

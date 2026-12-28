@@ -115,16 +115,9 @@ public final class AVRHTTPClient {
 
 		private final String token;
 
-		public static SearchType fromString(String text) {
-			if (text == null || text.trim().length() == 0) {
-				return SearchType.Artist;
-			}
-			try {
-				return valueOf(text);
-			} catch (Throwable t) {
-				Logger.error("convert [" + text + "] failed", t);
-				return SearchType.Artist;
-			}
+		/** Der Eintrag in R.array.searchType, das None nicht enthaelt. */
+		public static SearchType fromPosition(int position) {
+			return values()[position + 1];
 		}
 
 	};

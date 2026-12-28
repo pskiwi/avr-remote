@@ -16,7 +16,8 @@
     <!-- Groesser ab 700dp Hoehe, siehe values-h700dp -->
     <dimen name="main_button_height">56dp</dimen>
     <dimen name="select_min_height">64dp</dimen>
-    <dimen name="screen_padding">8dp</dimen>
+    <!-- mit button_inset 16dp bis zur sichtbaren Kante der Tasten -->
+    <dimen name="screen_padding">12dp</dimen>
 
     <!-- groesser ab 700dp Hoehe -->
     <dimen name="remote_padding_small">4dip</dimen>

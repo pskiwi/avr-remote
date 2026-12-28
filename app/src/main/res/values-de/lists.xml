@@ -8,4 +8,93 @@
 		<item>Modi</item>
 		<item>Quick select</item>
 	</string-array>
+
+	<string-array name="volumeDisplayNames">
+		<item>Relativ</item>
+		<item>Absolut</item>
+	</string-array>
+
+	<string-array name="backgroundThemeNames">
+		<item>Standard</item>
+		<item>Schwarz</item>
+		<item>Grau</item>
+		<item>Rot</item>
+		<item>Wasser</item>
+		<item>Eigenes Bild</item>
+	</string-array>
+
+	<string-array name="regionNames">
+		<item>Europa</item>
+		<item>Nordamerika</item>
+		<item>Japan</item>
+		<item>China</item>
+		<item>Andere</item>
+	</string-array>
+
+	<string-array name="debugModeNames">
+		<item>aus</item>
+		<item>adb</item>
+		<item>Datei</item>
+	</string-array>
+
+	<string-array name="zoneCountNames">
+		<item>Standard</item>
+		<item>1</item>
+		<item>2</item>
+		<item>3</item>
+		<item>4</item>
+	</string-array>
+
+	<string-array name="colorNames">
+		<item>Standard</item>
+		<item>Weiß</item>
+		<item>Grau</item>
+		<item>Schwarz</item>
+		<item>Rot</item>
+		<item>Blau</item>
+		<item>Grün</item>
+	</string-array>
+
+	<string-array name="optionValueNames">
+		<item>Ein</item>
+		<item>Aus</item>
+		<item>Aus</item>
+		<item>Automatisch</item>
+		<item>Manuell</item>
+		<item>Niedrig</item>
+		<item>Niedrig</item>
+		<item>Mittel</item>
+		<item>Mittel</item>
+		<item>Hoch</item>
+		<item>Hoch</item>
+		<item>Stark</item>
+		<item>Leicht</item>
+		<item>Nacht</item>
+		<item>Abend</item>
+		<item>Tag</item>
+		<item>Musik</item>
+		<item>Kino</item>
+		<item>Spiele</item>
+		<item>Normal</item>
+		<item>Voll</item>
+		<item>Quelle</item>
+	</string-array>
+
+	<string-array name="timeoutDisplay">
+		<item>10 s (Standard)</item>
+		<item>30 s</item>
+		<item>1 min</item>
+		<item>5 min</item>
+		<item>10 min</item>
+		<item>30 min</item>
+		<item>1 h</item>
+		<item>2 h</item>
+	</string-array>
+
+	<string-array name="searchType">
+		<item>Interpret</item>
+		<item>Album</item>
+		<item>Titel</item>
+		<item>Stichwort</item>
+	</string-array>
 </resources>

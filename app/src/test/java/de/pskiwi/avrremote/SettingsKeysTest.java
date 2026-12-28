@@ -67,15 +67,59 @@ public final class SettingsKeysTest {
 		assertEquals(expected, readKeys());
 	}
 
-	private static Map<String, String> readKeys() throws Exception {
-		final String path = "src/main/res/xml/settings.xml";
+	/**
+	 * Eine Liste wird uebersetzt gezeigt und unuebersetzt gespeichert, die
+	 * Zuordnung ist die Reihenfolge: ein fehlender Eintrag verschoebe alle
+	 * folgenden. Die Werte selbst duerfen nicht in values-de stehen, sonst
+	 * verstuende die App eine deutsch gespeicherte Einstellung nicht mehr.
+	 */
+	@Test
+	public void translatedListsMatchTheirValues() throws Exception {
+		final Map<String, Integer> all = readListSizes("values");
+		final Map<String, Integer> german = readListSizes("values-de");
+		final String[][] pairs = { { "volumeDisplay", "volumeDisplayNames" },
+				{ "timeoutValues", "timeoutDisplay" },
+				{ "keyStyleValues", "keyStyleNames" },
+				{ "backgroundTheme", "backgroundThemeNames" },
+				{ "regions", "regionNames" },
+				{ "debugModeList", "debugModeNames" },
+				{ "zoneCount", "zoneCountNames" },
+				{ "colorList", "colorNames" },
+				{ "optionValues", "optionValueNames" } };
+		for (String[] pair : pairs) {
+			assertEquals(pair[1], all.get(pair[0]), all.get(pair[1]));
+			assertEquals(pair[0] + " uebersetzt", null, german.get(pair[0]));
+		}
+		for (Map.Entry<String, Integer> e : german.entrySet()) {
+			assertEquals(e.getKey(), all.get(e.getKey()), e.getValue());
+		}
+	}
+
+	private static Map<String, Integer> readListSizes(String folder)
+			throws Exception {
+		final NodeList arrays = read("src/main/res/" + folder + "/lists.xml",
+				"string-array");
+		final Map<String, Integer> ret = new TreeMap<String, Integer>();
+		for (int i = 0; i < arrays.getLength(); i++) {
+			final Element e = (Element) arrays.item(i);
+			ret.put(e.getAttribute("name"), e.getElementsByTagName("item")
+					.getLength());
+		}
+		return ret;
+	}
+
+	private static NodeList read(String path, String tag) throws Exception {
 		File file = new File(path);
 		if (!file.exists()) {
 			// gestartet aus dem Wurzelverzeichnis statt aus dem Modul
 			file = new File("app", path);
 		}
-		final NodeList all = DocumentBuilderFactory.newInstance()
-				.newDocumentBuilder().parse(file).getElementsByTagName("*");
+		return DocumentBuilderFactory.newInstance().newDocumentBuilder()
+				.parse(file).getElementsByTagName(tag);
+	}
+
+	private static Map<String, String> readKeys() throws Exception {
+		final NodeList all = read("src/main/res/xml/settings.xml", "*");
 		final Map<String, String> ret = new TreeMap<String, String>();
 		for (int i = 0; i < all.getLength(); i++) {
 			final Element e = (Element) all.item(i);

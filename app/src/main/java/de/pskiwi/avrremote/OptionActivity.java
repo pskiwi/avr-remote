@@ -84,7 +84,7 @@ public final class OptionActivity extends ExpandableListActivity implements
 				continue;
 			}
 			final Map<String, String> curGroupMap = new HashMap<String, String>();
-			curGroupMap.put(NAME, ot.getTitle());
+			curGroupMap.put(NAME, getString(ot.getTitle()));
 			groupData.add(curGroupMap);
 			childData.add(children);
 			i++;

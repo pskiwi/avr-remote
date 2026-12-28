@@ -71,7 +71,7 @@ public final class AVRTheme {
 			// hier kann es zu OutOfMemory kommen
 		} catch (Throwable t) {
 			Logger.error("set background failed. theme:" + theme, t);
-			Toast.makeText(activity, "Theme failed. Please try again",
+			Toast.makeText(activity, R.string.ThemeFailed,
 					Toast.LENGTH_LONG).show();
 		} finally {
 			if (!cacheOk) {

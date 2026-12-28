@@ -127,7 +127,8 @@ public final class PreferenceSummaryUpdater {
 				receivers.length() > 0 ? receivers.toString() : activity
 						.getString(R.string.MoreReceiversNone));
 		activity.findPreference("pageBackground").setSummary(
-				AVRSettings.getBackgroundTheme(activity).name());
+				displayValue(activity.findPreference("AVRBackgroundTheme"),
+						AVRSettings.getBackgroundTheme(activity).name()));
 		// Eine einmal geoeffnete Unterseite meldet Aenderungen nur noch ihrem
 		// eigenen Adapter, ihre Zeile auf der Hauptseite bliebe stehen
 		((BaseAdapter) activity.getPreferenceScreen().getRootAdapter())

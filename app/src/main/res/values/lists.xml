@@ -143,7 +143,13 @@
 		<item>RCD-N7</item>
 	</string-array>
 
+	<!-- Je zwei Listen: die erste wird gespeichert und nie uebersetzt, die mit
+	     ...Names wird gezeigt und steht auch in values-de. -->
 	<string-array name="volumeDisplay">
+		<item>Relative</item>
+		<item>Absolute</item>
+	</string-array>
+	<string-array name="volumeDisplayNames">
 		<item>Relative</item>
 		<item>Absolute</item>
 	</string-array>
@@ -192,6 +198,14 @@
 		<item>Water</item>
 		<item>Custom</item>
 	</string-array>
+	<string-array name="backgroundThemeNames">
+		<item>Default</item>
+		<item>Black</item>
+		<item>Gray</item>
+		<item>Red</item>
+		<item>Water</item>
+		<item>Custom</item>
+	</string-array>
 
 	<string-array name="tunerType">
 		<item>Analog</item>
@@ -224,8 +238,20 @@
 		<item>China</item>
 		<item>Other</item>
 	</string-array>
+	<string-array name="regionNames">
+		<item>Europe</item>
+		<item>North America</item>
+		<item>Japan</item>
+		<item>China</item>
+		<item>Other</item>
+	</string-array>
 
 	<string-array name="debugModeList">
+		<item>none</item>
+		<item>adb</item>
+		<item>file</item>
+	</string-array>
+	<string-array name="debugModeNames">
 		<item>none</item>
 		<item>adb</item>
 		<item>file</item>
@@ -238,8 +264,24 @@
 		<item>3</item>
 		<item>4</item>
 	</string-array>
+	<string-array name="zoneCountNames">
+		<item>Default</item>
+		<item>1</item>
+		<item>2</item>
+		<item>3</item>
+		<item>4</item>
+	</string-array>
 
 	<string-array name="colorList">
+		<item>Default</item>
+		<item>White</item>
+		<item>Gray</item>
+		<item>Black</item>
+		<item>Red</item>
+		<item>Blue</item>
+		<item>Green</item>
+	</string-array>
+	<string-array name="colorNames">
 		<item>Default</item>
 		<item>White</item>
 		<item>Gray</item>
@@ -265,5 +307,55 @@
 		<item>Macro 1</item>
 		<item>Macro 2</item>
 		<item>Macro 3</item>		
+	</string-array>
+
+	<!-- Werte der Optionen, siehe OptionText. Was hier fehlt, ist ein Name. -->
+	<string-array name="optionValues">
+		<item>ON</item>
+		<item>OFF</item>
+		<item>Off</item>
+		<item>AUTO</item>
+		<item>MANUAL</item>
+		<item>LOW</item>
+		<item>Low</item>
+		<item>MID</item>
+		<item>Medium</item>
+		<item>HI</item>
+		<item>High</item>
+		<item>Heavy</item>
+		<item>Light</item>
+		<item>Night</item>
+		<item>Evening</item>
+		<item>Day</item>
+		<item>MUSIC</item>
+		<item>CINEMA</item>
+		<item>GAME</item>
+		<item>Normal</item>
+		<item>Full</item>
+		<item>SOURCE</item>
+	</string-array>
+	<string-array name="optionValueNames">
+		<item>ON</item>
+		<item>OFF</item>
+		<item>Off</item>
+		<item>AUTO</item>
+		<item>MANUAL</item>
+		<item>LOW</item>
+		<item>Low</item>
+		<item>MID</item>
+		<item>Medium</item>
+		<item>HI</item>
+		<item>High</item>
+		<item>Heavy</item>
+		<item>Light</item>
+		<item>Night</item>
+		<item>Evening</item>
+		<item>Day</item>
+		<item>MUSIC</item>
+		<item>CINEMA</item>
+		<item>GAME</item>
+		<item>Normal</item>
+		<item>Full</item>
+		<item>SOURCE</item>
 	</string-array>
 </resources>

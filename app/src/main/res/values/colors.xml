@@ -28,7 +28,8 @@
         <color name="button">#D0343434</color>
         <color name="buttonDisabled">#D0202020</color>
         <color name="buttonRipple">#40FFFFFF</color>
-        <color name="volumeBarTrack">#30FFFFFF</color>
+        <!-- dunkle Rille: auf einer hellen hebt sich das Rot zu wenig ab -->
+        <color name="volumeBarTrack">#80000000</color>
         <!-- Rand der Ein/Aus-Taste, leiser als das Symbol darin -->
         <color name="powerRing">#A0F51414</color>
         <!-- Tastenstil "3D": Verlauf der Flaeche, Lichtkante und Sockel -->

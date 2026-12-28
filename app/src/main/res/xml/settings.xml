@@ -41,20 +41,20 @@
 		<PreferenceScreen android:title="@string/BackgroundTheme"
 			android:key="pageBackground">
 			<ListPreference android:entryValues="@array/backgroundTheme"
-				android:entries="@array/backgroundTheme" android:title="@string/BackgroundTheme"
+				android:entries="@array/backgroundThemeNames" android:title="@string/BackgroundTheme"
 				android:key="AVRBackgroundTheme" android:summary="@string/SettingValue"></ListPreference>
 			<Preference android:title="@string/CustomBackground"
 				android:summary="@string/CustomBackgroundSummary" android:key="customBackground" />
 			<ListPreference android:entryValues="@array/colorList"
-				android:entries="@array/colorList" android:title="@string/CustomTextColor"
+				android:entries="@array/colorNames" android:title="@string/CustomTextColor"
 				android:key="AVRTextColor" android:summary="@string/SettingValue"></ListPreference>
 		</PreferenceScreen>
 
 		<ListPreference android:entryValues="@array/volumeDisplay"
-			android:entries="@array/volumeDisplay" android:title="@string/VolumeDisplay"
+			android:entries="@array/volumeDisplayNames" android:title="@string/VolumeDisplay"
 			android:key="AVRVolumeDisplay" android:summary="@string/VolumeDisplaySummary"></ListPreference>
 		<ListPreference android:entryValues="@array/zoneCount"
-			android:entries="@array/zoneCount" android:title="@string/ZoneCount"
+			android:entries="@array/zoneCountNames" android:title="@string/ZoneCount"
 			android:key="AVRZoneCount" android:summary="@string/SettingZoneCountSummary"></ListPreference>
 
 		<CheckBoxPreference android:key="AVRNotification"
@@ -86,7 +86,7 @@
 			<PreferenceCategory android:title="@string/DiagnosticSettings">
 				<ListPreference android:title="@string/LoggingMode"
 					android:entryValues="@array/debugModeList" android:key="debugMode"
-					android:entries="@array/debugModeList" android:summary="@string/SettingValue"></ListPreference>
+					android:entries="@array/debugModeNames" android:summary="@string/SettingValue"></ListPreference>
 				<CheckBoxPreference android:key="AVRDevelop"
 					android:summary="@string/DeveloperModeHelp" android:title="@string/DeveloperMode"
 					android:defaultValue="false" />

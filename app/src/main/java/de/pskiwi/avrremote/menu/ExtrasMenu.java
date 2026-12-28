@@ -74,7 +74,7 @@ public final class ExtrasMenu {
 
 		for (final OptionGroup ot : ZoneState.OptionGroup.values()) {
 			if (activity.getApp().getModelConfigurator().hasOptionGroup(ot)) {
-				mb.add(ot.getTitle(), new Runnable() {
+				mb.add(activity.getActivity().getString(ot.getTitle()), new Runnable() {
 					public void run() {
 						showOptionMenu(ot);
 					}
@@ -185,12 +185,14 @@ public final class ExtrasMenu {
 		// Ein Modellwechsel tauscht die Auswahl aus, auch bei offenem Dialog
 		final Selection selection = ms.getSelection();
 		final String[] values = selection.getValues();
-		final String[] displayValues = selection.getDisplayValues();
+		final String[] displayValues = OptionText.translate(
+				activity.getActivity(), selection.getDisplayValues());
 		new AlertDialog.Builder(activity.getActivity())
 				.setTitle(
 						activity.getActivity().getString(state.getDisplayId())
 								+ ": "
-								+ selection.getDisplay(currentValue))
+								+ OptionText.translate(activity.getActivity(),
+										selection.getDisplay(currentValue)))
 				.setItems(displayValues, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						Logger.info("selected " + which);
@@ -231,7 +233,7 @@ public final class ExtrasMenu {
 								activity.getApp().getConnector().send(code);
 							}
 						})
-				.setNegativeButton("Cancel",
+				.setNegativeButton(R.string.Cancel,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
 									int whichButton) {

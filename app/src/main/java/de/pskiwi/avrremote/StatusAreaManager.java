@@ -43,7 +43,7 @@ public final class StatusAreaManager implements IStatusListener {
 			public void onClick(View v) {
 
 				MenuBuilder menuBuilder = new MenuBuilder(activity,
-						"Select Receiver");
+						activity.getString(R.string.SelectReceiver));
 				for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {
 					final String ip = AVRSettings.getAVRIP(activity, i);
 					final String model = AVRSettings.getAVRModel(activity, i);
@@ -81,7 +81,8 @@ public final class StatusAreaManager implements IStatusListener {
 				.getName()
 				+ " - "
 				+ infoView.getText()
-				+ (currentStatus.is(StatusFlag.Logging) ? " - Logging" : "");
+				+ (currentStatus.is(StatusFlag.Logging) ? " - "
+						+ activity.getString(R.string.LoggingActive) : "");
 		// ohne den Punkt, TalkBack liest ihn sonst vor
 		infoView.setContentDescription(text);
 		if (AVRSettings.getKeyStyle(activity) == KeyStyle.Classic) {

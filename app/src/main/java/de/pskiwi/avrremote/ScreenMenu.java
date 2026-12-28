@@ -181,9 +181,10 @@ public final class ScreenMenu implements IScreenMenu {
 							public void onClick(DialogInterface dialog,
 									int whichButton) {
 								Editable value = input.getText();
-								AVRHTTPClient.SearchType searchType = spinner != null ? AVRHTTPClient.SearchType
-										.fromString(""
-												+ spinner.getSelectedItem())
+								// die Eintraege sind uebersetzt, die Reihenfolge ist die von SearchType
+								final SearchType searchType = spinner != null ? SearchType
+										.fromPosition(spinner
+												.getSelectedItemPosition())
 										: SearchType.None;
 								search(type, searchType, value.toString());
 							}
@@ -253,7 +254,7 @@ public final class ScreenMenu implements IScreenMenu {
 			return;
 		}
 
-		final MenuBuilder extras = new MenuBuilder(activity, "Options");
+		final MenuBuilder extras = new MenuBuilder(activity, activity.getString(R.string.Options));
 
 		extras.add("Menu on", new Runnable() {
 			public void run() {
@@ -292,27 +293,27 @@ public final class ScreenMenu implements IScreenMenu {
 	}
 
 	public void showMenu(boolean longMenu) {
-		final MenuBuilder extras = new MenuBuilder(activity, "Options");
+		final MenuBuilder extras = new MenuBuilder(activity, activity.getString(R.string.Options));
 		if (longMenu) {
-			extras.add("Play", new Runnable() {
+			extras.add(activity.getString(R.string.MenuPlay), new Runnable() {
 				public void run() {
 					screen.play();
 				}
 			});
 
-			extras.add("Pause", new Runnable() {
+			extras.add(activity.getString(R.string.MenuPause), new Runnable() {
 				public void run() {
 					screen.pause();
 				}
 			});
 
-			extras.add("Stop", new Runnable() {
+			extras.add(activity.getString(R.string.MenuStop), new Runnable() {
 				public void run() {
 					screen.stop();
 				}
 			});
 
-			extras.add("Search", new Runnable() {
+			extras.add(activity.getString(R.string.Search), new Runnable() {
 				public void run() {
 					doSearch();
 				}
@@ -321,15 +322,16 @@ public final class ScreenMenu implements IScreenMenu {
 
 		final TrackInfo currentTrackInfo = screen.getCurrentTrackInfo();
 		if (currentTrackInfo != null && currentTrackInfo.isDefined()) {
-			extras.add("Music search '" + currentTrackInfo.getTrack() + "'",
+			extras.add(activity.getString(R.string.MusicSearch,
+					currentTrackInfo.getTrack()),
 					new Runnable() {
 						public void run() {
 							screen.musicSearch(activity);
 						}
 					});
 			if (currentTrackInfo.getStation().length() > 0) {
-				extras.add("Station search '" + currentTrackInfo.getStation()
-						+ "'", new Runnable() {
+				extras.add(activity.getString(R.string.StationSearch,
+						currentTrackInfo.getStation()), new Runnable() {
 					public void run() {
 						Intent search = new Intent(Intent.ACTION_WEB_SEARCH);
 						search.putExtra(SearchManager.QUERY,
@@ -340,31 +342,31 @@ public final class ScreenMenu implements IScreenMenu {
 			}
 		}
 
-		extras.add("Repeat one", new Runnable() {
+		extras.add(activity.getString(R.string.RepeatOne), new Runnable() {
 
 			public void run() {
 				screen.repeatOne();
 			}
 		});
-		extras.add("Repeat all", new Runnable() {
+		extras.add(activity.getString(R.string.RepeatAll), new Runnable() {
 
 			public void run() {
 				screen.repeatAll();
 			}
 		});
-		extras.add("Repeat off", new Runnable() {
+		extras.add(activity.getString(R.string.RepeatOff), new Runnable() {
 
 			public void run() {
 				screen.repeatOff();
 			}
 		});
-		extras.add("Random on", new Runnable() {
+		extras.add(activity.getString(R.string.RandomOn), new Runnable() {
 
 			public void run() {
 				screen.randomOn();
 			}
 		});
-		extras.add("Random off", new Runnable() {
+		extras.add(activity.getString(R.string.RandomOff), new Runnable() {
 
 			public void run() {
 				screen.randomOff();
@@ -372,13 +374,13 @@ public final class ScreenMenu implements IScreenMenu {
 		});
 
 		if (longMenu) {
-			extras.add("Skip plus", new Runnable() {
+			extras.add(activity.getString(R.string.SkipPlus), new Runnable() {
 
 				public void run() {
 					screen.skipPlus();
 				}
 			});
-			extras.add("Skip minus", new Runnable() {
+			extras.add(activity.getString(R.string.SkipMinus), new Runnable() {
 
 				public void run() {
 					screen.skipMinus();
