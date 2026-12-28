@@ -21,7 +21,10 @@ import de.pskiwi.avrremote.log.Logger;
 public enum BackgroundTheme {
 	Default(R.drawable.background_default), Black(R.drawable.background_black), Gray(
 			R.drawable.background_gray), Red(R.drawable.background_red), Custom(
-			R.drawable.background_black), Water(R.drawable.background_black);
+			R.drawable.background_black), Water(R.drawable.background_water), Metal(
+			R.drawable.background_metal), MetalLight(
+			R.drawable.background_metal_light), Fire(
+			R.drawable.background_fire);
 
 	public int getResource() {
 		return resource;

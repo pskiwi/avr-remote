@@ -13,7 +13,7 @@
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:alpha="0.75"
+        android:alpha="0.9"
         android:textSize="13sp"
         android:singleLine="true" />
 

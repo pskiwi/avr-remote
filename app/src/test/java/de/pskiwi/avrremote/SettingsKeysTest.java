@@ -17,10 +17,14 @@
 package de.pskiwi.avrremote;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
@@ -94,6 +98,34 @@ public final class SettingsKeysTest {
 		for (Map.Entry<String, Integer> e : german.entrySet()) {
 			assertEquals(e.getKey(), all.get(e.getKey()), e.getValue());
 		}
+	}
+
+	/**
+	 * Der Wert aus der Liste wird mit BackgroundTheme.valueOf gelesen, ein
+	 * unbekannter faellt still auf den Standard zurueck. Die ersten sechs gab es
+	 * bis 1.9.0, sie stehen in gespeicherten Einstellungen.
+	 */
+	@Test
+	public void everyBackgroundIsOffered() throws Exception {
+		final Set<String> offered = new TreeSet<String>();
+		final NodeList arrays = read("src/main/res/values/lists.xml",
+				"string-array");
+		for (int i = 0; i < arrays.getLength(); i++) {
+			final Element e = (Element) arrays.item(i);
+			if ("backgroundTheme".equals(e.getAttribute("name"))) {
+				final NodeList items = e.getElementsByTagName("item");
+				for (int j = 0; j < items.getLength(); j++) {
+					offered.add(items.item(j).getTextContent());
+				}
+			}
+		}
+		final Set<String> known = new TreeSet<String>();
+		for (BackgroundTheme theme : BackgroundTheme.values()) {
+			known.add(theme.name());
+		}
+		assertEquals(known, offered);
+		assertTrue(offered.containsAll(Arrays.asList("Default", "Black", "Gray",
+				"Red", "Water", "Custom")));
 	}
 
 	private static Map<String, Integer> readListSizes(String folder)

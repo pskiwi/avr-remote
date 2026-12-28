@@ -196,6 +196,9 @@
 		<item>Gray</item>
 		<item>Red</item>
 		<item>Water</item>
+		<item>Metal</item>
+		<item>MetalLight</item>
+		<item>Fire</item>
 		<item>Custom</item>
 	</string-array>
 	<string-array name="backgroundThemeNames">
@@ -204,6 +207,9 @@
 		<item>Gray</item>
 		<item>Red</item>
 		<item>Water</item>
+		<item>Metal, dark</item>
+		<item>Metal, light</item>
+		<item>Fire</item>
 		<item>Custom</item>
 	</string-array>
 

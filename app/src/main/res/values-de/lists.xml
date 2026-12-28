@@ -20,6 +20,9 @@
 		<item>Grau</item>
 		<item>Rot</item>
 		<item>Wasser</item>
+		<item>Metall, dunkel</item>
+		<item>Metall, hell</item>
+		<item>Feuer</item>
 		<item>Eigenes Bild</item>
 	</string-array>
 

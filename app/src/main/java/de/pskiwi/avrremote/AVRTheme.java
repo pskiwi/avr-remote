@@ -56,14 +56,8 @@ public final class AVRTheme {
 			if (theme != BackgroundTheme.Custom) {
 				// bestehenden Cache vor dem Laden der Resource löschen
 				drawableLoader.clearCache();
-				if (theme == BackgroundTheme.Water) {
-					activity.getWindow().setBackgroundDrawable(
-							activity.getResources().getDrawable(
-									de.pskiwi.avrremote.R.drawable.background));
-				} else {
-					activity.getWindow().setBackgroundDrawableResource(
-							theme.getResource());
-				}
+				activity.getWindow().setBackgroundDrawableResource(
+						theme.getResource());
 			} else {
 				final String uri = AVRSettings.getCustomBackground(activity);
 				cacheOk = setBackgroundByURI(activity, uri);
@@ -94,13 +88,8 @@ public final class AVRTheme {
 		return false;
 	}
 
-	public Drawable getTabDrawable(Activity activity) {
-		return activity.getResources().getDrawable(
-				de.pskiwi.avrremote.R.drawable.background);
-	}
-
 	public int getIconAlpha() {
-		if (theme == BackgroundTheme.Water) {
+		if (theme == BackgroundTheme.MetalLight || theme == BackgroundTheme.Fire) {
 			return 240;
 		}
 
