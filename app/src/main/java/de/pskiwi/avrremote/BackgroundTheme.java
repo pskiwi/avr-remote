@@ -16,6 +16,10 @@
  */
 package de.pskiwi.avrremote;
 
+import android.content.Context;
+import android.graphics.Matrix;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import de.pskiwi.avrremote.log.Logger;
 
 public enum BackgroundTheme {
@@ -29,6 +33,20 @@ public enum BackgroundTheme {
 
 	public int getResource() {
 		return resource;
+	}
+
+	/**
+	 * Die Bilder (Feuer, Lautsprecher) beschnitten: auf einem fast
+	 * quadratischen Bildschirm, etwa aufgeklappt, waere der Lautsprecher sonst
+	 * ein Ei. Verlaeufe duerfen sich dehnen.
+	 */
+	Drawable getDrawable(Context ctx) {
+		final Drawable drawable = ctx.getDrawable(resource);
+		if (!(drawable instanceof BitmapDrawable)) {
+			return drawable;
+		}
+		return new OwnImageDrawable(((BitmapDrawable) drawable).getBitmap(),
+				new Matrix()).copy(this == Fire ? BOTTOM : ImageCrop.CENTER);
 	}
 
 	private BackgroundTheme(int resource) {
@@ -50,6 +68,9 @@ public enum BackgroundTheme {
 			return Default;
 		}
 	}
+
+	/** Die Glut liegt am unteren Rand. */
+	private static final ImageCrop BOTTOM = new ImageCrop(0.5f, 1, 1);
 
 	private final int resource;
 }

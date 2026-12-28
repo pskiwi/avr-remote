@@ -25,7 +25,7 @@ Runs on Android 7.0 (API 24) and newer.
 What is offered depends on the model. The app talks to the receiver directly over your own Wi-Fi;
 there is no account and no server.
 
-<img src="docs/screenshots/main.png" width="240" alt="Main screen with zones, input, mode and volume"> <img src="docs/screenshots/display.png" width="240" alt="Network display showing the current title"> <img src="docs/screenshots/levels.png" width="240" alt="Tone, effect and channel levels">
+<img src="docs/screenshots/main.png" width="240" alt="Main screen with zones, input, mode and volume"> <img src="docs/screenshots/display.png" width="240" alt="Network display showing the current title"> <img src="docs/screenshots/levels.png" width="240" alt="Tone, effect and channel levels"> <img src="docs/screenshots/look.png" width="240" alt="Choice of button style and background">
 
 ## Supported models
 

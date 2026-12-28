@@ -30,7 +30,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 
 /**
- * Das eigene Bild als Hintergrund: es fuellt die Flaeche im richtigen
+ * Ein Bild als Hintergrund, das eigene oder ein mitgeliefertes: es fuellt die Flaeche im richtigen
  * Seitenverhaeltnis, und welcher Teil zu sehen ist, sagt der ImageCrop. Ein
  * BitmapDrawable wuerde es auf die Flaeche verzerren.
  *

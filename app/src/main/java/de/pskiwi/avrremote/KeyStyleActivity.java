@@ -252,7 +252,7 @@ public final class KeyStyleActivity extends Activity {
 			final ImageView sample = new ImageView(this);
 			sample.setScaleType(ImageView.ScaleType.CENTER);
 			if (theme != BackgroundTheme.Custom) {
-				sample.setBackgroundResource(theme.getResource());
+				sample.setBackground(theme.getDrawable(this));
 			}
 			sample.setForeground(getDrawable(R.drawable.background_frame));
 			sample.setOutlineProvider(new ViewOutlineProvider() {

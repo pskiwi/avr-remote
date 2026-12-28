@@ -59,8 +59,8 @@ public final class AVRTheme {
 			if (theme != BackgroundTheme.Custom) {
 				// bestehenden Cache vor dem Laden der Resource löschen
 				drawableLoader.clearCache();
-				activity.getWindow().setBackgroundDrawableResource(
-						theme.getResource());
+				activity.getWindow().setBackgroundDrawable(
+						theme.getDrawable(activity));
 			} else {
 				cacheOk = setBackgroundByURI(activity, uri, crop);
 			}
