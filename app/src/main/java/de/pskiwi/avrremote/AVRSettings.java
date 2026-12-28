@@ -707,15 +707,18 @@ public final class AVRSettings extends PreferenceActivity implements
 						.getString("AVRTextColor", ""));
 	}
 
-	/** Wurde der Tastenstil schon gewaehlt, siehe KeyStyleActivity */
-	public static boolean isKeyStyleChosen(Context ctx) {
-		return PreferenceManager.getDefaultSharedPreferences(ctx).contains(
-				KEY_STYLE);
+	/** Wurde das Aussehen schon gewaehlt, siehe KeyStyleActivity */
+	public static boolean isLookChosen(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(
+				LOOK_CHOSEN, false);
 	}
 
-	public static void setKeyStyle(Context ctx, KeyStyle style) {
+	public static void setLook(Context ctx, KeyStyle style,
+			BackgroundTheme background) {
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
-				.putString(KEY_STYLE, style.name()).apply();
+				.putString(KEY_STYLE, style.name())
+				.putString(BACKGROUND_THEME, background.name())
+				.putBoolean(LOOK_CHOSEN, true).apply();
 	}
 
 	public static KeyStyle getKeyStyle(Context ctx) {
@@ -726,7 +729,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	public static BackgroundTheme getBackgroundTheme(Context ctx) {
 		return BackgroundTheme.fromString(PreferenceManager
 				.getDefaultSharedPreferences(ctx).getString(
-						"AVRBackgroundTheme", ""));
+						BACKGROUND_THEME, ""));
 	}
 
 	public static boolean isDevelopMode(Context ctx) {
@@ -927,6 +930,8 @@ public final class AVRSettings extends PreferenceActivity implements
 	private final static String AVRIP = "avrip";
 	private final static String KEY_STYLE = "AVRKeyStyle";
 	private final static String AVRMACRO = "avrmacro_";
+	private final static String BACKGROUND_THEME = "AVRBackgroundTheme";
+	private final static String LOOK_CHOSEN = "AVRLookChosen";
 	private final static String LAST_VERSION = "AVRLastVersionCode";
 	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";

@@ -96,9 +96,9 @@ public final class AVRRemote extends TabActivity implements
 		showing = true;
 		super.onCreate(savedInstanceState);
 
-		// Erst der Tastenstil, er startet uns danach neu. Nach finish() in
+		// Erst das Aussehen, es startet uns danach neu. Nach finish() in
 		// onCreate kommt nur noch onDestroy.
-		if (!AVRSettings.isKeyStyleChosen(this)) {
+		if (!AVRSettings.isLookChosen(this)) {
 			startActivity(new Intent(this, KeyStyleActivity.class));
 			finish();
 			return;

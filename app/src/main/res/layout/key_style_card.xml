@@ -16,7 +16,7 @@
 			android:layout_height="64dip" android:background="?attr/roundKeyBackground"
 			android:src="@drawable/power" />
 		<Button android:id="@+id/keyStyleInput" style="@style/SelectButton"
-			android:layout_width="0dip" android:layout_height="64dip"
+			android:layout_width="0dip" android:layout_height="wrap_content"
 			android:layout_weight="1" />
 		<LinearLayout android:orientation="horizontal"
 			android:layout_width="112dip" android:layout_height="64dip"

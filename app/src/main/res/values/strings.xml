@@ -161,9 +161,10 @@
 	<string name="MoreReceiversNone">None set up</string>
 	<string name="Appearance">Appearance</string>
 	<string name="KeyStyle">Button style</string>
-	<string name="KeyStyleTitle">Choose your buttons</string>
+	<string name="KeyStyleTitle">Choose your look</string>
 	<!-- nur nach einem Update -->
 	<string name="KeyStyleMoved">Some things have moved. See “What moved?”, later also in the menu under Help.</string>
+	<string name="LookDone">Apply</string>
 	<string name="KeyStyleHelp">You can change this later in the settings under Appearance.</string>
 	<string name="KeyStyleFlat">Flat</string>
 	<string name="KeyStyleRaised">3D</string>
