@@ -1,22 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Petrol mit Licht von oben rechts -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-	<item>
-		<shape>
-			<gradient android:angle="90"
-				android:startColor="#06141B"
-				android:endColor="#0B3040" />
-		</shape>
-	</item>
-	<item>
-		<shape>
-			<gradient android:type="radial"
-				android:centerX="0.85"
-				android:centerY="0.1"
-				android:gradientRadius="100%p"
-				android:startColor="#C0146070"
-				android:centerColor="#500E4452"
-				android:endColor="#000E4452" />
-		</shape>
-	</item>
-</layer-list>
+<!-- Petrol, ohne hellen Fleck hinter den Tasten -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+	<gradient android:angle="90"
+		android:startColor="#0B2A36"
+		android:centerColor="#09222C"
+		android:endColor="#071A22" />
+</shape>

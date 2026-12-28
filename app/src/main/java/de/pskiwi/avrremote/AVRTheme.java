@@ -50,11 +50,12 @@ public final class AVRTheme {
 	}
 
 	public void setBackground(Activity activity) {
-		setBackground(activity, AVRSettings.getBackgroundTheme(activity));
+		setBackground(activity, AVRSettings.getBackgroundTheme(activity),
+				AVRSettings.getCustomBackground(activity));
 	}
 
 	/** Auch fuer einen, der nur zur Vorschau gewaehlt ist. */
-	void setBackground(Activity activity, BackgroundTheme theme) {
+	void setBackground(Activity activity, BackgroundTheme theme, String uri) {
 		boolean cacheOk = false;
 		try {
 			if (theme != BackgroundTheme.Custom) {
@@ -63,7 +64,6 @@ public final class AVRTheme {
 				activity.getWindow().setBackgroundDrawableResource(
 						theme.getResource());
 			} else {
-				final String uri = AVRSettings.getCustomBackground(activity);
 				cacheOk = setBackgroundByURI(activity, uri);
 			}
 			// hier kann es zu OutOfMemory kommen
@@ -78,17 +78,15 @@ public final class AVRTheme {
 		}
 	}
 
-	/** Verkleinert als Muster zur Auswahl. */
-	Drawable getSample(Activity activity, BackgroundTheme theme) {
-		if (theme == BackgroundTheme.Custom) {
-			final Drawable own = drawableLoader.getDrawable(activity,
-					AVRSettings.getCustomBackground(activity));
-			if (own != null && own.getConstantState() != null) {
-				// eigene Instanz, dieselbe liegt auch hinter dem Fenster
-				return own.getConstantState().newDrawable();
-			}
+	/** Zum Verkleinern als Muster, null ohne lesbares Bild. */
+	Drawable getOwnImage(Activity activity, String uri) {
+		if (uri.length() == 0) {
+			return null;
 		}
-		return activity.getDrawable(theme.getResource());
+		final Drawable own = drawableLoader.getDrawable(activity, uri);
+		// eigene Instanz, dieselbe liegt auch hinter dem Fenster
+		return own == null || own.getConstantState() == null ? own : own
+				.getConstantState().newDrawable();
 	}
 
 	private boolean setBackgroundByURI(Activity activity, final String uri) {

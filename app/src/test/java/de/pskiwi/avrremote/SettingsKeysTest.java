@@ -54,8 +54,7 @@ public final class SettingsKeysTest {
 			expected.put(key, ModelListPreference.class.getName());
 		}
 		for (String key : new String[] { "AVRModelArea", "AVRZoneCount",
-				"AVRVolumeDisplay", "AVRKeyStyle", "AVRBackgroundTheme", "AVRTextColor",
-				"AVRDisconnectTimeout", "debugMode" }) {
+				"AVRVolumeDisplay", "AVRDisconnectTimeout", "debugMode" }) {
 			expected.put(key, "ListPreference");
 		}
 		for (String key : new String[] { "AVRUseMobileNetwork",
@@ -63,10 +62,11 @@ public final class SettingsKeysTest {
 				"AVRDevelop" }) {
 			expected.put(key, "CheckBoxPreference");
 		}
-		expected.put("customBackground", "Preference");
+		// Tastenstil, Hintergrund, Bild und Textfarbe speichert
+		// KeyStyleActivity, unter den Schluesseln von 1.9.0
+		expected.put("look", "Preference");
 		expected.put("rename", "Preference");
 		expected.put("pageReceivers", "PreferenceScreen");
-		expected.put("pageBackground", "PreferenceScreen");
 		expected.put("pageAdvanced", "PreferenceScreen");
 
 		assertEquals(expected, readKeys());

@@ -24,7 +24,8 @@ public enum BackgroundTheme {
 			R.drawable.background_black), Water(R.drawable.background_water), Metal(
 			R.drawable.background_metal), MetalLight(
 			R.drawable.background_metal_light), Fire(
-			R.drawable.background_fire);
+			R.drawable.background_fire), Speaker(
+			R.drawable.background_speaker);
 
 	public int getResource() {
 		return resource;

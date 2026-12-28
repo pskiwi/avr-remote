@@ -16,6 +16,7 @@
  */
 package de.pskiwi.avrremote;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -95,16 +96,10 @@ public final class PreferenceSummaryUpdater {
 		switch (key) {
 		case "AVRVolumeDisplay":
 			return AVRSettings.getVolumeDisplay(activity).name();
-		case "AVRKeyStyle":
-			return AVRSettings.getKeyStyle(activity).name();
-		case "AVRBackgroundTheme":
-			return AVRSettings.getBackgroundTheme(activity).name();
 		case "AVRDisconnectTimeout":
 			return String.valueOf(AVRSettings.getDisconnectTimeout(activity));
 		case "debugMode":
 			return AVRSettings.DEFAULT_DEBUG_MODE;
-		case "AVRTextColor":
-			return ColorType.Default.name();
 		case "AVRZoneCount":
 			return "Default";
 		default:
@@ -126,13 +121,23 @@ public final class PreferenceSummaryUpdater {
 		activity.findPreference("pageReceivers").setSummary(
 				receivers.length() > 0 ? receivers.toString() : activity
 						.getString(R.string.MoreReceiversNone));
-		activity.findPreference("pageBackground").setSummary(
-				displayValue(activity.findPreference("AVRBackgroundTheme"),
-						AVRSettings.getBackgroundTheme(activity).name()));
+		activity.findPreference("look").setSummary(
+				name(R.array.keyStyleValues, R.array.keyStyleNames, AVRSettings
+						.getKeyStyle(activity).name())
+						+ ", "
+						+ name(R.array.backgroundTheme,
+								R.array.backgroundThemeNames, AVRSettings
+										.getBackgroundTheme(activity).name()));
 		// Eine einmal geoeffnete Unterseite meldet Aenderungen nur noch ihrem
 		// eigenen Adapter, ihre Zeile auf der Hauptseite bliebe stehen
 		((BaseAdapter) activity.getPreferenceScreen().getRootAdapter())
 				.notifyDataSetChanged();
+	}
+
+	/** Der Wert einer Liste, wie der Nutzer ihn liest. */
+	private String name(int values, int names, String value) {
+		return activity.getResources().getStringArray(names)[Arrays.asList(
+				activity.getResources().getStringArray(values)).indexOf(value)];
 	}
 
 	private final PreferenceActivity activity;

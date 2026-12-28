@@ -72,22 +72,13 @@ public final class AVRSettings extends PreferenceActivity implements
 		initRegions();
 		summaryUpdater = new PreferenceSummaryUpdater(this);
 
-		Preference customPref = (Preference) findPreference("customBackground");
-		customPref
-				.setOnPreferenceClickListener(new OnPreferenceClickListener() {
-
+		findPreference("look").setOnPreferenceClickListener(
+				new OnPreferenceClickListener() {
 					public boolean onPreferenceClick(Preference preference) {
-
-						AVRSettings.this
-								.startActivityForResult(
-										new Intent(
-												Intent.ACTION_PICK,
-												android.provider.MediaStore.Images.Media.INTERNAL_CONTENT_URI),
-										SELECT_IMAGE);
-
+						startActivity(KeyStyleActivity
+								.createSettingsIntent(AVRSettings.this));
 						return true;
 					}
-
 				});
 		findPreference("rename").setOnPreferenceClickListener(
 				new OnPreferenceClickListener() {
@@ -96,7 +87,6 @@ public final class AVRSettings extends PreferenceActivity implements
 						return true;
 					}
 				});
-		updateEnablement();
 	}
 
 	/**
@@ -207,28 +197,9 @@ public final class AVRSettings extends PreferenceActivity implements
 		}
 	}
 
-	private void updateEnablement() {
-		boolean enable = getBackgroundTheme(this) == BackgroundTheme.Custom;
-		Preference customPref = (Preference) findPreference("customBackground");
-		customPref.setEnabled(enable);
-		Preference colorPref = (Preference) findPreference("AVRTextColor");
-		colorPref.setEnabled(enable);
-	}
-
-	public void onActivityResult(int requestCode, int resultCode, Intent data) {
-		super.onActivityResult(requestCode, resultCode, data);
-		if (requestCode == SELECT_IMAGE)
-			if (resultCode == Activity.RESULT_OK) {
-				Uri selectedImage = data.getData();
-				Logger.info("set background: own image");
-				AVRSettings.setCustomBackground(this, selectedImage.toString());
-			}
-	}
-
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
 		changed = true;
-		updateEnablement();
 		// Meldet eine neue Adresse bei Privacy an, bevor die nächste Zeile sie
 		// protokolliert: einen Hostnamen erkennt sie sonst nicht.
 		for (int i = 0; i < MAX_RECEIVERS; i++) {
@@ -704,7 +675,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	public static ColorType getTextColor(Context ctx) {
 		return ColorType
 				.fromString(PreferenceManager.getDefaultSharedPreferences(ctx)
-						.getString("AVRTextColor", ""));
+						.getString(TEXT_COLOR, ""));
 	}
 
 	/** Wurde das Aussehen schon gewaehlt, siehe KeyStyleActivity */
@@ -714,10 +685,12 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static void setLook(Context ctx, KeyStyle style,
-			BackgroundTheme background) {
+			BackgroundTheme background, String ownImage, ColorType textColor) {
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
 				.putString(KEY_STYLE, style.name())
 				.putString(BACKGROUND_THEME, background.name())
+				.putString(AVR_BACKGROUND, ownImage)
+				.putString(TEXT_COLOR, textColor.name())
 				.putBoolean(LOOK_CHOSEN, true).apply();
 	}
 
@@ -803,11 +776,6 @@ public final class AVRSettings extends PreferenceActivity implements
 	public static void setAVRIndex(Context ctx, int index) {
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
 				.putInt(AVR_INDEX, index).commit();
-	}
-
-	private static void setCustomBackground(Context ctx, String uri) {
-		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
-				.putString(AVR_BACKGROUND, uri).commit();
 	}
 
 	public static String getCustomBackground(Context ctx) {
@@ -918,14 +886,14 @@ public final class AVRSettings extends PreferenceActivity implements
 	private boolean changed;
 	private PreferenceSummaryUpdater summaryUpdater;
 	static final String DEFAULT_DEBUG_MODE = "adb";
-	private static final String[] PAGES = { "pageReceivers", "pageBackground",
-			"pageAdvanced" };
+	private static final String[] PAGES = { "pageReceivers", "pageAdvanced" };
 	private static final String MODEL_AREA = "AVRModelArea";
 	private static final String REPORTED_AREA = "AVRReportedArea";
 	private static final String REPORTED_AREA_IP = "AVRReportedAreaIP";
 	private boolean visible;
 	private static final String AVR_INDEX = "AVRIndex";
 	private static final String AVR_BACKGROUND = "AVRBackground";
+	private static final String TEXT_COLOR = "AVRTextColor";
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
 	private final static String KEY_STYLE = "AVRKeyStyle";
@@ -936,7 +904,6 @@ public final class AVRSettings extends PreferenceActivity implements
 	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";
 	private final static String LOCAL_NETWORK_ASKED = "local-network-asked";
-	protected static final int SELECT_IMAGE = 6789;
 	public static final int REQUEST_POST_NOTIFICATIONS = 1;
 	public static final int REQUEST_ACCESS_LOCAL_NETWORK = 2;
 	

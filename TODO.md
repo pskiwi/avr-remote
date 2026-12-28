@@ -422,9 +422,6 @@ came later and are not counted). None of it is tested on hardware; the documents
       the branch can still fire on a square window. It is the *constant* that is obsolete — the
       platform has not reported it since Android 4.1 — so replacing it means deciding what a square
       window should mean here.
-- [ ] The custom-background picker stores the picked URI (`AVRSettings.onActivityResult`) without `takePersistableUriPermission()`, so it does not survive a restart. Note the
-      fix is not just an added call: the picker uses `ACTION_PICK`, and persistable permissions need
-      `ACTION_OPEN_DOCUMENT`. Part of the same Activity-Result-API rewrite.
 - [ ] `drawable/edit_text_avr.xml` has no `state_enabled="false"` variant, which the platform
       nine-patch it replaced did have. Not broken, and arguable.
 - [ ] Leaving the first setup without an address (Manual settings, then back) shows the "trying to
