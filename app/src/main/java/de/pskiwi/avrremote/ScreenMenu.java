@@ -101,7 +101,9 @@ public final class ScreenMenu implements IScreenMenu {
 						Logger.setLocation("doKeySearch-2");
 						screen.search(ch);
 						Logger.setLocation("doKeySearch-3");
-						activity.dismissDialog(RestorableDialog.JUMP_TO);
+						// nicht dismissDialog(): das wirft beim zweiten von zwei
+						// schnellen Tipps
+						activity.removeDialog(RestorableDialog.JUMP_TO);
 					}
 				});
 				button.setMinWidth(0);
