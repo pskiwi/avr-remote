@@ -15,7 +15,7 @@
         <!-- Band hinter den Ueberschriften darin, wie das der Einstellungen -->
         <color name="floatingHeader">#303030</color>
         <!-- Fast das ungebrochene Rot des Treiberrings im App-Icon. Nur fuer Flaechen
-             und Symbole: Balken unter dem aktiven Reiter, Regler, Haekchen. Schrift
+             und Symbole: Balken unter dem aktiven Reiter, Haekchen. Schrift
              ist weiss, Ueberschriften fett - als Schrift ist das Rot zu dunkel, und
              aufgehellt wird es rosa. -->
         <color name="accentBright">#F51414</color>
@@ -28,9 +28,12 @@
         <color name="button">#D0343434</color>
         <color name="buttonDisabled">#D0202020</color>
         <color name="buttonRipple">#40FFFFFF</color>
-        <!-- Der Balken zeigt nur an, also leiser als accentBright: dunkler im selben
+        <!-- Fuellung von Lautstaerkebalken und Reglern. Als lange Striche, davon
+             viele untereinander, waere accentBright zu grell: dunkler im selben
              Ton, nicht durchscheinend oder heller, das wird rosa. -->
-        <color name="volumeBar">#C81414</color>
+        <color name="levelFill">#C81414</color>
+        <!-- etwas heller, den Griff sucht man -->
+        <color name="sliderThumb">#DC1616</color>
         <!-- dunkle Rille: auf einer hellen hebt sich das Rot zu wenig ab -->
         <color name="volumeBarTrack">#80000000</color>
         <!-- Rand der Ein/Aus-Taste, leiser als das Symbol darin -->
