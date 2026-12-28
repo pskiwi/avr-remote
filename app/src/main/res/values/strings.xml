@@ -160,7 +160,7 @@
 	<string name="MoreReceivers">More receivers</string>
 	<string name="MoreReceiversNone">None set up</string>
 	<string name="Appearance">Appearance</string>
-	<string name="KeyStyle">Button style</string>
+	<string name="Look">Button style and background</string>
 	<string name="KeyStyleTitle">Choose your look</string>
 	<!-- nur nach einem Update -->
 	<string name="KeyStyleMoved">Some things have moved. See “What moved?”, later also in the menu under Help.</string>
@@ -194,8 +194,7 @@
 
 	<string name="CustomTextColor">Text color</string>
 
-	<string name="CustomBackground">Own image</string>
-	<string name="CustomBackgroundSummary">Only with the background \"Custom\"</string>
+	<string name="PickImage">Choose image</string>
 
 
 	<string name="UseReceiverSettings">Names and inputs from the receiver</string>

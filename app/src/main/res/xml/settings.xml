@@ -35,22 +35,8 @@
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/Appearance">
-		<!-- Der Tastenstil steht oben und ohne Unterseite: danach wird gesucht -->
-		<ListPreference android:entryValues="@array/keyStyleValues"
-			android:entries="@array/keyStyleNames" android:title="@string/KeyStyle"
-			android:key="AVRKeyStyle" android:summary="@string/SettingValue"></ListPreference>
-
-		<PreferenceScreen android:title="@string/BackgroundTheme"
-			android:key="pageBackground">
-			<ListPreference android:entryValues="@array/backgroundTheme"
-				android:entries="@array/backgroundThemeNames" android:title="@string/BackgroundTheme"
-				android:key="AVRBackgroundTheme" android:summary="@string/SettingValue"></ListPreference>
-			<Preference android:title="@string/CustomBackground"
-				android:summary="@string/CustomBackgroundSummary" android:key="customBackground" />
-			<ListPreference android:entryValues="@array/colorList"
-				android:entries="@array/colorNames" android:title="@string/CustomTextColor"
-				android:key="AVRTextColor" android:summary="@string/SettingValue"></ListPreference>
-		</PreferenceScreen>
+		<!-- Oben, danach wird gesucht: der Bildschirm vom ersten Start -->
+		<Preference android:title="@string/Look" android:key="look" />
 
 		<ListPreference android:entryValues="@array/volumeDisplay"
 			android:entries="@array/volumeDisplayNames" android:title="@string/VolumeDisplay"
