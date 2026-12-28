@@ -38,15 +38,11 @@ public final class AVRTheme {
 
 	public void update() {
 		theme = AVRSettings.getBackgroundTheme(ctx);
-		if (theme == BackgroundTheme.Custom) {
-			textColor = AVRSettings.getTextColor(ctx).getColor();
-		} else {
-			textColor = ctx.getResources().getColor(android.R.color.primary_text_dark);
-		}
 	}
 
+	/** Auch auf dem eigenen Bild, das dafuer abgedunkelt wird. */
 	public void setTextColor(TextView tt) {
-		tt.setTextColor(textColor);
+		tt.setTextColor(ctx.getColor(android.R.color.primary_text_dark));
 	}
 
 	public void setBackground(Activity activity) {
@@ -80,13 +76,8 @@ public final class AVRTheme {
 
 	/** Zum Verkleinern als Muster, null ohne lesbares Bild. */
 	Drawable getOwnImage(Activity activity, String uri) {
-		if (uri.length() == 0) {
-			return null;
-		}
-		final Drawable own = drawableLoader.getDrawable(activity, uri);
-		// eigene Instanz, dieselbe liegt auch hinter dem Fenster
-		return own == null || own.getConstantState() == null ? own : own
-				.getConstantState().newDrawable();
+		return uri.length() == 0 ? null : drawableLoader.getDrawable(activity,
+				uri);
 	}
 
 	private boolean setBackgroundByURI(Activity activity, final String uri) {
@@ -124,7 +115,6 @@ public final class AVRTheme {
 		return tabHost.newTabSpec(tag).setIndicator(tab);
 	}
 
-	private int textColor;
 	private BackgroundTheme theme;
 	private final Context ctx;
 	private final DrawableLoader drawableLoader = new DrawableLoader();

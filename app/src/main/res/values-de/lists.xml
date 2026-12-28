@@ -49,16 +49,6 @@
 		<item>4</item>
 	</string-array>
 
-	<string-array name="colorNames">
-		<item>Standard</item>
-		<item>Weiß</item>
-		<item>Grau</item>
-		<item>Schwarz</item>
-		<item>Rot</item>
-		<item>Blau</item>
-		<item>Grün</item>
-	</string-array>
-
 	<string-array name="optionValueNames">
 		<item>Ein</item>
 		<item>Aus</item>

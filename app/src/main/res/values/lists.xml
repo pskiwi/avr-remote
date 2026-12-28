@@ -280,25 +280,6 @@
 		<item>4</item>
 	</string-array>
 
-	<string-array name="colorList">
-		<item>Default</item>
-		<item>White</item>
-		<item>Gray</item>
-		<item>Black</item>
-		<item>Red</item>
-		<item>Blue</item>
-		<item>Green</item>
-	</string-array>
-	<string-array name="colorNames">
-		<item>Default</item>
-		<item>White</item>
-		<item>Gray</item>
-		<item>Black</item>
-		<item>Red</item>
-		<item>Blue</item>
-		<item>Green</item>
-	</string-array>
-	
 	<string-array name="timerActionsKeys">
 	    <item>Nothing</item>
 		<item>On</item>

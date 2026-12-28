@@ -16,14 +16,10 @@
  */
 package de.pskiwi.avrremote;
 
-import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -55,6 +51,9 @@ import de.pskiwi.avrremote.log.Logger;
  * Tastenstil und Hintergrund. Gewaehlt ist anfangs, was gespeichert ist, und der
  * Bildschirm zeigt die Auswahl gleich an sich selbst.
  *
+ * "Uebernehmen" speichert und zeigt den Hauptbildschirm. Zurueck in die
+ * Einstellungen geht es ohne Aenderung.
+ *
  * Zu erreichen ueber die Einstellungen, und einmal von selbst nach der
  * Installation und nach dem ersten Update auf eine Version, die das kennt. Dann
  * laeuft er vor AVRRemote und nicht darueber: Permissions, Einrichtung und
@@ -62,7 +61,7 @@ import de.pskiwi.avrremote.log.Logger;
  */
 public final class KeyStyleActivity extends Activity {
 
-	/** Der Aufruf aus den Einstellungen, dorthin geht es auch zurueck. */
+	/** Der Aufruf aus den Einstellungen, dorthin fuehrt auch der Pfeil. */
 	static Intent createSettingsIntent(Context ctx) {
 		return new Intent(ctx, KeyStyleActivity.class).putExtra(FROM_SETTINGS,
 				true);
@@ -76,7 +75,7 @@ public final class KeyStyleActivity extends Activity {
 
 		if (isFromSettings()) {
 			ScreenTitle.init(findViewById(android.R.id.content),
-					getString(R.string.Look), this::done);
+					getString(R.string.Look), this::back);
 			findViewById(R.id.lookQuestion).setVisibility(View.GONE);
 		} else {
 			findViewById(R.id.lookTitle).setVisibility(View.GONE);
@@ -97,14 +96,11 @@ public final class KeyStyleActivity extends Activity {
 		style = AVRSettings.getKeyStyle(this);
 		background = AVRSettings.getBackgroundTheme(this);
 		ownImage = AVRSettings.getCustomBackground(this);
-		textColor = AVRSettings.getTextColor(this);
 		if (savedInstanceState != null) {
 			style = KeyStyle.fromString(savedInstanceState.getString(STYLE));
 			background = BackgroundTheme.fromString(savedInstanceState
 					.getString(BACKGROUND));
 			ownImage = savedInstanceState.getString(OWN_IMAGE);
-			textColor = ColorType.fromString(savedInstanceState
-					.getString(TEXT_COLOR));
 		}
 
 		((TextView) findViewById(R.id.keyStyleHeading))
@@ -142,9 +138,6 @@ public final class KeyStyleActivity extends Activity {
 		}
 		addSamples();
 		findViewById(R.id.btnPickImage).setOnClickListener(v -> pickImage());
-		findViewById(R.id.btnTextColor).setOnClickListener(
-				v -> RestorableDialog.show(this, RestorableDialog.TEXT_COLOR,
-						null));
 		findViewById(R.id.btnLookDone).setOnClickListener(
 				new OnClickListener() {
 					public void onClick(View v) {
@@ -157,14 +150,14 @@ public final class KeyStyleActivity extends Activity {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
 					OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-					this::done);
+					this::back);
 		}
 	}
 
 	/** Bis Android 12, danach gilt der Callback aus onCreate. */
 	@Override
 	public void onBackPressed() {
-		done();
+		back();
 	}
 
 	@Override
@@ -173,24 +166,6 @@ public final class KeyStyleActivity extends Activity {
 		outState.putString(STYLE, style.name());
 		outState.putString(BACKGROUND, background.name());
 		outState.putString(OWN_IMAGE, ownImage);
-		outState.putString(TEXT_COLOR, textColor.name());
-	}
-
-	/** Die Farbe gilt nur auf dem eigenen Bild, siehe AVRTheme.update(). */
-	@Override
-	protected Dialog onCreateDialog(int id, Bundle args) {
-		if (id != RestorableDialog.TEXT_COLOR) {
-			return super.onCreateDialog(id, args);
-		}
-		final List<String> values = Arrays.asList(getResources()
-				.getStringArray(R.array.colorList));
-		return RestorableDialog.createList(this, id, new AlertDialog.Builder(
-				this).setSingleChoiceItems(R.array.colorNames,
-				values.indexOf(textColor.name()), (dialog, which) -> {
-					textColor = ColorType.fromString(values.get(which));
-					showSelection();
-					dialog.dismiss();
-				}), getString(R.string.CustomTextColor));
 	}
 
 	/**
@@ -342,20 +317,14 @@ public final class KeyStyleActivity extends Activity {
 					selected ? Typeface.BOLD : Typeface.NORMAL);
 		}
 		final boolean own = background == BackgroundTheme.Custom;
-		final View buttons = findViewById(R.id.ownImageButtons);
-		if (own && buttons.getVisibility() == View.GONE) {
-			// sie erscheinen ganz unten, auf kleinen Bildschirmen ausserhalb
+		final View pick = findViewById(R.id.btnPickImage);
+		if (own && pick.getVisibility() == View.GONE) {
+			// er erscheint ganz unten, auf kleinen Bildschirmen ausserhalb
 			final ScrollView scroll = findViewById(R.id.keyStyleScroll);
 			scroll.post(() -> scroll.smoothScrollTo(0, scroll.getChildAt(0)
 					.getHeight()));
 		}
-		buttons.setVisibility(own ? View.VISIBLE : View.GONE);
-		final int color = Arrays.asList(
-				getResources().getStringArray(R.array.colorList)).indexOf(
-				textColor.name());
-		((TextView) findViewById(R.id.btnTextColor)).setText(LabelledText
-				.labelAbove(getString(R.string.CustomTextColor), getResources()
-						.getStringArray(R.array.colorNames)[color]));
+		pick.setVisibility(own ? View.VISIBLE : View.GONE);
 		if (!ownImage.equals(sampledImage)) {
 			sampledImage = ownImage;
 			showOwnSample();
@@ -397,23 +366,33 @@ public final class KeyStyleActivity extends Activity {
 		}
 	}
 
+	/** Beim ersten Start gibt es nichts, wohin es zurueck ginge. */
+	private void back() {
+		if (isFromSettings()) {
+			finish();
+		} else {
+			done();
+		}
+	}
+
 	private void done() {
 		if (isFinishing()) {
 			return;
 		}
 		Logger.info("key style " + style + " background " + background);
-		AVRSettings.setLook(this, style, background, ownImage, textColor);
+		AVRSettings.setLook(this, style, background, ownImage);
 		getApp().getAvrTheme().update();
-		if (!isFromSettings()) {
-			startActivity(new Intent(this, AVRRemote.class));
-		}
+		// Raeumt die Einstellungen dazwischen weg. Was dort sonst geaendert
+		// wurde, gilt schon: ihr onStop() lief, als dieser Bildschirm aufging.
+		startActivity(new Intent(this, AVRRemote.class)
+				.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+						| Intent.FLAG_ACTIVITY_SINGLE_TOP));
 		finish();
 	}
 
 	private static final String STYLE = "style";
 	private static final String BACKGROUND = "background";
 	private static final String OWN_IMAGE = "ownImage";
-	private static final String TEXT_COLOR = "textColor";
 	private static final String FROM_SETTINGS = "fromSettings";
 	private static final int SELECT_IMAGE = 6789;
 
@@ -422,7 +401,6 @@ public final class KeyStyleActivity extends Activity {
 	private BackgroundTheme background;
 	/** Adresse des eigenen Bildes, leer ohne eines */
 	private String ownImage;
-	private ColorType textColor;
 	/** was das Fenster und das Feld fuer das eigene Bild gerade zeigen */
 	private BackgroundTheme shown;
 	private String sampledImage;

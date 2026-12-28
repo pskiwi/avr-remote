@@ -89,7 +89,6 @@ public final class SettingsKeysTest {
 				{ "regions", "regionNames" },
 				{ "debugModeList", "debugModeNames" },
 				{ "zoneCount", "zoneCountNames" },
-				{ "colorList", "colorNames" },
 				{ "optionValues", "optionValueNames" } };
 		for (String[] pair : pairs) {
 			assertEquals(pair[1], all.get(pair[0]), all.get(pair[1]));
