@@ -29,14 +29,6 @@ final class OptionText {
 	private OptionText() {
 	}
 
-	static String[] translate(Context ctx, String[] texts) {
-		final String[] ret = new String[texts.length];
-		for (int i = 0; i < texts.length; i++) {
-			ret[i] = translate(ctx, texts[i]);
-		}
-		return ret;
-	}
-
 	static String translate(Context ctx, String text) {
 		final String[] values = ctx.getResources().getStringArray(
 				R.array.optionValues);

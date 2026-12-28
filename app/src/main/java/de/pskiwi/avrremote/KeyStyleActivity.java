@@ -96,11 +96,13 @@ public final class KeyStyleActivity extends Activity {
 		style = AVRSettings.getKeyStyle(this);
 		background = AVRSettings.getBackgroundTheme(this);
 		ownImage = AVRSettings.getCustomBackground(this);
+		crop = AVRSettings.getBackgroundCrop(this);
 		if (savedInstanceState != null) {
 			style = KeyStyle.fromString(savedInstanceState.getString(STYLE));
 			background = BackgroundTheme.fromString(savedInstanceState
 					.getString(BACKGROUND));
 			ownImage = savedInstanceState.getString(OWN_IMAGE);
+			crop = savedInstanceState.getString(CROP);
 		}
 
 		((TextView) findViewById(R.id.keyStyleHeading))
@@ -138,12 +140,17 @@ public final class KeyStyleActivity extends Activity {
 		}
 		addSamples();
 		findViewById(R.id.btnPickImage).setOnClickListener(v -> pickImage());
+		findViewById(R.id.btnCropImage).setOnClickListener(v -> cropImage());
 		findViewById(R.id.btnLookDone).setOnClickListener(
 				new OnClickListener() {
 					public void onClick(View v) {
 						done();
 					}
 				});
+		if (background == BackgroundTheme.Custom) {
+			// schon gewaehlt: showSelection() soll nicht nach unten schieben
+			findViewById(R.id.ownImageButtons).setVisibility(View.VISIBLE);
+		}
 		showSelection();
 		showSelectedSample();
 
@@ -166,6 +173,7 @@ public final class KeyStyleActivity extends Activity {
 		outState.putString(STYLE, style.name());
 		outState.putString(BACKGROUND, background.name());
 		outState.putString(OWN_IMAGE, ownImage);
+		outState.putString(CROP, crop);
 	}
 
 	/**
@@ -187,6 +195,15 @@ public final class KeyStyleActivity extends Activity {
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 		super.onActivityResult(requestCode, resultCode, data);
+		if (requestCode == CROP_IMAGE) {
+			final String result = ImageCropActivity.getResult(resultCode, data);
+			if (result != null) {
+				crop = result;
+				shown = null;
+				showSelection();
+			}
+			return;
+		}
 		if (requestCode != SELECT_IMAGE || resultCode != RESULT_OK
 				|| data == null || data.getData() == null) {
 			return;
@@ -201,9 +218,41 @@ public final class KeyStyleActivity extends Activity {
 			Logger.error("own image not persistable", null);
 		}
 		ownImage = data.getData().toString();
+		crop = "";
 		background = BackgroundTheme.Custom;
 		shown = null;
 		showSelection();
+		// Die Mitte trifft das Motiv oft nicht, also gleich danach fragen
+		if (findViewById(R.id.btnCropImage).getVisibility() == View.VISIBLE) {
+			cropImage();
+		}
+	}
+
+	private void cropImage() {
+		startActivityForResult(ImageCropActivity.createIntent(this, ownImage,
+				crop, style).putExtra(ImageCropActivity.CONNECTED,
+						isFromSettings()), CROP_IMAGE);
+	}
+
+	/**
+	 * Aus den Einstellungen bleibt die Verbindung bestehen. Beim ersten Start
+	 * gibt es noch keine, und vor der Frage nach den Permissions soll auch
+	 * keine entstehen.
+	 */
+	@Override
+	protected void onResume() {
+		super.onResume();
+		if (isFromSettings()) {
+			getApp().activityResumed(this);
+		}
+	}
+
+	@Override
+	protected void onPause() {
+		super.onPause();
+		if (isFromSettings()) {
+			getApp().activityPaused(this);
+		}
 	}
 
 	private boolean isFromSettings() {
@@ -229,7 +278,7 @@ public final class KeyStyleActivity extends Activity {
 			final ImageView sample = new ImageView(this);
 			sample.setScaleType(ImageView.ScaleType.CENTER);
 			if (theme != BackgroundTheme.Custom) {
-				sample.setBackgroundResource(theme.getResource());
+				sample.setBackground(theme.getDrawable(this));
 			}
 			sample.setForeground(getDrawable(R.drawable.background_frame));
 			sample.setOutlineProvider(new ViewOutlineProvider() {
@@ -317,21 +366,22 @@ public final class KeyStyleActivity extends Activity {
 					selected ? Typeface.BOLD : Typeface.NORMAL);
 		}
 		final boolean own = background == BackgroundTheme.Custom;
-		final View pick = findViewById(R.id.btnPickImage);
-		if (own && pick.getVisibility() == View.GONE) {
-			// er erscheint ganz unten, auf kleinen Bildschirmen ausserhalb
+		final View buttons = findViewById(R.id.ownImageButtons);
+		if (own && buttons.getVisibility() == View.GONE) {
+			// sie erscheinen ganz unten, auf kleinen Bildschirmen ausserhalb
 			final ScrollView scroll = findViewById(R.id.keyStyleScroll);
 			scroll.post(() -> scroll.smoothScrollTo(0, scroll.getChildAt(0)
 					.getHeight()));
 		}
-		pick.setVisibility(own ? View.VISIBLE : View.GONE);
-		if (!ownImage.equals(sampledImage)) {
-			sampledImage = ownImage;
+		buttons.setVisibility(own ? View.VISIBLE : View.GONE);
+		if (!(ownImage + crop).equals(sampledImage)) {
+			sampledImage = ownImage + crop;
 			showOwnSample();
 		}
 		if (shown != background) {
 			shown = background;
-			getApp().getAvrTheme().setBackground(this, background, ownImage);
+			getApp().getAvrTheme().setBackground(this, background, ownImage,
+					crop);
 		}
 	}
 
@@ -340,7 +390,10 @@ public final class KeyStyleActivity extends Activity {
 		final ImageView sample = findViewById(R.id.backgrounds)
 				.findViewWithTag(BackgroundTheme.Custom);
 		final Drawable image = getApp().getAvrTheme().getOwnImage(this,
-				ownImage);
+				ownImage, crop);
+		// ohne lesbares Bild gibt es keinen Ausschnitt
+		findViewById(R.id.btnCropImage).setVisibility(
+				image != null ? View.VISIBLE : View.GONE);
 		if (image != null) {
 			sample.setBackground(image);
 			sample.setImageDrawable(null);
@@ -354,8 +407,8 @@ public final class KeyStyleActivity extends Activity {
 		return (AVRApplication) getApplication();
 	}
 
-	/** Die Tasten der Vorschau druecken sich mit der Karte, nicht einzeln. */
-	private static void passTouchesOn(ViewGroup parent) {
+	/** Tasten, die nur zum Ansehen da sind, geben jeden Tipp weiter. */
+	static void passTouchesOn(ViewGroup parent) {
 		for (int i = 0; i < parent.getChildCount(); i++) {
 			final View child = parent.getChildAt(i);
 			child.setClickable(false);
@@ -380,7 +433,7 @@ public final class KeyStyleActivity extends Activity {
 			return;
 		}
 		Logger.info("key style " + style + " background " + background);
-		AVRSettings.setLook(this, style, background, ownImage);
+		AVRSettings.setLook(this, style, background, ownImage, crop);
 		getApp().getAvrTheme().update();
 		// Raeumt die Einstellungen dazwischen weg. Was dort sonst geaendert
 		// wurde, gilt schon: ihr onStop() lief, als dieser Bildschirm aufging.
@@ -393,14 +446,18 @@ public final class KeyStyleActivity extends Activity {
 	private static final String STYLE = "style";
 	private static final String BACKGROUND = "background";
 	private static final String OWN_IMAGE = "ownImage";
+	private static final String CROP = "crop";
 	private static final String FROM_SETTINGS = "fromSettings";
 	private static final int SELECT_IMAGE = 6789;
+	private static final int CROP_IMAGE = 6790;
 
 	private final Map<View, TextView> samples = new LinkedHashMap<View, TextView>();
 	private KeyStyle style;
 	private BackgroundTheme background;
 	/** Adresse des eigenen Bildes, leer ohne eines */
 	private String ownImage;
+	/** sein Ausschnitt, siehe {@link ImageCrop} */
+	private String crop;
 	/** was das Fenster und das Feld fuer das eigene Bild gerade zeigen */
 	private BackgroundTheme shown;
 	private String sampledImage;

@@ -62,7 +62,7 @@ public final class SettingsKeysTest {
 				"AVRDevelop" }) {
 			expected.put(key, "CheckBoxPreference");
 		}
-		// Tastenstil, Hintergrund, Bild und Textfarbe speichert
+		// Tastenstil, Hintergrund, Bild und Ausschnitt speichert
 		// KeyStyleActivity, unter den Schluesseln von 1.9.0
 		expected.put("look", "Preference");
 		expected.put("rename", "Preference");

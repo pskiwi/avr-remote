@@ -52,6 +52,26 @@ public final class RestorableDialog {
 	static final int CLASSIC_SEARCH = 6;
 	/** Direkter Befehl im Entwicklermodus (ExtrasMenu). */
 	public static final int COMMAND = 7;
+	/** Quick Select abrufen oder belegen (QuickMenu). */
+	public static final int QUICK = 8;
+	/** Wert einer Option waehlen (ExtrasMenu). */
+	public static final int OPTION = 9;
+	/** Einen der eingerichteten Receiver waehlen ({@link StatusAreaManager}). */
+	static final int RECEIVER = 10;
+	/** Soll F1 bis F3 aufgenommen werden ? ({@link MacroGUI}) */
+	static final int MACRO_RECORD = 11;
+	/** Hinweis vor dem Feedback (OptionsMenu). */
+	public static final int FEEDBACK = 12;
+	/** Alle Einstellungen zuruecksetzen ? (OptionsMenu) */
+	public static final int RESET_SETTINGS = 13;
+	/** Buchstabe, zu dem die Liste springt ({@link ScreenMenu}). */
+	static final int JUMP_TO = 14;
+	// Die Menues der Anzeige, siehe IScreenMenu. Jedes hat eine eigene Id: aus
+	// einem Dialog heraus laesst sich nur ein anderer oeffnen, siehe show().
+	public static final int DISPLAY_MENU = 15;
+	public static final int DISPLAY_EXTRA_MENU = 16;
+	public static final int DAB_MODE = 17;
+	public static final int PRESETS = 18;
 
 	/**
 	 * Oeffnet den Dialog, den onCreateDialog(id, args) der Activity baut.
@@ -71,10 +91,16 @@ public final class RestorableDialog {
 	 */
 	public static Dialog create(Activity activity, int id,
 			AlertDialog.Builder builder) {
-		discardOnDismiss(activity, id, builder);
-		final Dialog dialog = builder.create();
+		final Dialog dialog = createQuestion(activity, id, builder);
 		dialog.setCanceledOnTouchOutside(false);
 		return dialog;
+	}
+
+	/** Fuer onCreateDialog(), ein Dialog mit Knoepfen ohne Eingabefeld. */
+	public static Dialog createQuestion(Activity activity, int id,
+			AlertDialog.Builder builder) {
+		discardOnDismiss(activity, id, builder);
+		return builder.create();
 	}
 
 	/** Fuer onCreateDialog(), eine Auswahlliste mit X im Titel. */

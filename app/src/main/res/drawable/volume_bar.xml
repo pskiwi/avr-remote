@@ -48,7 +48,7 @@
 							android:clipOrientation="vertical"
 							android:gravity="bottom">
 							<shape>
-								<solid android:color="@color/volumeBar" />
+								<solid android:color="@color/levelFill" />
 								<corners android:radius="2dp" />
 							</shape>
 						</clip>

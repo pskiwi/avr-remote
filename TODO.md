@@ -26,11 +26,11 @@ screen, the rename list and the input list were checked.
       keeps its scroll position (its activity is not recreated, unless the two displays differ in
       density; without hardware acceleration the emulator's WebView crashes on that page, with or
       without a resize), and mouse and stylus input.
-- [ ] **Three foldable screenshots** for the listing - sizes in [RELEASE.md](RELEASE.md).
-- [ ] Still lost when folding with one of them open: the short menus (`MenuBuilder`, `QuickMenu`,
-      the value list in `ExtrasMenu`), the letter grid in `ScreenMenu.doKeySearch()`, the feedback
-      question and a running receiver scan with its result list. None holds typed text and all are
-      one tap away again, except the scan, which has to be restarted.
+- [ ] **Upload the foldable screenshots** with 2.0.0, which brings the new look. They are made, rendered
+      from the real layouts in a simulation; sizes in [RELEASE.md](RELEASE.md).
+- [ ] Still lost when folding or rotating with one of them open: the three-dot menu (a `PopupMenu`)
+      and a running receiver scan with its result list. The menu is one tap away again, the scan has
+      to be restarted.
 
 ## Android 17: Local Network Protection
 
@@ -190,7 +190,7 @@ What is left is the part no build can answer.
 
 ## Structural
 
-- [ ] **Test coverage is twenty-two JVM classes and no instrumentation tests.** The cheapest places to add
+- [ ] **Test coverage is thirty-four JVM classes and no instrumentation tests.** The cheapest places to add
       more are `models/` (pure capability logic, no Android types) and `core/ZoneState.java`
       (1237 lines). `core/display/` is now part done: `NetDisplayTest` covers the line reader and
       `TunerDisplayTest` the frequency conversion, but the rest of `TunerDisplay` (presets, HD Radio,

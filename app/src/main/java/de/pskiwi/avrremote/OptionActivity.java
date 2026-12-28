@@ -169,6 +169,9 @@ public final class OptionActivity extends ExpandableListActivity implements
 		if (id == RestorableDialog.COMMAND) {
 			return extrasMenu.createCommandDialog();
 		}
+		if (id == RestorableDialog.OPTION) {
+			return extrasMenu.createOptionDialog(args);
+		}
 		return super.onCreateDialog(id, args);
 	}
 

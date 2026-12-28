@@ -98,6 +98,20 @@ public final class AdaptiveResourcesTest {
 		}
 	}
 
+	/** Auf Tablets standen F1 bis F3 im Querformat bis 1.9.1 doppelt da. */
+	@Test
+	public void landscapeShowsMacroButtonsOnce() throws Exception {
+		assertTrue(ids(file("res/layout" + LAND + "/remote.xml")).contains(
+				"@+id/btnMacro1"));
+		for (File directory : file("res").listFiles()) {
+			final File macros = new File(directory, "macro_panel.xml");
+			if (directory.getName().endsWith("-land") && macros.exists()) {
+				assertFalse(directory.getName(), ids(macros).contains(
+						"@+id/btnMacro1"));
+			}
+		}
+	}
+
 	/** Ohne Id sichert Android die Scroll-Position nicht. */
 	@Test
 	public void everyScrollViewHasAnId() throws Exception {

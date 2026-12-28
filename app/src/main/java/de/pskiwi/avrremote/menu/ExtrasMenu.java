@@ -19,9 +19,7 @@ package de.pskiwi.avrremote.menu;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -36,10 +34,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.widget.EditText;
 import de.pskiwi.avrremote.AVRApplication;
-import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.DialogContent;
-import de.pskiwi.avrremote.DialogTitle;
-import de.pskiwi.avrremote.MenuBuilder;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.IAVRState;
@@ -66,60 +61,6 @@ public final class ExtrasMenu {
 
 	public ExtrasMenu(IBaseMenuActivity activity) {
 		this.activity = activity;
-	}
-
-	public void show() {
-
-		MenuBuilder mb = new MenuBuilder(activity.getActivity(), activity
-				.getActivity().getString(R.string.Options));
-
-		for (final OptionGroup ot : ZoneState.OptionGroup.values()) {
-			if (activity.getApp().getModelConfigurator().hasOptionGroup(ot)) {
-				mb.add(activity.getActivity().getString(ot.getTitle()), new Runnable() {
-					public void run() {
-						showOptionMenu(ot);
-					}
-				});
-			}
-		}
-
-		mb.showMenu();
-	}
-
-	private void showOptionMenu(ZoneState.OptionGroup optionGroup) {
-		final List<String> values = getValues(optionGroup);
-
-		final String[] valueArray = values.toArray(new String[values.size()]);
-
-		DialogTitle.create(new AlertDialog.Builder(activity.getActivity())
-				.setItems(valueArray, new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface dialog, int which) {
-						if (which >= 0) {
-							final int mode = which;
-							Logger.info("quick " + mode);
-							select(mode);
-						}
-					}
-				}), activity.getActivity().getString(R.string.Options)).show();
-	}
-
-	private  List<String> getValues(ZoneState.OptionGroup optionGroup) {
-		
-
-		final List<IAVRState> manualStates = getStatesForGroup(optionGroup);
-		int c = 0;
-		final List<String> values = new ArrayList<String>();
-		for (IAVRState s : manualStates) {
-			values.add(activity.getActivity().getString(s.getDisplayId()));
-			map.put(c, s);
-			c++;
-		}
-
-		if (AVRSettings.isDevelopMode(activity.getActivity())) {
-			values.add("Direct command");
-			manualId = c;
-		}
-		return values;
 	}
 
 	public List<IAVRState> getStatesForGroup(ZoneState.OptionGroup optionGroup) {
@@ -153,46 +94,57 @@ public final class ExtrasMenu {
 		return manualStates;
 	}
 
-	private void select(int id) {
-		if (AVRSettings.isDevelopMode(activity.getActivity()) && id == manualId) {
-			showCommandMenu();
-			return;
-		}
-		try {
-			final IAVRState state = map.get(id);
-			Logger.info("selected " + id + " " + state);
-			if (state != null && state instanceof AbstractManualSelect) {
-				showMenu(state);
-
-				return;
-			}
-			return;
-		} finally {
-			map.clear();
-		}
-	}
-
+	/** Die Activity muss {@link #createOptionDialog(Bundle)} liefern. */
 	public void showMenu(final IAVRState state) {
 		query(state, new IMenu() {
 			public void show(String currentValue) {
-				showMenu(state, currentValue);
+				final Bundle args = new Bundle();
+				args.putString(STATE, state.getClass().getName());
+				args.putString(VALUE, currentValue);
+				RestorableDialog.show(activity.getActivity(),
+						RestorableDialog.OPTION, args);
 			}
 		});
 	}
 
-	private void showMenu(final IAVRState state, String currentValue) {
-		final AbstractManualSelect ms = (AbstractManualSelect) state;
+	/**
+	 * Fuer onCreateDialog() der Activity, siehe {@link RestorableDialog}.
+	 *
+	 * @return null, wenn es die Option nicht mehr gibt
+	 */
+	public Dialog createOptionDialog(Bundle args) {
+		for (IAVRState s : activity.getApp().getAvrState().getZone(Zone.Main)
+				.getManualStates()) {
+			if (s instanceof AbstractManualSelect
+					&& s.getClass().getName().equals(args.getString(STATE))) {
+				return createOptionDialog((AbstractManualSelect) s,
+						args.getString(VALUE));
+			}
+		}
+		return null;
+	}
+
+	/** Bei der Videoauswahl sind es Eingaenge, GAME ist dort ein Name. */
+	private String getText(AbstractManualSelect ms, String value) {
+		return ms instanceof ZoneState.VideoSelect && "GAME".equals(value) ? value
+				: OptionText.translate(activity.getActivity(), value);
+	}
+
+	private Dialog createOptionDialog(final AbstractManualSelect ms,
+			String currentValue) {
 		// Ein Modellwechsel tauscht die Auswahl aus, auch bei offenem Dialog
 		final Selection selection = ms.getSelection();
 		final String[] values = selection.getValues();
-		final String[] displayValues = OptionText.translate(
-				activity.getActivity(), selection.getDisplayValues());
+		final String[] displayValues = selection.getDisplayValues().clone();
+		for (int i = 0; i < displayValues.length; i++) {
+			displayValues[i] = getText(ms, displayValues[i]);
+		}
 		final String title = activity.getActivity().getString(
-				state.getDisplayId())
+				ms.getDisplayId())
 				+ ": "
-				+ OptionText.translate(activity.getActivity(),
-						selection.getDisplay(currentValue));
-		DialogTitle.create(new AlertDialog.Builder(activity.getActivity())
+				+ getText(ms, selection.getDisplay(currentValue));
+		return RestorableDialog.createList(activity.getActivity(),
+				RestorableDialog.OPTION, new AlertDialog.Builder(activity.getActivity())
 				.setItems(displayValues, new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						Logger.info("selected " + which);
@@ -206,7 +158,7 @@ public final class ExtrasMenu {
 						}
 					}
 
-				}), title).show();
+				}), title);
 	}
 
 	/** Die Activity muss {@link #createCommandDialog()} liefern. */
@@ -338,10 +290,11 @@ public final class ExtrasMenu {
 
 	}
 
+	private static final String STATE = "STATE";
+	private static final String VALUE = "VALUE";
+
 	private final IBaseMenuActivity activity;
 
-	private final Map<Integer, IAVRState> map = new HashMap<Integer, IAVRState>();
-	private int manualId = -1;
 	private boolean queryRunning;
 	private final Handler handler = new Handler();
 	private static final int PROGRESS_DELAY_MS = 500;

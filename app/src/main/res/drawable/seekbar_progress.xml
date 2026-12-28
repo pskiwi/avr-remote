@@ -15,7 +15,7 @@
         android:gravity="center_vertical|fill_horizontal">
         <clip>
             <shape>
-                <solid android:color="@color/accentBright" />
+                <solid android:color="@color/levelFill" />
                 <corners android:radius="2dp" />
             </shape>
         </clip>

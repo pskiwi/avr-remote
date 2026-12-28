@@ -37,18 +37,18 @@ public final class DrawableLoader {
 	}
 
 	// Laden mit Cache
-	OwnImageDrawable getDrawable(Context ctx, String uri) {
+	OwnImageDrawable getDrawable(Context ctx, String uri, ImageCrop crop) {
 		// passt der Cache ?
 		if (uri != null && uri.equals(cachedURI) && cachedDrawable != null) {
 			Logger.info("DrawableLoader:got own image from cache");
-			return cachedDrawable.copy();
+			return cachedDrawable.copy(crop);
 		}
 		// vorsorglich löschen, um nicht in einen falschen Status zu geraten
 		clearCache();
 
 		cachedDrawable = loadImageFromUri(ctx, uri);
 		cachedURI = uri;
-		return cachedDrawable;
+		return cachedDrawable == null ? null : cachedDrawable.copy(crop);
 	}
 
 	private static OwnImageDrawable loadImageFromUri(Context ctx, String uri) {

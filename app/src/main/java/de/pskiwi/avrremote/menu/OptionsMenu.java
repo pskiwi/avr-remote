@@ -18,12 +18,15 @@ package de.pskiwi.avrremote.menu;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -38,6 +41,7 @@ import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.AboutActivity;
 import de.pskiwi.avrremote.DialogContent;
 import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
@@ -60,17 +64,27 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 	}
 
 	public boolean onCreateOptionsMenu(Menu menu) {
-		final MenuInflater inflater = activity.getMenuInflater();
-		inflater.inflate(R.menu.menu, menu);
+		inflate(activity.getMenuInflater(), menu);
 		return true;
 	}
 
 	public void showPopup(View v) {
 		PopupMenu popup = new PopupMenu(activity, v);
 		popup.setOnMenuItemClickListener(this);
-		MenuInflater inflater = popup.getMenuInflater();
-		inflater.inflate(R.menu.menu, popup.getMenu());
+		inflate(popup.getMenuInflater(), popup.getMenu());
 		popup.show();
+	}
+
+	private void inflate(MenuInflater inflater, Menu menu) {
+		inflater.inflate(R.menu.menu, menu);
+		// Ohne Zonen schaltet schon die Taste auf dem Hauptbildschirm das
+		// ganze Geraet, sonst nur ihre Zone
+		menu.findItem(R.id.itemPower).setVisible(
+				configurator.getModel().hasZones());
+		// Gilt auch fuer das Untermenue, dort stehen die Gruppen
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+			menu.setGroupDividerEnabled(true);
+		}
 	}
 
 	public boolean onMenuItemClick(MenuItem item) {
@@ -108,32 +122,55 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		} else if (id == R.id.itemResetAVR) {
 			resetAVR();
 		} else if (id == R.id.itemFeedback) {
-			sendFeedback();
+			RestorableDialog.show(activity, RestorableDialog.FEEDBACK,
+					new Bundle());
 		} else if (id == R.id.itemExit) {
 			android.os.Process.killProcess(android.os.Process.myPid());
 		} else if (id == R.id.itemResetSettings) {
-			AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-			builder.setTitle(R.string.Confirm);
-			builder.setCancelable(true);
-			builder.setMessage(R.string.ResetAllSettings);
-			builder.setPositiveButton(R.string.OK, new OnClickListener() {
-				public void onClick(DialogInterface dialog, int which) {
-					getApp().getRenameService().reset();
-					AVRSettings.resetSettings(activity);
-					getApp().reconfigure();
-				}
-			});
-			builder.setNegativeButton(R.string.No, new OnClickListener() {
-
-				public void onClick(DialogInterface dialog, int which) {
-				}
-			});
-			builder.create().show();
+			RestorableDialog.show(activity, RestorableDialog.RESET_SETTINGS,
+					new Bundle());
 		}
 		return false;
 	}
 
-	private void sendFeedback() {
+	/**
+	 * Fuer onCreateDialog() der Activity, siehe {@link RestorableDialog}.
+	 *
+	 * @return null, wenn dieses Menue den Dialog nicht kennt
+	 */
+	public Dialog createDialog(int id) {
+		switch (id) {
+		case RestorableDialog.FEEDBACK:
+			return createFeedbackDialog();
+		case RestorableDialog.RESET_SETTINGS:
+			return createResetDialog();
+		default:
+			return null;
+		}
+	}
+
+	private Dialog createResetDialog() {
+		AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+		builder.setTitle(R.string.Confirm);
+		builder.setCancelable(true);
+		builder.setMessage(R.string.ResetAllSettings);
+		builder.setPositiveButton(R.string.OK, new OnClickListener() {
+			public void onClick(DialogInterface dialog, int which) {
+				getApp().getRenameService().reset();
+				AVRSettings.resetSettings(activity);
+				getApp().reconfigure();
+			}
+		});
+		builder.setNegativeButton(R.string.No, new OnClickListener() {
+
+			public void onClick(DialogInterface dialog, int which) {
+			}
+		});
+		return RestorableDialog.createQuestion(activity,
+				RestorableDialog.RESET_SETTINGS, builder);
+	}
+
+	private Dialog createFeedbackDialog() {
 		// Der Haken ist immer zu sehen, nicht nur im Logmodus "file": ohne
 		// Log-Datei gehen stattdessen die letzten Zeilen aus dem Ringpuffer in
 		// die Mail - und ohne die ist ein Bericht im Standardmodus kaum
@@ -141,6 +178,7 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		// log/Privacy schon beim Schreiben.
 		final boolean logFile = Logger.getSDLogger() != null;
 		final CheckBox cb = new CheckBox(activity);
+		cb.setId(R.id.dialogCheckBox);
 		cb.setText(R.string.FeedbackIncludeLog);
 		cb.setChecked(true);
 		String notice = activity.getString(R.string.FeedbackNotice,
@@ -149,7 +187,8 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 		if (!Privacy.get().isActive()) {
 			notice += "\n\nDEBUG BUILD: nothing is left out.";
 		}
-		new AlertDialog.Builder(activity)
+		return RestorableDialog.createQuestion(activity,
+				RestorableDialog.FEEDBACK, new AlertDialog.Builder(activity)
 				.setTitle(R.string.FeedbackTitle).setCancelable(true)
 				.setMessage(notice).setView(DialogContent.inset(cb))
 				.setPositiveButton(R.string.OpenEmail, new OnClickListener() {
@@ -157,7 +196,7 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 						FeedbackReporter.sendFeedback(activity, getApp(),
 								cb.isChecked());
 					}
-				}).setNegativeButton(R.string.Cancel, null).show();
+				}).setNegativeButton(R.string.Cancel, null));
 	}
 
 	private void resetAVR() {

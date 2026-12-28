@@ -81,6 +81,7 @@
 	
 	<string name="Settings">Settings</string>
 	<string name="Power">Power</string>
+	<string name="AllZonesPower">All zones on/off</string>
 	<string name="Feedback">Feedback</string>
 	<string name="PDAMenu">Receiver website</string>
 
@@ -181,6 +182,8 @@
 	<string name="BackgroundTheme">Background</string>
 
 	<string name="PickImage">Choose image</string>
+	<string name="CropImage">Position image</string>
+	<string name="CropHelp">Move it with one finger, zoom with two.</string>
 
 
 	<string name="UseReceiverSettings">Names and inputs from the receiver</string>
@@ -375,4 +378,19 @@
 	<string name="NotificationText">Switch to AVR-Remote !</string>
 	<string name="ThemeFailed">Theme failed. Please try again</string>
 	<string name="LoggingActive">Logging</string>
+	<!-- NewsActivity -->
+	<string name="NewsTitle">New in 2.0.0</string>
+	<string name="NewsStyles">Three button styles</string>
+	<string name="NewsStylesText">“%1$s” keeps the buttons you know. Change the style in the settings under “%2$s”.</string>
+	<string name="NewsBackgrounds">New backgrounds</string>
+	<string name="NewsBackgroundsText">Also metal, quiet colours or your own picture, cropped the way you like.</string>
+	<string name="NewsMenu">Menu behind three dots</string>
+	<string name="NewsMenuText">Some items have moved. “%1$s” in the help shows where to.</string>
+	<string name="NewsVolume">Volume at a glance</string>
+	<string name="NewsVolumeText">The bar shows how close the volume is to its maximum.</string>
+	<string name="NewsMore">Also new</string>
+	<string name="NewsAll">Show all release notes</string>
+	<string name="NewsNext">Next</string>
+	<string name="NewsDone">Done</string>
+	<string name="NewsPosition">Page %1$d of %2$d</string>
 </resources>

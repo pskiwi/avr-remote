@@ -247,9 +247,9 @@ public final class AVRRemote extends TabActivity implements
 
 		});
 
-		getApp().getEnableManager().setClassListener(
-				new StatusAreaManager((Button) findViewById(R.id.btnConnect),
-						this));
+		statusArea = new StatusAreaManager(
+				(Button) findViewById(R.id.btnConnect), this);
+		getApp().getEnableManager().setClassListener(statusArea);
 
 		connectionProgressMonitor = new ConnectionProgressMonitor(this);
 		getApp().getEnableManager().setClassListener(connectionProgressMonitor);
@@ -343,7 +343,13 @@ public final class AVRRemote extends TabActivity implements
 	private void showChangeLog() {
 		if (getApp().getModelConfigurator().getConnectionConfig().isDefined()
 				&& AVRSettings.isShowChangeLog(this)) {
-			startActivity(AboutActivity.createIntent(this,
+			final int previous = AVRSettings.getPreviousVersion(this);
+			if (previous == 0) {
+				// frisch installiert, da ist nichts neu
+				return;
+			}
+			startActivity(NewsActivity.isNewFor(previous) ? NewsActivity
+					.createIntent(this) : AboutActivity.createIntent(this,
 					AboutActivity.WHATS_NEW));
 		}
 	}
@@ -499,8 +505,17 @@ public final class AVRRemote extends TabActivity implements
 		case RestorableDialog.SELECT:
 			return SelectButtonExtender.createDialog(this, zoneStates, getApp()
 					.getRenameService(), args);
+		case RestorableDialog.QUICK:
+			return QuickMenu.createDialog(getApp().getConnector(), this,
+					getApp().getRenameService(), args);
+		case RestorableDialog.OPTION:
+			return new ExtrasMenu(this).createOptionDialog(args);
+		case RestorableDialog.RECEIVER:
+			return statusArea.createReceiverDialog();
+		case RestorableDialog.MACRO_RECORD:
+			return getApp().getMacroGUI().createRecordDialog(args);
 		default:
-			return super.onCreateDialog(id, args);
+			return optionsMenu.createDialog(id);
 		}
 	}
 
@@ -656,7 +671,6 @@ public final class AVRRemote extends TabActivity implements
 			public void onClick(View v) {
 				Intent intent = new Intent(AVRRemote.this, OptionActivity.class);
 				startActivity(intent);
-				// new ExtrasMenu(AVRRemote.this).show();
 			}
 		});
 
@@ -729,8 +743,15 @@ public final class AVRRemote extends TabActivity implements
 	 * Die Reiter entstehen in onCreate. Andere Zahl oder andere Namen - aus den
 	 * Einstellungen, dem Umbenennen, der Einrichtung oder beim Wechsel des
 	 * Receivers - brauchen deshalb einen neuen Aufbau.
+	 *
+	 * Nur im Vordergrund: verdeckt neu gebaut, nimmt diese Activity dem
+	 * Bildschirm darueber die Listener weg und plant das Trennen der
+	 * Verbindung. onResume() holt es nach.
 	 */
 	private void checkZones() {
+		if (!showing) {
+			return;
+		}
 		final List<String> names = new ArrayList<String>();
 		final int zoneCount = getApp().getModelConfigurator().getZoneCount();
 		for (int i = 0; i < zoneCount; i++) {
@@ -740,6 +761,16 @@ public final class AVRRemote extends TabActivity implements
 		if (!names.equals(zoneNames) && !isFinishing()) {
 			Logger.info("zones changed, " + zoneNames.size() + " -> "
 					+ zoneCount);
+			// Nicht sofort: aus dem Klick eines Dialogs heraus kaeme der
+			// Neuaufbau vor dessen Dismiss-Meldung, und RestorableDialog
+			// verwuerfe ihn nicht mehr.
+			getWindow().getDecorView().removeCallbacks(rebuild);
+			getWindow().getDecorView().post(rebuild);
+		}
+	}
+
+	private void rebuild() {
+		if (showing && !isFinishing() && !isDestroyed()) {
 			recreate();
 		}
 	}
@@ -784,6 +815,7 @@ public final class AVRRemote extends TabActivity implements
 			R.id.zoneScroll2, R.id.zoneScroll3, R.id.zoneScroll4 };
 
 	private final Runnable zoneCheck = this::checkZones;
+	private final Runnable rebuild = this::rebuild;
 	/** Die Reiter, wie sie gerade zu sehen sind. */
 	private final List<String> zoneNames = new ArrayList<String>();
 	private View[] zoneViews = new View[4];
@@ -791,6 +823,7 @@ public final class AVRRemote extends TabActivity implements
 	private VolumeDisplay volumeDisplay = VolumeDisplay.Relative;
 	private ConnectionProgressMonitor connectionProgressMonitor;
 	private ConfigurationAssistant configurationAssistant;
+	private StatusAreaManager statusArea;
 	private boolean showing;
 	/** Die Berechtigungskette aus onCreate laeuft noch, siehe dort. */
 	private boolean notificationRequestPending;

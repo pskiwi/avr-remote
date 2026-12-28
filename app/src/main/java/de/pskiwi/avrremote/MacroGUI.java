@@ -87,7 +87,16 @@ public final class MacroGUI {
 		}
 
 		protected void runLongClick() {
-			new AlertDialog.Builder(activity).setTitle(
+			final Bundle args = new Bundle();
+			args.putInt(BUTTON_NR, nr);
+			RestorableDialog.show(activity, RestorableDialog.MACRO_RECORD,
+					args);
+		}
+
+		Dialog createRecordDialog() {
+			return RestorableDialog.createQuestion(activity,
+					RestorableDialog.MACRO_RECORD,
+					new AlertDialog.Builder(activity).setTitle(
 					R.string.RecordMacroTitle).setMessage(R.string.RecordMacro)
 					.setPositiveButton(R.string.OK,
 							new DialogInterface.OnClickListener() {
@@ -103,7 +112,7 @@ public final class MacroGUI {
 										int which) {
 									// ignore
 								}
-							}).create().show();
+							}));
 		}
 
 		void runMacro() {
@@ -238,6 +247,13 @@ public final class MacroGUI {
 										macroManager.cancelRecording();
 									}
 								}));
+	}
+
+	/** Fuer AVRRemote.onCreateDialog(). */
+	Dialog createRecordDialog(Bundle args) {
+		final ButtonHandler buttonHandler = findButton(args.getInt(BUTTON_NR));
+		return buttonHandler == null ? null : buttonHandler
+				.createRecordDialog();
 	}
 
 	private ButtonHandler findButton(int nr) {

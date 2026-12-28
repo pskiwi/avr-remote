@@ -30,8 +30,8 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 
 /**
- * Das eigene Bild als Hintergrund: es fuellt die Flaeche im richtigen
- * Seitenverhaeltnis, was uebersteht, faellt auf beiden Seiten gleich weg. Ein
+ * Ein Bild als Hintergrund, das eigene oder ein mitgeliefertes: es fuellt die Flaeche im richtigen
+ * Seitenverhaeltnis, und welcher Teil zu sehen ist, sagt der ImageCrop. Ein
  * BitmapDrawable wuerde es auf die Flaeche verzerren.
  *
  * Helle Bilder werden abgedunkelt, denn die Schrift darauf ist immer weiss.
@@ -40,29 +40,47 @@ final class OwnImageDrawable extends Drawable {
 
 	/** @param upright richtet das Bild auf, siehe DrawableLoader */
 	OwnImageDrawable(Bitmap bitmap, Matrix upright) {
-		this(bitmap, upright, dim(brightness(bitmap)));
+		this(bitmap, upright, dim(brightness(bitmap)),
+				ImageCrop.CENTER);
 	}
 
-	private OwnImageDrawable(Bitmap bitmap, Matrix upright, int dim) {
+	private OwnImageDrawable(Bitmap bitmap, Matrix upright, int dim,
+			ImageCrop crop) {
 		this.bitmap = bitmap;
 		this.upright = upright;
 		this.dim = dim;
+		this.crop = crop;
+		image = new RectF(0, 0, bitmap.getWidth(), bitmap.getHeight());
+		upright.mapRect(image);
 	}
 
-	/** Dasselbe Bild fuer eine zweite Flaeche, jede hat ihre eigene Groesse. */
-	OwnImageDrawable copy() {
-		return new OwnImageDrawable(bitmap, upright, dim);
+	/** Dasselbe Bild fuer eine weitere Flaeche. */
+	OwnImageDrawable copy(ImageCrop crop) {
+		return new OwnImageDrawable(bitmap, upright, dim, crop);
+	}
+
+	ImageCrop getCrop() {
+		return crop;
+	}
+
+	/** Siehe ImageCrop.transform() */
+	void transform(float dx, float dy, float factor, float focusX,
+			float focusY) {
+		crop = crop.transform(dx, dy, factor, focusX, focusY, image.width(),
+				image.height(), getBounds().width(), getBounds().height());
+		onBoundsChange(getBounds());
+		invalidateSelf();
 	}
 
 	@Override
 	protected void onBoundsChange(Rect bounds) {
-		final RectF image = new RectF(0, 0, bitmap.getWidth(),
-				bitmap.getHeight());
+		final float scale = crop.getScale(image.width(), image.height(),
+				bounds.width(), bounds.height());
 		matrix.set(upright);
-		matrix.mapRect(image);
-		matrix.postTranslate(-image.centerX(), -image.centerY());
-		final float scale = Math.max(bounds.width() / image.width(),
-				bounds.height() / image.height());
+		matrix.postTranslate(-image.left - image.width()
+				* crop.getX(image.width(), bounds.width(), scale), -image.top
+				- image.height()
+				* crop.getY(image.height(), bounds.height(), scale));
 		matrix.postScale(scale, scale);
 		matrix.postTranslate(bounds.exactCenterX(), bounds.exactCenterY());
 	}
@@ -122,6 +140,9 @@ final class OwnImageDrawable extends Drawable {
 	private final Bitmap bitmap;
 	private final Matrix upright;
 	private final int dim;
+	/** Masse des aufgerichteten Bildes */
+	private final RectF image;
+	private ImageCrop crop;
 	private final Matrix matrix = new Matrix();
 	private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG
 			| Paint.ANTI_ALIAS_FLAG);

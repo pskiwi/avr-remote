@@ -86,6 +86,7 @@
 	<string name="About">Über</string>
 	<string name="Settings">Einstellungen</string>
 	<string name="Power">Ein/Aus</string>
+	<string name="AllZonesPower">Alle Zonen ein/aus</string>
 	<string name="PDAMenu">Receiver-Website</string>
 
 	<string name="about_title">AVR-Remote</string>
@@ -189,6 +190,8 @@
 	<string name="BackgroundTheme">Hintergrund</string>
 
 	<string name="PickImage">Bild wählen</string>
+	<string name="CropImage">Ausschnitt</string>
+	<string name="CropHelp">Mit einem Finger verschieben, mit zwei Fingern vergrößern.</string>
 
 
 
@@ -376,4 +379,19 @@
 	<string name="NotificationText">Zu AVR-Remote wechseln</string>
 	<string name="ThemeFailed">Der Hintergrund konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.</string>
 	<string name="LoggingActive">Protokoll läuft</string>
+	<!-- NewsActivity -->
+	<string name="NewsTitle">Neu in 2.0.0</string>
+	<string name="NewsStyles">Drei Tastenstile</string>
+	<string name="NewsStylesText">„%1$s“ behält die gewohnten Tasten. Später änderbar in den Einstellungen unter „%2$s“.</string>
+	<string name="NewsBackgrounds">Neue Hintergründe</string>
+	<string name="NewsBackgroundsText">Dazu Metall, ruhige Farben oder ein eigenes Bild mit frei wählbarem Ausschnitt.</string>
+	<string name="NewsMenu">Menü hinter drei Punkten</string>
+	<string name="NewsMenuText">Manches ist dabei umgezogen. In der Hilfe zeigt „%1$s“, wohin.</string>
+	<string name="NewsVolume">Lautstärke auf einen Blick</string>
+	<string name="NewsVolumeText">Der Balken zeigt, wie nah die Lautstärke am Maximum ist.</string>
+	<string name="NewsMore">Außerdem</string>
+	<string name="NewsAll">Alle Neuigkeiten ansehen</string>
+	<string name="NewsNext">Weiter</string>
+	<string name="NewsDone">Fertig</string>
+	<string name="NewsPosition">Seite %1$d von %2$d</string>
 </resources>

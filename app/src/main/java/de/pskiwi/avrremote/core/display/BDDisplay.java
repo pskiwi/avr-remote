@@ -20,11 +20,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.os.Bundle;
 import android.os.Handler;
 import android.view.KeyEvent;
 import de.pskiwi.avrremote.IScreenMenu;
 import de.pskiwi.avrremote.MenuBuilder;
 import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.IAVRState;
 import de.pskiwi.avrremote.core.ISender;
 import de.pskiwi.avrremote.core.InData;
@@ -250,6 +253,15 @@ public final class BDDisplay implements IDisplay {
 		return new IScreenMenu() {
 
 			public void showMenu(boolean extended) {
+				RestorableDialog.show(activity,
+						RestorableDialog.DISPLAY_MENU, new Bundle());
+			}
+
+			@Override
+			public Dialog createDialog(int id, Bundle args) {
+				if (id != RestorableDialog.DISPLAY_MENU) {
+					return null;
+				}
 				final MenuBuilder menuBuilder = new MenuBuilder(activity,
 						activity.getString(R.string.Options));
 
@@ -266,8 +278,7 @@ public final class BDDisplay implements IDisplay {
 					}
 				});
 
-				menuBuilder.showMenu();
-
+				return menuBuilder.create(id);
 			}
 
 			public void showExtraMenu() {

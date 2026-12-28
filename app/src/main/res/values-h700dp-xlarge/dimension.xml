@@ -4,4 +4,7 @@
 <resources>
     <dimen name="remote_padding_small">30dip</dimen>
     <dimen name="remote_padding_normal">50dip</dimen>
+    <!-- so hoch wie die uebrigen Tasten mit dem button_margin aus values-xlarge,
+         sonst fluchten die Reihen im Querformat nicht -->
+    <dimen name="select_min_height">80dp</dimen>
 </resources>

@@ -267,7 +267,8 @@ public final class OnScreenDisplayActivity extends ListActivity {
 
 	@Override
 	protected Dialog onCreateDialog(int id, Bundle args) {
-		return screenMenu.createDialog(id, args);
+		final Dialog dialog = optionsMenu.createDialog(id);
+		return dialog != null ? dialog : screenMenu.createDialog(id, args);
 	}
 
 	@Override
