@@ -61,16 +61,21 @@ a device or emulator instead. Worth knowing before writing more tests:
   only later is not covered: the tuner and Blu-ray layouts of the OSD, dialogs, menus. A new
   activity is covered without being named there; one that needs extras or a setting to stay open has
   to get them in the test. Robolectric downloads the Android images from Maven Central on the first
-  run, in CI and the release workflow on every run, and 35 is the newest that runs on JDK 17. The
-  other tests do without it and see the stub `android.jar` described below.
+  run, in CI and the release workflow on every run, and 35 is the newest that runs on JDK 17. Tests
+  without `RobolectricTestRunner` see the stub `android.jar` described below.
+- **Stored data has to survive an update.** `SavedDataTest` reads the settings, renames and macros
+  that 1.8.0 and 1.9.1 wrote, from `src/test/resources/de/pskiwi/avrremote/saved/`. Those files came
+  out of the code of that version, with invented data; do not edit them. When a release stores
+  something in a new way, add a folder written by it.
 - All of them run on the desktop JVM, not on Android's OkHttp-backed stack. Anything Android-specific —
   the implicit `Accept-Encoding: gzip`, chunked request bodies — cannot be pinned here, only
   documented. `HTTPSupportTest` says so at the assertions concerned.
 - `http/AVRXMLInfoParser` cannot be driven from a JVM test without changing the class: it reads only
   SAX `localName`, which stays empty on a standard non-namespace-aware `SAXParserFactory`. Android's
-  Expat-based parser fills it anyway, which is the only reason the scraping path works. Same pattern
-  in `core/RenameService`. Its XXE hardening is Android-specific for the same reason: Android's
-  `SAXParserFactoryImpl` rejects `disallow-doctype-decl` with `SAXNotRecognizedException`, so the
+  Expat-based parser fills it anyway, which is the only reason the scraping path works.
+  `core/RenameService` falls back to `qName` for that reason, so its test reads with the desktop
+  parser, not with Android's. The XXE hardening of `AVRXMLInfoParser` is Android-specific for the
+  same reason: Android's `SAXParserFactoryImpl` rejects `disallow-doctype-decl` with `SAXNotRecognizedException`, so the
   parser disables `external-general-entities` and `external-parameter-entities` instead — those two
   are supported. Verified on a Pixel 8; do not "simplify" it to the usual one-liner.
 - A test that reads project files from disk rather than from the classpath — `res/` and `src/` are

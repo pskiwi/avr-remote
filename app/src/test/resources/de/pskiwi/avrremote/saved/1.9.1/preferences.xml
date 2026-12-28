@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="AVRPreviousVersionCode" value="0" />
+    <string name="AVRModel_2">AVR-3310</string>
+    <string name="AVRDisconnectTimeout">30</string>
+    <string name="avrip">192.0.2.10</string>
+    <string name="pdaweb">/IPHONE/top.asp</string>
+    <string name="AVRModel">AVR-X2200W</string>
+    <boolean name="AVRDevelop" value="true" />
+    <string name="AVRZoneCount">2</string>
+    <boolean name="AVRUseMobileNetwork" value="true" />
+    <string name="avrmacro_1">Kino</string>
+    <string name="AVRIpodInput">iPod</string>
+    <string name="AVRHelpShown"> Preset</string>
+    <string name="AVRModelArea">North America</string>
+    <boolean name="AVRNapster" value="true" />
+    <string name="AVRReportedAreaIP">192.0.2.10</string>
+    <int name="AVRLastVersionCode" value="130" />
+    <string name="avrip_2">192.0.2.11:23:8080</string>
+    <string name="AVRReportedArea">Europe</string>
+    <string name="AVRVolumeDisplay">Absolute</string>
+    <string name="AVRBackgroundTheme">Water</string>
+    <boolean name="AVRUseReceiverSettings" value="false" />
+    <string name="AVRTextColor">Red</string>
+    <int name="AVRIndex" value="1" />
+    <string name="debugMode">file</string>
+    <boolean name="AVRNotification" value="true" />
+    <string name="LevelPreset1">FL:52,SW:40</string>
+</map>
