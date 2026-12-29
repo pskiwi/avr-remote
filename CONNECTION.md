@@ -113,7 +113,9 @@ awake and heard nothing": a frozen thread stops counting, where the clock would 
 
 **What it costs is one probe every 10 s while the app is open.** Nothing else sends on the control
 channel while the user is idle, so the watchdog never finds the line busy: measured on an AVR-3310
-with the old interval, four probes in four minutes, each answered within 22–118 ms. A resting connection used to rest; now it ticks.
+with the old interval, four probes in four minutes, each answered within 22–118 ms. In the log that
+is at least two lines per probe, so the last 500 lines in a report reach back about 40 minutes at
+most. A resting connection used to rest; now it ticks.
 
 **Doze is less of a worry than it looks**, and for a reason outside this file: with the screen off
 `ActiveHandler` hangs up 10 s after the activity pauses (*Who decides when to hang up*), so there is
@@ -153,7 +155,7 @@ Two rules in the reading loop are load-bearing:
 
 `core/ConnectorTest` covers both on the JVM against a fake receiver on a local `ServerSocket`, with
 the three timings injected through a package-private constructor so the suite spends milliseconds
-where the app spends minutes.
+where the app spends seconds.
 
 ### What the receiver does when its one session is taken
 
@@ -384,7 +386,9 @@ attempt within the last `BOOT_WAIT` (60 s) got no answer.
   the scan is the right advice.
 - `BOOT_WAIT` covers the end of the boot, where port 80 may answer before port 23 does and look like
   a taken control session. A receiver that answered all along never counts as expected back, so the
-  busy hint of a real ghost session comes as early as before.
+  busy hint of a real ghost session comes as early as before. Two exceptions: if the phone itself had
+  no network when the connection dropped, it can come one 33 s round later, and with an extended
+  config, where nothing is probed, any failed connect counts as silence and waits for `RETURN_WAIT`.
 - A missing Wi-Fi or a missing permission is not waited out either.
 
 Cancelling the progress dialog in that time only closes it, the hint still comes later if it has to.

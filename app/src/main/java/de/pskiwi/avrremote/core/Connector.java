@@ -248,7 +248,7 @@ public final class Connector implements ISender, IConnector {
 	}
 
 	// Paketprivat mit expliziten Zeiten, damit ConnectorTest "die Verbindung
-	// verstummt" in Millisekunden durchspielen kann statt in Minuten.
+	// verstummt" in Millisekunden durchspielen kann statt in Sekunden.
 	// Gleiches Muster wie ResilentConnector.ThreadHandler und
 	// ModelConfigurator.createModel(String).
 	Connector(ConnectionConfiguration connectionConfiguration, int sendDelay,

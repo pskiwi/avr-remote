@@ -592,7 +592,8 @@ public final class ResilentConnector implements ISender {
 	 * richtig. BOOT_WAIT, weil beim Hochfahren Port 80 vor Port 23 antworten
 	 * kann, was wie ein belegter Steuerport aussieht. Hat er dagegen die ganze
 	 * Zeit geantwortet, ist der Steuerport wirklich belegt, und der Hinweis
-	 * darauf kommt sofort.
+	 * darauf kommt sofort. Steht der Port mit in der Adresse, fragt die App
+	 * nicht nach und haelt jeden Fehlschlag fuer stumm.
 	 */
 	public boolean isExpectedBack() {
 		final long now = SystemClock.elapsedRealtime();

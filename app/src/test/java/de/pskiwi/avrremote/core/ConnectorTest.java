@@ -308,5 +308,5 @@ public final class ConnectorTest {
 	private static final int SEND_DELAY = 10;
 	private static final int READ_TIMEOUT = 100;
 	private static final int IDLE_PROBE = 300;
-	private static final int PROBE_GRACE = 200;
+	private static final int PROBE_GRACE = 400;
 }

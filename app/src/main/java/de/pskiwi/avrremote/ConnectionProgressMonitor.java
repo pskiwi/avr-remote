@@ -39,7 +39,8 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 				+ " showing:"
 				+ (connectProgress != null ? connectProgress.isShowing()
 						: "n/d"));
-		if (activity.getConfigurationAssistant().isVisible()
+		// hintPending: weggedrueckt heisst weg, der Timer laeuft weiter
+		if (activity.getConfigurationAssistant().isVisible() || hintPending
 				|| (connectProgress != null && connectProgress.isShowing())) {
 			return;
 		}
@@ -59,7 +60,6 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 					}
 				});
 		connectProgress = progress;
-		hintPending = false;
 
 		// Nur der eigene Dialog: ein Timer, der einen spaeteren schliesst,
 		// kaeme dessen 33 s zuvor und riefe den Assistenten zu frueh.
@@ -124,6 +124,7 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 	 */
 	public void doPause() {
 		paused = true;
+		hintPending = false;
 		final ProgressDialog progress = connectProgress;
 		connectProgress = null;
 		if (progress != null) {
@@ -147,6 +148,7 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 				connectProgress.dismiss();
 				connectProgress = null;
 			}
+			hintPending = false;
 			activity.getConfigurationAssistant().closeProblem();
 		} else {
 			startProgressDialog();

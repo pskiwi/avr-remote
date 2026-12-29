@@ -214,8 +214,17 @@ public final class ResilentConnectorTest {
 		connector.forceReconnect();
 		assertTrue(connector.isExpectedBack());
 
-		ShadowSystemClock.advanceBy(Duration.ofMillis(
-				ResilentConnector.RETURN_WAIT));
+		// solange er stumm bleibt, wird weiter gewartet ...
+		final Duration half = Duration.ofMillis(
+				ResilentConnector.RETURN_WAIT / 2);
+		ShadowSystemClock.advanceBy(half);
+		await("nicht mehr erwartet", connector::isExpectedBack);
+		// ... aber nicht für immer, auch nach einem neuen Versuch nicht
+		ShadowSystemClock.advanceBy(half);
+		final String before = connector.getHistory().toString();
+		await("kein neuer Versuch", () -> !connector.getHistory().toString()
+				.equals(before));
+		Thread.sleep(200);
 		assertFalse(connector.isExpectedBack());
 	}
 

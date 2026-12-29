@@ -102,6 +102,13 @@ public final class ConnectionHintTest {
 		ShadowDialog.getLatestDialog().cancel();
 		ShadowLooper.idleMainLooper();
 		assertFalse(hasHint());
+		// ein Statuswechsel, etwa beim Hochfahren, holt ihn nicht zurück
+		final boolean reachable = app.getEnableManager().getCurrentStatus()
+				.is(StatusFlag.Reachable);
+		app.getEnableManager().setStatus(StatusFlag.Reachable, !reachable);
+		ShadowLooper.idleMainLooper();
+		assertFalse("wieder da", ShadowDialog.getLatestDialog().isShowing());
+		app.getEnableManager().setStatus(StatusFlag.Reachable, reachable);
 
 		idle(180);
 		waitForTheHint();

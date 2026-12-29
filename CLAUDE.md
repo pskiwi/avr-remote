@@ -148,7 +148,7 @@ a device or emulator instead. Worth knowing before writing more tests:
   everything Doze does still need a device.
   `core/ConnectorTest` is on the clock as well. It injects its three timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
-  minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
+  seconds; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
   whatever the timings say. The silent connections fail with the watchdog removed, the one hung up at
   once without `checkNotHungUp()`, the reset one without the close after a read error; the others
   are the positive controls and pass either way.
