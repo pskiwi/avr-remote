@@ -82,6 +82,8 @@ public final class WidgetSettingsActivity extends Activity {
 					v -> RestorableDialog.show(this,
 							RestorableDialog.WIDGET_KEY, args));
 		}
+		findViewById(R.id.btnWidgetNext).setOnClickListener(
+				v -> choose(config.withNext(!config.next)));
 		findViewById(R.id.btnWidgetDone).setOnClickListener(v -> done());
 	}
 
@@ -154,6 +156,7 @@ public final class WidgetSettingsActivity extends Activity {
 			return;
 		}
 		outState.putInt(ZONE, config.zone.getZoneNumber());
+		outState.putBoolean(NEXT, config.next);
 		for (int i = 0; i < config.keys.length; i++) {
 			outState.putInt(MACRO + i, config.keys[i].macroNr);
 			outState.putString(INPUT + i, config.keys[i].input);
@@ -165,10 +168,11 @@ public final class WidgetSettingsActivity extends Activity {
 		final Key[] keys = new Key[WidgetConfig.KEYS];
 		for (int i = 0; i < keys.length; i++) {
 			final int macro = state.getInt(MACRO + i);
-			keys[i] = macro > 0 ? Key.ofMacro(macro) : Key.ofInput(
+			keys[i] = macro != 0 ? Key.ofMacro(macro) : Key.ofInput(
 					state.getString(INPUT + i), state.getString(NAME + i));
 		}
-		return new WidgetConfig(Zone.fromNumber(state.getInt(ZONE)), keys);
+		return new WidgetConfig(Zone.fromNumber(state.getInt(ZONE)), keys)
+				.withNext(state.getBoolean(NEXT));
 	}
 
 	private void show() {
@@ -184,6 +188,11 @@ public final class WidgetSettingsActivity extends Activity {
 					describe(config.keys[i])));
 			key.setVisibility(compact && i > 0 ? View.GONE : View.VISIBLE);
 		}
+		final Button next = findViewById(R.id.btnWidgetNext);
+		next.setText(LabelledText.labelAbove(getString(
+				R.string.WidgetNextTitle), getString(config.next
+				? R.string.WidgetOn : R.string.WidgetOff)));
+		next.setVisibility(compact ? View.VISIBLE : View.GONE);
 		final FrameLayout preview = findViewById(R.id.widgetPreview);
 		if (compact) {
 			final ViewGroup.LayoutParams params = preview.getLayoutParams();
@@ -213,7 +222,10 @@ public final class WidgetSettingsActivity extends Activity {
 
 	private String describe(Key key) {
 		final String name = getController().getName(key);
-		if (key.macroNr == 0) {
+		if (key.isNextTitle()) {
+			return getString(R.string.WidgetNextTitle);
+		}
+		if (key.isInput()) {
 			return name;
 		}
 		return "F" + key.macroNr + (name == null ? "" : ": " + name);
@@ -246,6 +258,7 @@ public final class WidgetSettingsActivity extends Activity {
 		for (int nr = 1; nr <= WidgetConfig.KEYS; nr++) {
 			keys.add(Key.ofMacro(nr));
 		}
+		keys.add(Key.NEXT_TITLE);
 		for (RenameResult input : getController().getInputs()) {
 			keys.add(Key.ofInput(input.getKey(), input.getValue()));
 		}
@@ -301,6 +314,7 @@ public final class WidgetSettingsActivity extends Activity {
 			R.id.btnWidgetKey2, R.id.btnWidgetKey3 };
 	static final String INDEX = "index";
 	private static final String ZONE = "zone";
+	private static final String NEXT = "next";
 	private static final String MACRO = "macro";
 	private static final String INPUT = "input";
 	private static final String NAME = "name";

@@ -28,6 +28,7 @@ import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.EnableManager.IStatusListener;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
+import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.ReceiverStatus;
 import de.pskiwi.avrremote.VolumeDisplay;
 import de.pskiwi.avrremote.core.Macro;
@@ -131,6 +132,16 @@ public final class WidgetController {
 	void tap(WidgetAction action, int widgetId, Runnable onEnd) {
 		Logger.info("widget: tap " + action);
 		final WidgetConfig config = WidgetConfig.load(app, widgetId);
+		if (action.getKeyIndex() >= 0
+				&& config.keys[action.getKeyIndex()].isNextTitle()) {
+			// drawn before that was chosen
+			MediaKey.sendNext(app);
+			refreshNow(true);
+			if (session == null) {
+				onEnd.run();
+			}
+			return;
+		}
 		if (isSetupMissing() || !hasZone(config.zone)) {
 			// an outdated widget, drawn anew its keys open the app
 			endSession();
@@ -224,7 +235,7 @@ public final class WidgetController {
 		for (int i = 0; i < config.keys.length; i++) {
 			final WidgetConfig.Key key = config.keys[i];
 			final String name = getName(key);
-			if (key.macroNr == 0 && !name.equals(key.name)) {
+			if (key.isInput() && !name.equals(key.name)) {
 				ret = ret.withKey(i, WidgetConfig.Key.ofInput(key.input, name));
 			}
 		}
@@ -245,17 +256,19 @@ public final class WidgetController {
 		final WidgetValues values = view.values;
 		final List<String> keys = new ArrayList<String>();
 		final List<Boolean> usable = new ArrayList<Boolean>();
+		final List<Boolean> nextTitle = new ArrayList<Boolean>();
 		for (WidgetConfig.Key key : config.keys) {
 			final String name = getName(key);
 			keys.add(name != null ? name : "F" + key.macroNr);
 			usable.add(name != null);
+			nextTitle.add(key.isNextTitle());
 		}
 		return new WidgetContent(getStatus(view), app.getModelConfigurator()
 				.getModel().getName(), config.zone, config.zone == Zone.Main ? null
 				: getZoneName(config.zone), values.isPowerKnown(),
 				values.isPower(), values.isMute(), values.getVolume(AVRSettings
 						.getVolumeDisplay(app) == VolumeDisplay.Absolute),
-				view.live ? 0 : values.getTime(), keys, usable,
+				view.live ? 0 : values.getTime(), keys, usable, nextTitle, config.next,
 				AVRSettings.getKeyStyle(app));
 	}
 
@@ -296,6 +309,9 @@ public final class WidgetController {
 
 	/** @return null for one of F1 to F3 without a macro */
 	String getName(WidgetConfig.Key key) {
+		if (key.isNextTitle()) {
+			return app.getString(R.string.WidgetNext);
+		}
 		if (key.macroNr > 0) {
 			final Macro macro = app.getMacroManager().getMacro(
 					AVRSettings.getMacro(app, key.macroNr));

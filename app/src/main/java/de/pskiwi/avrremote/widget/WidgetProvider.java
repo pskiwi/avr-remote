@@ -19,6 +19,7 @@ package de.pskiwi.avrremote.widget;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import de.pskiwi.avrremote.AVRApplication;
 
@@ -28,6 +29,15 @@ import de.pskiwi.avrremote.AVRApplication;
  * show, the taps go to {@link WidgetService}.
  */
 public class WidgetProvider extends AppWidgetProvider {
+
+	@Override
+	public void onReceive(Context context, Intent intent) {
+		if (MediaKey.ACTION_NEXT.equals(intent.getAction())) {
+			MediaKey.sendNext(context);
+		} else {
+			super.onReceive(context, intent);
+		}
+	}
 
 	@Override
 	public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {

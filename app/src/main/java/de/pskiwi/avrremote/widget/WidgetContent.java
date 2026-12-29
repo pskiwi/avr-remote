@@ -28,7 +28,8 @@ final class WidgetContent {
 	WidgetContent(WidgetStatus status, String model, Zone zone,
 			String zoneName,
 			boolean powerKnown, boolean power, boolean mute, String volume, long time,
-			List<String> keys, List<Boolean> usable, KeyStyle keyStyle) {
+			List<String> keys, List<Boolean> usable,
+			List<Boolean> nextTitle, boolean next, KeyStyle keyStyle) {
 		this.status = status;
 		this.model = model;
 		this.zone = zone;
@@ -40,6 +41,8 @@ final class WidgetContent {
 		this.time = time;
 		this.keys = keys;
 		this.usable = usable;
+		this.nextTitle = nextTitle;
+		this.next = next;
 		this.keyStyle = keyStyle;
 	}
 
@@ -61,7 +64,7 @@ final class WidgetContent {
 
 	private List<Object> toList() {
 		return Arrays.asList(status, model, zone, zoneName, powerKnown, power, mute,
-				volume, time, keys, usable, keyStyle);
+				volume, time, keys, usable, nextTitle, next, keyStyle);
 	}
 
 	final WidgetStatus status;
@@ -79,5 +82,9 @@ final class WidgetContent {
 	final List<String> keys;
 	/** false for one of F1 to F3 without a macro */
 	final List<Boolean> usable;
+	/** true for the ones that are for the music app, see {@link MediaKey} */
+	final List<Boolean> nextTitle;
+	/** The small widget shows a key of its own for it */
+	final boolean next;
 	final KeyStyle keyStyle;
 }

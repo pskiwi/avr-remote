@@ -25,6 +25,8 @@
 				android:layout_width="match_parent" android:layout_height="wrap_content" />
 			<Button android:id="@+id/btnWidgetKey3" style="@style/MainButton"
 				android:layout_width="match_parent" android:layout_height="wrap_content" />
+			<Button android:id="@+id/btnWidgetNext" style="@style/MainButton"
+				android:layout_width="match_parent" android:layout_height="wrap_content" />
 			<TextView android:layout_width="match_parent"
 				android:layout_height="wrap_content" android:padding="8dp"
 				android:text="@string/WidgetKeyHelp" android:textColor="@color/textPrimary"

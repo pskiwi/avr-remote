@@ -452,7 +452,9 @@
 	<string name="WidgetZone" translatable="false">Zone</string>
 	<string name="WidgetKey">Key %1$d</string>
 	<string name="WidgetOnlyKey">Key</string>
-	<string name="WidgetKeyHelp">An input switches the zone on if necessary. F1 to F3 do what you have recorded in the app, in every widget the same.</string>
+	<string name="WidgetKeyHelp">An input switches the zone on if necessary. F1 to F3 do what you have recorded in the app, in every widget the same. The next title goes to the music app of this device, not to the receiver.</string>
+	<string name="WidgetNext">Next</string>
+	<string name="WidgetNextTitle">Next title in the music app</string>
 	<string name="WidgetLouder">Louder</string>
 	<string name="WidgetQuieter">Quieter</string>
 	<!-- Examples in the widget picker -->

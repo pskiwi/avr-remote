@@ -26,7 +26,7 @@ enum WidgetSize {
 	Large(R.layout.widget_large, 180, 140, WidgetConfig.KEYS, true, true),
 	/** Two columns, two rows: power and the key */
 	Compact(R.layout.widget_compact, 100, 40, 1, false, false),
-	/** The next one without mute, where its keys would be too narrow */
+	/** The next one without mute and next title, where the keys would be too narrow */
 	CompactNarrow(R.layout.widget_compact_tall, 100, 170, 1, true, false),
 	/** Two columns and high enough for three rows */
 	CompactTall(R.layout.widget_compact_tall, 135, 170, 1, true, true),
@@ -67,6 +67,11 @@ enum WidgetSize {
 
 	boolean hasStatusLine() {
 		return this == Large;
+	}
+
+	/** The key for the next title, see {@link MediaKey} */
+	boolean hasNext() {
+		return this == Compact || this == CompactTall || this == CompactWide;
 	}
 
 	/** Zone and time below each other */

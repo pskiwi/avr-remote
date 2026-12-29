@@ -25,7 +25,7 @@ import de.pskiwi.avrremote.core.Zone;
 /** What was chosen for one widget: its zone and the three keys below. */
 final class WidgetConfig {
 
-	/** F1 to F3, or an input of the zone. */
+	/** F1 to F3, an input of the zone, or {@link MediaKey}. */
 	static final class Key {
 
 		static Key ofMacro(int nr) {
@@ -41,20 +41,35 @@ final class WidgetConfig {
 			return new Key(0, input, name);
 		}
 
+		static final Key NEXT_TITLE = new Key(-1, "", "");
+
+		boolean isNextTitle() {
+			return macroNr == NEXT_TITLE.macroNr;
+		}
+
+		boolean isInput() {
+			return macroNr == 0;
+		}
+
 		private Key(int macroNr, String input, String name) {
 			this.macroNr = macroNr;
 			this.input = input;
 			this.name = name;
 		}
 
-		/** 1 to 3, 0 for an input */
+		/** 1 to 3, 0 for an input, -1 for the next title */
 		final int macroNr;
 		final String input;
 		final String name;
 	}
 
 	WidgetConfig(Zone zone, Key... keys) {
+		this(zone, true, keys);
+	}
+
+	private WidgetConfig(Zone zone, boolean next, Key... keys) {
 		this.zone = zone;
+		this.next = next;
 		this.keys = keys;
 	}
 
@@ -69,15 +84,17 @@ final class WidgetConfig {
 					prefs.getString(key(widgetId, NAME + i), input));
 		}
 		return new WidgetConfig(Zone.fromNumber(prefs.getInt(
-				key(widgetId, ZONE), 0)), keys);
+				key(widgetId, ZONE), 0)), prefs.getBoolean(
+				key(widgetId, NEXT), true), keys);
 	}
 
 	void save(Context ctx, int widgetId) {
 		final SharedPreferences.Editor editor = getPrefs(ctx).edit();
 		remove(editor, widgetId);
 		editor.putInt(key(widgetId, ZONE), zone.getZoneNumber());
+		editor.putBoolean(key(widgetId, NEXT), next);
 		for (int i = 0; i < KEYS; i++) {
-			if (keys[i].macroNr > 0) {
+			if (!keys[i].isInput()) {
 				editor.putInt(key(widgetId, MACRO + i), keys[i].macroNr);
 			} else {
 				editor.putString(key(widgetId, INPUT + i), keys[i].input);
@@ -119,6 +136,7 @@ final class WidgetConfig {
 
 	private static void remove(SharedPreferences.Editor editor, int widgetId) {
 		editor.remove(key(widgetId, ZONE));
+		editor.remove(key(widgetId, NEXT));
 		for (int i = 0; i < KEYS; i++) {
 			for (String s : new String[] { MACRO, INPUT, NAME }) {
 				editor.remove(key(widgetId, s + i));
@@ -127,13 +145,17 @@ final class WidgetConfig {
 	}
 
 	WidgetConfig withZone(Zone newZone) {
-		return new WidgetConfig(newZone, keys);
+		return new WidgetConfig(newZone, next, keys);
+	}
+
+	WidgetConfig withNext(boolean newNext) {
+		return new WidgetConfig(zone, newNext, keys);
 	}
 
 	WidgetConfig withKey(int index, Key key) {
 		final Key[] ret = Arrays.copyOf(keys, KEYS);
 		ret[index] = key;
-		return new WidgetConfig(zone, ret);
+		return new WidgetConfig(zone, next, ret);
 	}
 
 	private static String key(int widgetId, String name) {
@@ -145,10 +167,13 @@ final class WidgetConfig {
 	}
 
 	final Zone zone;
+	/** Whether the small widget has the key for the next title */
+	final boolean next;
 	final Key[] keys;
 
 	static final int KEYS = 3;
 	private static final String ZONE = "zone";
+	private static final String NEXT = "next";
 	private static final String MACRO = "macro";
 	private static final String INPUT = "input";
 	private static final String NAME = "name";

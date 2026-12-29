@@ -184,6 +184,7 @@ public final class AVRRemote extends TabActivity implements
 
 		AVRState avrState = getApp().getAvrState();
 
+		nextTitleKey = new NextTitleKey(this);
 		textDisplayHandler = new TextDisplayHandler(
 				(TextView) findViewById(R.id.textDisplaySource),
 				(TextView) findViewById(R.id.textDisplay));
@@ -447,6 +448,7 @@ public final class AVRRemote extends TabActivity implements
 		getApp().getAvrTheme().setBackground(this);
 		textDisplayHandler.updateTheme(getApp().getAvrTheme());
 		showing = true;
+		nextTitleKey.resume();
 		VolumeDisplay oldVolumeDisplay = volumeDisplay;
 		volumeDisplay = AVRSettings.getVolumeDisplay(this);
 		AVRState avrState = getApp().getAvrState();
@@ -498,6 +500,7 @@ public final class AVRRemote extends TabActivity implements
 		super.onPause();
 		getApp().getDisplayManager().clearAllListener();
 		showing = false;
+		nextTitleKey.pause();
 		getApp().activityPaused(this);
 		getApp().getEnableManager().removeClassListener(ViewList.class);
 		connectionProgressMonitor.doPause();
@@ -588,6 +591,7 @@ public final class AVRRemote extends TabActivity implements
 		final TextView inputSelect = (TextView) view
 				.findViewById(R.id.btnInput);
 		viewList.addView(inputSelect, flag);
+		nextTitleKey.add(view.findViewById(R.id.btnNextTitle));
 		final Button screenButton = (Button) view.findViewById(R.id.btnDisplay);
 		final AtomicBoolean displayEnable = new AtomicBoolean();
 		viewList.addView(screenButton, flag, displayEnable);
@@ -848,6 +852,7 @@ public final class AVRRemote extends TabActivity implements
 	private final List<String> zoneNames = new ArrayList<String>();
 	private View[] zoneViews = new View[4];
 	private ZoneState[] zoneStates;
+	private NextTitleKey nextTitleKey;
 	private VolumeDisplay volumeDisplay = VolumeDisplay.Relative;
 	private ConnectionProgressMonitor connectionProgressMonitor;
 	private ConfigurationAssistant configurationAssistant;

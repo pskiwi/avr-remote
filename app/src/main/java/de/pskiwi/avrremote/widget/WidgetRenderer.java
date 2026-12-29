@@ -163,7 +163,22 @@ final class WidgetRenderer {
 		for (int i = 0; i < size.keys; i++) {
 			views.setTextViewText(KEY_IDS[i], c.keys.get(i));
 			views.setBoolean(KEY_IDS[i], "setEnabled", c.usable.get(i));
-			intents.set(KEY_IDS[i], KEY_ACTIONS[i]);
+			if (c.nextTitle.get(i)) {
+				// works without a receiver as well
+				views.setOnClickPendingIntent(KEY_IDS[i],
+						MediaKey.createNextIntent(ctx));
+			} else {
+				intents.set(KEY_IDS[i], KEY_ACTIONS[i]);
+			}
+			views.setContentDescription(KEY_IDS[i], c.nextTitle.get(i) ? ctx
+					.getString(R.string.WidgetNextTitle) : c.keys.get(i));
+		}
+		final boolean next = c.next && size.hasNext();
+		// the large ones do not have the view at all
+		views.setViewVisibility(R.id.widgetNext, next ? View.VISIBLE : View.GONE);
+		if (next) {
+			views.setOnClickPendingIntent(R.id.widgetNext,
+					MediaKey.createNextIntent(ctx));
 		}
 		if (size.hasStatusLine()) {
 			views.setTextViewText(R.id.widgetStatusText, getStatusLine(ctx, c));
@@ -208,6 +223,10 @@ final class WidgetRenderer {
 			setBackground(views, R.id.widgetVolume, panel);
 			setBackground(views, R.id.widgetVolumeUp, rocker);
 			setBackground(views, R.id.widgetVolumeDown, rocker);
+		}
+		if (size.hasNext()) {
+			setBackground(views, R.id.widgetNext, key);
+			views.setViewPadding(R.id.widgetNext, 0, 0, 0, 0);
 		}
 		for (int i = 0; i < size.keys; i++) {
 			setBackground(views, KEY_IDS[i], key);

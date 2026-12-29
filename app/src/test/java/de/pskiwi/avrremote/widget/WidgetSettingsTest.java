@@ -144,11 +144,31 @@ public final class WidgetSettingsTest {
 		assertNull(activity.findViewById(R.id.widgetKey2));
 		choose(controller.get(), R.id.btnWidgetZone, "Zone 2");
 		choose(controller.get(), R.id.btnWidgetKey1, "TUNER");
+		assertEquals(View.VISIBLE, activity.findViewById(R.id.widgetNext)
+				.getVisibility());
+		activity.findViewById(R.id.btnWidgetNext).performClick();
+		assertEquals(View.GONE, activity.findViewById(R.id.widgetNext)
+				.getVisibility());
 		activity.findViewById(R.id.btnWidgetDone).performClick();
+		assertFalse(WidgetConfig.load(app, small).next);
+		assertTrue(WidgetConfig.load(app, widgetId).next);
 
 		assertEquals("drawn like the others", "TUNER", app
 				.getWidgetController().getShown(small).keys.get(0));
 		assertEquals(Zone.Main, app.getWidgetController().getShown(widgetId).zone);
+	}
+
+	@Test
+	public void theNextTitleCanBeChosen() {
+		final ActivityController<WidgetSettingsActivity> controller = open(widgetId);
+		choose(controller.get(), R.id.btnWidgetKey1, app
+				.getString(R.string.WidgetNextTitle));
+		controller.recreate();
+		controller.get().findViewById(R.id.btnWidgetDone).performClick();
+		assertTrue(WidgetConfig.load(app, widgetId).keys[0].isNextTitle());
+		final WidgetContent shown = app.getWidgetController().getShown(widgetId);
+		assertEquals(app.getString(R.string.WidgetNext), shown.keys.get(0));
+		assertEquals(Arrays.asList(true, false, false), shown.nextTitle);
 	}
 
 	/** The launcher does not add the widget then. */

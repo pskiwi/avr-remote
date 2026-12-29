@@ -24,13 +24,16 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -44,6 +47,7 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRRemote;
@@ -58,6 +62,9 @@ import de.pskiwi.avrremote.core.Zone;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = { 24, 35 }, qualifiers = "en-rGB")
 public final class WidgetRendererTest {
+
+	private static final List<Boolean> NO_NEXT = Arrays.asList(false, false,
+			false);
 
 	private final AVRApplication app = (AVRApplication) RuntimeEnvironment
 			.getApplication();
@@ -103,7 +110,7 @@ public final class WidgetRendererTest {
 		final View live = apply(new WidgetContent(WidgetStatus.Connected,
 				"AVR-3310", Zone.Main, null, true, true, false, "-38.0 dB", 0,
 				Arrays.asList("F1", "F2", "F3"), Arrays.asList(false, false,
-						false), KeyStyle.Flat), true);
+						false), NO_NEXT, true, KeyStyle.Flat), true);
 		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
 				.getVisibility());
 		assertEquals("AVR-3310 \u00B7 connected",
@@ -156,7 +163,7 @@ public final class WidgetRendererTest {
 	private static WidgetContent zone2(WidgetStatus status, long time) {
 		return new WidgetContent(status, "AVR-3310", Zone.Z2, "Zone 2", true, true,
 				false, "-38.0 dB", time, Arrays.asList("A", "B", "C"),
-				Arrays.asList(true, true, true), KeyStyle.Flat);
+				Arrays.asList(true, true, true), NO_NEXT, true, KeyStyle.Flat);
 	}
 
 	@Test
@@ -234,6 +241,37 @@ public final class WidgetRendererTest {
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 90, 30));
 		assertEquals(WidgetSize.Large, WidgetSize.find(false, 364, 190));
 		assertEquals(WidgetSize.Small, WidgetSize.find(false, 364, 80));
+	}
+
+	/** Also without a receiver, where all other keys open the app. */
+	@Test
+	public void theNextTitleGoesToTheMusicApp() throws Exception {
+		final View view = apply(new WidgetContent(WidgetStatus.Setup,
+				"AVR-3310", Zone.Main, null, false, false, false, "--", 0,
+				Arrays.asList("Next", "F2", "F3"), Arrays.asList(true, true,
+						true), Arrays.asList(true, false, false),
+				true, KeyStyle.Flat), WidgetSize.CompactTall);
+		view.findViewById(R.id.widgetKey1).performClick();
+		view.findViewById(R.id.widgetNext).performClick();
+		ShadowLooper.idleMainLooper();
+		final Intent sent = Shadows.shadowOf(MediaKey.createNextIntent(app))
+				.getSavedIntent();
+		assertEquals("one for each of the two keys", 2, Shadows.shadowOf(app)
+				.getBroadcastIntents().stream().filter(sent::filterEquals)
+				.count());
+		assertNull("no service", Shadows.shadowOf(app)
+				.getNextStartedService());
+
+		Shadows.shadowOf(app.getSystemService(AudioManager.class))
+				.clearDispatchedMediaKeyEvents();
+		new WidgetProvider().onReceive(app, sent);
+		final List<KeyEvent> events = Shadows.shadowOf(
+				app.getSystemService(AudioManager.class))
+				.getDispatchedMediaKeyEvents();
+		assertEquals(2, events.size());
+		assertEquals(KeyEvent.ACTION_DOWN, events.get(0).getAction());
+		assertEquals(KeyEvent.ACTION_UP, events.get(1).getAction());
+		assertEquals(KeyEvent.KEYCODE_MEDIA_NEXT, events.get(1).getKeyCode());
 	}
 
 	/** Without a receiver there is nothing to do, not even for a moment. */
@@ -342,6 +380,6 @@ public final class WidgetRendererTest {
 			boolean powerKnown, boolean power, KeyStyle style) {
 		return new WidgetContent(status, "AVR-3310", Zone.Main, null, powerKnown, power,
 				false, "-38.0 dB", 1798571640000L, Arrays.asList("Film",
-						"F2", "Radio"), Arrays.asList(true, false, true), style);
+						"F2", "Radio"), Arrays.asList(true, false, true), NO_NEXT, true, style);
 	}
 }

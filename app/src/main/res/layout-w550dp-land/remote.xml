@@ -19,9 +19,20 @@
 		android:layout_width="wrap_content" android:layout_height="fill_parent"
 		android:layout_weight="4" android:paddingTop="20dip"
 		android:paddingRight="20dip">
-		<Button android:id="@+id/btnInput" style="@style/SelectButton"
-				android:text="@string/Input" android:layout_width="fill_parent"
-			android:layout_height="wrap_content" />
+		<LinearLayout android:orientation="horizontal"
+			android:baselineAligned="false" android:layout_width="fill_parent"
+			android:layout_height="wrap_content">
+			<Button android:id="@+id/btnInput" style="@style/SelectButton"
+					android:text="@string/Input" android:layout_width="0dip"
+				android:layout_weight="1"
+				android:layout_height="wrap_content" />
+			<!-- only while music plays on this device, see NextTitleKey -->
+			<ImageButton android:id="@+id/btnNextTitle" android:src="@drawable/next"
+				android:contentDescription="@string/WidgetNextTitle"
+				android:layout_width="@dimen/next_title_width"
+				android:layout_height="match_parent" android:padding="0dip"
+				android:background="?attr/keyBackground" android:visibility="gone" />
+		</LinearLayout>
 		<Button android:id="@+id/btnMode" style="@style/SelectButton"
 				android:text="@string/SurroundMode" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" />

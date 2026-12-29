@@ -123,5 +123,13 @@
 			android:text="@string/WidgetPreviewMacro1"
 			android:textColor="@color/button_text"
 			android:textSize="14sp" />
+		<ImageView
+			android:id="@+id/widgetNext"
+			android:layout_width="@dimen/widget_round_width"
+			android:layout_height="match_parent"
+			android:background="@drawable/custom_button"
+			android:contentDescription="@string/WidgetNextTitle"
+			android:scaleType="center"
+			android:src="@drawable/next" />
 	</LinearLayout>
 </LinearLayout>
