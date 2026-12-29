@@ -48,6 +48,7 @@ import android.widget.TextView;
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RestorableDialog;
+import de.pskiwi.avrremote.core.RenameService.RenameCategory;
 import de.pskiwi.avrremote.core.Zone;
 
 /** Choosing zone and keys of a widget, and what is stored of it. */
@@ -133,6 +134,24 @@ public final class WidgetSettingsTest {
 		assertEquals(Activity.RESULT_CANCELED, Shadows.shadowOf(
 				controller.get()).getResultCode());
 		assertEquals(Zone.Main, WidgetConfig.load(app, widgetId).zone);
+	}
+
+	/** As long as the app is not connected, only the stored name is known. */
+	@Test
+	public void keepsTheNameOfAnInput() {
+		new WidgetConfig(Zone.Main, WidgetConfig.Key.ofInput("DVD", "Chrome"),
+				WidgetConfig.Key.ofMacro(2), WidgetConfig.Key.ofMacro(3))
+				.save(app, widgetId);
+		app.getWidgetController().refreshNow(false);
+		assertEquals("Chrome", app.getWidgetController().getShown(widgetId)
+				.keys.get(0));
+
+		app.getRenameService().check("DVD", "DVD", RenameCategory.SOURCE)
+				.setTarget("Film");
+		app.getWidgetController().refreshNow(false);
+		assertEquals("Film", app.getWidgetController().getShown(widgetId)
+				.keys.get(0));
+		assertEquals("Film", WidgetConfig.load(app, widgetId).keys[0].name);
 	}
 
 	/** Every app can open the screen. */

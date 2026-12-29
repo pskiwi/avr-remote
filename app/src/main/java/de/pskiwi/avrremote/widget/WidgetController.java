@@ -56,10 +56,13 @@ public final class WidgetController {
 		}
 
 		void update(boolean connected) {
-			values.setReceiver(app.getModelConfigurator()
+			if (values.setReceiver(app.getModelConfigurator()
 					.getConnectionConfig()
 					+ "/"
-					+ app.getModelConfigurator().getModel().getName());
+					+ app.getModelConfigurator().getModel().getName())) {
+				// what was live was the other one
+				live = false;
+			}
 			final AbstractSwitch power = WidgetSession.getPower(app, zone);
 			if (connected) {
 				readValues(power);
@@ -73,6 +76,13 @@ public final class WidgetController {
 			final boolean wasLive = live;
 			live = connected && reported && app.getActiveHandler().isInUse();
 			values.commit(System.currentTimeMillis(), wasLive && !live, !live);
+		}
+
+		/** The receiver does not have this zone, another one may have had it. */
+		void leave() {
+			values.commit(System.currentTimeMillis(), live, true);
+			live = false;
+			reported = false;
 		}
 
 		private void readValues(AbstractSwitch power) {
@@ -190,6 +200,8 @@ public final class WidgetController {
 				if (view.live) {
 					failure = null;
 				}
+			} else {
+				view.leave();
 			}
 		}
 
@@ -197,12 +209,29 @@ public final class WidgetController {
 				shown);
 		shown.clear();
 		for (int id : WidgetRenderer.getIds(app)) {
-			final WidgetContent content = getContent(WidgetConfig.load(app, id));
+			final WidgetContent content = getContent(updateNames(id,
+					WidgetConfig.load(app, id)));
 			shown.put(id, content);
 			if (force || !content.equals(last.get(id))) {
 				WidgetRenderer.show(app, id, content);
 			}
 		}
+	}
+
+	/** Keeps the names of the inputs for the time they are not known. */
+	private WidgetConfig updateNames(int id, WidgetConfig config) {
+		WidgetConfig ret = config;
+		for (int i = 0; i < config.keys.length; i++) {
+			final WidgetConfig.Key key = config.keys[i];
+			final String name = getName(key);
+			if (key.macroNr == 0 && !name.equals(key.name)) {
+				ret = ret.withKey(i, WidgetConfig.Key.ofInput(key.input, name));
+			}
+		}
+		if (ret != config) {
+			ret.save(app, id);
+		}
+		return ret;
 	}
 
 	/** What the widget shows, for the tests. */

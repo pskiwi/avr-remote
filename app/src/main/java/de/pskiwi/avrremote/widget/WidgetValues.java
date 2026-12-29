@@ -39,8 +39,12 @@ final class WidgetValues {
 		time = prefs.getLong("time", 0);
 	}
 
-	/** The values of another receiver say nothing about this one. */
-	void setReceiver(String newReceiver) {
+	/**
+	 * The values of another receiver say nothing about this one.
+	 *
+	 * @return whether it is another one
+	 */
+	boolean setReceiver(String newReceiver) {
 		if (!receiver.equals(newReceiver)) {
 			receiver = newReceiver;
 			powerKnown = false;
@@ -50,7 +54,9 @@ final class WidgetValues {
 			absolute = NO_VOLUME;
 			time = 0;
 			save();
+			return true;
 		}
+		return false;
 	}
 
 	void setPower(boolean on) {

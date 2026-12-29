@@ -309,6 +309,45 @@ public final class WidgetSessionTest {
 		assertEquals(1, receiver.accepted.get());
 	}
 
+	/** The receiver needs a moment, and the state is unknown meanwhile. */
+	@Test
+	public void anInputRightAfterThePowerKeyWaits() throws Exception {
+		receiver.power = false;
+		new WidgetConfig(Zone.Main, WidgetConfig.Key.ofInput("TUNER", "Radio"),
+				WidgetConfig.Key.ofMacro(2), WidgetConfig.Key.ofMacro(3))
+				.save(app, widgetId);
+		tap(WidgetAction.Power);
+		tap(WidgetAction.Key1);
+		await("not on", () -> receiver.getCommands().contains("ZMON"));
+		Thread.sleep(300);
+		assertEquals(Arrays.asList("ZMON"), receiver.getCommands());
+		await("not selected", () -> receiver.getCommands().contains("SITUNER"));
+		assertEquals(Arrays.asList("ZMON", "SITUNER"), receiver.getCommands());
+	}
+
+	/** A receiver without zone 2 in between, that is no new value. */
+	@Test
+	public void keepsTheTimeOfAZoneThatWasNotThere() throws Exception {
+		new WidgetConfig(Zone.Z2, WidgetConfig.load(app, widgetId).keys).save(
+				app, widgetId);
+		tap(WidgetAction.VolumeUp);
+		await("not connected", () -> shown().status == WidgetStatus.Connected);
+		final long before = System.currentTimeMillis();
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putString("AVRZoneCount", "1").commit();
+		widget.refreshNow(false);
+		assertEquals(WidgetStatus.NoZone, shown().status);
+		final long time = shown().time;
+		assertTrue(time >= before);
+		widget.endSession();
+		Thread.sleep(20);
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.remove("AVRZoneCount").commit();
+		passTime(500);
+		await("not shown", () -> shown().status == WidgetStatus.Disconnected);
+		assertEquals(time, shown().time);
+	}
+
 	/** The choice stays, there may be another receiver again tomorrow. */
 	@Test
 	public void aZoneTheReceiverDoesNotHaveIsNotOperated() throws Exception {

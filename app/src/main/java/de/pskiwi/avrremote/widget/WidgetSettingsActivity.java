@@ -31,6 +31,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import de.pskiwi.avrremote.AVRApplication;
+import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.EdgeToEdge;
 import de.pskiwi.avrremote.LabelledText;
 import de.pskiwi.avrremote.R;
@@ -38,11 +39,15 @@ import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.ScreenTitle;
 import de.pskiwi.avrremote.core.RenameService.RenameResult;
 import de.pskiwi.avrremote.core.Zone;
+import de.pskiwi.avrremote.http.AVRHTTPClient;
+import de.pskiwi.avrremote.http.AVRXMLInfo;
+import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.models.ModelConfigurator;
 import de.pskiwi.avrremote.widget.WidgetConfig.Key;
 
 /**
  * Zone and keys of one widget. The launcher opens it when a widget is added, and
- * from Android 9 on also later, from the menu of the widget. Leaving it without
+ * many of them also later, from the menu of the widget. Leaving it without
  * "Apply" changes nothing, a new widget is then not added.
  */
 public final class WidgetSettingsActivity extends Activity {
@@ -90,12 +95,48 @@ public final class WidgetSettingsActivity extends Activity {
 	@Override
 	protected void onResume() {
 		super.onResume();
-		// connects like every screen: the receiver knows the names of its inputs
 		getApp().activityResumed(this);
 		if (config != null) {
 			getApp().getAvrTheme().setBackground(this);
 			show();
+			loadInputs();
 		}
+	}
+
+	/**
+	 * The names the receiver has for its inputs. Otherwise only the main screen
+	 * reads them, and it may not have been open since the start.
+	 */
+	private void loadInputs() {
+		final AVRApplication app = getApp();
+		final ModelConfigurator configurator = app.getModelConfigurator();
+		if (configurator.hasXMLInfo()
+				|| !configurator.getConnectionConfig().isDefined()
+				|| AVRSettings.isLocalNetworkBlocked(this)) {
+			return;
+		}
+		final int receiver = configurator.getCurrentReceiver();
+		final String ip = AVRSettings.getAVRIP(app, receiver);
+		new Thread("LoadWidgetInputs") {
+			@Override
+			public void run() {
+				try {
+					final AVRXMLInfo info = new AVRHTTPClient(configurator)
+							.readState(configurator);
+					if (info.isDefined()) {
+						configurator.setXMLInfol(info, receiver, ip);
+						runOnUiThread(() -> {
+							if (!isDestroyed()) {
+								show();
+							}
+						});
+					}
+				} catch (Exception x) {
+					// then the inputs of the model are offered
+					Logger.error("widget: no input names", x);
+				}
+			}
+		}.start();
 	}
 
 	@Override

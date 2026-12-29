@@ -18,7 +18,9 @@ package de.pskiwi.avrremote.widget;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import android.os.Handler;
@@ -158,7 +160,7 @@ final class WidgetSession {
 			pending.remove();
 			lastActivity = now;
 			waitingSince = now;
-			switchedOnAt = -1;
+			switchedOnForInput = false;
 		}
 	}
 
@@ -178,6 +180,9 @@ final class WidgetSession {
 			return true;
 		}
 		if (command.kind == Kind.Power) {
+			if (power.isDefined() && !power.isOn()) {
+				switchedOn.put(command.zone, now);
+			}
 			return toggle(power);
 		}
 		if (power.isDefined() && !power.isOn()) {
@@ -194,13 +199,23 @@ final class WidgetSession {
 	/** Switches the zone on first, the receiver then needs a moment. */
 	private boolean selectInput(ZoneState zone, AbstractSwitch power,
 			String input, long now) {
-		if (switchedOnAt < 0 && power.isDefined() && !power.isOn()) {
-			power.setState(true);
-			switchedOnAt = now;
-			lastActivity = now;
-		}
-		if (switchedOnAt >= 0 && now - switchedOnAt < AFTER_SWITCHING_ON) {
+		final Long before = switchedOn.get(zone.getZone());
+		if (before != null && now - before < AFTER_SWITCHING_ON) {
 			return false;
+		}
+		if (!switchedOnForInput) {
+			if (!power.isDefined()
+					&& now - Math.max(connectedSince, waitingSince) < MAX_WAIT_FOR_POWER) {
+				// asked again after something else was switched on
+				return false;
+			}
+			if (power.isDefined() && !power.isOn()) {
+				power.setState(true);
+				switchedOnForInput = true;
+				switchedOn.put(zone.getZone(), now);
+				lastActivity = now;
+				return false;
+			}
 		}
 		zone.getState(InputSelect.class).selectAlways(input);
 		return true;
@@ -261,8 +276,11 @@ final class WidgetSession {
 	private long connectedSince = -1;
 	private long disconnectedSince;
 	private Thread macroThread;
-	// for the first one in pending, if it had to
-	private long switchedOnAt = -1;
+	/** When this session has switched a zone on. */
+	private final Map<Zone, Long> switchedOn = new EnumMap<Zone, Long>(
+			Zone.class);
+	// for the first one in pending
+	private boolean switchedOnForInput;
 
 	static final long HANG_UP_AFTER = 5000;
 	static final long CONNECT_TIMEOUT = 9000;
