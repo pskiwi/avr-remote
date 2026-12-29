@@ -26,6 +26,7 @@ import static org.junit.Assert.assertTrue;
 import java.util.Arrays;
 import java.util.Locale;
 
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.os.Build;
@@ -40,6 +41,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
 
@@ -47,6 +49,7 @@ import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRRemote;
 import de.pskiwi.avrremote.KeyStyle;
 import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.core.Zone;
 
 /**
  * Builds the widget the way a launcher does: RemoteViews refuses views and
@@ -92,7 +95,7 @@ public final class WidgetRendererTest {
 				.getVisibility());
 
 		final View live = apply(new WidgetContent(WidgetStatus.Connected,
-				"AVR-3310", null, true, true, false, "-38.0 dB", 0,
+				"AVR-3310", Zone.Main, null, true, true, false, "-38.0 dB", 0,
 				Arrays.asList("F1", "F2", "F3"), Arrays.asList(false, false,
 						false), KeyStyle.Flat), true);
 		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
@@ -145,7 +148,7 @@ public final class WidgetRendererTest {
 	}
 
 	private static WidgetContent zone2(WidgetStatus status, long time) {
-		return new WidgetContent(status, "AVR-3310", "Zone 2", true, true,
+		return new WidgetContent(status, "AVR-3310", Zone.Z2, "Zone 2", true, true,
 				false, "-38.0 dB", time, Arrays.asList("A", "B", "C"),
 				Arrays.asList(true, true, true), KeyStyle.Flat);
 	}
@@ -238,10 +241,50 @@ public final class WidgetRendererTest {
 	}
 
 	@Test
-	public void theStatusOpensTheApp() {
-		assertEquals(AVRRemote.class.getName(), Shadows.shadowOf(
-				WidgetRenderer.createAppIntent(app)).getSavedIntent()
-				.getComponent().getClassName());
+	public void theStatusOpensTheAppInItsZone() {
+		showAVR3310();
+		final Intent zone2 = open(Zone.Z2);
+		final Intent main = open(Zone.Main);
+
+		final ActivityController<AVRRemote> started = Robolectric
+				.buildActivity(AVRRemote.class, zone2).setup();
+		assertEquals(1, tab(started));
+		started.newIntent(main);
+		assertEquals("already open", 0, tab(started));
+		started.newIntent(open(Zone.Z3));
+		assertEquals(2, tab(started));
+
+		started.newIntent(open(null));
+		assertEquals("the notification moves nothing", 2, tab(started));
+		started.newIntent(open(Zone.Z4));
+		assertEquals("no such zone", 2, tab(started));
+	}
+
+	@Test
+	public void rotatingKeepsTheZoneChosenLater() {
+		showAVR3310();
+		final ActivityController<AVRRemote> started = Robolectric
+				.buildActivity(AVRRemote.class, open(Zone.Z2)).setup();
+		started.get().getTabHost().setCurrentTab(2);
+		assertEquals(2, tab(started.recreate()));
+	}
+
+	private void showAVR3310() {
+		PreferenceManager.getDefaultSharedPreferences(app).edit().putBoolean(
+				"AVRLookChosen", true).putString("AVRModel", "AVR-3310").commit();
+		app.reconfigure();
+		assertEquals(3, app.getModelConfigurator().getZoneCount());
+	}
+
+	private Intent open(Zone zone) {
+		final PendingIntent pending = WidgetRenderer.createAppIntent(app, zone);
+		assertEquals("one for each zone", pending, WidgetRenderer
+				.createAppIntent(app, zone));
+		return Shadows.shadowOf(pending).getSavedIntent();
+	}
+
+	private static int tab(ActivityController<AVRRemote> controller) {
+		return controller.get().getTabHost().getCurrentTab();
 	}
 
 	private View apply(WidgetContent content, boolean large) {
@@ -255,7 +298,7 @@ public final class WidgetRendererTest {
 
 	private static WidgetContent content(WidgetStatus status,
 			boolean powerKnown, boolean power, KeyStyle style) {
-		return new WidgetContent(status, "AVR-3310", null, powerKnown, power,
+		return new WidgetContent(status, "AVR-3310", Zone.Main, null, powerKnown, power,
 				false, "-38.0 dB", 1798571640000L, Arrays.asList("Film",
 						"F2", "Radio"), Arrays.asList(true, false, true), style);
 	}

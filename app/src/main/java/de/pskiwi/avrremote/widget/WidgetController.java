@@ -251,7 +251,7 @@ public final class WidgetController {
 			usable.add(name != null);
 		}
 		return new WidgetContent(getStatus(view), app.getModelConfigurator()
-				.getModel().getName(), config.zone == Zone.Main ? null
+				.getModel().getName(), config.zone, config.zone == Zone.Main ? null
 				: getZoneName(config.zone), values.isPowerKnown(),
 				values.isPower(), values.isMute(), values.getVolume(AVRSettings
 						.getVolumeDisplay(app) == VolumeDisplay.Absolute),

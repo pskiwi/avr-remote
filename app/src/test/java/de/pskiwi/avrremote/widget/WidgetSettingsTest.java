@@ -122,7 +122,7 @@ public final class WidgetSettingsTest {
 		assertEquals(Arrays.asList("TUNER", "F3", "F3"), app
 				.getWidgetController().getShown(widgetId).keys);
 		assertEquals("Zone 2",
-				app.getWidgetController().getShown(widgetId).zone);
+				app.getWidgetController().getShown(widgetId).zoneName);
 	}
 
 	/** The launcher does not add the widget then. */

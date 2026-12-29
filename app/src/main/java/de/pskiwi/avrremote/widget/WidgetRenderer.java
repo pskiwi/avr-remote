@@ -37,6 +37,7 @@ import android.widget.RemoteViews;
 import de.pskiwi.avrremote.AVRRemote;
 import de.pskiwi.avrremote.KeyStyle;
 import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.log.Logger;
 
 /** Draws a {@link WidgetContent} in one of two heights. */
@@ -100,7 +101,7 @@ final class WidgetRenderer {
 		final RemoteViews views = new RemoteViews(ctx.getPackageName(),
 				large ? R.layout.widget_large : R.layout.widget_small);
 		final KeyIntents intents = new KeyIntents(ctx, views, widgetId,
-				c.status.isUnusable());
+				createAppIntent(ctx, c.zone), c.status.isUnusable());
 		final boolean live = c.status.isLive();
 
 		setStyle(views, c.keyStyle, large, ctx.getResources()
@@ -129,7 +130,7 @@ final class WidgetRenderer {
 		intents.set(R.id.widgetMute, WidgetAction.Mute);
 		intents.set(R.id.widgetVolumeUp, WidgetAction.VolumeUp);
 		intents.set(R.id.widgetVolumeDown, WidgetAction.VolumeDown);
-		final PendingIntent app = createAppIntent(ctx);
+		final PendingIntent app = createAppIntent(ctx, c.zone);
 		views.setOnClickPendingIntent(R.id.widgetValueArea, app);
 
 		if (large) {
@@ -212,27 +213,33 @@ final class WidgetRenderer {
 
 	private static final class KeyIntents {
 		KeyIntents(Context ctx, RemoteViews views, int widgetId,
-				boolean opensApp) {
+				PendingIntent app, boolean opensApp) {
 			this.ctx = ctx;
 			this.views = views;
 			this.widgetId = widgetId;
+			this.app = app;
 			this.opensApp = opensApp;
 		}
 
 		void set(int id, WidgetAction action) {
-			views.setOnClickPendingIntent(id, opensApp ? createAppIntent(ctx)
+			views.setOnClickPendingIntent(id, opensApp ? app
 					: WidgetService.createIntent(ctx, action, widgetId));
 		}
 
 		private final Context ctx;
 		private final RemoteViews views;
 		private final int widgetId;
+		private final PendingIntent app;
 		private final boolean opensApp;
 	}
 
-	static PendingIntent createAppIntent(Context ctx) {
-		return PendingIntent.getActivity(ctx, 1, new Intent(ctx,
-				AVRRemote.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+	/** Opens the app in this zone, null leaves it in the one it shows. */
+	static PendingIntent createAppIntent(Context ctx, Zone zone) {
+		// Extras do not tell two of them apart, the request code does
+		final int requestCode = zone == null ? 1 : 2 + zone.getZoneNumber();
+		final Intent intent = zone == null ? new Intent(ctx, AVRRemote.class)
+				: AVRRemote.createIntent(ctx, zone);
+		return PendingIntent.getActivity(ctx, requestCode, intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
 				| Intent.FLAG_ACTIVITY_CLEAR_TOP
 				| Intent.FLAG_ACTIVITY_SINGLE_TOP),
 				PendingIntent.FLAG_IMMUTABLE);
@@ -240,11 +247,11 @@ final class WidgetRenderer {
 
 	private static String getStatusLine(Context ctx, WidgetContent c) {
 		if (c.status.text == 0) {
-			return c.zone == null ? c.model : c.model + SEPARATOR + c.zone;
+			return c.zoneName == null ? c.model : c.model + SEPARATOR + c.zoneName;
 		}
 		final String status = ctx.getString(c.status.text);
 		// not all three, there is too little space
-		final String name = c.zone == null ? c.model : c.zone;
+		final String name = c.zoneName == null ? c.model : c.zoneName;
 		return c.status.withModel ? name + SEPARATOR + status : status;
 	}
 
@@ -255,10 +262,10 @@ final class WidgetRenderer {
 			return ctx.getString(c.status.shortText);
 		}
 		final String time = c.time == 0 ? "" : formatTime(ctx, c.time);
-		if (large || c.zone == null) {
+		if (large || c.zoneName == null) {
 			return time;
 		}
-		return time.isEmpty() ? c.zone : c.zone + SEPARATOR + time;
+		return time.isEmpty() ? c.zoneName : c.zoneName + SEPARATOR + time;
 	}
 
 	/**

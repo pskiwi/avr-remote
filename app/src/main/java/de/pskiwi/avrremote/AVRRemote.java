@@ -265,9 +265,33 @@ public final class AVRRemote extends TabActivity implements
 			if (ct < getTabHost().getChildCount()) {
 				getTabHost().setCurrentTab(ct);
 			}
+		} else {
+			showZone(getIntent());
 		}
 		Logger.info("init Timer.");
 		Logger.info("AVRRemote:init ok.");
+	}
+
+	/** Opened from a home screen widget while it is running already. */
+	@Override
+	protected void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		showZone(intent);
+	}
+
+	/** Without a zone the one that is shown stays. */
+	private void showZone(Intent intent) {
+		final int number = intent.getIntExtra(ZONE_NUMBER, -1);
+		// anybody may send it, and the receiver may have fewer zones
+		if (number >= 0 && number < zoneStates.length) {
+			getTabHost().setCurrentTab(number);
+		}
+	}
+
+	/** Opens the app, or brings it to the front, with the tab of this zone. */
+	public static Intent createIntent(Context ctx, Zone zone) {
+		return new Intent(ctx, AVRRemote.class).putExtra(ZONE_NUMBER,
+				zone.getZoneNumber());
 	}
 
 	@Override
@@ -849,6 +873,7 @@ public final class AVRRemote extends TabActivity implements
 	// Achtung, kann "null" sein
 	private ZoneState currentZoneState;
 	private static final String CURRENT_TAB = "CURRENT_TAB";
+	private static final String ZONE_NUMBER = "zoneNumber";
 	private static final String NOTIFICATION_PENDING = "NOTIFICATION_PENDING";
 	private static final String CHANGELOG_PENDING = "CHANGELOG_PENDING";
 

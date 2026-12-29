@@ -20,16 +20,19 @@ import java.util.Arrays;
 import java.util.List;
 
 import de.pskiwi.avrremote.KeyStyle;
+import de.pskiwi.avrremote.core.Zone;
 
 /** Everything a widget shows, to be compared with what it already shows. */
 final class WidgetContent {
 
-	WidgetContent(WidgetStatus status, String model, String zone,
+	WidgetContent(WidgetStatus status, String model, Zone zone,
+			String zoneName,
 			boolean powerKnown, boolean power, boolean mute, String volume, long time,
 			List<String> keys, List<Boolean> usable, KeyStyle keyStyle) {
 		this.status = status;
 		this.model = model;
 		this.zone = zone;
+		this.zoneName = zoneName;
 		this.powerKnown = powerKnown;
 		this.power = power;
 		this.mute = mute;
@@ -57,14 +60,15 @@ final class WidgetContent {
 	}
 
 	private List<Object> toList() {
-		return Arrays.asList(status, model, zone, powerKnown, power, mute,
+		return Arrays.asList(status, model, zone, zoneName, powerKnown, power, mute,
 				volume, time, keys, usable, keyStyle);
 	}
 
 	final WidgetStatus status;
 	final String model;
+	final Zone zone;
 	/** null for the main zone, its name would only take space */
-	final String zone;
+	final String zoneName;
 	final boolean powerKnown;
 	final boolean power;
 	final boolean mute;

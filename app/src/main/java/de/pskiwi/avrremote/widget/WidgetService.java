@@ -129,7 +129,7 @@ public final class WidgetService extends Service {
 		return builder.setSmallIcon(R.drawable.ic_stat_avr)
 				.setContentTitle(getString(R.string.app_name))
 				.setContentText(getString(R.string.WidgetNotification))
-				.setContentIntent(WidgetRenderer.createAppIntent(this))
+				.setContentIntent(WidgetRenderer.createAppIntent(this, null))
 				.build();
 	}
 
