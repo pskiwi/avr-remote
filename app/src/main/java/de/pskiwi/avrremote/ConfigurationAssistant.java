@@ -266,8 +266,11 @@ public final class ConfigurationAssistant {
 				visible.set(false);
 			}
 		});
-		AlertDialog alert = builder.create();
+		final AlertDialog alert = builder.create();
 		alert.show();
+		if (!setupMode) {
+			problem = alert;
+		}
 	}
 
 	/**
@@ -312,7 +315,7 @@ public final class ConfigurationAssistant {
 				visible.set(false);
 			}
 		});
-		builder.create().show();
+		problem = builder.show();
 	}
 
 	private void alertNoWLan() {
@@ -351,8 +354,7 @@ public final class ConfigurationAssistant {
 				visible.set(false);
 			}
 		});
-		AlertDialog alert = builder.create();
-		alert.show();
+		problem = builder.show();
 	}
 
 	private void checkReset() {
@@ -396,8 +398,32 @@ public final class ConfigurationAssistant {
 						visible.set(false);
 					}
 				});
-		AlertDialog alert = builder.create();
-		alert.show();
+		problem = builder.show();
+	}
+
+	/**
+	 * Die Verbindung steht, der Hinweis ist ueberholt. Einen, der schon
+	 * beantwortet ist, laesst das in Ruhe: ein laufender Suchlauf oder
+	 * Neustart gibt visible selbst wieder frei.
+	 */
+	void closeProblem() {
+		if (problem != null && problem.isShowing()) {
+			Logger.info("assistant: connected -> closing the hint");
+			problem.dismiss();
+			visible.set(false);
+		}
+		problem = null;
+	}
+
+	/**
+	 * Ob der Receiver nur gerade weg ist, siehe ResilentConnector. Fehlt das
+	 * WLAN oder die Berechtigung, liegt es daran, und der Hinweis kommt gleich.
+	 */
+	boolean isReceiverExpectedBack(ReceiverStatus currentStatus) {
+		return (currentStatus.is(StatusFlag.WLAN) || EmulationDetector
+				.isEmulator())
+				&& !AVRSettings.isLocalNetworkBlocked(ctx)
+				&& app.getConnector().isExpectedBack();
 	}
 
 	public boolean isVisible() {
@@ -406,6 +432,8 @@ public final class ConfigurationAssistant {
 
 	private final AVRRemote ctx;
 	private final AVRApplication app;
+	/** Der offene Hinweis auf ein Verbindungsproblem, siehe closeProblem(). */
+	private Dialog problem;
 	private final AtomicBoolean visible = new AtomicBoolean();
 	/** Siehe checkModel(). Statisch, weil der Assistent je Activity neu entsteht. */
 	private static boolean modelAskedInProcess;

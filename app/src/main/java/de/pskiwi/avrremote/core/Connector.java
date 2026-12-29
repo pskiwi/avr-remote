@@ -90,12 +90,16 @@ public final class Connector implements ISender, IConnector {
 		}
 
 		/**
-		 * Zählt die Stille und klopft einmal an, bevor die Verbindung
-		 * aufgegeben wird. Gezählt wird in Timeout-Schritten, nicht nach Uhr:
-		 * gemeint ist "wir waren wach und haben nichts gehört", und ein
-		 * eingefrorener Thread zählt dann gar nicht, während die Uhr weiterliefe.
+		 * Zählt die Stille und fragt nach, bevor die Verbindung aufgegeben
+		 * wird: mit jedem Timeout noch einmal, bis PROBE_GRACE um ist. Eine
+		 * Frage allein reicht nicht, der AVR-3310 überhört sie nach einem
+		 * Eingangs- oder Moduswechsel gut eine Sekunde lang.
 		 *
-		 * @return false, wenn auch die Probe unbeantwortet blieb
+		 * Gezählt wird in Timeout-Schritten, nicht nach Uhr: gemeint ist "wir
+		 * waren wach und haben nichts gehört", und ein eingefrorener Thread
+		 * zählt dann gar nicht, während die Uhr weiterliefe.
+		 *
+		 * @return false, wenn alle Proben unbeantwortet blieben
 		 */
 		private boolean stillAlive() {
 			idleMillis += readTimeout;
@@ -103,13 +107,15 @@ public final class Connector implements ISender, IConnector {
 				return true;
 			}
 			if (probeSentAt == NO_PROBE) {
+				// ohne eigene Zeile, der Sender schreibt schon "SEND [PW?]"
 				probeSentAt = idleMillis;
-				Logger.info("nothing received for " + idleMillis
-						+ "ms -> probing");
 				doSend(ALIVE_PROBE);
 				return true;
 			}
 			if (idleMillis - probeSentAt < probeGrace) {
+				Logger.info("nothing received for " + idleMillis
+						+ "ms -> probing again");
+				doSend(ALIVE_PROBE);
 				return true;
 			}
 			Logger.error("no answer to the probe after " + idleMillis
@@ -443,7 +449,7 @@ public final class Connector implements ISender, IConnector {
 	// Zeit, nach der etwas passiert, das sind IDLE_PROBE und PROBE_GRACE.
 	private static final int READ_TIMEOUT = 5000;
 	// so lange darf es still sein, bevor nachgefragt wird ...
-	private static final int IDLE_PROBE = 60000;
+	private static final int IDLE_PROBE = 10000;
 	// ... und so lange darf die Antwort darauf ausbleiben
 	private static final int PROBE_GRACE = 10000;
 	private static final String ALIVE_PROBE = "PW?";

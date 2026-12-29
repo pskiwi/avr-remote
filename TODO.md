@@ -110,7 +110,7 @@ What is left is the part no build can answer.
       the rationale flag, the app takes it for a final refusal and never asks. The hint's button
       still leads out. Which flags the disuse revoke sets is unmeasured.
 - [ ] **The idle probe `PW?` is only measured on an AVR-3310.** A model that leaves it unanswered
-      in some state would see a healthy connection torn down and rebuilt about every 70 s — churn,
+      in some state would see a healthy connection torn down and rebuilt about every 20 s — churn,
       not a hang. A log full of `no answer to the probe` from an otherwise working setup is the sign.
 
 - [ ] **The model suggestion knows the reported name of four models.** Setup scans first and then

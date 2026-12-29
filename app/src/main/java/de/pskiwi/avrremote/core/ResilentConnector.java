@@ -209,9 +209,12 @@ public final class ResilentConnector implements ISender {
 					// Auf jeden Fall versuchen, u.U. ist der Test auf manchen
 					// Modellen nicht eindeutig.
 					IConnector newConnector;
+					// festhalten: das Feld kann bis zum Ende der Verbindung
+					// laengst eine andere Adresse tragen
+					final ConnectionConfiguration config = connectionConfig;
 					final long started = SystemClock.elapsedRealtime();
 					try {
-						newConnector = new Connector(connectionConfig,
+						newConnector = new Connector(config,
 								SEND_DELAY, eventListener);
 					} catch (Throwable x) {
 						final long millis = SystemClock.elapsedRealtime()
@@ -243,6 +246,10 @@ public final class ResilentConnector implements ISender {
 							// verbunden haben und das Flag geloescht haben kann.
 							if (isCurrent()) {
 								controlPortBusy = busy;
+								if (!busy) {
+									unansweredAt = SystemClock
+											.elapsedRealtime();
+								}
 								enableManager.setStatus(StatusFlag.Reachable,
 										reachable);
 							}
@@ -283,6 +290,8 @@ public final class ResilentConnector implements ISender {
 						newConnector.waitUntilClosed();
 					} finally {
 						// auch wenn stop() diesen Thread dabei unterbricht
+						lostAt = SystemClock.elapsedRealtime();
+						lostConfig = config;
 						history.add(isCurrent() ? "connection lost"
 								: "connection closed by the app",
 								SystemClock.elapsedRealtime() - connected);
@@ -310,6 +319,9 @@ public final class ResilentConnector implements ISender {
 					// publishConnector() unter dem Monitor nochmal prueft und
 					// eine lebende Verbindung so nicht mehr ersetzt werden kann.
 					if (isCurrent()) {
+						if (!reachable) {
+							unansweredAt = SystemClock.elapsedRealtime();
+						}
 						// falls !reachable, wird connected direkt gelöscht
 						enableManager.setStatus(StatusFlag.Reachable, reachable);
 						fireConnected(newConnector, false);
@@ -568,6 +580,27 @@ public final class ResilentConnector implements ISender {
 		return controlPortBusy;
 	}
 
+	/**
+	 * Ob der Receiver nur gerade weg ist, etwa stromlos oder beim Hochfahren:
+	 * mit dieser Adresse stand bis eben eine Verbindung, und seitdem war er
+	 * stumm. Dann stimmt die Adresse, und ein Hinweis auf eine falsche schickte
+	 * den Nutzer in einen Suchlauf, waehrend der Loop sich von selbst wieder
+	 * verbindet.
+	 *
+	 * Beides laeuft ab. RETURN_WAIT, weil der Receiver nach einem Stromausfall
+	 * per DHCP auch eine andere Adresse bekommen kann, und dann ist der Suchlauf
+	 * richtig. BOOT_WAIT, weil beim Hochfahren Port 80 vor Port 23 antworten
+	 * kann, was wie ein belegter Steuerport aussieht. Hat er dagegen die ganze
+	 * Zeit geantwortet, ist der Steuerport wirklich belegt, und der Hinweis
+	 * darauf kommt sofort.
+	 */
+	public boolean isExpectedBack() {
+		final long now = SystemClock.elapsedRealtime();
+		return connectionConfig.equals(lostConfig)
+				&& now - lostAt < RETURN_WAIT && unansweredAt != 0
+				&& now - unansweredAt < BOOT_WAIT;
+	}
+
 	/** Die letzten Verbindungsversuche, für den Bericht. */
 	public ConnectionHistory getHistory() {
 		return history;
@@ -614,6 +647,11 @@ public final class ResilentConnector implements ISender {
 	// volatile: geschrieben vom Reconnect-Thread, gelesen auf dem UI-Thread
 	// (ConfigurationAssistant.checkReset)
 	private volatile boolean controlPortBusy;
+	// siehe isExpectedBack(), geschrieben vom Reconnect-Thread. lostConfig als
+	// letztes, damit lostAt dazu passt
+	private volatile long lostAt;
+	private volatile ConnectionConfiguration lostConfig;
+	private volatile long unansweredAt;
 	private final ThreadHandler threadHandler = new ThreadHandler();
 	// volatile: einmal auf dem UI-Thread gesetzt, gelesen vom Reconnect-Thread.
 	// Ohne Setzen gilt "immer im Vordergrund", wie bisher.
@@ -630,5 +668,7 @@ public final class ResilentConnector implements ISender {
 		RECONNECT_WAIT_TIME = (sum + 2) * 1000;
 	}
 	private static final int SEND_DELAY = 100;
+	static final int RETURN_WAIT = 180 * 1000;
+	static final int BOOT_WAIT = 60 * 1000;
 
 }

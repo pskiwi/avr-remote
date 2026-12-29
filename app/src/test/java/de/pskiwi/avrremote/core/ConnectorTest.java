@@ -121,6 +121,23 @@ public final class ConnectorTest {
 	}
 
 	/**
+	 * Der AVR-3310 überhört nach einem Eingangs- oder Moduswechsel eine Weile
+	 * jede Frage. Eine verpasste Antwort darf die Verbindung nicht kosten.
+	 */
+	@Test
+	public void oneMissedAnswerDoesNotEndTheConnection() throws Exception {
+		reply = "PWON";
+		unanswered = 1;
+		connector = connect();
+
+		assertTrue("Watchdog hat sie abgeräumt",
+				stillOpenAfter(2 * (IDLE_PROBE + PROBE_GRACE)));
+		assertEquals("PWON", events.poll(5, TimeUnit.SECONDS).toString());
+		assertEquals("PW?", received.poll());
+		assertEquals("PW?", received.poll());
+	}
+
+	/**
 	 * Stirbt die Verbindung mitten in einer Zeile, darf das den Watchdog nicht
 	 * abschalten - sonst hinge der Receiver-Thread für immer im Lese-Timeout.
 	 */
@@ -251,7 +268,9 @@ public final class ConnectorTest {
 					received.add(line.toString());
 					line.setLength(0);
 					final String answer = reply;
-					if (answer != null) {
+					if (unanswered > 0) {
+						unanswered--;
+					} else if (answer != null) {
 						out.write((answer + "\r").getBytes("US-ASCII"));
 						out.flush();
 					}
@@ -278,6 +297,8 @@ public final class ConnectorTest {
 	private volatile boolean stopping;
 	private volatile IOException failure;
 	private volatile String reply;
+	/** So viele Kommandos bleiben zuerst ohne Antwort. */
+	private volatile int unanswered;
 	private volatile boolean hangUpAtOnce;
 	private volatile String greeting;
 	private volatile Socket accepted;

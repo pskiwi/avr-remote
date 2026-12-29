@@ -50,10 +50,16 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 				new DialogInterface.OnCancelListener() {
 					public void onCancel(DialogInterface dialog) {
 						Logger.setLocation("startProgressDialog-2");
-						checkReceiverStatus();
+						if (isReceiverExpectedBack()) {
+							// der Timer unten prueft weiter
+							hintPending = true;
+						} else {
+							checkReceiverStatus();
+						}
 					}
 				});
 		connectProgress = progress;
+		hintPending = false;
 
 		// Nur der eigene Dialog: ein Timer, der einen spaeteren schliesst,
 		// kaeme dessen 33 s zuvor und riefe den Assistenten zu frueh.
@@ -61,13 +67,25 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 			public void run() {
 				Logger.setLocation("startProgressDialog-3");
 				if (!paused && connectProgress == progress
-						&& progress.isShowing()) {
+						&& (progress.isShowing() || hintPending)) {
+					if (isReceiverExpectedBack()) {
+						Logger.info("receiver expected back -> no hint yet");
+						handler.postDelayed(this,
+								ResilentConnector.RECONNECT_WAIT_TIME);
+						return;
+					}
 					Logger.setLocation("startProgressDialog-4");
+					hintPending = false;
 					progress.dismiss();
 					checkReceiverStatus();
 				}
 			}
 		}, ResilentConnector.RECONNECT_WAIT_TIME);
+	}
+
+	private boolean isReceiverExpectedBack() {
+		return activity.getConfigurationAssistant().isReceiverExpectedBack(
+				activity.getApp().getEnableManager().getCurrentStatus());
 	}
 
 	private void checkReceiverStatus() {
@@ -88,6 +106,7 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 		final ReceiverStatus currentStatus = activity.getApp()
 				.getEnableManager().getCurrentStatus();
 		if (currentStatus.is(StatusFlag.Connected)) {
+			activity.getConfigurationAssistant().closeProblem();
 			return;
 		}
 		startProgressDialog();
@@ -124,16 +143,19 @@ public final class ConnectionProgressMonitor implements IStatusListener {
 			return;
 		}
 		if (currentStatus.is(StatusFlag.Connected)) {
-			if (connectProgress != null && connectProgress.isShowing()) {
+			if (connectProgress != null) {
 				connectProgress.dismiss();
 				connectProgress = null;
 			}
+			activity.getConfigurationAssistant().closeProblem();
 		} else {
 			startProgressDialog();
 		}
 	}
 
 	private ProgressDialog connectProgress = null;
+	/** Weggedrueckt, waehrend der Receiver noch erwartet wurde. */
+	private boolean hintPending;
 	private boolean paused = true;
 	private final AVRRemote activity;
 	private final Handler handler = new Handler();
