@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Alle drei gleich hoch und oben buendig, auch wenn ein langer Name umbricht:
+	an der Grundlinie ausgerichtet rutscht die Taste mit zwei Zeilen nach unten -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	android:orientation="horizontal" android:paddingBottom="2dip"
+	android:orientation="horizontal" android:baselineAligned="false" android:paddingBottom="2dip"
 	android:layout_width="fill_parent" android:layout_height="wrap_content">
 	<Button android:id="@+id/btnMacro1" style="@style/MainButton" android:layout_width="wrap_content"
-		android:layout_height="wrap_content" android:text="F1"
+		android:layout_height="fill_parent" android:maxLines="2"
+		android:ellipsize="end" android:text="F1"
 		android:layout_weight="1" android:width="0dip" />
 	<Button android:id="@+id/btnMacro2" style="@style/MainButton" android:layout_width="wrap_content"
-		android:layout_height="wrap_content" android:text="F2"
+		android:layout_height="fill_parent" android:maxLines="2"
+		android:ellipsize="end" android:text="F2"
 		android:layout_weight="1" android:width="0dip" />
 	<Button android:id="@+id/btnMacro3" style="@style/MainButton" android:layout_width="wrap_content"
-		android:layout_height="wrap_content" android:text="F3"
+		android:layout_height="fill_parent" android:maxLines="2"
+		android:ellipsize="end" android:text="F3"
 		android:layout_weight="1" android:width="0dip" />
 </LinearLayout>

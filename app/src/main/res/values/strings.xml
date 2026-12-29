@@ -331,7 +331,9 @@
 		have to press a series of
 		functions and then press the button again to stop recording.\n
 		(Display movements are not supported.)</string>
-	<string name="StopRecording">Stop recording</string>
+	<!-- auf der Taste, muss dort in eine Zeile passen; der lange Text ist fuer TalkBack -->
+	<string name="StopRecording">Stop</string>
+	<string name="StopRecordingLong">Stop recording</string>
 	<string name="EnterMacroName">Enter button name</string>
 	<string name="MacroName">Button Name</string>
 	<string name="NoMacroRecorded">No commands recorded</string>

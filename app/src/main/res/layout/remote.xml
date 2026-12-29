@@ -57,7 +57,7 @@
 		</LinearLayout>
 	</LinearLayout>
 	<LinearLayout android:orientation="horizontal"
-		android:paddingTop="@dimen/remote_padding_normal"
+		android:baselineAligned="false" android:paddingTop="@dimen/remote_padding_normal"
 		android:layout_width="fill_parent" android:layout_height="fill_parent" android:id="@+id/panelMenus">
 		<Button android:id="@+id/btnQuick" style="@style/MainButton" android:layout_width="wrap_content"
 			android:layout_height="wrap_content" android:text="@string/quickSelect"

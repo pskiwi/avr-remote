@@ -318,7 +318,9 @@
 		um die Aufnahme
 		zu stoppen.\n
 		(Anzeige Operationen werden nicht unterstützt.)</string>
-	<string name="StopRecording">Aufnahme beenden</string>
+	<!-- auf der Taste, muss dort in eine Zeile passen; der lange Text ist fuer TalkBack -->
+	<string name="StopRecording">Stopp</string>
+	<string name="StopRecordingLong">Aufnahme beenden</string>
 	<string name="EnterMacroName">Knopfnamen eingeben</string>
 	<string name="MacroName">Knopfname</string>
 	<string name="NoMacroRecorded">Keine Befehle aufgezeichnet</string>
