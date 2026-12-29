@@ -1,0 +1,399 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+
+import android.preference.PreferenceManager;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+import de.pskiwi.avrremote.AVRApplication;
+import de.pskiwi.avrremote.AVRSettings;
+import de.pskiwi.avrremote.EnableManager.StatusFlag;
+import de.pskiwi.avrremote.core.Macro;
+import de.pskiwi.avrremote.simulator.ReceiverSimulator;
+import de.pskiwi.avrremote.simulator.Recording;
+
+/**
+ * Taps on the widget through the connection and the state of the whole app, up
+ * to a receiver on localhost. What Android does to the network of a process in
+ * the background is not simulated, that needs a device.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35)
+public final class WidgetSessionTest {
+
+	private final AVRApplication app = (AVRApplication) RuntimeEnvironment
+			.getApplication();
+	private final WidgetController widget = app.getWidgetController();
+	private SwitchableReceiver receiver;
+	private int ended;
+
+	@Before
+	public void start() throws Exception {
+		receiver = new SwitchableReceiver();
+		use(receiver.getAddress());
+		// the displays ask once more, a second after the app has started
+		passTime(2000);
+	}
+
+	private void use(String address) {
+		// Loopback is no network of its own, see LocalNetwork.mayConnect()
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putString("AVRModel", "AVR-3310")
+				.putBoolean("AVRUseMobileNetwork", true).commit();
+		AVRSettings.setAVRIP(app, address, 0);
+		app.getModelConfigurator().update();
+		app.getAvrState().modelUpdated();
+		app.getAvrState().setActiveZoneCount(
+				app.getModelConfigurator().getZoneCount());
+	}
+
+	@After
+	public void stop() throws Exception {
+		widget.endSession();
+		app.getConnector().stop();
+		receiver.close();
+	}
+
+	@Test
+	public void connectsSendsAndHangsUp() throws Exception {
+		tap(WidgetAction.VolumeUp);
+		assertEquals(WidgetStatus.Connecting, shown().status);
+		await("not sent", () -> receiver.getCommands().contains("MVUP"));
+		await("not shown", () -> "-37.0 dB".equals(shown().volume)
+				&& shown().status == WidgetStatus.Connected);
+		assertEquals("no time while connected", 0, shown().time);
+		assertEquals(1, receiver.open.size());
+		assertEquals(0, ended);
+
+		passTime(WidgetSession.HANG_UP_AFTER);
+		await("not hung up", () -> receiver.open.isEmpty());
+		assertEquals(1, ended);
+		assertEquals(WidgetStatus.Disconnected, shown().status);
+		assertEquals("-37.0 dB", shown().volume);
+		assertTrue(shown().time > 0);
+		assertEquals(Arrays.asList("MVUP"), receiver.getCommands());
+		assertFalse(app.getConnector().isRunning());
+	}
+
+	/** Behind the questions for all zones and displays the tap would wait. */
+	@Test
+	public void asksOnlyForWhatItShows() throws Exception {
+		tap(WidgetAction.VolumeUp);
+		await("not sent", () -> receiver.getCommands().contains("MVUP"));
+		passTime(1500);
+		Thread.sleep(600);
+		for (String s : receiver.received) {
+			assertTrue(s, Arrays.asList("PW?", "ZM?", "MV?", "MU?", "MVUP")
+					.contains(s));
+		}
+		assertTrue(receiver.received.toString(),
+				receiver.received.indexOf("MVUP") <= 4);
+	}
+
+	@Test
+	public void everyTapCounts() throws Exception {
+		for (int i = 0; i < 4; i++) {
+			tap(WidgetAction.VolumeUp);
+		}
+		tap(WidgetAction.VolumeDown);
+		await("lost a tap", () -> receiver.getCommands().size() == 5);
+		await("not shown", () -> "-35.0 dB".equals(shown().volume));
+		// and later ones go through the open connection
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> "-34.0 dB".equals(shown().volume));
+		assertEquals(1, receiver.accepted.get());
+	}
+
+	/** Every tap starts the time until hanging up again. */
+	@Test
+	public void staysConnectedWhileTapping() throws Exception {
+		for (int i = 1; i <= 3; i++) {
+			final int count = i;
+			tap(WidgetAction.VolumeUp);
+			await("not sent", () -> receiver.getCommands().size() == count);
+			passTime(WidgetSession.HANG_UP_AFTER * 3 / 4);
+			assertEquals(1, receiver.open.size());
+		}
+		assertEquals(1, receiver.accepted.get());
+		assertEquals(0, ended);
+	}
+
+	@Test
+	public void switchesByWhatTheReceiverSaysNotByWhatIsShown()
+			throws Exception {
+		tap(WidgetAction.Power);
+		await("not off", () -> !receiver.power && shown().isOff());
+		hangUp();
+
+		// somebody used the remote control in the meantime
+		receiver.power = true;
+		assertTrue(shown().isOff());
+		tap(WidgetAction.Power);
+		await("not off again", () -> !receiver.power);
+		assertEquals(Arrays.asList("ZMOFF", "ZMOFF"), receiver.getCommands());
+	}
+
+	@Test
+	public void doesNotTouchTheVolumeOfAReceiverThatIsOff() throws Exception {
+		receiver.power = false;
+		tap(WidgetAction.VolumeUp);
+		tap(WidgetAction.Mute);
+		await("not shown", () -> shown().isOff());
+		tap(WidgetAction.Power);
+		await("not switched on", () -> receiver.power && !shown().isOff());
+		assertEquals(Arrays.asList("ZMON"), receiver.getCommands());
+	}
+
+	@Test
+	public void mutes() throws Exception {
+		tap(WidgetAction.Mute);
+		await("not muted", () -> shown().status == WidgetStatus.Muted);
+		assertTrue(receiver.mute);
+		tap(WidgetAction.Mute);
+		await("still muted", () -> shown().status == WidgetStatus.Connected);
+		assertFalse(receiver.mute);
+	}
+
+	/** Against the answers of a real AVR-3310. */
+	@Test
+	public void operatesARecordedReceiver() throws Exception {
+		try (ReceiverSimulator real = new ReceiverSimulator(
+				Recording.load("avr-3310-switching.txt"))) {
+			use("127.0.0.1:" + real.getPort());
+			real.startBefore("MUON", 1);
+			tap(WidgetAction.Mute);
+			await("not muted", () -> shown().status == WidgetStatus.Muted);
+			assertEquals("-25.0 dB", shown().volume);
+			tap(WidgetAction.VolumeDown);
+			await("not shown", () -> "-25.5 dB".equals(shown().volume)
+					&& shown().status == WidgetStatus.Connected);
+			hangUp();
+			assertEquals(Collections.emptyList(), real.getUnknown());
+		}
+	}
+
+	@Test
+	public void sendsAWholeMacroBeforeHangingUp() throws Exception {
+		final Macro macro = new Macro("Film");
+		macro.add("CMD", "SIDVD");
+		macro.add("DELAY", "10");
+		macro.add("CMD", "MSSTEREO");
+		app.getMacroManager().add(macro);
+		AVRSettings.setMacro(app, 2, "Film");
+		// works with the receiver switched off, it may be what switches it on
+		receiver.power = false;
+		tap(WidgetAction.Macro2);
+		assertEquals(Arrays.asList(null, "Film", null), shown().macros);
+		await("not started", () -> receiver.getCommands().contains("SIDVD"));
+		// the pause is over in real time only
+		passTime(WidgetSession.HANG_UP_AFTER);
+		assertEquals("hung up in the middle", 1, receiver.open.size());
+		await("not finished",
+				() -> receiver.getCommands().contains("MSSTEREO"));
+	}
+
+	/** Right after hanging up the AVR-3310 refuses once. */
+	@Test
+	public void triesAgainWhenRefused() throws Exception {
+		receiver.refuse(100);
+		tap(WidgetAction.VolumeUp);
+		await("not sent", () -> receiver.getCommands().contains("MVUP"));
+		assertEquals(0, ended);
+	}
+
+	@Test
+	public void saysWhenTheReceiverDoesNotAnswer() throws Exception {
+		receiver.refuse(0);
+		tap(WidgetAction.VolumeUp);
+		await("no failure", () -> ended == 1);
+		await("not shown", () -> shown().status == WidgetStatus.NoAnswer);
+		assertFalse(app.getActiveHandler().isInUse());
+		// and it does not go on trying
+		assertFalse(app.getConnector().isRunning());
+	}
+
+	@Test
+	public void saysWhenTheReceiverIsInAnotherNetwork() throws Exception {
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putBoolean("AVRUseMobileNetwork", false).commit();
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> shown().status == WidgetStatus.OtherNetwork);
+		assertEquals(1, ended);
+		assertEquals(0, receiver.accepted.get());
+	}
+
+	@Test
+	public void withoutAnAddressNothingIsTried() {
+		use("");
+		tap(WidgetAction.VolumeUp);
+		assertEquals(1, ended);
+		assertEquals(WidgetStatus.Setup, shown().status);
+		assertFalse(app.getActiveHandler().isInUse());
+	}
+
+	@Test
+	public void notTrustedWhenTheReceiverHangsUp() throws Exception {
+		tap(WidgetAction.VolumeUp);
+		await("not connected", () -> shown().status == WidgetStatus.Connected);
+		receiver.hangUp();
+		await("not noticed", () -> ended == 1);
+		await("still connected",
+				() -> shown().status == WidgetStatus.Disconnected);
+		assertTrue(shown().time > 0);
+	}
+
+	/** The receiver allows one connection, so it must not be opened twice. */
+	@Test
+	public void theAppTakesOverTheOpenConnection() throws Exception {
+		tap(WidgetAction.VolumeUp);
+		await("not sent", () -> receiver.getCommands().contains("MVUP"));
+		assertFalse(receiver.received.contains("SI?"));
+		app.activityResumed(app);
+		// the app needs more than the widget has asked for
+		await("not read", () -> receiver.received.contains("SI?")
+				&& receiver.received.contains("Z2?"));
+		passTime(2 * WidgetSession.HANG_UP_AFTER);
+		assertEquals(1, ended);
+		Thread.sleep(300);
+		assertEquals(1, receiver.accepted.get());
+		assertEquals(1, receiver.open.size());
+		assertEquals("the app goes on updating the widget",
+				WidgetStatus.Connected, shown().status);
+		app.getAvrState().getZone(de.pskiwi.avrremote.core.Zone.Main)
+				.getState(de.pskiwi.avrremote.core.ZoneState.Volume.class)
+				.step(false);
+		await("not updated", () -> "-38.0 dB".equals(shown().volume));
+	}
+
+	@Test
+	public void theAppTakesOverWhileTheWidgetConnects() throws Exception {
+		receiver.refuse(100);
+		tap(WidgetAction.VolumeUp);
+		app.activityResumed(app);
+		await("not sent", () -> receiver.getCommands().contains("MVUP"));
+		await("not read", () -> receiver.received.contains("SI?"));
+		assertEquals(1, receiver.accepted.get());
+	}
+
+	/** Leaving the app during a session leaves hanging up to the app. */
+	@Test
+	public void usesTheConnectionOfTheApp() throws Exception {
+		app.activityResumed(app);
+		await("not connected", () -> shown() != null
+				&& shown().status == WidgetStatus.Connected);
+		tap(WidgetAction.VolumeUp);
+		await("not sent", () -> receiver.getCommands().contains("MVUP"));
+		passTime(WidgetSession.HANG_UP_AFTER);
+		assertEquals(1, ended);
+		assertEquals(1, receiver.open.size());
+
+		app.activityPaused(app);
+		passTime(1000);
+		// nobody could take it back if the process was killed now
+		assertEquals(WidgetStatus.Disconnected, shown().status);
+		tap(WidgetAction.VolumeUp);
+		await("not sent", () -> receiver.getCommands().size() == 2);
+		assertEquals(1, receiver.accepted.get());
+	}
+
+	/** By then Android has cut the old one, and nobody would notice. */
+	@Test
+	public void connectsAnewSomeSecondsAfterLeavingTheApp() throws Exception {
+		app.activityResumed(app);
+		await("not connected", () -> app.getEnableManager()
+				.getCurrentStatus().is(StatusFlag.Connected));
+		app.activityPaused(app);
+		passTime(5000);
+		tap(WidgetAction.VolumeUp);
+		await("not sent", () -> receiver.getCommands().contains("MVUP"));
+		assertEquals(2, receiver.accepted.get());
+		hangUp();
+	}
+
+	@Test
+	public void remembersTheValuesOfThisReceiverOnly() throws Exception {
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> "-37.0 dB".equals(shown().volume));
+		hangUp();
+		final long time = shown().time;
+
+		final WidgetController restarted = new WidgetController(app);
+		restarted.refreshNow(false);
+		assertEquals("-37.0 dB", restarted.getShown().volume);
+		assertTrue(restarted.getShown().power);
+		assertEquals(time, restarted.getShown().time);
+
+		AVRSettings.setAVRIP(app, "127.0.0.1:1", 0);
+		restarted.refreshNow(false);
+		assertEquals(WidgetValues.NO_VOLUME, restarted.getShown().volume);
+		assertFalse(restarted.getShown().powerKnown);
+		assertEquals(0, restarted.getShown().time);
+		assertNotEquals(shown(), restarted.getShown());
+	}
+
+	private void tap(WidgetAction action) {
+		widget.tap(action, () -> ended++);
+	}
+
+	private WidgetContent shown() {
+		return widget.getShown();
+	}
+
+	private void hangUp() throws Exception {
+		passTime(WidgetSession.HANG_UP_AFTER);
+		await("not hung up", () -> receiver.open.isEmpty()
+				&& shown().status == WidgetStatus.Disconnected);
+	}
+
+	/** For the main thread and its clock, the connection has real time. */
+	private static void passTime(long millis) {
+		for (long i = 0; i < millis; i += 100) {
+			ShadowLooper.shadowMainLooper().idleFor(Duration.ofMillis(100));
+		}
+		ShadowLooper.shadowMainLooper().idleFor(Duration.ofMillis(200));
+	}
+
+	private void await(String message, BooleanSupplier condition)
+			throws Exception {
+		final long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+		while (!condition.getAsBoolean()) {
+			assertTrue(message + "\n" + receiver.received + "\n"
+					+ app.getConnector().getHistory(), System.nanoTime() < end);
+			Thread.sleep(10);
+			ShadowLooper.shadowMainLooper().idleFor(Duration.ofMillis(10));
+		}
+	}
+}

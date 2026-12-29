@@ -1,0 +1,257 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.format.DateFormat;
+import android.text.style.RelativeSizeSpan;
+import android.util.SizeF;
+import android.view.View;
+import android.widget.RemoteViews;
+import de.pskiwi.avrremote.AVRRemote;
+import de.pskiwi.avrremote.KeyStyle;
+import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.log.Logger;
+
+/** Draws a {@link WidgetContent} in one of two heights. */
+final class WidgetRenderer {
+
+	private WidgetRenderer() {
+	}
+
+	static void show(Context ctx, WidgetContent content) {
+		// null on devices without widgets
+		final AppWidgetManager manager = AppWidgetManager.getInstance(ctx);
+		if (manager == null) {
+			return;
+		}
+		try {
+			for (int id : manager.getAppWidgetIds(new ComponentName(ctx,
+					WidgetProvider.class))) {
+				manager.updateAppWidget(id,
+						create(ctx, content, manager.getAppWidgetOptions(id)));
+			}
+		} catch (RuntimeException x) {
+			// the other side is the launcher, that must not stop the app
+			Logger.error("widget: update failed", x);
+		}
+	}
+
+	private static RemoteViews create(Context ctx, WidgetContent content,
+			Bundle options) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			final Map<SizeF, RemoteViews> sizes = new HashMap<SizeF, RemoteViews>();
+			sizes.put(new SizeF(MIN_WIDTH, MIN_HEIGHT),
+					create(ctx, content, false));
+			sizes.put(new SizeF(MIN_WIDTH, LARGE_HEIGHT),
+					create(ctx, content, true));
+			return new RemoteViews(sizes);
+		}
+		// The launcher reports both orientations at once: the lower height is
+		// the one in landscape
+		return new RemoteViews(create(ctx, content, isLarge(options,
+				AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)), create(ctx,
+				content, isLarge(options,
+						AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)));
+	}
+
+	private static boolean isLarge(Bundle options, String key) {
+		// not reported yet: it is added in the large size
+		return options.getInt(key, LARGE_HEIGHT) >= LARGE_HEIGHT;
+	}
+
+	static RemoteViews create(Context ctx, WidgetContent c, boolean large) {
+		final RemoteViews views = new RemoteViews(ctx.getPackageName(),
+				large ? R.layout.widget_large : R.layout.widget_small);
+		final boolean setup = c.status == WidgetStatus.Setup;
+		final boolean live = c.status.isLive();
+
+		setStyle(views, c.keyStyle, large, ctx.getResources()
+				.getDimensionPixelSize(R.dimen.button_margin));
+		showPower(ctx, views, c);
+		views.setImageViewResource(R.id.widgetMute,
+				c.mute && !c.isOff() ? R.drawable.volume_muted
+						: R.drawable.volume_mute);
+		for (int id : new int[] { R.id.widgetVolume, R.id.widgetVolumeDown,
+				R.id.widgetVolumeUp, R.id.widgetMute }) {
+			views.setBoolean(id, "setEnabled", setup || !c.isOff());
+		}
+
+		views.setTextViewText(R.id.widgetValue,
+				c.isOff() ? ctx.getString(R.string.WidgetOff)
+						: unitSmall(c.volume));
+		views.setTextColor(R.id.widgetValue, ctx.getColor(live
+				? R.color.textPrimary : R.color.textSecondary));
+		final String below = getTextBelowValue(ctx, c, large);
+		views.setTextViewText(R.id.widgetTime, below);
+		views.setViewVisibility(R.id.widgetTime,
+				below.isEmpty() ? View.GONE : View.VISIBLE);
+
+		setKey(ctx, views, R.id.widgetPower, WidgetAction.Power, setup);
+		setKey(ctx, views, R.id.widgetMute, WidgetAction.Mute, setup);
+		setKey(ctx, views, R.id.widgetVolumeUp, WidgetAction.VolumeUp, setup);
+		setKey(ctx, views, R.id.widgetVolumeDown, WidgetAction.VolumeDown,
+				setup);
+		final PendingIntent app = createAppIntent(ctx);
+		views.setOnClickPendingIntent(R.id.widgetValueArea, app);
+
+		if (large) {
+			for (int i = 0; i < MACROS; i++) {
+				final String name = c.macros.get(i);
+				views.setTextViewText(MACRO_IDS[i], name != null ? name : "F"
+						+ (i + 1));
+				views.setBoolean(MACRO_IDS[i], "setEnabled", name != null);
+				setKey(ctx, views, MACRO_IDS[i], MACRO_ACTIONS[i], setup);
+			}
+			final String status = ctx.getString(c.status.text);
+			views.setTextViewText(R.id.widgetStatusText,
+					c.status.withModel ? c.model + " \u00B7 " + status : status);
+			views.setTextColor(R.id.widgetStatusDot,
+					ctx.getColor(c.status.dot));
+			views.setOnClickPendingIntent(R.id.widgetStatus, app);
+		}
+		return views;
+	}
+
+	private static void setStyle(RemoteViews views, KeyStyle style,
+			boolean large, int macroPadding) {
+		final int key;
+		final int roundKey;
+		final int panel;
+		final int rocker;
+		if (style == KeyStyle.Classic) {
+			key = R.drawable.key_classic;
+			roundKey = R.drawable.key_classic;
+			panel = R.drawable.volume_panel_classic;
+			rocker = R.drawable.rocker_classic;
+		} else if (style == KeyStyle.Raised) {
+			key = R.drawable.key_raised;
+			roundKey = R.drawable.round_key_raised;
+			panel = R.drawable.volume_panel_raised;
+			rocker = R.drawable.rocker_button;
+		} else {
+			key = R.drawable.custom_button;
+			roundKey = R.drawable.round_button;
+			panel = R.drawable.volume_panel;
+			rocker = R.drawable.rocker_button;
+		}
+		setBackground(views, R.id.widgetPower, roundKey);
+		setBackground(views, R.id.widgetMute, roundKey);
+		setBackground(views, R.id.widgetVolume, panel);
+		setBackground(views, R.id.widgetVolumeUp, rocker);
+		setBackground(views, R.id.widgetVolumeDown, rocker);
+		if (large) {
+			for (int id : MACRO_IDS) {
+				setBackground(views, id, key);
+				// the padding of the key is made for higher ones
+				views.setViewPadding(id, macroPadding, 0, macroPadding, 0);
+			}
+		}
+		views.setImageViewResource(R.id.widgetPowerRing,
+				style == KeyStyle.Raised ? R.drawable.power_ring_raised
+						: R.drawable.power_ring);
+	}
+
+	private static void setBackground(RemoteViews views, int id, int drawable) {
+		views.setInt(id, "setBackgroundResource", drawable);
+	}
+
+	/** The colours of the main screen, see SwitchImageButtonExtender. */
+	private static void showPower(Context ctx, RemoteViews views,
+			WidgetContent c) {
+		final boolean classic = c.keyStyle == KeyStyle.Classic;
+		final boolean on = c.powerKnown && c.power;
+		views.setInt(R.id.widgetPower, "setColorFilter", ctx
+				.getColor(on || classic ? R.color.accentBright
+						: c.powerKnown ? R.color.textSecondary
+								: R.color.textDisabled));
+		views.setViewVisibility(R.id.widgetPowerRing,
+				on && !classic ? View.VISIBLE : View.GONE);
+		final String power = ctx.getString(R.string.Power);
+		views.setContentDescription(R.id.widgetPower, c.powerKnown ? power
+				+ ", " + ctx.getString(on ? R.string.WidgetOn : R.string.WidgetOff)
+				: power);
+	}
+
+	private static void setKey(Context ctx, RemoteViews views, int id,
+			WidgetAction action, boolean setup) {
+		views.setOnClickPendingIntent(id, setup ? createAppIntent(ctx)
+				: WidgetService.createIntent(ctx, action));
+	}
+
+	static PendingIntent createAppIntent(Context ctx) {
+		return PendingIntent.getActivity(ctx, 1, new Intent(ctx,
+				AVRRemote.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+				| Intent.FLAG_ACTIVITY_CLEAR_TOP
+				| Intent.FLAG_ACTIVITY_SINGLE_TOP),
+				PendingIntent.FLAG_IMMUTABLE);
+	}
+
+	/** Without a status line, the small one has to tell a failure here. */
+	private static String getTextBelowValue(Context ctx, WidgetContent c,
+			boolean large) {
+		if (!large && c.status.shortText != 0) {
+			return ctx.getString(c.status.shortText);
+		}
+		return c.time == 0 ? "" : formatTime(ctx, c.time);
+	}
+
+	/**
+	 * Always with the date: nobody draws the widget again at midnight, a mere
+	 * "20:14" would look like today the next morning.
+	 */
+	static String formatTime(Context ctx, long time) {
+		final String pattern = DateFormat.getBestDateTimePattern(ctx
+				.getResources().getConfiguration().getLocales().get(0),
+				DateFormat.is24HourFormat(ctx) ? "dMHm" : "dMhm");
+		return DateFormat.format(pattern, new Date(time)).toString();
+	}
+
+	/** "-38.0 dB" with a small unit */
+	private static CharSequence unitSmall(String volume) {
+		final int unit = volume.indexOf(' ');
+		if (unit < 0) {
+			return volume;
+		}
+		final SpannableString ret = new SpannableString(volume);
+		ret.setSpan(new RelativeSizeSpan(0.6f), unit, volume.length(),
+				Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		return ret;
+	}
+
+	static final int MACROS = 3;
+	private static final int[] MACRO_IDS = { R.id.widgetMacro1,
+			R.id.widgetMacro2, R.id.widgetMacro3 };
+	private static final WidgetAction[] MACRO_ACTIONS = { WidgetAction.Macro1,
+			WidgetAction.Macro2, WidgetAction.Macro3 };
+	// dp, see xml/widget_info
+	private static final int MIN_WIDTH = 180;
+	private static final int MIN_HEIGHT = 40;
+	static final int LARGE_HEIGHT = 140;
+}

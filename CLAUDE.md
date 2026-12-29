@@ -229,6 +229,11 @@ it over through `AVRState.modelUpdated()`. Reading the model only in a construct
 old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
 fresh start.
 
+The home screen widget (`widget/`) is a second view on the same connection and state, never a client of
+its own. It is drawn by the launcher: no theme attributes, only views and methods that `RemoteViews`
+allows, which `WidgetRendererTest` finds out by applying it. How a tap connects and who hangs up:
+[CONNECTION.md](CONNECTION.md) → *The home screen widget*.
+
 The zone tabs are built only in `AVRRemote.onCreate`. `checkZones()` recreates the screen when the
 number or the names of the zones have changed, on resume and after every `reconfigure()`: leaving the
 settings calls that in `onStop`, which comes after the main screen's `onResume`.

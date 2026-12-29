@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opaque: the wallpaper behind it is not ours, the text has to stay readable -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+	<solid android:color="@color/background" />
+	<corners android:radius="@dimen/widget_corners" />
+</shape>

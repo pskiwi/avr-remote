@@ -47,7 +47,8 @@ load-bearing too — removing it kills the whole scraping path.
 
 `ResilentConnector` runs a long-lived loop on a plain daemon thread owned by `AVRApplication` —
 **not** a Service. Killing or backgrounding the app kills the connection. That is a 2010 design
-decision and still open in [TODO.md](TODO.md).
+decision and still open in [TODO.md](TODO.md). The one exception are the seconds after a tap on the
+home screen widget, see *The home screen widget* below.
 
 One pass of `Reconnector.run()`: probe reachability (`checkAddress()`), open a `Connector`, publish
 it, then block in `waitUntilClosed()` until the socket drops; probe again, clear the state, wait,
@@ -267,6 +268,37 @@ next resume reconnects as it would after any pause longer than the quick-return 
 `StopConnectorTask` also checks whether an activity became active again before it fires, and
 reconnects itself if a resume slipped in between its check and the stop. Both belong to the Doze
 story below.
+
+### The home screen widget
+
+The widget (`widget/`) uses the connection and the `AVRState` of the app; there is no second one, the
+receiver would not allow it. It connects only on a tap, and nothing asks the receiver in the
+background. `WidgetService` is a foreground service of type `shortService` whose only job is to keep
+the process and its network alive; `WidgetSession` holds what was tapped until the receiver has told
+its state, sends it, and hangs up `HANG_UP_AFTER` (5 s) after the last tap.
+
+Measured on a Pixel 8 with Android 17 against an AVR-3310 on 2026-12-29, with a throwaway app: with
+the service the connection held for 60 s without a gap, without it Android aborted the socket after
+5 s. A connect right after a clean close was refused once and accepted about 0.2 s later; 1.6 s after
+the close it was never refused. That is what these rest on:
+
+- **`ResilentConnector.quickConnect()`** skips the probing before the connect and the one-second
+  pause in `Connector`, and retries by itself after 250 ms and 1 s when refused. Only its first
+  round is quick; after that the loop is the usual one. After a cold start it first waits up to
+  500 ms for the Wi-Fi to be reported (`LocalNetwork.awaitNetwork()`), or the socket would not be
+  bound.
+- **`AVRState.setReduced(true)`** asks for power, zone, volume and mute of the main zone only. The
+  normal set is some thirty questions 100 ms apart, and the tapped command would wait behind them.
+- **`ActiveHandler` stays the only owner of the disconnect policy.** `widgetStarted()` says whether to
+  connect: an open connection of the app is reused only within 4 s of leaving it, before Android cuts
+  it. `widgetStopped()` hangs up unless the app is active or its own `StopConnectorTask` is still to
+  come. The task itself skips while the widget is active.
+- **Opening the app during a session takes the connection over.** `contextResumed()` would otherwise
+  hang up and be refused. `setReduced(false)` then asks for everything the widget left out.
+
+Values shown while nothing is connected are the last ones, grey and with their time. After leaving the
+app the widget shows them that way at once although the connection stays open for a while: if the
+process were killed then, nobody could take back a "connected".
 
 ## What Doze does
 

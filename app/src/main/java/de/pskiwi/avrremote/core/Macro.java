@@ -99,7 +99,8 @@ public final class Macro {
 		}
 	}
 
-	public void run(final ResilentConnector connector) {
+	/** @return the thread that sends, a macro may contain pauses */
+	public Thread run(final ResilentConnector connector) {
 		final Thread thread = new Thread("Macro-Runner") {
 			public void run() {
 				try {
@@ -116,6 +117,7 @@ public final class Macro {
 			};
 		};
 		thread.start();
+		return thread;
 	}
 
 	@Override

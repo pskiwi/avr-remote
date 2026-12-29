@@ -395,6 +395,23 @@ public final class LocalNetwork {
 	}
 
 	/**
+	 * Waits until the system has reported a Wi-Fi, at most {@code millis}. A tap
+	 * on the home screen widget may have started the process just now, and a
+	 * socket opened before the report would not be bound. Not on the main
+	 * thread.
+	 */
+	public static void awaitNetwork(long millis) throws InterruptedException {
+		if (appContext == null) {
+			return;
+		}
+		final long end = System.nanoTime() + millis * 1000000L;
+		while (boundNetwork == null && !anyReported
+				&& System.nanoTime() < end) {
+			Thread.sleep(10);
+		}
+	}
+
+	/**
 	 * Für den Bericht: er nennt keine Adressen, also muss er sagen, wie sie
 	 * zueinander liegen. Läuft auf dem Main-Thread, ein Hostname wird deshalb
 	 * nicht aufgelöst.
@@ -668,6 +685,7 @@ public final class LocalNetwork {
 	private synchronized void notifyListener(final boolean connected,
 			String event, final boolean switched) {
 		reported = true;
+		anyReported = true;
 		Logger.info("LocalNetwork: WiFi " + event + " " + this);
 		final Handler h = handler;
 		final IWiFiListener l = listener;
@@ -713,6 +731,8 @@ public final class LocalNetwork {
 	 * Instanz angefasst, siehe {@link #notifyListener} und {@link #register}.
 	 */
 	private boolean reported;
+	/** The same for {@link #awaitNetwork(long)}, which is static. */
+	private static volatile boolean anyReported;
 	/**
 	 * Drei Sekunden, nicht eine: die Nachmeldung eines bereits verbundenen
 	 * Netzes kommt über einen Binder-Thread und hat keine zugesicherte Frist,

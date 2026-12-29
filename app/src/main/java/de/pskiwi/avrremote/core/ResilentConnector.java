@@ -17,6 +17,8 @@
 package de.pskiwi.avrremote.core;
 
 import java.io.IOException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -111,8 +113,45 @@ public final class ResilentConnector implements ISender {
 
 	private class Reconnector implements Runnable {
 
-		Reconnector(int epoch) {
+		Reconnector(int epoch, boolean quick) {
 			this.epoch = epoch;
+			this.quick = quick;
+		}
+
+		/**
+		 * A quick round retries by itself: right after a connection was closed
+		 * the receiver refuses the next one, and accepts it 0.2 s later
+		 * (AVR-3310). A receiver that does not answer at all is not asked again,
+		 * that has already cost the whole timeout.
+		 */
+		private IConnector connect(ConnectionConfiguration config)
+				throws Exception {
+			if (!quick) {
+				return new Connector(config, SEND_DELAY, eventListener);
+			}
+			for (int attempt = 0;; attempt++) {
+				try {
+					return Connector.createQuick(config, SEND_DELAY,
+							eventListener);
+				} catch (SocketTimeoutException | NoRouteToHostException x) {
+					throw x;
+				} catch (IOException x) {
+					if (attempt >= QUICK_RETRY_DELAY.length || !isCurrent()) {
+						throw x;
+					}
+					Logger.info("Reconnector:quick connect failed, retry in "
+							+ QUICK_RETRY_DELAY[attempt] + "ms: " + x);
+				}
+				Thread.sleep(QUICK_RETRY_DELAY[attempt]);
+			}
+		}
+
+		/** Only the first round is quick, whatever became of it. */
+		private void endQuickRound() {
+			quick = false;
+			if (isCurrent()) {
+				connectingQuickly = false;
+			}
 		}
 
 		// Ein Thread, der z.B. in einem blockierenden Connect/Ping haengt,
@@ -169,6 +208,9 @@ public final class ResilentConnector implements ISender {
 						// checkAddress() - gut 2sec Ping- und Port-Timeouts
 						return;
 					}
+					if (quick) {
+						LocalNetwork.awaitNetwork(QUICK_NETWORK_WAIT);
+					}
 					if (!LocalNetwork.mayConnect(connectionConfig.getIP())) {
 						// Die Adresse liegt in keinem Subnetz, an dem dieses
 						// Geraet haengt, und "Mobilfunk nutzen" ist aus: die
@@ -182,7 +224,9 @@ public final class ResilentConnector implements ISender {
 								+ "] and mobile is disabled -> no attempt");
 						history.add("no attempt, " + connectionConfig
 								+ " is in no local subnet", -1);
+						endQuickRound();
 						if (isCurrent()) {
+							outsideLocalNetwork = true;
 							// Reachable=false definiert per Fallthrough auch
 							// Connected, und genau daran haengt, ob der
 							// ConfigurationAssistant seinen Hinweis zeigt -
@@ -196,7 +240,10 @@ public final class ResilentConnector implements ISender {
 					}
 					Logger.info("Reconnector:build new connection to ["
 							+ connectionConfig + "]");
-					boolean reachable = connectionConfig.checkAddress(false);
+					outsideLocalNetwork = false;
+					// not in a quick round, the connect itself will tell
+					boolean reachable = !quick
+							&& connectionConfig.checkAddress(false);
 					Logger.debug("Reconnector:reachable " + connectionConfig
 							+ " : " + reachable);
 					// reachable nicht direkt in Status setzen, um mehrfache
@@ -214,8 +261,7 @@ public final class ResilentConnector implements ISender {
 					final ConnectionConfiguration config = connectionConfig;
 					final long started = SystemClock.elapsedRealtime();
 					try {
-						newConnector = new Connector(config,
-								SEND_DELAY, eventListener);
+						newConnector = connect(config);
 					} catch (Throwable x) {
 						final long millis = SystemClock.elapsedRealtime()
 								- started;
@@ -230,6 +276,10 @@ public final class ResilentConnector implements ISender {
 							// Andersherum stuende dort eine Sekunde lang der Wert
 							// des vorigen Durchlaufs.
 							final boolean busy = checkControlPortBusy(reachable);
+							if (quick) {
+								reachable = busy || !connectionConfig.isProbing();
+							}
+							endQuickRound();
 							// Der Befund entscheidet, welchen Dialog der
 							// ConfigurationAssistant zeigt - ohne diese Zeile
 							// waere das aus dem Log nicht nachzuvollziehen.
@@ -284,6 +334,7 @@ public final class ResilentConnector implements ISender {
 						// und ohne Reconnect-Loop dahinter. Wie die Wache unten
 						// verengt auch diese das Fenster nur.
 						controlPortBusy = false;
+						endQuickRound();
 						fireConnected(newConnector, true);
 					}
 					try {
@@ -392,6 +443,8 @@ public final class ResilentConnector implements ISender {
 		}
 
 		private int reconnectDelayIndex = 0;
+		// only touched by the thread itself
+		private boolean quick;
 		private final int epoch;
 
 	}
@@ -440,11 +493,37 @@ public final class ResilentConnector implements ISender {
 		}
 	}
 
+	/**
+	 * For a tap on the home screen widget: connects without probing the address
+	 * first and without the pause in Connector. If that fails, the loop goes on
+	 * as usual.
+	 */
+	public void quickConnect() {
+		final ConnectionConfiguration newConfig = modelConfigurator
+				.getConnectionConfig();
+		Logger.info("Connector quickConnect ip: [" + newConfig + "]");
+		connectionConfig = newConfig;
+		stopConnector();
+		if (newConfig.isDefined()) {
+			connectingQuickly = true;
+			startConnector(true);
+		}
+	}
+
+	/** Whether the round started by {@link #quickConnect()} is still running. */
+	public boolean isConnectingQuickly() {
+		return connectingQuickly;
+	}
+
 	private void startConnector() {
+		startConnector(false);
+	}
+
+	private void startConnector(boolean quick) {
 		Logger.info("Reconnector:start new connector " + connectionConfig);
 		if (connectionConfig.isDefined()) {
 			final int epoch = generation.incrementAndGet();
-			threadHandler.start(new Reconnector(epoch), epoch);
+			threadHandler.start(new Reconnector(epoch, quick), epoch);
 		} else {
 			Logger.info("startConnector ignored: " + connectionConfig);
 		}
@@ -458,6 +537,7 @@ public final class ResilentConnector implements ISender {
 		// Reconnector.run() sie vor jedem Schreibzugriff auf geteilten Zustand
 		// und publishConnector() macht Pruefung und Zuweisung atomar.
 		generation.incrementAndGet();
+		connectingQuickly = false;
 		try {
 			threadHandler.stop();
 		} finally {
@@ -581,6 +661,14 @@ public final class ResilentConnector implements ISender {
 	}
 
 	/**
+	 * Whether the last round was not even tried because the receiver is in none
+	 * of the networks this device is attached to.
+	 */
+	public boolean isOutsideLocalNetwork() {
+		return outsideLocalNetwork;
+	}
+
+	/**
 	 * Ob der Receiver nur gerade weg ist, etwa stromlos oder beim Hochfahren:
 	 * mit dieser Adresse stand bis eben eine Verbindung, und seitdem war er
 	 * stumm. Dann stimmt die Adresse, und ein Hinweis auf eine falsche schickte
@@ -627,6 +715,7 @@ public final class ResilentConnector implements ISender {
 		// clearState() nicht aufgerufen - das frisch gesetzte Flag ueberlebt
 		// den Durchlauf, in dem es entsteht.
 		controlPortBusy = false;
+		outsideLocalNetwork = false;
 		enableManager.reset();
 	}
 
@@ -648,6 +737,9 @@ public final class ResilentConnector implements ISender {
 	// volatile: geschrieben vom Reconnect-Thread, gelesen auf dem UI-Thread
 	// (ConfigurationAssistant.checkReset)
 	private volatile boolean controlPortBusy;
+	// volatile like controlPortBusy, written and read by the same threads
+	private volatile boolean outsideLocalNetwork;
+	private volatile boolean connectingQuickly;
 	// siehe isExpectedBack(), geschrieben vom Reconnect-Thread. lostConfig als
 	// letztes, damit lostAt dazu passt
 	private volatile long lostAt;
@@ -669,6 +761,9 @@ public final class ResilentConnector implements ISender {
 		RECONNECT_WAIT_TIME = (sum + 2) * 1000;
 	}
 	private static final int SEND_DELAY = 100;
+	private static final int[] QUICK_RETRY_DELAY = { 250, 1000 };
+	// after a cold start the Wi-Fi is reported a moment later
+	private static final int QUICK_NETWORK_WAIT = 500;
 	static final int RETURN_WAIT = 180 * 1000;
 	static final int BOOT_WAIT = 60 * 1000;
 

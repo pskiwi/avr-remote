@@ -664,6 +664,14 @@ public final class ZoneState {
 			}
 		}
 
+		/**
+		 * One step for every call, {@link #up()} and {@link #down()} skip it while
+		 * something else is waiting. That suits a key held down, not single taps.
+		 */
+		public void step(boolean up) {
+			getSender().sendCommand(zone, this, up ? "UP" : "DOWN");
+		}
+
 		public String getPrintableVolume(VolumeDisplay display, boolean small) {
 			if (received == -1) {
 				return "--";
@@ -1431,7 +1439,19 @@ public final class ZoneState {
 
 	private final UnknownMessages unknownMessages = new UnknownMessages();
 
+	/**
+	 * Reports every change in addition to the listeners of the screens, which
+	 * come and go with their activity.
+	 */
+	public void setObserver(Runnable observer) {
+		this.observer = observer;
+	}
+
 	private void fireListener(final IAVRState state) {
+		final Runnable o = observer;
+		if (o != null) {
+			guiExecutor.execute(o);
+		}
 		@SuppressWarnings("rawtypes")
 		final IStateListener l = listener.get(state);
 		if (l != null) {
@@ -1459,6 +1479,8 @@ public final class ZoneState {
 	private final ClassMap classMap = new ClassMap();
 	@SuppressWarnings({ "rawtypes" })
 	private final Map<IAVRState, IStateListener> listener = new HashMap<IAVRState, IStateListener>();
+	// set on the main thread, read by the receiver thread
+	private volatile Runnable observer;
 	private final Object prefixLock = new Object();
 	/** nur unter prefixLock */
 	private PrefixResolver prefixResolver;

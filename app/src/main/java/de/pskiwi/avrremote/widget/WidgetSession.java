@@ -1,0 +1,227 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.function.Consumer;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import de.pskiwi.avrremote.AVRApplication;
+import de.pskiwi.avrremote.AVRSettings;
+import de.pskiwi.avrremote.EnableManager.StatusFlag;
+import de.pskiwi.avrremote.ReceiverStatus;
+import de.pskiwi.avrremote.core.Macro;
+import de.pskiwi.avrremote.core.Zone;
+import de.pskiwi.avrremote.core.ZoneState;
+import de.pskiwi.avrremote.core.ZoneState.AbstractSwitch;
+import de.pskiwi.avrremote.core.ZoneState.MuteState;
+import de.pskiwi.avrremote.core.ZoneState.PowerState;
+import de.pskiwi.avrremote.core.ZoneState.Volume;
+import de.pskiwi.avrremote.core.ZoneState.ZoneMode;
+import de.pskiwi.avrremote.log.Logger;
+
+/**
+ * From the first tap until the connection is closed again, some seconds after
+ * the last one. What was tapped waits here until the receiver has told its
+ * state: on and off depend on it, and the volume of a receiver that is switched
+ * off cannot be changed. Main thread only.
+ */
+final class WidgetSession {
+
+	/**
+	 * @param onEnd
+	 *            gets why it failed, or {@link WidgetStatus#Disconnected}
+	 */
+	WidgetSession(AVRApplication app, Consumer<WidgetStatus> onEnd) {
+		this.app = app;
+		this.onEnd = onEnd;
+	}
+
+	void tap(WidgetAction action) {
+		if (ended) {
+			return;
+		}
+		lastActivity = SystemClock.elapsedRealtime();
+		if (pending.size() < MAX_PENDING) {
+			pending.add(action);
+		}
+		if (!started) {
+			started = true;
+			disconnectedSince = lastActivity;
+			if (app.getActiveHandler().widgetStarted()) {
+				ownConnection = true;
+				app.getAvrState().setReduced(true);
+				app.getConnector().quickConnect();
+			}
+		}
+		check();
+	}
+
+	private void check() {
+		handler.removeCallbacks(checkRunnable);
+		if (ended) {
+			return;
+		}
+		final long now = SystemClock.elapsedRealtime();
+		final ReceiverStatus status = app.getEnableManager()
+				.getCurrentStatus();
+		if (status.is(StatusFlag.Connected)) {
+			if (connectedSince < 0) {
+				connectedSince = now;
+			}
+			runPending(now);
+			if (isMacroRunning()) {
+				// also its last command has to get out before hanging up
+				lastActivity = now;
+			}
+			if (pending.isEmpty() && now - lastActivity >= HANG_UP_AFTER) {
+				end(WidgetStatus.Disconnected);
+				return;
+			}
+		} else {
+			if (connectedSince >= 0) {
+				connectedSince = -1;
+				disconnectedSince = now;
+				lost = true;
+			}
+			if (lost && pending.isEmpty() && !isMacroRunning()) {
+				end(WidgetStatus.Disconnected);
+				return;
+			}
+			// defined and not set: the first round has failed
+			final boolean failed = ownConnection && !lost
+					&& status.defined(StatusFlag.Connected);
+			if (failed || now - disconnectedSince >= CONNECT_TIMEOUT) {
+				end(getFailure());
+				return;
+			}
+		}
+		handler.postDelayed(checkRunnable, CHECK_INTERVAL);
+	}
+
+	private WidgetStatus getFailure() {
+		if (app.getConnector().isOutsideLocalNetwork()) {
+			return WidgetStatus.OtherNetwork;
+		}
+		return app.getConnector().isControlPortBusy() ? WidgetStatus.Busy
+				: WidgetStatus.NoAnswer;
+	}
+
+	private void runPending(long now) {
+		final long waiting = now - connectedSince;
+		// Not every receiver answers every question, do not wait forever
+		if (!getPower(app).isDefined() && waiting < MAX_WAIT_FOR_POWER) {
+			return;
+		}
+		while (!pending.isEmpty()) {
+			if (!run(pending.peek())) {
+				if (waiting < MAX_WAIT_FOR_STATE) {
+					return;
+				}
+				Logger.error("widget: no state for " + pending.peek(), null);
+			}
+			pending.remove();
+			lastActivity = now;
+		}
+	}
+
+	/** @return false if the state it depends on is still missing */
+	private boolean run(WidgetAction action) {
+		final AbstractSwitch power = getPower(app);
+		if (action.getMacroNr() > 0) {
+			final Macro macro = app.getMacroManager().getMacro(
+					AVRSettings.getMacro(app, action.getMacroNr()));
+			if (macro != null && !macro.isEmpty()) {
+				macroThread = app.getMacroManager().run(macro);
+			}
+			return true;
+		}
+		if (action == WidgetAction.Power) {
+			return toggle(power);
+		}
+		if (power.isDefined() && !power.isOn()) {
+			Logger.info("widget: switched off, no " + action);
+			return true;
+		}
+		if (action == WidgetAction.Mute) {
+			return toggle(getMainZone(app).getState(MuteState.class));
+		}
+		getMainZone(app).getState(Volume.class).step(
+				action == WidgetAction.VolumeUp);
+		return true;
+	}
+
+	private static boolean toggle(AbstractSwitch state) {
+		if (!state.isDefined()) {
+			return false;
+		}
+		state.switchState();
+		return true;
+	}
+
+	private boolean isMacroRunning() {
+		return macroThread != null && macroThread.isAlive();
+	}
+
+	void end(WidgetStatus result) {
+		if (ended) {
+			return;
+		}
+		ended = true;
+		handler.removeCallbacks(checkRunnable);
+		Logger.info("widget: end " + result);
+		// before hanging up, the listeners should already see the session gone
+		onEnd.accept(result);
+		app.getActiveHandler().widgetStopped(app);
+		app.getAvrState().setReduced(false);
+	}
+
+	static ZoneState getMainZone(AVRApplication app) {
+		return app.getAvrState().getZone(Zone.Main);
+	}
+
+	/** The same choice as the power key of the main screen. */
+	static AbstractSwitch getPower(AVRApplication app) {
+		final ZoneState zone = getMainZone(app);
+		return app.getModelConfigurator().getModel().hasZones() ? zone
+				.getState(ZoneMode.class) : zone.getState(PowerState.class);
+	}
+
+	private final AVRApplication app;
+	private final Consumer<WidgetStatus> onEnd;
+	private final Deque<WidgetAction> pending = new ArrayDeque<WidgetAction>();
+	private final Handler handler = new Handler(Looper.getMainLooper());
+	private final Runnable checkRunnable = this::check;
+	private boolean started;
+	private boolean ended;
+	private boolean ownConnection;
+	private boolean lost;
+	private long lastActivity;
+	private long connectedSince = -1;
+	private long disconnectedSince;
+	private Thread macroThread;
+
+	static final long HANG_UP_AFTER = 5000;
+	static final long CONNECT_TIMEOUT = 9000;
+	private static final long CHECK_INTERVAL = 50;
+	private static final long MAX_WAIT_FOR_POWER = 1500;
+	private static final long MAX_WAIT_FOR_STATE = 4000;
+	private static final int MAX_PENDING = 20;
+}

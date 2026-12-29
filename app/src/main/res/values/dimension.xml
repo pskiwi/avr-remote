@@ -33,8 +33,6 @@
          Größer nur ab sw600dp, siehe values-sw600dp. -->
     <dimen name="osd_row_text_size">20sp</dimen>
 
-    <dimen name="widget_button_width">45dip</dimen>
-    
      <dimen name="donation_bottom_margin" >65dp</dimen>
     <dimen name="neg_donation_bottom_margin" >-65dp</dimen>
 
@@ -49,4 +47,12 @@
     <dimen name="news_side">24dp</dimen>
     <dimen name="news_picture_height">300dp</dimen>
     <dimen name="news_screen_height">200dp</dimen>
+
+    <!-- Home screen widget. The launcher decides how high it is, F1 to F3 take
+         what the top row leaves. -->
+    <dimen name="widget_corners">28dp</dimen>
+    <dimen name="widget_padding">8dp</dimen>
+    <dimen name="widget_round_width">58dp</dimen>
+    <dimen name="widget_row_height">58dp</dimen>
+    <dimen name="widget_rocker_width">40dp</dimen>
 </resources>

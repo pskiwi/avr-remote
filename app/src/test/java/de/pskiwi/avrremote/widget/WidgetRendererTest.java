@@ -1,0 +1,226 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+import android.appwidget.AppWidgetManager;
+import android.content.Intent;
+import android.os.Build;
+import android.preference.PreferenceManager;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ServiceController;
+import org.robolectric.annotation.Config;
+
+import de.pskiwi.avrremote.AVRApplication;
+import de.pskiwi.avrremote.AVRRemote;
+import de.pskiwi.avrremote.KeyStyle;
+import de.pskiwi.avrremote.R;
+
+/**
+ * Builds the widget the way a launcher does: RemoteViews refuses views and
+ * methods that are not allowed there only when they are applied.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = { 24, 35 }, qualifiers = "en-rGB")
+public final class WidgetRendererTest {
+
+	private final AVRApplication app = (AVRApplication) RuntimeEnvironment
+			.getApplication();
+
+	@Test
+	public void everyStateInEveryStyleAndSizeCanBeApplied() {
+		for (WidgetStatus status : WidgetStatus.values()) {
+			for (KeyStyle style : KeyStyle.values()) {
+				for (boolean large : new boolean[] { false, true }) {
+					for (boolean on : new boolean[] { false, true }) {
+						final View view = apply(content(status, true, on,
+								style), large);
+						assertEquals(on || status == WidgetStatus.Setup, view
+								.findViewById(R.id.widgetVolumeUp).isEnabled());
+						assertEquals(on && style != KeyStyle.Classic ? View.VISIBLE
+								: View.GONE,
+								view.findViewById(R.id.widgetPowerRing)
+										.getVisibility());
+					}
+				}
+			}
+		}
+	}
+
+	@Test
+	public void showsTheAgeOfTheValueOnlyWhenNotConnected() {
+		final View rest = apply(content(WidgetStatus.Disconnected, true, true,
+				KeyStyle.Flat), true);
+		assertEquals("-38.0 dB", text(rest, R.id.widgetValue));
+		assertEquals(View.VISIBLE, rest.findViewById(R.id.widgetTime)
+				.getVisibility());
+		assertEquals("AVR-3310 \u00B7 not connected",
+				text(rest, R.id.widgetStatusText));
+
+		final View live = apply(new WidgetContent(WidgetStatus.Connected,
+				"AVR-3310", true, true, false, "-38.0 dB", 0, Arrays.asList(
+						null, null, null), KeyStyle.Flat), true);
+		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
+				.getVisibility());
+		assertEquals(app.getColor(R.color.textPrimary),
+				((TextView) live.findViewById(R.id.widgetValue))
+						.getCurrentTextColor());
+	}
+
+	/** The small one has no status line. */
+	@Test
+	public void theSmallOneTellsAFailureInsteadOfTheAge() {
+		assertEquals("In use", text(apply(content(WidgetStatus.Busy, true,
+				true, KeyStyle.Flat), false), R.id.widgetTime));
+		assertFalse("In use".equals(text(apply(content(WidgetStatus.Busy,
+				true, true, KeyStyle.Flat), true), R.id.widgetTime)));
+	}
+
+	@Test
+	public void switchedOffShowsOffAndUnassignedKeysAreGrey() {
+		final View view = apply(content(WidgetStatus.Disconnected, true,
+				false, KeyStyle.Flat), true);
+		assertEquals("Off", text(view, R.id.widgetValue));
+		assertFalse(view.findViewById(R.id.widgetMute).isEnabled());
+		assertTrue(view.findViewById(R.id.widgetPower).isEnabled());
+		assertEquals("Film", text(view, R.id.widgetMacro1));
+		assertTrue(view.findViewById(R.id.widgetMacro1).isEnabled());
+		assertEquals("F2", text(view, R.id.widgetMacro2));
+		assertFalse(view.findViewById(R.id.widgetMacro2).isEnabled());
+	}
+
+	@Test
+	public void theAgeAlwaysContainsTheDate() {
+		final long time = new java.util.GregorianCalendar(2026, 11, 29, 20, 14)
+				.getTimeInMillis();
+		final String text = WidgetRenderer.formatTime(app, time);
+		assertTrue(text, text.contains("29") && text.contains("12")
+				&& text.contains("14"));
+		RuntimeEnvironment.setQualifiers("de-rDE");
+		android.provider.Settings.System.putString(app.getContentResolver(),
+				android.provider.Settings.System.TIME_12_24, "24");
+		// the simulated Android 7 has no patterns for the languages
+		if (Build.VERSION.SDK_INT > 24) {
+			assertEquals("29.12., 20:14", WidgetRenderer.formatTime(app, time));
+		}
+		assertEquals(Locale.GERMANY, app.getResources().getConfiguration()
+				.getLocales().get(0));
+	}
+
+	/** Two equal PendingIntents would make one key do the work of another. */
+	@Test
+	public void everyKeyHasItsOwnIntent() {
+		for (WidgetAction a : WidgetAction.values()) {
+			assertEquals(a, WidgetAction.fromIntentAction(a.toIntentAction()));
+			for (WidgetAction b : WidgetAction.values()) {
+				assertEquals(a == b, WidgetService.createIntent(app, a)
+						.equals(WidgetService.createIntent(app, b)));
+			}
+		}
+		assertNull(WidgetAction.fromIntentAction(null));
+		assertEquals(1, WidgetAction.Macro1.getMacroNr());
+		assertEquals(3, WidgetAction.Macro3.getMacroNr());
+		assertEquals(0, WidgetAction.VolumeDown.getMacroNr());
+	}
+
+	@Test
+	public void drawsAWidgetThatWasAdded() {
+		final AppWidgetManager manager = AppWidgetManager.getInstance(app);
+		final int id = Shadows.shadowOf(manager).createWidget(
+				WidgetProvider.class, R.layout.widget_large);
+		new WidgetProvider().onUpdate(app, manager, new int[] { id });
+		final View view = Shadows.shadowOf(manager).getViewFor(id);
+		assertNotNull(view.findViewById(R.id.widgetValue));
+	}
+
+	/** Without a receiver there is nothing to do, not even for a moment. */
+	@Test
+	public void theServiceEndsAtOnceWithoutAReceiver() {
+		final ServiceController<WidgetService> controller = startService();
+		assertTrue(Shadows.shadowOf(controller.get()).isStoppedBySelf());
+		assertTrue(Shadows.shadowOf(controller.get())
+				.isForegroundStopped());
+		controller.destroy();
+	}
+
+	@Test
+	public void theServiceKeepsTheConnectionInUseUntilItEnds() {
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putString("avrip", "127.0.0.1:1:1").commit();
+		app.getModelConfigurator().update();
+		final ServiceController<WidgetService> controller = startService();
+		assertNotNull(Shadows.shadowOf(controller.get())
+				.getLastForegroundNotification());
+		assertFalse(Shadows.shadowOf(controller.get()).isStoppedBySelf());
+		assertTrue(app.getActiveHandler().isInUse());
+		if (Build.VERSION.SDK_INT > 24) {
+			controller.get().onTimeout(1, 0);
+			assertTrue(Shadows.shadowOf(controller.get()).isStoppedBySelf());
+		} else {
+			controller.destroy();
+		}
+		assertFalse(app.getActiveHandler().isInUse());
+	}
+
+	private ServiceController<WidgetService> startService() {
+		return Robolectric
+				.buildService(WidgetService.class,
+						new Intent(app, WidgetService.class)
+								.setAction(WidgetAction.Power.toIntentAction()))
+				.create().startCommand(0, 1);
+	}
+
+	@Test
+	public void theStatusOpensTheApp() {
+		assertEquals(AVRRemote.class.getName(), Shadows.shadowOf(
+				WidgetRenderer.createAppIntent(app)).getSavedIntent()
+				.getComponent().getClassName());
+	}
+
+	private View apply(WidgetContent content, boolean large) {
+		return WidgetRenderer.create(app, content, large).apply(app,
+				new FrameLayout(app));
+	}
+
+	private static String text(View view, int id) {
+		return ((TextView) view.findViewById(id)).getText().toString();
+	}
+
+	private static WidgetContent content(WidgetStatus status,
+			boolean powerKnown, boolean power, KeyStyle style) {
+		return new WidgetContent(status, "AVR-3310", powerKnown, power, false,
+				"-38.0 dB", 1798571640000L,
+				Arrays.asList("Film", null, "Radio"), style);
+	}
+}

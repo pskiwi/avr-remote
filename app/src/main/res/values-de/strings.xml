@@ -423,4 +423,28 @@
 	<string name="NewsDone">Fertig</string>
 	<string name="NewsChooseLook">Aussehen wählen</string>
 	<string name="NewsPosition">Seite %1$d von %2$d</string>
+	<!-- Widget. Die kurzen stehen unter der Lautstaerke, etwa 12 Zeichen -->
+	<string name="WidgetDescription">Lautstärke, Ein/Aus und F1 bis F3, ohne die App zu öffnen</string>
+	<string name="WidgetChannel">Widget</string>
+	<string name="WidgetNotification">Das Widget ist mit dem Receiver verbunden</string>
+	<string name="WidgetOn">An</string>
+	<string name="WidgetOff">Aus</string>
+	<string name="WidgetDisconnected">nicht verbunden</string>
+	<string name="WidgetConnecting">verbinde …</string>
+	<string name="WidgetConnected">verbunden</string>
+	<string name="WidgetMuted">stumm</string>
+	<string name="WidgetBusy">Besetzt, andere App oder Gerät verbunden</string>
+	<string name="WidgetBusyShort">Besetzt</string>
+	<string name="WidgetNoAnswer">Receiver antwortet nicht</string>
+	<string name="WidgetNoAnswerShort">Keine Antwort</string>
+	<string name="WidgetOtherNetwork">Receiver nicht im aktuellen Netz</string>
+	<string name="WidgetOtherNetworkShort">Anderes Netz</string>
+	<string name="WidgetSetup">Tippen, um die App einzurichten</string>
+	<string name="WidgetSetupShort">Einrichten</string>
+	<string name="WidgetLouder">Lauter</string>
+	<string name="WidgetQuieter">Leiser</string>
+	<!-- Beispiele in der Widget-Auswahl -->
+	<string name="WidgetPreviewMacro1">Film</string>
+	<string name="WidgetPreviewMacro2">Musik</string>
+	<string name="WidgetPreviewMacro3">Radio</string>
 </resources>
