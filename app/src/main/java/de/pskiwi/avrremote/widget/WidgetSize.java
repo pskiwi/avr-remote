@@ -26,10 +26,12 @@ enum WidgetSize {
 	Large(R.layout.widget_large, 180, 140, WidgetConfig.KEYS, true, true),
 	/** Two columns, two rows: power and the key */
 	Compact(R.layout.widget_compact, 100, 40, 1, false, false),
-	/** Two columns and high enough for louder and quieter */
-	CompactTall(R.layout.widget_compact_tall, 100, 150, 1, true, false),
-	/** Three columns */
-	CompactWide(R.layout.widget_compact_wide, 240, 90, 1, true, true);
+	/** The next one without mute, where its keys would be too narrow */
+	CompactNarrow(R.layout.widget_compact_tall, 100, 170, 1, true, false),
+	/** Two columns and high enough for three rows */
+	CompactTall(R.layout.widget_compact_tall, 135, 170, 1, true, true),
+	/** Three columns, four on a narrow phone */
+	CompactWide(R.layout.widget_compact_wide, 215, 110, 1, true, true);
 
 	private WidgetSize(int layout, int minWidth, int minHeight, int keys,
 			boolean hasVolumeKeys, boolean hasMute) {
@@ -42,11 +44,15 @@ enum WidgetSize {
 	}
 
 	static WidgetSize[] of(boolean compact) {
-		return compact ? new WidgetSize[] { Compact, CompactTall, CompactWide }
+		return compact ? new WidgetSize[] { Compact, CompactNarrow,
+				CompactTall, CompactWide }
 				: new WidgetSize[] { Small, Large };
 	}
 
-	/** The one Android 12 and newer would choose from {@link #of}. */
+	/**
+	 * The largest that fits, by area, so CompactWide needs a larger one than
+	 * CompactTall. The one Android 12 and newer would choose from {@link #of}.
+	 */
 	static WidgetSize find(boolean compact, int width, int height) {
 		final WidgetSize[] sizes = of(compact);
 		WidgetSize ret = sizes[0];
@@ -61,6 +67,11 @@ enum WidgetSize {
 
 	boolean hasStatusLine() {
 		return this == Large;
+	}
+
+	/** Zone and time below each other */
+	boolean hasTwoLinesBelowValue() {
+		return layout == R.layout.widget_compact_tall;
 	}
 
 	final int layout;

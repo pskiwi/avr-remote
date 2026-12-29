@@ -50,14 +50,7 @@ public class WidgetProvider extends AppWidgetProvider {
 	/** After a backup was restored the widgets have new ids. */
 	@Override
 	public void onRestored(Context context, int[] oldIds, int[] newIds) {
-		final WidgetConfig[] configs = new WidgetConfig[oldIds.length];
-		for (int i = 0; i < oldIds.length; i++) {
-			configs[i] = WidgetConfig.load(context, oldIds[i]);
-			WidgetConfig.delete(context, oldIds[i]);
-		}
-		for (int i = 0; i < newIds.length; i++) {
-			configs[i].save(context, newIds[i]);
-		}
+		WidgetConfig.move(context, oldIds, newIds);
 	}
 
 	private static void refresh(Context context) {

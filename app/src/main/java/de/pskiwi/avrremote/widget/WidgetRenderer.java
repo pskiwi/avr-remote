@@ -43,7 +43,7 @@ import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.log.Logger;
 
-/** Draws a {@link WidgetContent} in one of two heights. */
+/** Draws a {@link WidgetContent} in one of the arrangements of {@link WidgetSize}. */
 final class WidgetRenderer {
 
 	private WidgetRenderer() {
@@ -133,6 +133,9 @@ final class WidgetRenderer {
 							: R.drawable.volume_mute);
 			views.setBoolean(R.id.widgetMute, "setEnabled", enabled);
 			intents.set(R.id.widgetMute, WidgetAction.Mute);
+		} else {
+			// CompactNarrow shares its layout with a wider one
+			views.setViewVisibility(R.id.widgetMute, View.GONE);
 		}
 		if (size.hasVolumeKeys) {
 			for (int id : new int[] { R.id.widgetVolume,
@@ -148,8 +151,7 @@ final class WidgetRenderer {
 						: unitSmall(c.volume));
 		views.setTextColor(R.id.widgetValue, ctx.getColor(live
 				? R.color.textPrimary : R.color.textSecondary));
-		final String below = getTextBelowValue(ctx, c,
-				size.hasStatusLine());
+		final String below = getTextBelowValue(ctx, c, size);
 		views.setTextViewText(R.id.widgetTime, below);
 		views.setViewVisibility(R.id.widgetTime,
 				below.isEmpty() ? View.GONE : View.VISIBLE);
@@ -266,6 +268,10 @@ final class WidgetRenderer {
 		final int requestCode = zone == null ? 1 : 2 + zone.getZoneNumber();
 		final Intent intent = zone == null ? new Intent(ctx, AVRRemote.class)
 				: AVRRemote.createIntent(ctx, zone);
+		// The same as from the icon, or tapping that later would put a second
+		// main screen on top of this one
+		intent.setAction(Intent.ACTION_MAIN)
+				.addCategory(Intent.CATEGORY_LAUNCHER);
 		return PendingIntent.getActivity(ctx, requestCode, intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
 				| Intent.FLAG_ACTIVITY_CLEAR_TOP
 				| Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -284,15 +290,16 @@ final class WidgetRenderer {
 
 	/** Without a status line, a failure has to be told here. */
 	private static String getTextBelowValue(Context ctx, WidgetContent c,
-			boolean statusLine) {
-		if (!statusLine && c.status.shortText != 0) {
+			WidgetSize size) {
+		if (!size.hasStatusLine() && c.status.shortText != 0) {
 			return ctx.getString(c.status.shortText);
 		}
 		final String time = c.time == 0 ? "" : formatTime(ctx, c.time);
-		if (statusLine || c.zoneName == null) {
+		if (size.hasStatusLine() || c.zoneName == null) {
 			return time;
 		}
-		return time.isEmpty() ? c.zoneName : c.zoneName + SEPARATOR + time;
+		return time.isEmpty() ? c.zoneName : c.zoneName
+				+ (size.hasTwoLinesBelowValue() ? "\n" : SEPARATOR) + time;
 	}
 
 	/**

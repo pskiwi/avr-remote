@@ -93,6 +93,30 @@ final class WidgetConfig {
 		editor.apply();
 	}
 
+	/**
+	 * Called once for each of our two providers. A new id of the one may be an
+	 * old id of the other, whose turn is still to come: what is stored there
+	 * waits under the negative id.
+	 */
+	static void move(Context ctx, int[] oldIds, int[] newIds) {
+		final WidgetConfig[] configs = new WidgetConfig[oldIds.length];
+		for (int i = 0; i < oldIds.length; i++) {
+			final int id = isSaved(ctx, -oldIds[i]) ? -oldIds[i] : oldIds[i];
+			configs[i] = load(ctx, id);
+			delete(ctx, id);
+		}
+		for (int i = 0; i < newIds.length; i++) {
+			if (isSaved(ctx, newIds[i])) {
+				load(ctx, newIds[i]).save(ctx, -newIds[i]);
+			}
+			configs[i].save(ctx, newIds[i]);
+		}
+	}
+
+	private static boolean isSaved(Context ctx, int widgetId) {
+		return getPrefs(ctx).contains(key(widgetId, ZONE));
+	}
+
 	private static void remove(SharedPreferences.Editor editor, int widgetId) {
 		editor.remove(key(widgetId, ZONE));
 		for (int i = 0; i < KEYS; i++) {

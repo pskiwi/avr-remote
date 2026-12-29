@@ -209,6 +209,22 @@ public final class WidgetSettingsTest {
 				.isEmpty());
 	}
 
+	/** The system tells each provider about its own ones only. */
+	@Test
+	public void theChoicesOfBothWidgetsSurviveARestore() {
+		final WidgetConfig config = WidgetConfig.load(app, 100);
+		config.withZone(Zone.Z2).save(app, 5);
+		config.withZone(Zone.Z3).save(app, 7);
+		new WidgetProvider().onRestored(app, new int[] { 5 }, new int[] { 7 });
+		new SmallWidgetProvider().onRestored(app, new int[] { 7 },
+				new int[] { 9 });
+		assertEquals(Zone.Z2, WidgetConfig.load(app, 7).zone);
+		assertEquals(Zone.Z3, WidgetConfig.load(app, 9).zone);
+		new WidgetProvider().onDeleted(app, new int[] { 7, 9 });
+		assertTrue(app.getSharedPreferences("widget_config", 0).getAll()
+				.isEmpty());
+	}
+
 	private ActivityController<WidgetSettingsActivity> open(int id) {
 		final ActivityController<WidgetSettingsActivity> ret = Robolectric
 				.buildActivity(WidgetSettingsActivity.class, createIntent(id))

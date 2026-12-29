@@ -75,8 +75,9 @@ public final class WidgetRendererTest {
 									.findViewById(R.id.widgetVolumeUp)
 									.isEnabled());
 						}
-						assertEquals(size.hasMute, view
-								.findViewById(R.id.widgetMute) != null);
+						final View mute = view.findViewById(R.id.widgetMute);
+						assertEquals(size.hasMute, mute != null
+								&& mute.getVisibility() == View.VISIBLE);
 						assertEquals(on && style != KeyStyle.Classic ? View.VISIBLE
 								: View.GONE,
 								view.findViewById(R.id.widgetPowerRing)
@@ -214,6 +215,8 @@ public final class WidgetRendererTest {
 			assertNull(view.findViewById(R.id.widgetKey2));
 			assertEquals("Zone 2", text(view, R.id.widgetTime));
 		}
+		assertTrue(text(apply(zone2(WidgetStatus.Disconnected, 1798571640000L),
+				WidgetSize.CompactTall), R.id.widgetTime).startsWith("Zone 2\n"));
 		assertEquals("In use", text(apply(content(WidgetStatus.Busy, true,
 				true, KeyStyle.Flat), WidgetSize.Compact), R.id.widgetTime));
 	}
@@ -223,7 +226,11 @@ public final class WidgetRendererTest {
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 190));
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 150, 110));
 		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 270, 190));
+		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 220, 190));
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 290));
+		assertEquals(WidgetSize.CompactNarrow, WidgetSize.find(true, 125, 190));
+		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 148, 194));
+		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 222, 194));
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 90, 30));
 		assertEquals(WidgetSize.Large, WidgetSize.find(false, 364, 190));
 		assertEquals(WidgetSize.Small, WidgetSize.find(false, 364, 80));
@@ -272,6 +279,9 @@ public final class WidgetRendererTest {
 	public void theStatusOpensTheAppInItsZone() {
 		showAVR3310();
 		final Intent zone2 = open(Zone.Z2);
+		assertTrue("not the one of the icon", zone2.filterEquals(new Intent(
+				Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+				.setClass(app, AVRRemote.class)));
 		final Intent main = open(Zone.Main);
 
 		final ActivityController<AVRRemote> started = Robolectric

@@ -507,6 +507,8 @@ public final class ResilentConnector implements ISender {
 		stopConnector();
 		if (newConfig.isDefined()) {
 			connectingQuickly = true;
+			// or a timeout of the caller would report the one of an earlier round
+			controlPortBusy = false;
 			startConnector(true);
 		}
 	}
