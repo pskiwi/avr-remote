@@ -17,15 +17,20 @@
 package de.pskiwi.avrremote.scan;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.URL;
+import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -33,6 +38,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -43,6 +50,7 @@ import android.net.ConnectivityManager;
 import android.net.LinkAddress;
 import android.net.LinkProperties;
 import android.net.Network;
+import android.os.AsyncTask;
 
 import org.junit.After;
 import org.junit.Before;
@@ -69,13 +77,14 @@ import de.pskiwi.avrremote.scan.AVRScanner.ScanResult;
 
 /**
  * Die Suche vom Start bis zur gespeicherten Adresse, wie der Assistent sie
- * aufruft. Ersetzt sind nur die beiden Stellen, die ein echtes Netz brauchen:
- * die SSDP-Frage und die Prüfung einer Adresse. Die Beschreibung kommt über
- * HTTP von localhost und ist die eines echten AVR-3310.
+ * aufruft. Ersetzt ist, was ein echtes Netz braucht: die SSDP-Frage, die
+ * Prüfung einer Adresse und HTTP über das simulierte WLAN, wo niemand
+ * antwortet. Der Receiver auf localhost liegt außerhalb dieses WLANs, seine
+ * Beschreibung kommt wirklich über HTTP und ist die eines echten AVR-3310.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, shadows = { AVRScannerTest.FakeDiscovery.class,
-		AVRScannerTest.FakeTester.class })
+		AVRScannerTest.FakeTester.class, AVRScannerTest.DeadNetwork.class })
 public final class AVRScannerTest {
 
 	/** Wer auf die SSDP-Frage antwortet. */
@@ -100,9 +109,24 @@ public final class AVRScannerTest {
 			return receivers.contains(address.getHostAddress());
 		}
 
-		private static final Set<String> asked = ConcurrentHashMap.newKeySet();
+		private static final List<String> asked = Collections
+				.synchronizedList(new ArrayList<>());
 		private static final Set<String> receivers = ConcurrentHashMap
 				.newKeySet();
+	}
+
+	/** Im simulierten WLAN gibt niemand eine Beschreibung heraus. */
+	@Implements(Network.class)
+	public static final class DeadNetwork extends ShadowNetwork {
+
+		@Implementation
+		protected URLConnection openConnection(URL url) throws IOException {
+			descriptions.add(url.toString());
+			throw new ConnectException("nobody there");
+		}
+
+		private static final List<String> descriptions = Collections
+				.synchronizedList(new ArrayList<>());
 	}
 
 	@Before
@@ -110,6 +134,7 @@ public final class AVRScannerTest {
 		FakeDiscovery.answers.clear();
 		FakeTester.asked.clear();
 		FakeTester.receivers.clear();
+		DeadNetwork.descriptions.clear();
 		controller = Robolectric.buildActivity(Activity.class).setup();
 		activity = controller.get();
 	}
@@ -149,8 +174,12 @@ public final class AVRScannerTest {
 			assertEquals(1, dialog.getListView().getCount());
 			assertEquals("DENON AVR-3310 \u2013 127.0.0.1  (SSDP)", dialog
 					.getListView().getAdapter().getItem(0));
+			// woran zu sehen ist, dass die App sich neu einrichtet
+			AVRSettings.setAVRModel(activity, "AVR-3310", 0);
 			select(dialog, 0);
 		}
+		assertEquals("AVR3310", app().getModelConfigurator().getModel()
+				.getClass().getSimpleName());
 		assertEquals("127.0.0.1", AVRSettings.getAVRIP(activity, 1));
 		assertEquals("other receivers stay as they are", "",
 				AVRSettings.getAVRIP(activity, 0));
@@ -170,7 +199,17 @@ public final class AVRScannerTest {
 				.getItem(0);
 		assertTrue(entry, entry.startsWith("192.0.2.14 / "));
 		assertTrue(entry, entry.endsWith("(Scan)"));
-		assertEquals(14, FakeTester.asked.size());
+		final List<String> expected = new ArrayList<>();
+		for (int i = 1; i <= 14; i++) {
+			expected.add("192.0.2." + i);
+		}
+		final List<String> asked = new ArrayList<>(FakeTester.asked);
+		Collections.sort(expected);
+		Collections.sort(asked);
+		assertEquals(expected, asked);
+		assertEquals(
+				Collections.singletonList("http://192.0.2.14:8080/description.xml"),
+				DeadNetwork.descriptions);
 		select(dialog, 0);
 		assertEquals("192.0.2.14", AVRSettings.getAVRIP(activity, 1));
 		assertNull(selected.getSuggestedModel());
@@ -220,13 +259,11 @@ public final class AVRScannerTest {
 		joinWiFi("192.0.2.5", 29);
 		FakeTester.receivers.add("192.0.2.3");
 		scan();
-		final Dialog progress = ShadowDialog.getLatestDialog();
 		controller.pause().stop().destroy();
-		final long end = System.currentTimeMillis() + TIMEOUT;
-		while (FakeTester.asked.size() < 6 && System.currentTimeMillis() < end) {
-			Thread.sleep(10);
-		}
-		Thread.sleep(300);
+		// AsyncTask arbeitet der Reihe nach: Danach ist die Suche fertig
+		final CountDownLatch done = new CountDownLatch(1);
+		AsyncTask.SERIAL_EXECUTOR.execute(done::countDown);
+		assertTrue(done.await(TIMEOUT, TimeUnit.MILLISECONDS));
 		ShadowLooper.idleMainLooper();
 		assertEquals(6, FakeTester.asked.size());
 		assertEquals(progress, ShadowDialog.getLatestDialog());
@@ -239,6 +276,7 @@ public final class AVRScannerTest {
 					events.add("selected");
 					selected = result;
 				});
+		progress = ShadowDialog.getLatestDialog();
 	}
 
 	private AlertDialog waitForResult() throws Exception {
@@ -247,6 +285,7 @@ public final class AVRScannerTest {
 			ShadowLooper.idleMainLooper();
 			final Dialog dialog = ShadowDialog.getLatestDialog();
 			if (dialog != null && !(dialog instanceof ProgressDialog)) {
+				assertFalse("still says please wait", progress.isShowing());
 				return (AlertDialog) dialog;
 			}
 			Thread.sleep(10);
@@ -330,6 +369,7 @@ public final class AVRScannerTest {
 
 	private final List<String> events = new ArrayList<>();
 	private ScanResult selected;
+	private Dialog progress;
 	private Network network;
 	private ActivityController<Activity> controller;
 	private Activity activity;

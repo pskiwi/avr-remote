@@ -167,11 +167,11 @@ What is left is the part no build can answer.
 ## Structural
 
 - [ ] **Large parts have no test, and there are no instrumentation tests.** The cheapest places to add
-      more are `models/` (pure capability logic, no Android types) and `core/ZoneState.java`
-      (1237 lines). In `core/display/` the tuner and Blu-ray displays are covered except for their
+      more are `models/` (pure capability logic, no Android types) and `core/ZoneState.java`.
+      In `core/display/` the tuner and Blu-ray displays are covered except for their
       menus. Only the FM messages come from a real receiver; there is no recording of DAB, HD Radio,
-      XM, Sirius or the Blu-ray player. In the receiver search the SSDP question itself and the
-      check of an address are replaced, because both need a network.
+      XM, Sirius or the Blu-ray player. In the receiver search the SSDP question, the check of
+      an address and HTTP over the simulated Wi-Fi are replaced, because they need a network.
 - [ ] **`http/AVRXMLInfoParser` only works on Android and cannot be unit-tested.** `startElement` and
       `endElement` read `localName`, which a standard `SAXParserFactory` leaves empty because it is
       not namespace-aware by default — on a JVM the parser silently collects nothing. Android's
