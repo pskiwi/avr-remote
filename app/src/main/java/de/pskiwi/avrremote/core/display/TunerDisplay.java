@@ -161,7 +161,7 @@ public final class TunerDisplay implements IDisplay {
 
 		private String convertFrequency(int freq) {
 			if (tunerMode == TunerDisplayMode.Sirius) {
-				return "" + frequency;
+				return "" + freq;
 			}
 			if (freq > 0) {
 				// DENON AVR control protocol Ver. 5.2, TF AN******: beide
