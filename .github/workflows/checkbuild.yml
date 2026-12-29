@@ -29,3 +29,6 @@ jobs:
       with:
         name: apks
         path: app/build/outputs/apk/debug
+    # Last, so that the apks are there even if it fails. Reuses the test run of the build.
+    - name: Check test coverage
+      run: ./gradlew coverageCheck
