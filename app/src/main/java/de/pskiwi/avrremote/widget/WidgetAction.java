@@ -18,7 +18,7 @@ package de.pskiwi.avrremote.widget;
 
 /** The keys of the widget that send something to the receiver. */
 public enum WidgetAction {
-	Power, Mute, VolumeUp, VolumeDown, Key1, Key2, Key3;
+	Power, Mute, VolumeUp, VolumeDown, Previous, PlayPause, Next, Key1, Key2, Key3;
 
 	/** The prefix makes it an intent action, so that every key gets its own. */
 	String toIntentAction() {
@@ -38,6 +38,13 @@ public enum WidgetAction {
 	/** 0 to 2 for the keys that can be chosen, otherwise -1. */
 	int getKeyIndex() {
 		return Math.max(-1, ordinal() - Key1.ordinal());
+	}
+
+	/** null for all others */
+	MediaKey getMedia() {
+		return this == Previous ? MediaKey.Previous
+				: this == PlayPause ? MediaKey.PlayPause
+						: this == Next ? MediaKey.Next : null;
 	}
 
 	private static final String PREFIX = "de.pskiwi.avrremote.widget.";

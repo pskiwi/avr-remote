@@ -26,9 +26,10 @@ import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.log.Logger;
 
 /**
- * Keys for the music app of this device, like those of a headset. The receiver
- * has nothing to do with them, so there is neither a connection nor a service.
- * Android decides which app gets them: the one that plays or has played last.
+ * Keys for the music app of this device, like those of a headset, without a
+ * connection or a service. Android decides which app gets them: the one that
+ * plays or has played last. While the receiver plays itself, the widget has them
+ * go there instead, see {@link WidgetSession}.
  */
 public enum MediaKey {
 	Previous(KeyEvent.KEYCODE_MEDIA_PREVIOUS, -3, R.drawable.prev,

@@ -81,6 +81,12 @@ public final class DisplayManager {
 		}
 	}
 
+	/** null if the receiver does not play the current source itself */
+	public NetDisplay getPlayer(Zone zone) {
+		final IDisplay display = getCurrentDisplay(zone);
+		return display instanceof NetDisplay ? (NetDisplay) display : null;
+	}
+
 	// paketprivat für TestDisplays
 	IDisplay getDisplay(DisplayType type) {
 		final IDisplay ret = displays.get(type);

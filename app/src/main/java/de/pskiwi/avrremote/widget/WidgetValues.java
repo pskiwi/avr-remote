@@ -36,6 +36,7 @@ final class WidgetValues {
 		mute = prefs.getBoolean("mute", false);
 		relative = prefs.getString("relative", NO_VOLUME);
 		absolute = prefs.getString("absolute", NO_VOLUME);
+		receiverPlays = prefs.getBoolean("plays", false);
 		time = prefs.getLong("time", 0);
 	}
 
@@ -52,6 +53,7 @@ final class WidgetValues {
 			mute = false;
 			relative = NO_VOLUME;
 			absolute = NO_VOLUME;
+			receiverPlays = false;
 			time = 0;
 			save();
 			return true;
@@ -68,6 +70,11 @@ final class WidgetValues {
 	void setMute(boolean on) {
 		changed |= mute != on;
 		mute = on;
+	}
+
+	void setReceiverPlays(boolean on) {
+		changed |= receiverPlays != on;
+		receiverPlays = on;
 	}
 
 	void setVolume(String newRelative, String newAbsolute) {
@@ -99,7 +106,8 @@ final class WidgetValues {
 		final SharedPreferences.Editor editor = prefs.edit().clear()
 				.putString("receiver", receiver).putBoolean("mute", mute)
 				.putString("relative", relative)
-				.putString("absolute", absolute).putLong("time", time);
+				.putString("absolute", absolute).putLong("time", time)
+				.putBoolean("plays", receiverPlays);
 		if (powerKnown) {
 			editor.putBoolean("power", power);
 		}
@@ -113,6 +121,11 @@ final class WidgetValues {
 
 	boolean isPower() {
 		return power;
+	}
+
+	/** The source is one the receiver plays itself, like its music server. */
+	boolean isReceiverPlays() {
+		return receiverPlays;
 	}
 
 	boolean isMute() {
@@ -135,6 +148,7 @@ final class WidgetValues {
 	private boolean powerKnown;
 	private boolean power;
 	private boolean mute;
+	private boolean receiverPlays;
 	private String relative;
 	private String absolute;
 	private long time;

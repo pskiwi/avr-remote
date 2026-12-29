@@ -168,16 +168,15 @@ final class WidgetRenderer {
 			views.setBoolean(KEY_IDS[i], "setEnabled", c.usable.get(i));
 			final MediaKey media = c.mediaKeys.get(i);
 			if (media != null) {
-				// works without a receiver as well
-				views.setOnClickPendingIntent(KEY_IDS[i],
-						media.createIntent(ctx));
+				views.setOnClickPendingIntent(KEY_IDS[i], createIntent(ctx,
+						media, widgetId, c));
 			} else {
 				intents.set(KEY_IDS[i], KEY_ACTIONS[i]);
 			}
 			views.setContentDescription(KEY_IDS[i], media != null ? ctx
 					.getString(media.name) : c.keys.get(i));
 		}
-		showMusicKeys(ctx, views, c.music, size);
+		showMusicKeys(ctx, views, widgetId, c, size);
 		if (size.hasStatusLine()) {
 			views.setTextViewText(R.id.widgetStatusText, getStatusLine(ctx, c));
 			views.setViewVisibility(R.id.widgetStatusDot,
@@ -193,7 +192,8 @@ final class WidgetRenderer {
 
 	/** One is shown beside the other key, more get a row where there is room. */
 	private static void showMusicKeys(Context ctx, RemoteViews views,
-			Set<MediaKey> music, WidgetSize size) {
+			int widgetId, WidgetContent c, WidgetSize size) {
+		final Set<MediaKey> music = c.music;
 		final boolean row = hasMusicRow(music, size);
 		// Not all layouts have these views. Always set: the launcher keeps the
 		// view when only the size has changed
@@ -202,7 +202,8 @@ final class WidgetRenderer {
 		for (MediaKey key : MediaKey.values()) {
 			views.setViewVisibility(getId(key), music.contains(key)
 					? View.VISIBLE : View.GONE);
-			views.setOnClickPendingIntent(getId(key), key.createIntent(ctx));
+			views.setOnClickPendingIntent(getId(key), createIntent(ctx, key,
+					widgetId, c));
 		}
 
 		final boolean single = size.hasMusicKey() && !row && !music.isEmpty();
@@ -216,9 +217,16 @@ final class WidgetRenderer {
 			views.setImageViewResource(R.id.widgetMusicKey, key.icon);
 			views.setContentDescription(R.id.widgetMusicKey, ctx
 					.getString(key.name));
-			views.setOnClickPendingIntent(R.id.widgetMusicKey, key
-					.createIntent(ctx));
+			views.setOnClickPendingIntent(R.id.widgetMusicKey, createIntent(ctx,
+					key, widgetId, c));
 		}
+	}
+
+	/** For the music app it works without a receiver as well. */
+	private static PendingIntent createIntent(Context ctx, MediaKey key,
+			int widgetId, WidgetContent c) {
+		return c.receiverPlays ? WidgetService.createIntent(ctx, WidgetAction
+				.valueOf(key.name()), widgetId) : key.createIntent(ctx);
 	}
 
 	private static boolean hasMusicRow(Set<MediaKey> music, WidgetSize size) {

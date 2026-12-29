@@ -22,24 +22,36 @@ import de.pskiwi.avrremote.core.Zone;
 final class WidgetCommand {
 
 	enum Kind {
-		Power, Mute, VolumeUp, VolumeDown, Macro, Input
+		Power, Mute, VolumeUp, VolumeDown, Macro, Input, Media
 	}
 
 	static WidgetCommand create(WidgetAction action, WidgetConfig config) {
+		final MediaKey media = getMedia(action, config);
+		if (media != null) {
+			return new WidgetCommand(Kind.Media, config.zone, 0, "", media);
+		}
 		if (action.getKeyIndex() < 0) {
 			return new WidgetCommand(Kind.valueOf(action.name()), config.zone,
-					0, "");
+					0, "", null);
 		}
 		final WidgetConfig.Key key = config.keys[action.getKeyIndex()];
 		return new WidgetCommand(key.macroNr > 0 ? Kind.Macro : Kind.Input,
-				config.zone, key.macroNr, key.input);
+				config.zone, key.macroNr, key.input, null);
 	}
 
-	private WidgetCommand(Kind kind, Zone zone, int macroNr, String input) {
+	/** null if the tapped key is none for music */
+	static MediaKey getMedia(WidgetAction action, WidgetConfig config) {
+		return action.getKeyIndex() < 0 ? action.getMedia()
+				: config.keys[action.getKeyIndex()].getMedia();
+	}
+
+	private WidgetCommand(Kind kind, Zone zone, int macroNr, String input,
+			MediaKey media) {
 		this.kind = kind;
 		this.zone = zone;
 		this.macroNr = macroNr;
 		this.input = input;
+		this.media = media;
 	}
 
 	/** Tapped twice, these should still happen only once. */
@@ -59,4 +71,6 @@ final class WidgetCommand {
 	final Zone zone;
 	final int macroNr;
 	final String input;
+	/** null for the other kinds */
+	final MediaKey media;
 }

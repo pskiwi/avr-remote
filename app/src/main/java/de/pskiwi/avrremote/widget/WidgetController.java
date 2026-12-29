@@ -101,6 +101,10 @@ public final class WidgetController {
 						VolumeDisplay.Relative, false), volume
 						.getPrintableVolume(VolumeDisplay.Absolute, false));
 			}
+			if (WidgetSession.isInputKnown(app, zone)) {
+				values.setReceiverPlays(app.getDisplayManager().getPlayer(
+						zone) != null);
+			}
 		}
 
 		private final Zone zone;
@@ -132,10 +136,9 @@ public final class WidgetController {
 	void tap(WidgetAction action, int widgetId, Runnable onEnd) {
 		Logger.info("widget: tap " + action);
 		final WidgetConfig config = WidgetConfig.load(app, widgetId);
-		final MediaKey media = action.getKeyIndex() < 0 ? null
-				: config.keys[action.getKeyIndex()].getMedia();
-		if (media != null) {
-			// drawn before that was chosen
+		final MediaKey media = WidgetCommand.getMedia(action, config);
+		if (media != null && !isReceiverPlaying(config.zone)) {
+			// drawn before that was known
 			media.send(app);
 			refreshNow(true);
 			if (session == null) {
@@ -270,7 +273,19 @@ public final class WidgetController {
 				values.isPower(), values.isMute(), values.getVolume(AVRSettings
 						.getVolumeDisplay(app) == VolumeDisplay.Absolute),
 				view.live ? 0 : values.getTime(), keys, usable, mediaKeys, config.music,
+				isReceiverPlaying(config.zone),
 				AVRSettings.getKeyStyle(app));
+	}
+
+	/**
+	 * As far as it was known last. A wrong yes is noticed by the
+	 * {@link WidgetSession}, which asks before it sends anything.
+	 */
+	private boolean isReceiverPlaying(Zone zone) {
+		final WidgetValues values = views.get(zone).values;
+		return values.isReceiverPlays()
+				&& (values.isPower() || !values.isPowerKnown())
+				&& !isSetupMissing() && hasZone(zone);
 	}
 
 	private WidgetStatus getStatus(ZoneView view) {

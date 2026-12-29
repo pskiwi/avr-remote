@@ -112,7 +112,7 @@ public final class WidgetRendererTest {
 		final View live = apply(new WidgetContent(WidgetStatus.Connected,
 				"AVR-3310", Zone.Main, null, true, true, false, "-38.0 dB", 0,
 				Arrays.asList("F1", "F2", "F3"), Arrays.asList(false, false,
-						false), NO_MEDIA, EnumSet.of(MediaKey.Next), KeyStyle.Flat), true);
+						false), NO_MEDIA, EnumSet.of(MediaKey.Next), false, KeyStyle.Flat), true);
 		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
 				.getVisibility());
 		assertEquals("AVR-3310 \u00B7 connected",
@@ -165,7 +165,7 @@ public final class WidgetRendererTest {
 	private static WidgetContent zone2(WidgetStatus status, long time) {
 		return new WidgetContent(status, "AVR-3310", Zone.Z2, "Zone 2", true, true,
 				false, "-38.0 dB", time, Arrays.asList("A", "B", "C"),
-				Arrays.asList(true, true, true), NO_MEDIA, EnumSet.of(MediaKey.Next), KeyStyle.Flat);
+				Arrays.asList(true, true, true), NO_MEDIA, EnumSet.of(MediaKey.Next), false, KeyStyle.Flat);
 	}
 
 	@Test
@@ -264,7 +264,7 @@ public final class WidgetRendererTest {
 				"AVR-3310", Zone.Main, null, false, false, false, "--", 0,
 				Arrays.asList("Next", "F2", "F3"), Arrays.asList(true, true,
 						true), Arrays.asList(MediaKey.Next, null, null),
-				EnumSet.of(MediaKey.Next), KeyStyle.Flat),
+				EnumSet.of(MediaKey.Next), false, KeyStyle.Flat),
 				WidgetSize.CompactTall);
 		view.findViewById(R.id.widgetKey1).performClick();
 		view.findViewById(R.id.widgetMusicKey).performClick();
@@ -341,11 +341,27 @@ public final class WidgetRendererTest {
 		}
 	}
 
+	/** Otherwise it has to work without a connection. */
+	@Test
+	public void theMusicKeysAreForAReceiverThatPlaysItself() {
+		final View view = apply(music(EnumSet.allOf(MediaKey.class), true),
+				WidgetSize.CompactTall);
+		view.findViewById(R.id.widgetPlayPause).performClick();
+		ShadowLooper.idleMainLooper();
+		assertEquals(WidgetAction.PlayPause, WidgetAction.fromIntentAction(
+				Shadows.shadowOf(app).getNextStartedService().getAction()));
+	}
+
 	private static WidgetContent music(Set<MediaKey> music) {
+		return music(music, false);
+	}
+
+	private static WidgetContent music(Set<MediaKey> music,
+			boolean receiverPlays) {
 		return new WidgetContent(WidgetStatus.Connected, "AVR-3310", Zone.Z2,
 				"Zone 2", true, true, false, "-38.0 dB", 0, Arrays.asList("A",
 						"B", "C"), Arrays.asList(true, true, true), NO_MEDIA,
-				music, KeyStyle.Flat);
+				music, receiverPlays, KeyStyle.Flat);
 	}
 
 	private void assertSingle(View view, int name) {
@@ -477,6 +493,6 @@ public final class WidgetRendererTest {
 			boolean powerKnown, boolean power, KeyStyle style) {
 		return new WidgetContent(status, "AVR-3310", Zone.Main, null, powerKnown, power,
 				false, "-38.0 dB", 1798571640000L, Arrays.asList("Film",
-						"F2", "Radio"), Arrays.asList(true, false, true), NO_MEDIA, EnumSet.of(MediaKey.Next), style);
+						"F2", "Radio"), Arrays.asList(true, false, true), NO_MEDIA, EnumSet.of(MediaKey.Next), false, style);
 	}
 }

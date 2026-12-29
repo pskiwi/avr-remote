@@ -294,6 +294,11 @@ the close it was never refused. That is what these rest on:
 - **`AVRState.setReduced(zones)`** asks for power, volume and mute of the zones that have a widget
   only, the tapped one first. The normal set is some thirty questions 100 ms apart, and the tapped
   command would wait behind them.
+- **The keys for music go to the receiver only while its source is one it plays itself** (`NetDisplay`).
+  A widget at rest goes by the source known last, because the other way, a media key to the app of
+  this device, must work without a connection. `WidgetSession` asks for the source once per
+  connection, after the first tap is out or before a key for music is sent, and still hands the key to
+  the device if it has changed. Whether these commands work for zone 2 was not tried yet.
 - **`ActiveHandler` stays the only owner of the disconnect policy.** `widgetStarted()` says whether to
   connect: an open connection of the app is reused only within 4 s of leaving it, before Android cuts
   it. `widgetStopped()` hangs up unless the app is active or its own `StopConnectorTask` is still to

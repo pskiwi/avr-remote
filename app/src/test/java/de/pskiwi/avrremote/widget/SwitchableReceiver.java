@@ -190,6 +190,8 @@ final class SwitchableReceiver {
 			return command;
 		case "Z2MU?":
 			return "Z2MUOFF";
+		case "SI?":
+			return "SI" + input;
 		case "MV?":
 			return "MV" + volume;
 		case "MU?":
@@ -229,6 +231,7 @@ final class SwitchableReceiver {
 		thread.start();
 	}
 
+	volatile String input = "DVD";
 	volatile boolean power = true;
 	volatile boolean zone2;
 	volatile boolean mute;

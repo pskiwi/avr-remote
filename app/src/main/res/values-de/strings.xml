@@ -448,14 +448,14 @@
 	<string name="WidgetNoZoneShort">Keine Zone</string>
 	<string name="WidgetKey">Taste %1$d</string>
 	<string name="WidgetOnlyKey">Taste</string>
-	<string name="WidgetKeyHelp">Ein Eingang schaltet die Zone bei Bedarf ein. F1 bis F3 tun, was Sie in der App aufgenommen haben, in jedem Widget dasselbe. Musiktasten gelten für die Musik-App dieses Geräts, nicht für den Receiver.</string>
+	<string name="WidgetKeyHelp">Ein Eingang schaltet die Zone bei Bedarf ein. F1 bis F3 tun, was Sie in der App aufgenommen haben, in jedem Widget dasselbe. Musiktasten gelten für den Receiver, solange er selbst spielt, zum Beispiel von USB oder einem Musikserver, sonst für die Musik-App dieses Geräts.</string>
 	<string name="WidgetNext">Weiter</string>
 	<string name="WidgetPause">Pause</string>
 	<string name="WidgetPrevious">Zurück</string>
 	<string name="WidgetMusicKeys">Musiktasten</string>
-	<string name="WidgetPlayPause">Musik-App anhalten und fortsetzen</string>
-	<string name="WidgetPreviousTitle">Voriger Titel in der Musik-App</string>
-	<string name="WidgetNextTitle">Nächster Titel in der Musik-App</string>
+	<string name="WidgetPlayPause">Musik anhalten und fortsetzen</string>
+	<string name="WidgetPreviousTitle">Voriger Titel</string>
+	<string name="WidgetNextTitle">Nächster Titel</string>
 	<string name="WidgetLouder">Lauter</string>
 	<string name="WidgetQuieter">Leiser</string>
 	<!-- Beispiele in der Widget-Auswahl -->

@@ -23,12 +23,15 @@ import static org.junit.Assert.assertTrue;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
 import android.appwidget.AppWidgetManager;
+import android.media.AudioManager;
 import android.preference.PreferenceManager;
+import android.view.KeyEvent;
 
 import org.junit.After;
 import org.junit.Before;
@@ -38,6 +41,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAudioManager;
 import org.robolectric.shadows.ShadowLooper;
 
 import de.pskiwi.avrremote.AVRApplication;
@@ -127,7 +131,8 @@ public final class WidgetSessionTest {
 		passTime(1500);
 		Thread.sleep(600);
 		for (String s : receiver.received) {
-			assertTrue(s, Arrays.asList("PW?", "ZM?", "MV?", "MU?", "MVUP")
+			assertTrue(s, Arrays.asList("PW?", "ZM?", "MV?", "MU?", "SI?",
+					"MVUP")
 					.contains(s));
 		}
 		assertTrue(receiver.received.toString(),
@@ -505,6 +510,48 @@ public final class WidgetSessionTest {
 		assertFalse(restarted.getShown(widgetId).powerKnown);
 		assertEquals(0, restarted.getShown(widgetId).time);
 		assertNotEquals(shown(), restarted.getShown(widgetId));
+	}
+
+	/** Learnt from any tap, asked again before it matters. */
+	@Test
+	public void theMusicKeysFollowTheSource() throws Exception {
+		tap(WidgetAction.Next);
+		assertEquals("another source", KeyEvent.KEYCODE_MEDIA_NEXT,
+				takeMediaKey());
+		assertEquals(0, receiver.accepted.get());
+		assertEquals(1, ended);
+
+		receiver.input = "NET/USB";
+		tap(WidgetAction.VolumeUp);
+		await("not learnt", () -> shown().receiverPlays);
+		hangUp();
+		assertTrue(shown().receiverPlays);
+		tap(WidgetAction.Next);
+		tap(WidgetAction.Previous);
+		tap(WidgetAction.PlayPause);
+		await("not sent", () -> receiver.getCommands().contains("NS94"));
+		assertEquals(Arrays.asList("MVUP", "NS9D", "NS9E", "NS94"), receiver
+				.getCommands());
+		assertEquals(0, takeMediaKey());
+		hangUp();
+
+		// somebody used the remote control in the meantime
+		receiver.input = "DVD";
+		tap(WidgetAction.Previous);
+		await("not learnt", () -> !shown().receiverPlays);
+		await("not for the music app", () -> takeMediaKey()
+				== KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+		assertEquals(4, receiver.getCommands().size());
+	}
+
+	/** @return its code, 0 without one */
+	private int takeMediaKey() {
+		final ShadowAudioManager audio = Shadows.shadowOf(app
+				.getSystemService(AudioManager.class));
+		final List<KeyEvent> events = audio.getDispatchedMediaKeyEvents();
+		final int ret = events.isEmpty() ? 0 : events.get(0).getKeyCode();
+		audio.clearDispatchedMediaKeyEvents();
+		return ret;
 	}
 
 	/** The connection changes only when the settings are closed. */

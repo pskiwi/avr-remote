@@ -30,7 +30,8 @@ final class WidgetContent {
 			String zoneName,
 			boolean powerKnown, boolean power, boolean mute, String volume, long time,
 			List<String> keys, List<Boolean> usable,
-			List<MediaKey> mediaKeys, Set<MediaKey> music, KeyStyle keyStyle) {
+			List<MediaKey> mediaKeys, Set<MediaKey> music,
+			boolean receiverPlays, KeyStyle keyStyle) {
 		this.status = status;
 		this.model = model;
 		this.zone = zone;
@@ -44,6 +45,7 @@ final class WidgetContent {
 		this.usable = usable;
 		this.mediaKeys = mediaKeys;
 		this.music = music;
+		this.receiverPlays = receiverPlays;
 		this.keyStyle = keyStyle;
 	}
 
@@ -65,7 +67,8 @@ final class WidgetContent {
 
 	private List<Object> toList() {
 		return Arrays.asList(status, model, zone, zoneName, powerKnown, power, mute,
-				volume, time, keys, usable, mediaKeys, music, keyStyle);
+				volume, time, keys, usable, mediaKeys, music,
+				receiverPlays, keyStyle);
 	}
 
 	final WidgetStatus status;
@@ -87,5 +90,7 @@ final class WidgetContent {
 	final List<MediaKey> mediaKeys;
 	/** The small widget has keys of its own for these */
 	final Set<MediaKey> music;
+	/** The keys for music are then for the receiver and not for this device */
+	final boolean receiverPlays;
 	final KeyStyle keyStyle;
 }

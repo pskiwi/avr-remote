@@ -19,8 +19,10 @@ package de.pskiwi.avrremote.widget;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import android.os.Handler;
@@ -39,6 +41,7 @@ import de.pskiwi.avrremote.core.ZoneState.MuteState;
 import de.pskiwi.avrremote.core.ZoneState.PowerState;
 import de.pskiwi.avrremote.core.ZoneState.Volume;
 import de.pskiwi.avrremote.core.ZoneState.ZoneMode;
+import de.pskiwi.avrremote.core.display.NetDisplay;
 import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.widget.WidgetCommand.Kind;
 
@@ -102,6 +105,10 @@ final class WidgetSession {
 				connectedSince = now;
 			}
 			runPending(now);
+			if (pending.isEmpty()) {
+				// for the next tap on a key for music, nothing waits for it
+				zones.forEach(this::askInput);
+			}
 			if (isMacroRunning()) {
 				// also its last command has to get out before hanging up
 				lastActivity = now;
@@ -185,6 +192,9 @@ final class WidgetSession {
 			}
 			return toggle(power);
 		}
+		if (command.kind == Kind.Media) {
+			return sendMedia(command, power);
+		}
 		if (power.isDefined() && !power.isOn()) {
 			Logger.info("widget: switched off, no " + command);
 			return true;
@@ -219,6 +229,55 @@ final class WidgetSession {
 		}
 		zone.getState(InputSelect.class).selectAlways(input);
 		return true;
+	}
+
+	/** The source may have changed since the widget was drawn. */
+	private boolean sendMedia(WidgetCommand command, AbstractSwitch power) {
+		final boolean on = !power.isDefined() || power.isOn();
+		if (on) {
+			askInput(command.zone);
+			if (!isInputKnown(app, command.zone)) {
+				if (inputAsked.contains(command.zone) && app.getAvrState()
+						.getState(command.zone, InputSelect.class).isSource()) {
+					askInput(Zone.Main);
+				}
+				return false;
+			}
+		}
+		final NetDisplay player = on ? app.getDisplayManager().getPlayer(
+				command.zone) : null;
+		if (player == null) {
+			command.media.send(app);
+		} else if (command.media == MediaKey.Previous) {
+			player.skipMinus();
+		} else if (command.media == MediaKey.Next) {
+			player.skipPlus();
+		} else {
+			player.pause();
+		}
+		return true;
+	}
+
+	/** Once: nobody resets this state when the widget hangs up. */
+	private void askInput(Zone zone) {
+		if (!inputAsked.add(zone)) {
+			return;
+		}
+		final ZoneState state = app.getAvrState().getZone(zone);
+		final InputSelect input = state.getState(InputSelect.class);
+		// on the connection of the app it is up to date
+		if (ownConnection || !input.isDefined()) {
+			input.reset();
+			state.updateState(InputSelect.class);
+		}
+	}
+
+	/** Another zone can follow the main zone. */
+	static boolean isInputKnown(AVRApplication app, Zone zone) {
+		final InputSelect input = app.getAvrState().getState(zone,
+				InputSelect.class);
+		return input.isDefined() && (!input.isSource() || app.getAvrState()
+				.getState(Zone.Main, InputSelect.class).isDefined());
 	}
 
 	private static boolean toggle(AbstractSwitch state) {
@@ -275,6 +334,7 @@ final class WidgetSession {
 	private long waitingSince;
 	private long connectedSince = -1;
 	private long disconnectedSince;
+	private final Set<Zone> inputAsked = EnumSet.noneOf(Zone.class);
 	private Thread macroThread;
 	/** When this session has switched a zone on. */
 	private final Map<Zone, Long> switchedOn = new EnumMap<Zone, Long>(
