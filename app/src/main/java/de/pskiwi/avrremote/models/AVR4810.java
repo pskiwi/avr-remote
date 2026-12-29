@@ -35,11 +35,7 @@ public final class AVR4810 extends AbstractModel {
 		}
 		b.add("IPOD");
 		b.add("NET/USB");
-		if (area == ModelArea.NorthAmerica) {
-			b.add("RHAPSODY");
-		}
 
-		b.add("NAPSTER");
 		b.add("IRADIO", "SERVER", "USB/IPOD", "FAVORITES");
 		return b.create();
 	}

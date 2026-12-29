@@ -47,13 +47,12 @@ public final class GeneratedAVR3310Test {
 	public void inputsFollowTheArea() {
 		assertArrayEquals(new String[] { "PHONO", "CD", "TUNER", "DVD", "HDP",
 				"TV", "SAT/CBL", "VCR", "DVR", "V.AUX", "IPOD", "NET/USB",
-				"NAPSTER", "IRADIO", "SERVER", "FAVORITES", "USB DIRECT",
-				"USB" }, model.getInputSelection(ModelArea.Europe).getValues());
+				"IRADIO", "SERVER", "FAVORITES", "USB DIRECT", "USB" },
+				model.getInputSelection(ModelArea.Europe).getValues());
 		final List<String> northAmerica = Arrays.asList(model
 				.getInputSelection(ModelArea.NorthAmerica).getValues());
 		assertFalse(northAmerica.contains("TUNER"));
-		assertTrue(northAmerica.containsAll(Arrays.asList("SIRIUS", "HDRADIO",
-				"RHAPSODY")));
+		assertTrue(northAmerica.containsAll(Arrays.asList("SIRIUS", "HDRADIO")));
 	}
 
 	/** Am Gerät bestätigt: nimmt VIDEO GAME an und meldet SB unter CV?. */

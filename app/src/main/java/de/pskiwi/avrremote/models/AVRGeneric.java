@@ -29,17 +29,30 @@ public final class AVRGeneric extends AbstractModel {
 			"MONO MOVIE", "MATRIX", "VIRTUAL", "NEURAL", "WIDE SCREEN",
 			"MCH STEREO", "SUPER STADIUM", "CLASSIC CONCERT", "VIDEO GAME" };
 
-	public static String[] DEFAULT_INPUTS = { "PHONO", "CD", "BD", "TUNER",
+	/**
+	 * Was als Eingang erkannt wird, wenn ein Receiver es meldet. Dazu gehören
+	 * auch die Dienste, die es nicht mehr gibt: Napster (früher Rhapsody) endete
+	 * im Januar 2026, das Radio von Last.fm im April 2014. Ohne sie liefe eine
+	 * Meldung wie Z2NAPSTER ins Leere.
+	 */
+	public static final String[] KNOWN_INPUTS = { "PHONO", "CD", "BD", "TUNER",
 			"DVD", "HDP", "TV", "TV/CBL", "SAT/CBL", "SAT", "VCR", "DVR",
 			"V.AUX", "XM", "SIRIUS", "HDRADIO", "IPOD", "GAME", "DOCK",
 			"NET/USB", "FAVORITES", "RHAPSODY", "NAPSTER", "PANDORA", "LASTFM",
 			"FLICKR", "IRADIO", "SERVER", "USB DIRECT", "USB/IPOD" };
 
+	/** Was zur Auswahl steht: {@link #KNOWN_INPUTS} ohne die beendeten Dienste. */
+	private static final String[] OFFERED_INPUTS = { "PHONO", "CD", "BD",
+			"TUNER", "DVD", "HDP", "TV", "TV/CBL", "SAT/CBL", "SAT", "VCR",
+			"DVR", "V.AUX", "XM", "SIRIUS", "HDRADIO", "IPOD", "GAME", "DOCK",
+			"NET/USB", "FAVORITES", "PANDORA", "FLICKR", "IRADIO", "SERVER",
+			"USB DIRECT", "USB/IPOD" };
+
 	public static String[] DEFAULT_VIDEO_SELECT = { "DVD", "DVR", "HDP",
 			"SAT/CBL", "SOURCE", "TV", "V.AUX", "VCR" };
 
 	public Selection getInputSelection(ModelArea area) {
-		return new Selection(DEFAULT_INPUTS);
+		return new Selection(OFFERED_INPUTS);
 	}
 
 	public Selection getSurroundSelection(ModelArea area) {

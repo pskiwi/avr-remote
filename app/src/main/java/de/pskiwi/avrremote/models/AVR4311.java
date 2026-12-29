@@ -45,16 +45,7 @@ public class AVR4311 extends AbstractModel {
 		b.add("IPOD");
 		b.add("NET/USB");
 		if (area == ModelArea.NorthAmerica) {
-			b.add("RHAPSODY");
-		}
-		if (area == ModelArea.NorthAmerica || area == ModelArea.Europe) {
-			b.add("NAPSTER");
-		}
-		if (area == ModelArea.NorthAmerica) {
 			b.add("PANDORA");
-		}
-		if (area == ModelArea.Europe) {
-			b.add("LASTFM");
 		}
 		b.add("FLICKR", "FAVORITES", "IRADIO", "SERVER", "USB/IPOD");
 		return b.create();

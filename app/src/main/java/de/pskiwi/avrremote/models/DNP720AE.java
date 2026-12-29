@@ -27,12 +27,7 @@ public class DNP720AE extends AbstractModel {
 	public Selection getInputSelection(ModelArea area) {
 		final SelectionBuilder b = new SelectionBuilder();
 		b.add("TUNER");
-		if (area == ModelArea.NorthAmerica) {
-			b.add("RHAPSODY");
-		}
-		b.add("NAPSTER");
 		b.add("PANDORA");
-		b.add("LASTFM");
 		b.add("IRADIO", "SERVER", "USB");
 		return b.create();
 	}

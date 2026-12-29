@@ -37,14 +37,7 @@ public final class MCR603 extends AbstractModel {
 		b.add("TUNER", "CD", "SERVER", "IRADIO", "USB", "AUXA", "AUXB", "AUXC",
 				"AUXD");
 
-		if (area == ModelArea.NorthAmerica || area == ModelArea.Europe) {
-			b.add("NAPSTER");
-		}
-		if (area == ModelArea.Europe) {
-			b.add("LASTFM");
-		}
 		if (area == ModelArea.NorthAmerica) {
-			b.add("RHAPSODY");
 			b.add("PANDORA");
 		}
 		return b.create();

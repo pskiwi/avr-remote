@@ -18,7 +18,7 @@
 // Originally generated.
 // Hand edits are fine: once the file differs from what was generated, the
 // generator leaves it alone. The hash is of what was generated.
-// sha256 ed5a4db47d4d0a60706651db2547200a9a1536a28c50e8502157654308e83f2e
+// sha256 aa7cdb09a56ceae5ba043ce6d3d0278698e221634b948367b55f93d5a720499a
 
 package de.pskiwi.avrremote.models;
 
@@ -57,9 +57,6 @@ public final class AVR4520 extends AbstractModel {
 		}
 		if (area == ModelArea.Europe || area == ModelArea.NorthAmerica) {
 			b.add("SPOTIFY");
-		}
-		if (area == ModelArea.Europe) {
-			b.add("LASTFM");
 		}
 		b.add("FLICKR", "FAVORITES", "IRADIO", "SERVER", "USB/IPOD", "USB",
 				"IPD", "IRP", "FVP");

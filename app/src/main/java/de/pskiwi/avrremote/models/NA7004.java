@@ -27,10 +27,7 @@ public class NA7004 extends AbstractModel {
 	public Selection getInputSelection(ModelArea area) {
 		final SelectionBuilder b = new SelectionBuilder();
 		b.add("TUNER", "AUXA", "AUXB", "AUXC", "M-XPORT");
-		b.add("RHAPSODY");
-		b.add("NAPSTER");
 		b.add("PANDORA");
-		b.add("LASTFM");
 		b.add("IRADIO", "SERVER", "USB");
 		return b.create();
 	}
