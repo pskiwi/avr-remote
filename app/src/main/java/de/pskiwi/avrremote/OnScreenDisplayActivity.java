@@ -38,6 +38,7 @@ import de.pskiwi.avrremote.EnableManager.ViewList;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.display.DisplayManager;
+import de.pskiwi.avrremote.core.display.DisplayManager.DisplayType;
 import de.pskiwi.avrremote.core.display.IDisplay;
 import de.pskiwi.avrremote.core.display.IStatusComponentHandler;
 import de.pskiwi.avrremote.core.display.IDisplay.Operations;
@@ -117,7 +118,18 @@ public final class OnScreenDisplayActivity extends ListActivity {
 
 		DisplayManager displayManager = getApp().getDisplayManager();
 		displayManager.clearAllListener();
-		final IDisplay screen = displayManager.getCurrentDisplay(zone);
+		displayType = displayManager.getCurrentType(zone);
+		if (displayType == null && savedInstanceState != null) {
+			// Folding turns the screen off, and ten seconds later the connection
+			// is closed and the input forgotten. Recreated before the receiver has
+			// answered again, this screen would get the null display and keep it:
+			// every key dead and an open search gone.
+			final String saved = savedInstanceState.getString(DISPLAY_TYPE);
+			if (saved != null) {
+				displayType = DisplayType.valueOf(saved);
+			}
+		}
+		final IDisplay screen = displayManager.getDisplay(displayType);
 		Logger.info("start screen" + screen);
 		screen.setActiveZoneState(zoneState);
 		setContentView(screen.getLayoutResource());
@@ -277,6 +289,9 @@ public final class OnScreenDisplayActivity extends ListActivity {
 		if (zone != null) {
 			outState.putString(Zone.INTENT_KEY, zone.getId());
 		}
+		if (displayType != null) {
+			outState.putString(DISPLAY_TYPE, displayType.name());
+		}
 	}
 
 	@Override
@@ -352,6 +367,9 @@ public final class OnScreenDisplayActivity extends ListActivity {
 		return "ListScreenActivity " + zone;
 	}
 
+	private static final String DISPLAY_TYPE = "DISPLAY_TYPE";
+
+	private DisplayType displayType;
 	private Button viewUp;
 	private Button viewDown;
 	private ScreenListAdapter listAdapter;

@@ -53,36 +53,46 @@ public final class DisplayManager {
 	}
 
 	public IDisplay getCurrentDisplay(Zone zone) {
+		return getDisplay(getCurrentType(zone));
+	}
+
+	/**
+	 * @return null while the input is unknown: until the receiver has answered,
+	 *         and again after every disconnect
+	 */
+	public DisplayType getCurrentType(Zone zone) {
 		InputSelect selectedInput = avrState.getState(zone, InputSelect.class);
 		if (selectedInput.isSource()) {
 			selectedInput = avrState.getState(Zone.Main, InputSelect.class);
 		}
+		if (!selectedInput.isDefined()) {
+			return null;
+		}
 
 		if (selectedInput.isNetworked()) {
-			return getDisplay(DisplayType.NETWORK);
-		} else {
-			final String selected = selectedInput.getSelected();
-
-			// Modell-spezifische Displays (IPOD/BD)
-			final DisplayType displayTypeForInput = avrState
-					.getModelConfigurator().getDisplayTypeForInput(selected);
-			if (displayTypeForInput != null) {
-				return getDisplay(displayTypeForInput);
-			}
-
-			// Standards
-			for (DisplayType dt : DisplayType.values()) {
-				if (dt.matches(selected)) {
-					return getDisplay(dt);
-				}
-			}
-
-			return getDisplay(DisplayType.OTHER);
+			return DisplayType.NETWORK;
 		}
+		final String selected = selectedInput.getSelected();
+
+		// Modell-spezifische Displays (IPOD/BD)
+		final DisplayType displayTypeForInput = avrState
+				.getModelConfigurator().getDisplayTypeForInput(selected);
+		if (displayTypeForInput != null) {
+			return displayTypeForInput;
+		}
+
+		// Standards
+		for (DisplayType dt : DisplayType.values()) {
+			if (dt.matches(selected)) {
+				return dt;
+			}
+		}
+
+		return DisplayType.OTHER;
 	}
 
-	// paketprivat für TestDisplays
-	IDisplay getDisplay(DisplayType type) {
+	/** @return the null display for a type that is null or has no display */
+	public IDisplay getDisplay(DisplayType type) {
 		final IDisplay ret = displays.get(type);
 		if (ret == null) {
 			return IDisplay.NULL_DISPLAY;
