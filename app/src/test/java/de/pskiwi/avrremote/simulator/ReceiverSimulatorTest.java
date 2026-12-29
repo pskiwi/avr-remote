@@ -1,0 +1,152 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.simulator;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.Test;
+
+/** Der Simulator gegen den Mitschnitt, noch ganz ohne die App. */
+public final class ReceiverSimulatorTest {
+
+	/** Sonst wäre die erste Antwort Zufall und taugte nicht als Vorbild. */
+	@Test
+	public void theReceiverRepeatsItsAnswers() throws Exception {
+		final Recording recording = Recording.load("avr-3310-standby.txt");
+		final List<Recording.Exchange> second = recording
+				.getSection(Recording.SECOND_PASS);
+		assertEquals(34, second.size());
+		for (Recording.Exchange e : second) {
+			assertEquals(e.query, recording.getSteps().get(0).find(e.query)
+					.getText(),
+					e.getText());
+		}
+	}
+
+	/**
+	 * Der schnelle Durchgang ist nicht die Vorlage der Antworten, also die
+	 * Probe darauf: im selben Takt gefragt, muss dasselbe herauskommen. Nur die
+	 * Reihenfolge nicht, der echte beantwortet PSDELAY vor PSLFE.
+	 */
+	@Test
+	public void answersAQuickSeriesLikeTheReceiver() throws Exception {
+		final Recording recording = Recording.load("avr-3310-standby.txt");
+		final List<Recording.Exchange> burst = recording
+				.getSection(Recording.BURST);
+		assertEquals(34, burst.size());
+		final StringBuilder expected = new StringBuilder();
+		for (Recording.Exchange e : burst) {
+			expected.append(e.getText());
+		}
+		try (ReceiverSimulator simulator = new ReceiverSimulator(recording);
+				Socket socket = connect(simulator)) {
+			final StringBuilder actual = new StringBuilder();
+			final long start = System.nanoTime();
+			for (Recording.Exchange e : burst) {
+				socket.getOutputStream().write(
+						(e.query + "\r").getBytes(StandardCharsets.US_ASCII));
+				final long due = start + (e.time - burst.get(0).time + 100)
+						* 1000000L;
+				read(socket, actual, due);
+			}
+			read(socket, actual, System.nanoTime() + 1000000000L);
+			assertEquals(lines(expected), lines(actual));
+			assertEquals(Collections.emptyList(), simulator.getUnknown());
+		}
+	}
+
+	/** Schweigen ist belegt oder nicht, und beides ist zu unterscheiden. */
+	@Test
+	public void staysSilentAndReportsWhatIsNotRecorded() throws Exception {
+		try (ReceiverSimulator simulator = new ReceiverSimulator(
+				Recording.load("avr-3310-standby.txt"));
+				Socket socket = connect(simulator)) {
+			socket.getOutputStream().write(
+					"VSMONI ?\rMV50\rPW?\r".getBytes(StandardCharsets.US_ASCII));
+			final StringBuilder actual = new StringBuilder();
+			read(socket, actual, System.nanoTime() + 500000000L);
+			assertEquals("PWSTANDBY\r", actual.toString());
+			assertEquals(Arrays.asList("VSMONI ?", "MV50", "PW?"),
+					simulator.getReceived());
+			assertEquals(Arrays.asList("MV50"), simulator.getUnknown());
+		}
+	}
+
+	/** Ein Befehl gilt nur dort, wo er aufgenommen wurde. */
+	@Test
+	public void followsTheRecordedCommands() throws Exception {
+		try (ReceiverSimulator simulator = new ReceiverSimulator(
+				Recording.load("avr-3310-switching.txt"));
+				Socket socket = connect(simulator)) {
+			simulator.startBefore("MUON");
+			socket.getOutputStream().write(
+					"MU?\rMVUP\rMUON\rMU?\rMVDOWN\rMU?\r"
+							.getBytes(StandardCharsets.US_ASCII));
+			final StringBuilder actual = new StringBuilder();
+			read(socket, actual, System.nanoTime() + 700000000L);
+			assertEquals("MUOFF\rMUON\rMUON\rMV545\rMVMAX 98\rMUOFF\rMUOFF\r",
+					actual.toString());
+			assertEquals(Arrays.asList("MVUP"), simulator.getUnknown());
+		}
+	}
+
+	private static Socket connect(ReceiverSimulator simulator)
+			throws IOException {
+		final Socket socket = new Socket();
+		socket.setTcpNoDelay(true);
+		socket.connect(new InetSocketAddress("127.0.0.1", simulator.getPort()),
+				2000);
+		return socket;
+	}
+
+	private static void read(Socket socket, StringBuilder to, long due)
+			throws IOException {
+		final InputStream in = socket.getInputStream();
+		final byte[] buffer = new byte[4096];
+		long left;
+		while ((left = (due - System.nanoTime()) / 1000000L) > 0) {
+			socket.setSoTimeout((int) left);
+			try {
+				final int count = in.read(buffer);
+				assertTrue("aufgelegt", count > 0);
+				to.append(new String(buffer, 0, count,
+						StandardCharsets.ISO_8859_1));
+			} catch (SocketTimeoutException x) {
+				return;
+			}
+		}
+	}
+
+	private static List<String> lines(CharSequence s) {
+		final List<String> ret = new ArrayList<>(Arrays.asList(s.toString()
+				.split("\r")));
+		Collections.sort(ret);
+		return ret;
+	}
+}
