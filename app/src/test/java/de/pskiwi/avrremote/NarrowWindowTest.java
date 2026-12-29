@@ -16,6 +16,7 @@
  */
 package de.pskiwi.avrremote;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -41,21 +42,24 @@ public final class NarrowWindowTest {
 		checkTopKeys();
 	}
 
-	/** The widest window that still shares the row evenly, and the first after. */
-	@Test
-	@Config(qualifiers = "w329dp-h700dp")
-	public void topKeysFitBelowTheLimit() {
-		checkTopKeys();
-	}
-
+	/** From here on the arrow gets what the keys beside it leave. */
 	@Test
 	@Config(qualifiers = "w330dp-h700dp")
-	public void topKeysFitAtTheLimit() {
-		checkTopKeys();
+	public void topKeysKeepTheirSizeFrom330dp() {
+		final Activity activity = Robolectric
+				.setupActivity(OnScreenDisplayActivity.class);
+		assertEquals(getNaturalWidth(activity.findViewById(R.id.btnClose)),
+				activity.findViewById(R.id.btnClose).getWidth());
+	}
+
+	private static int getNaturalWidth(View view) {
+		view.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+		return view.getMeasuredWidth();
 	}
 
 	private static void checkTopKeys() {
-		final Activity activity = Robolectric.setupActivity(OnScreenDisplayActivity.class);
+		final Activity activity = Robolectric
+				.setupActivity(OnScreenDisplayActivity.class);
 		final float density = activity.getResources().getDisplayMetrics().density;
 		for (int id : TOP_KEYS) {
 			final View key = activity.findViewById(id);

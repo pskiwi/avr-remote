@@ -18,8 +18,8 @@ The gaps found in December 2026 are closed. Checked on emulators against a simul
 is no real foldable to test on. The one that counts is the Pixel Fold profile with Android 14, which
 has two real displays and switches between them by the hinge sensor: renaming, the macro name, both
 searches, macro recording and the position in the rename list, also with the screen off long enough
-for the connection to be closed; true split screen at a third, half and two thirds of the width; mouse, wheel, Tab/Enter and
-stylus taps. The 1:1 and 4:3 sizes were only switched with `wm size`.
+for the connection to be closed; true split screen at a third, half and two thirds of the width;
+mouse, wheel, Tab/Enter and stylus taps. The 1:1 and 4:3 sizes were only switched with `wm size`.
 
 - [ ] **Not checked, the emulator cannot show it:** whether the WebView in `AboutActivity` keeps its
       scroll position (its activity is not recreated, unless the two displays differ in density;
