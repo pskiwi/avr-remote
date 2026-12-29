@@ -16,6 +16,7 @@
  */
 package de.pskiwi.avrremote.core;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -108,7 +109,9 @@ public final class RenameService {
 		@Override
 		public void startElement(String uri, String localName, String qName,
 				Attributes attributes) throws SAXException {
-			if (TAG_ENTRY.equals(localName)) {
+			// Android füllt localName immer, das Java auf dem Rechner, der
+			// testet, nur mit Namespaces
+			if (TAG_ENTRY.equals(localName.isEmpty() ? qName : localName)) {
 				RenameEntry entry = new RenameEntry(attributes);
 				entries.put(entry.source, entry);
 			}
@@ -147,8 +150,10 @@ public final class RenameService {
 				throws IllegalArgumentException, IllegalStateException,
 				IOException {
 			serializer.startTag(null, TAG_ENTRY);
-			serializer.attribute(null, ATTR_SOURCE, source);
-			serializer.attribute(null, ATTR_TARGET, target);
+			serializer.attribute(null, ATTR_SOURCE,
+					withoutIllegalChars(source));
+			serializer.attribute(null, ATTR_TARGET,
+					withoutIllegalChars(target));
 			serializer.attribute(null, ATTR_DELETE, "" + delete);
 			serializer.attribute(null, ATTR_CATEGORY, "" + category);
 			serializer.endTag(null, TAG_ENTRY);
@@ -222,37 +227,66 @@ public final class RenameService {
 		thread.start();
 	}
 
-	private void doSave() {
-		try {
+	/** Paketsichtbar für den Test, sonst über {@link #save()} */
+	void doSave() {
+		// Einstellungen, Umbenennen und die Namen vom Receiver speichern jeweils
+		// auf einem eigenen Thread, zwei zugleich zerschrieben die Datei.
+		synchronized (saveLock) {
 			Logger.info("RenameService save #" + entries.size() + " dirty:"
 					+ dirty);
 			if (!dirty) {
 				return;
 			}
-			try (FileOutputStream fileos = ctx.openFileOutput(RENAMES_XML,
-					Context.MODE_PRIVATE)) {
-
-				// we create a XmlSerializer in order to write xml data
-				final XmlSerializer serializer = Xml.newSerializer();
-				serializer
-						.setFeature(
-								"http://xmlpull.org/v1/doc/features.html#indent-output",
-								true);
-				serializer.setOutput(fileos, "UTF-8");
-				serializer.startDocument(null, Boolean.TRUE);
-				serializer.startTag(null, TAG_RENAME);
-				for (RenameEntry re : entries.values()) {
-					re.export(serializer);
-				}
-				serializer.endTag(null, TAG_RENAME);
-
-				// write xml data into the FileOutputStream
-				serializer.flush();
-			}
+			// Vor dem Lesen der Einträge: was sich währenddessen ändert, gehört
+			// zum nächsten Speichern.
 			dirty = false;
-		} catch (Exception x) {
-			Logger.error("save renames failed", x);
+			try {
+				// Erst ganz im Speicher: openFileOutput() leert die Datei, und
+				// scheitert das Schreiben danach, sind alle Namen weg.
+				final byte[] xml = toXML();
+				try (FileOutputStream out = ctx.openFileOutput(RENAMES_XML,
+						Context.MODE_PRIVATE)) {
+					out.write(xml);
+				}
+			} catch (Exception x) {
+				dirty = true;
+				Logger.error("save renames failed", x);
+			}
 		}
+	}
+
+	private byte[] toXML() throws IOException {
+		final ByteArrayOutputStream ret = new ByteArrayOutputStream();
+		final XmlSerializer serializer = Xml.newSerializer();
+		serializer.setFeature(
+				"http://xmlpull.org/v1/doc/features.html#indent-output", true);
+		serializer.setOutput(ret, "UTF-8");
+		serializer.startDocument(null, Boolean.TRUE);
+		serializer.startTag(null, TAG_RENAME);
+		for (RenameEntry re : entries.values()) {
+			re.export(serializer);
+		}
+		serializer.endTag(null, TAG_RENAME);
+		serializer.flush();
+		return ret.toByteArray();
+	}
+
+	/**
+	 * Ohne die Zeichen, die XML nicht kennt: Steuerzeichen und halbe
+	 * Ersatzpaare. Der Serializer wirft bei ihnen, und dann ließe sich gar kein
+	 * Name mehr speichern.
+	 */
+	private static String withoutIllegalChars(String s) {
+		final StringBuilder ret = new StringBuilder(s.length());
+		for (int i = 0; i < s.length();) {
+			final int c = s.codePointAt(i);
+			if (c == '\t' || c == '\n' || c == '\r' || c >= 0x20 && c <= 0xd7ff
+					|| c >= 0xe000 && c <= 0xfffd || c >= 0x10000) {
+				ret.appendCodePoint(c);
+			}
+			i += Character.charCount(c);
+		}
+		return ret.toString();
 	}
 
 	public synchronized void load() {
@@ -401,9 +435,10 @@ public final class RenameService {
 		final RenameEntry ret = check(zone.getRenameKey(), s,
 				RenameCategory.ZONE);
 		if (!s.equals(ret.target)) {
+			// erst ändern, dann melden, siehe doSave()
+			ret.target = s;
 			dirty = true;
 		}
-		ret.target = s;
 	}
 
 	public void setQuickName(Zone zone, List<String> list) {
@@ -413,9 +448,9 @@ public final class RenameService {
 				final String key = "Quick_" + zone + "_" + i;
 				final RenameEntry ret = check(key, name, RenameCategory.QUICK);
 				if (!name.equals(ret.getTarget())) {
+					ret.setTarget(name);
 					dirty = true;
 				}
-				ret.setTarget(name);
 			}
 			i++;
 		}
@@ -447,7 +482,8 @@ public final class RenameService {
 		dirty = true;
 	}
 
-	private boolean dirty = true;
+	private volatile boolean dirty = true;
+	private final Object saveLock = new Object();
 
 	private final Context ctx;
 

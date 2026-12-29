@@ -50,8 +50,8 @@ puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 101
 **The tests cover the logic, hardly the screens.** They live in `app/src/test`, in the package of
 the class they test, and run on the JVM with `./gradlew test` (since AGP 9 only for the debug
 variant); there is no `src/androidTest`. Parsers, model lookup and the socket layer are covered
-best. The reconnect loop, the menus and most of the tuner and Blu-ray displays are not, and the
-screens are only started. So do not report a change as verified because the build passed; verify on
+best, the reconnect loop against a receiver on localhost. The menus and most of the tuner and
+Blu-ray displays are not covered, and the screens are only started. So do not report a change as verified because the build passed; verify on
 a device or emulator instead. Worth knowing before writing more tests:
 
 - `ScreenStartTest` opens every activity of the manifest in Robolectric's simulated Android 7 and
@@ -61,16 +61,21 @@ a device or emulator instead. Worth knowing before writing more tests:
   only later is not covered: the tuner and Blu-ray layouts of the OSD, dialogs, menus. A new
   activity is covered without being named there; one that needs extras or a setting to stay open has
   to get them in the test. Robolectric downloads the Android images from Maven Central on the first
-  run, in CI and the release workflow on every run, and 35 is the newest that runs on JDK 17. The
-  other tests do without it and see the stub `android.jar` described below.
+  run, in CI and the release workflow on every run, and 35 is the newest that runs on JDK 17. Tests
+  without `RobolectricTestRunner` see the stub `android.jar` described below.
+- **Stored data has to survive an update.** `SavedDataTest` reads the settings, renames and macros
+  that 1.8.0 and 1.9.1 wrote, from `src/test/resources/de/pskiwi/avrremote/saved/`. Those files came
+  out of the code of that version, with invented data; do not edit them. When a release stores
+  something in a new way, add a folder written by it.
 - All of them run on the desktop JVM, not on Android's OkHttp-backed stack. Anything Android-specific —
   the implicit `Accept-Encoding: gzip`, chunked request bodies — cannot be pinned here, only
   documented. `HTTPSupportTest` says so at the assertions concerned.
 - `http/AVRXMLInfoParser` cannot be driven from a JVM test without changing the class: it reads only
   SAX `localName`, which stays empty on a standard non-namespace-aware `SAXParserFactory`. Android's
-  Expat-based parser fills it anyway, which is the only reason the scraping path works. Same pattern
-  in `core/RenameService`. Its XXE hardening is Android-specific for the same reason: Android's
-  `SAXParserFactoryImpl` rejects `disallow-doctype-decl` with `SAXNotRecognizedException`, so the
+  Expat-based parser fills it anyway, which is the only reason the scraping path works.
+  `core/RenameService` falls back to `qName` for that reason, so its test reads with the desktop
+  parser, not with Android's. The XXE hardening of `AVRXMLInfoParser` is Android-specific for the
+  same reason: Android's `SAXParserFactoryImpl` rejects `disallow-doctype-decl` with `SAXNotRecognizedException`, so the
   parser disables `external-general-entities` and `external-parameter-entities` instead — those two
   are supported. Verified on a Pixel 8; do not "simplify" it to the usual one-liner.
 - A test that reads project files from disk rather than from the classpath — `res/` and `src/` are
@@ -92,6 +97,14 @@ a device or emulator instead. Worth knowing before writing more tests:
   and its neighbour `ssdp-notify.txt` is *derived* from it rather than captured, because the
   receiver repeats its advertisement only every ~900 s. The test's Javadoc says which is which; keep
   it that way rather than letting the next reader assume both are real.
+- `ReceiverSimulator` in the test package `simulator` answers on localhost what a real AVR-3310
+  answered, byte for byte and with its delays; `core/SimulatedReceiverTest` runs the app's connection
+  and states against it. It is only worth something while it stays independent: it uses no class of
+  the app, no model file and no protocol document, and what the recordings in
+  `src/test/resources/de/pskiwi/avrremote/simulator/` do not hold it does not answer but reports, and
+  the test fails. So never add an answer by hand; record it. Commands are known only in the order they
+  were recorded, `startBefore()` jumps there. The recordings are unedited; one for another receiver
+  has to be checked for names, addresses and titles before it is committed.
 - A second XML parser, a second approach: `http/DeviceDescription` reads five flat fields out of
   the receiver's UPnP `description.xml` with regexes rather than SAX, precisely so it *can* be
   tested here — `http/AVRXMLInfoParser` cannot, for the `localName` reason above. Five fields
@@ -124,12 +137,15 @@ a device or emulator instead. Worth knowing before writing more tests:
   `largeLineStaysFast`. Its threshold sits between "no wait" and the `join(1000)` it replaced
   (measured 1003 ms), so keep that margin if you touch it. It reaches
   `ResilentConnector.ThreadHandler` because that nested class is package-private for exactly this
-  reason — the enclosing class could not be built from a JVM test, because its constructor wants
-  an `EnableManager`, which posts to a `Handler` (its second constructor, for tests, takes an
-  `IGUIExecutor` instead; it is what lets `core/AVRStateModelChangeTest` build an `AVRState`). Same trick as
-  `ModelConfigurator.createModel(String)`. What it does *not* cover is the load-bearing half of the
-  argument — that a detached thread publishes nothing after `stop()` returns — and no JVM test
-  reaches that; see [CONNECTION.md](CONNECTION.md) → *The generation counter*.
+  reason — the enclosing class wants an `EnableManager`, which posts to a `Handler` (its second
+  constructor, for tests, takes an `IGUIExecutor` instead; it is what lets
+  `core/AVRStateModelChangeTest` build an `AVRState`). Same trick as
+  `ModelConfigurator.createModel(String)`. The load-bearing half of the argument — that a detached
+  thread publishes nothing after `stop()` returns — is in `core/ResilentConnectorTest`: it fails
+  with the generation checks removed; see [CONNECTION.md](CONNECTION.md) → *The generation counter*.
+  That test runs the real loop under Robolectric with the real pauses, so each case takes seconds.
+  Its address carries a port, which switches the probing off: `Reachable`, `controlPortBusy` and
+  everything Doze does still need a device.
   `core/ConnectorTest` is on the clock as well. It injects its three timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
   minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,

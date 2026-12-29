@@ -20,9 +20,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -38,8 +35,8 @@ import de.pskiwi.avrremote.DialogContent;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.IAVRState;
-import de.pskiwi.avrremote.core.IStateListener;
 import de.pskiwi.avrremote.core.Selection;
+import de.pskiwi.avrremote.core.StateQuery;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.AbstractManualSelect;
@@ -218,34 +215,15 @@ public final class ExtrasMenu {
 		};
 		handler.postDelayed(showProgress, PROGRESS_DELAY_MS);
 
-		final CountDownLatch latch = new CountDownLatch(1);
-		final AtomicReference<String> result = new AtomicReference<String>(null);
 		Logger.info("query :" + state);
-		state.reset();
-		Logger.info("add listener :" + state);
-		activity.getApp().getAvrState().getZone(Zone.Main)
-				.setListener(new IStateListener<AbstractManualSelect>() {
-					public void changedState(AbstractManualSelect state) {
-						// wird im GUI-Thread aufgerufen.
-						Logger.info("got result :" + state.getSelected());
-						result.set(state.getSelected());
-						latch.countDown();
-					}
-				}, state.getClass(), false);
+		final StateQuery stateQuery = new StateQuery(activity.getApp()
+				.getAvrState().getZone(Zone.Main), (AbstractManualSelect) state);
 
 		final AsyncTask<String, String, String> asyncTask = new AsyncTask<String, String, String>() {
 
 			@Override
 			protected String doInBackground(String... params) {
-
-				try {
-					latch.await(3, TimeUnit.SECONDS);
-				} catch (InterruptedException e) {
-				}
-				activity.getApp().getAvrState().getZone(Zone.Main)
-						.removeListener(state.getClass());
-
-				return result.get();
+				return stateQuery.await();
 			}
 
 			@Override

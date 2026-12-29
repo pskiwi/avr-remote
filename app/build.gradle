@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'jacoco'
 
 
 // Branch, Commit und Commit-Zeit für die Info-Zeile im Test-Build. Läuft zur
@@ -145,4 +146,83 @@ tasks.withType(Test).configureEach {
     inputs.dir("src/main/assets")
 }
 
+// Wie viel vom Code die Tests ausführen: ./gradlew coverageCheck. Auf GitHub läuft das bei jedem
+// Pull Request nach master und schlägt fehl, wenn die Abdeckung unter coverageMinimum fällt.
+//
+// Gezählt werden Zeilen, ohne die generierten Modelle: die sind groß und gleichförmig und
+// verdeckten sonst, was am übrigen Code fehlt. Ziel sind über 80 %. Steigt die Abdeckung, die
+// Schwelle mitziehen, auf den ganzen Prozentwert darunter - nie senken, um einen Lauf grün zu machen.
+def coverageMinimum = 0.49
 
+jacoco {
+    toolVersion = "0.8.14"
+}
+
+tasks.withType(Test).configureEach {
+    jacoco {
+        // Robolectric lädt die Klassen selbst, ohne Herkunftsangabe - JaCoCo ließe sie sonst aus
+        includeNoLocationClasses = true
+        excludes = ["jdk.internal.*"]
+    }
+}
+
+def coverageOf = { task ->
+    task.dependsOn("testDebugUnitTest")
+    task.executionData.setFrom(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec"))
+    task.sourceDirectories.setFrom("src/main/java")
+    task.classDirectories.setFrom(provider {
+        // an der Kopfzeile erkannt wie im Generator, auch wenn die Klasse danach geändert wurde
+        def generated = fileTree("src/main/java").matching { include "**/models/*.java" }.findAll {
+            it.text.contains("\n// Originally generated") || it.text.startsWith("// Originally generated")
+        }.collect { "**/models/" + it.name.replace(".java", "") }
+        def classes = tasks.named("compileDebugJavaWithJavac").get().destinationDirectory
+        fileTree(classes) {
+            exclude "**/R.class", "**/R\$*.class", "**/BuildConfig.class"
+            exclude generated.collectMany { [it + ".class", it + "\$*.class"] }
+        }
+    })
+}
+
+// Bericht: app/build/reports/coverage/index.html
+def coverageReport = tasks.register("coverageReport", JacocoReport) {
+    coverageOf(it)
+    reports {
+        html.outputLocation = layout.buildDirectory.dir("reports/coverage")
+        csv.required = true
+        csv.outputLocation = layout.buildDirectory.file("reports/coverage/coverage.csv")
+    }
+    def csv = reports.csv.outputLocation
+    doLast {
+        def missed = 0
+        def covered = 0
+        csv.get().asFile.readLines().drop(1)*.split(",").each {
+            missed += it[7] as int
+            covered += it[8] as int
+        }
+        def text = String.format(Locale.ROOT, "%.1f %% (%d of %d lines, minimum %.0f %%)",
+                100d * covered / (covered + missed), covered, covered + missed, coverageMinimum * 100d)
+        def reached = Math.floor(100d * covered / (covered + missed)) / 100d
+        if (reached > coverageMinimum) {
+            text += ", coverageMinimum in app/build.gradle can go up to " + reached
+        }
+        println "Test coverage: " + text
+        def summary = System.getenv("GITHUB_STEP_SUMMARY")
+        if (summary) {
+            new File(summary) << "**Test coverage:** " + text + ", generated models not counted\n"
+        }
+    }
+}
+
+tasks.register("coverageCheck", JacocoCoverageVerification) {
+    coverageOf(it)
+    // erst der Bericht, damit er auch bei einem roten Lauf da ist
+    dependsOn(coverageReport)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = coverageMinimum
+            }
+        }
+    }
+}
