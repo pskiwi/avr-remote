@@ -427,6 +427,8 @@
 	<string name="NewsPosition">Seite %1$d von %2$d</string>
 	<!-- Widget. Die kurzen stehen unter der Lautstaerke, etwa 12 Zeichen -->
 	<string name="WidgetDescription">Lautstärke, Ein/Aus und F1 bis F3, ohne die App zu öffnen</string>
+	<string name="WidgetSmall">AVR-Remote klein</string>
+	<string name="WidgetSmallDescription">Ein/Aus, Lautstärke und eine Taste nach Wahl</string>
 	<string name="WidgetChannel">Widget</string>
 	<string name="WidgetNotification">Das Widget ist mit dem Receiver verbunden</string>
 	<string name="WidgetOn">An</string>
@@ -445,6 +447,7 @@
 	<string name="WidgetNoZone">Der Receiver hat diese Zone nicht</string>
 	<string name="WidgetNoZoneShort">Keine Zone</string>
 	<string name="WidgetKey">Taste %1$d</string>
+	<string name="WidgetOnlyKey">Taste</string>
 	<string name="WidgetKeyHelp">Ein Eingang schaltet die Zone bei Bedarf ein. F1 bis F3 tun, was Sie in der App aufgenommen haben, in jedem Widget dasselbe.</string>
 	<string name="WidgetLouder">Lauter</string>
 	<string name="WidgetQuieter">Leiser</string>

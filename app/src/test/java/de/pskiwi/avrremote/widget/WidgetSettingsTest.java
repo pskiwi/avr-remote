@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.widget;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -43,6 +44,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.view.View;
 import android.widget.ListView;
 import android.widget.TextView;
 import de.pskiwi.avrremote.AVRApplication;
@@ -72,12 +74,17 @@ public final class WidgetSettingsTest {
 
 	/** Bound to our provider like by a launcher. */
 	public static int addWidget(Context ctx) {
+		return addWidget(ctx, WidgetProvider.class);
+	}
+
+	private static int addWidget(Context ctx,
+			Class<? extends WidgetProvider> provider) {
 		final ShadowAppWidgetManager manager = Shadows
 				.shadowOf(AppWidgetManager.getInstance(ctx));
-		final int id = manager.createWidget(WidgetProvider.class,
+		final int id = manager.createWidget(provider,
 				R.layout.widget_large);
 		final AppWidgetProviderInfo info = new AppWidgetProviderInfo();
-		info.provider = new ComponentName(ctx, WidgetProvider.class);
+		info.provider = new ComponentName(ctx, provider);
 		manager.addBoundWidget(id, info);
 		return id;
 	}
@@ -123,6 +130,25 @@ public final class WidgetSettingsTest {
 				.getWidgetController().getShown(widgetId).keys);
 		assertEquals("Zone 2",
 				app.getWidgetController().getShown(widgetId).zoneName);
+	}
+
+	@Test
+	public void theSmallWidgetOffersOneKey() {
+		final int small = addWidget(app, SmallWidgetProvider.class);
+		final ActivityController<WidgetSettingsActivity> controller = open(small);
+		final Activity activity = controller.get();
+		assertEquals(View.VISIBLE, activity.findViewById(R.id.btnWidgetKey1)
+				.getVisibility());
+		assertEquals(View.GONE, activity.findViewById(R.id.btnWidgetKey2)
+				.getVisibility());
+		assertNull(activity.findViewById(R.id.widgetKey2));
+		choose(controller.get(), R.id.btnWidgetZone, "Zone 2");
+		choose(controller.get(), R.id.btnWidgetKey1, "TUNER");
+		activity.findViewById(R.id.btnWidgetDone).performClick();
+
+		assertEquals("drawn like the others", "TUNER", app
+				.getWidgetController().getShown(small).keys.get(0));
+		assertEquals(Zone.Main, app.getWidgetController().getShown(widgetId).zone);
 	}
 
 	/** The launcher does not add the widget then. */

@@ -283,6 +283,7 @@ final class WidgetSession {
 	private boolean switchedOnForInput;
 
 	static final long HANG_UP_AFTER = 5000;
+	// longer than the three attempts of ResilentConnector.quickConnect()
 	static final long CONNECT_TIMEOUT = 9000;
 	private static final long CHECK_INTERVAL = 50;
 	private static final long MAX_WAIT_FOR_POWER = 1500;

@@ -62,6 +62,8 @@ public final class WidgetSettingsActivity extends Activity {
 			finish();
 			return;
 		}
+		compact = WidgetRenderer.isCompact(AppWidgetManager.getInstance(this),
+				widgetId);
 		setResult(RESULT_CANCELED, createResult());
 		setContentView(R.layout.widget_settings);
 		EdgeToEdge.apply(this);
@@ -177,14 +179,22 @@ public final class WidgetSettingsActivity extends Activity {
 		zone.setVisibility(getController().getZoneCount() > 1
 				|| config.zone != Zone.Main ? View.VISIBLE : View.GONE);
 		for (int i = 0; i < KEY_IDS.length; i++) {
-			((Button) findViewById(KEY_IDS[i])).setText(LabelledText
-					.labelAbove(getString(R.string.WidgetKey, i + 1),
-							describe(config.keys[i])));
+			final Button key = findViewById(KEY_IDS[i]);
+			key.setText(LabelledText.labelAbove(getKeyLabel(i),
+					describe(config.keys[i])));
+			key.setVisibility(compact && i > 0 ? View.GONE : View.VISIBLE);
 		}
 		final FrameLayout preview = findViewById(R.id.widgetPreview);
+		if (compact) {
+			final ViewGroup.LayoutParams params = preview.getLayoutParams();
+			params.width = getResources().getDimensionPixelSize(
+					R.dimen.widget_preview_width);
+			preview.setLayoutParams(params);
+		}
 		preview.removeAllViews();
 		final View view = WidgetRenderer.create(this, widgetId,
-				getController().getContent(config), true).apply(this, preview);
+				getController().getContent(config), compact ? WidgetSize
+						.CompactTall : WidgetSize.Large).apply(this, preview);
 		disable(view);
 		preview.addView(view);
 	}
@@ -247,7 +257,12 @@ public final class WidgetSettingsActivity extends Activity {
 				new AlertDialog.Builder(this).setItems(names,
 						(dialog, which) -> choose(config.withKey(index,
 								keys.get(which)))),
-				getString(R.string.WidgetKey, index + 1));
+				getKeyLabel(index));
+	}
+
+	private String getKeyLabel(int index) {
+		return compact ? getString(R.string.WidgetOnlyKey) : getString(
+				R.string.WidgetKey, index + 1);
 	}
 
 	private void choose(WidgetConfig newConfig) {
@@ -277,6 +292,8 @@ public final class WidgetSettingsActivity extends Activity {
 	}
 
 	private int widgetId;
+	/** the small one with a single key */
+	private boolean compact;
 	/** null if it was called for a widget that is not ours */
 	private WidgetConfig config;
 

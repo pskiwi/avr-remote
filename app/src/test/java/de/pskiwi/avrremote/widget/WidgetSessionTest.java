@@ -368,6 +368,15 @@ public final class WidgetSessionTest {
 		assertEquals(0, ended);
 	}
 
+	/** Longer than one connect waits, seen on a phone that was just woken. */
+	@Test
+	public void triesAgainWithoutAnAnswer() throws Exception {
+		receiver.ignore(3500);
+		tap(WidgetAction.VolumeDown);
+		await("not sent", () -> receiver.getCommands().contains("MVDOWN"));
+		assertEquals(0, ended);
+	}
+
 	@Test
 	public void saysWhenTheReceiverDoesNotAnswer() throws Exception {
 		receiver.refuse(0);

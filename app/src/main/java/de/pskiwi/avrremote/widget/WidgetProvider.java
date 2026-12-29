@@ -27,7 +27,7 @@ import de.pskiwi.avrremote.AVRApplication;
  * has to be drawn again after a restart; {@link WidgetController} knows what to
  * show, the taps go to {@link WidgetService}.
  */
-public final class WidgetProvider extends AppWidgetProvider {
+public class WidgetProvider extends AppWidgetProvider {
 
 	@Override
 	public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {

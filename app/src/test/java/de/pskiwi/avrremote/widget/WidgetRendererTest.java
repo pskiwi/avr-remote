@@ -66,12 +66,17 @@ public final class WidgetRendererTest {
 	public void everyStateInEveryStyleAndSizeCanBeApplied() {
 		for (WidgetStatus status : WidgetStatus.values()) {
 			for (KeyStyle style : KeyStyle.values()) {
-				for (boolean large : new boolean[] { false, true }) {
+				for (WidgetSize size : WidgetSize.values()) {
 					for (boolean on : new boolean[] { false, true }) {
 						final View view = apply(content(status, true, on,
-								style), large);
-						assertEquals(on || !status.isLive(), view
-								.findViewById(R.id.widgetVolumeUp).isEnabled());
+								style), size);
+						if (size.hasVolumeKeys) {
+							assertEquals(on || !status.isLive(), view
+									.findViewById(R.id.widgetVolumeUp)
+									.isEnabled());
+						}
+						assertEquals(size.hasMute, view
+								.findViewById(R.id.widgetMute) != null);
 						assertEquals(on && style != KeyStyle.Classic ? View.VISIBLE
 								: View.GONE,
 								view.findViewById(R.id.widgetPowerRing)
@@ -201,6 +206,29 @@ public final class WidgetRendererTest {
 		assertNotNull(view.findViewById(R.id.widgetValue));
 	}
 
+	@Test
+	public void theSmallWidgetHasOneKey() {
+		for (WidgetSize size : WidgetSize.of(true)) {
+			final View view = apply(zone2(WidgetStatus.Connected, 0), size);
+			assertEquals("A", text(view, R.id.widgetKey1));
+			assertNull(view.findViewById(R.id.widgetKey2));
+			assertEquals("Zone 2", text(view, R.id.widgetTime));
+		}
+		assertEquals("In use", text(apply(content(WidgetStatus.Busy, true,
+				true, KeyStyle.Flat), WidgetSize.Compact), R.id.widgetTime));
+	}
+
+	@Test
+	public void theSpaceDecidesOnTheArrangement() {
+		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 190));
+		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 150, 110));
+		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 270, 190));
+		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 290));
+		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 90, 30));
+		assertEquals(WidgetSize.Large, WidgetSize.find(false, 364, 190));
+		assertEquals(WidgetSize.Small, WidgetSize.find(false, 364, 80));
+	}
+
 	/** Without a receiver there is nothing to do, not even for a moment. */
 	@Test
 	public void theServiceEndsAtOnceWithoutAReceiver() {
@@ -288,7 +316,11 @@ public final class WidgetRendererTest {
 	}
 
 	private View apply(WidgetContent content, boolean large) {
-		return WidgetRenderer.create(app, 1, content, large).apply(app,
+		return apply(content, large ? WidgetSize.Large : WidgetSize.Small);
+	}
+
+	private View apply(WidgetContent content, WidgetSize size) {
+		return WidgetRenderer.create(app, 1, content, size).apply(app,
 				new FrameLayout(app));
 	}
 

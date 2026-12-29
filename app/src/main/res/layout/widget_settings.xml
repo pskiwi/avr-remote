@@ -15,6 +15,7 @@
 				android:layout_width="match_parent" android:layout_height="176dp"
 				android:layout_marginLeft="4dp" android:layout_marginRight="4dp"
 				android:layout_marginBottom="12dp"
+				android:layout_gravity="center_horizontal"
 				android:importantForAccessibility="noHideDescendants" />
 			<Button android:id="@+id/btnWidgetZone" style="@style/MainButton"
 				android:layout_width="match_parent" android:layout_height="wrap_content" />

@@ -283,8 +283,10 @@ the service the connection held for 60 s without a gap, without it Android abort
 the close it was never refused. That is what these rest on:
 
 - **`ResilentConnector.quickConnect()`** skips the probing before the connect and the one-second
-  pause in `Connector`, and retries by itself after 250 ms and 1 s when refused. Only its first
-  round is quick; after that the loop is the usual one. After a cold start it first waits up to
+  pause in `Connector`, and retries by itself: after 250 ms and 1 s when refused, at once after a
+  timeout. On 2026-12-29 the AVR-3310 did not answer a Pixel 8 for some four seconds (port 23, then 7
+  and 80), 5 s after the screen was switched on and with the Wi-Fi up all the time; 13 s later it
+  did. One attempt of 2.5 s was not enough, three make up to 7.5 s. Only its first round is quick; after that the loop is the usual one. After a cold start it first waits up to
   500 ms for the Wi-Fi to be reported (`LocalNetwork.awaitNetwork()`), or the socket would not be
   bound.
 - **`AVRState.setReduced(zones)`** asks for power, volume and mute of the zones that have a widget

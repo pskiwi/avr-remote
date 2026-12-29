@@ -53,6 +53,7 @@
     <!-- Home screen widget. The launcher decides how high it is, F1 to F3 take
          what the top row leaves. -->
     <dimen name="widget_corners">28dp</dimen>
+    <dimen name="widget_preview_width">176dp</dimen>
     <dimen name="widget_padding">8dp</dimen>
     <dimen name="widget_round_width">58dp</dimen>
     <dimen name="widget_row_height">58dp</dimen>

@@ -17,7 +17,6 @@
 package de.pskiwi.avrremote.core;
 
 import java.io.IOException;
-import java.net.NoRouteToHostException;
 import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -121,8 +120,10 @@ public final class ResilentConnector implements ISender {
 		/**
 		 * A quick round retries by itself: right after a connection was closed
 		 * the receiver refuses the next one, and accepts it 0.2 s later
-		 * (AVR-3310). A receiver that does not answer at all is not asked again,
-		 * that has already cost the whole timeout.
+		 * (AVR-3310). No answer at all is not final either: a few seconds after
+		 * the phone was woken the packets may get lost although the Wi-Fi is up
+		 * (Pixel 8). That has already cost the whole timeout, so the next attempt
+		 * follows at once.
 		 */
 		private IConnector connect(ConnectionConfiguration config)
 				throws Exception {
@@ -133,16 +134,16 @@ public final class ResilentConnector implements ISender {
 				try {
 					return Connector.createQuick(config, SEND_DELAY,
 							eventListener);
-				} catch (SocketTimeoutException | NoRouteToHostException x) {
-					throw x;
 				} catch (IOException x) {
 					if (attempt >= QUICK_RETRY_DELAY.length || !isCurrent()) {
 						throw x;
 					}
+					final int delay = x instanceof SocketTimeoutException ? 0
+							: QUICK_RETRY_DELAY[attempt];
 					Logger.info("Reconnector:quick connect failed, retry in "
-							+ QUICK_RETRY_DELAY[attempt] + "ms: " + x);
+							+ delay + "ms: " + x);
+					Thread.sleep(delay);
 				}
-				Thread.sleep(QUICK_RETRY_DELAY[attempt]);
 			}
 		}
 

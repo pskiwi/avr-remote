@@ -22,6 +22,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -64,6 +65,44 @@ final class SwitchableReceiver {
 				}
 			});
 		}
+	}
+
+	/**
+	 * Does not answer at all for {@code millis}, like a network that loses the
+	 * packets: Linux drops them once the queue of a server is full.
+	 */
+	void ignore(int millis) throws IOException {
+		final int port = server.getLocalPort();
+		server.close();
+		final ServerSocket s = new ServerSocket();
+		s.setReuseAddress(true);
+		s.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 1);
+		server = s;
+		final List<Socket> queue = new CopyOnWriteArrayList<Socket>();
+		boolean full = false;
+		while (!full && queue.size() < 10) {
+			final Socket socket = new Socket();
+			queue.add(socket);
+			try {
+				socket.connect(s.getLocalSocketAddress(), 200);
+			} catch (SocketTimeoutException x) {
+				full = true;
+			}
+		}
+		if (!full) {
+			throw new IllegalStateException("still answers");
+		}
+		start(() -> {
+			try {
+				Thread.sleep(millis);
+				for (Socket socket : queue) {
+					socket.close();
+				}
+			} catch (Exception x) {
+				throw new IllegalStateException(x);
+			}
+			accept(s);
+		});
 	}
 
 	void hangUp() throws IOException {

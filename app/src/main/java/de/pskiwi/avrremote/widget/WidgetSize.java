@@ -1,0 +1,75 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import de.pskiwi.avrremote.R;
+
+/** The arrangements of both widgets, which one is drawn depends on the space. */
+enum WidgetSize {
+	/** One row, without keys */
+	Small(R.layout.widget_small, 180, 40, 0, true, true),
+	/** The only one with a status line */
+	Large(R.layout.widget_large, 180, 140, WidgetConfig.KEYS, true, true),
+	/** Two columns, two rows: power and the key */
+	Compact(R.layout.widget_compact, 100, 40, 1, false, false),
+	/** Two columns and high enough for louder and quieter */
+	CompactTall(R.layout.widget_compact_tall, 100, 150, 1, true, false),
+	/** Three columns */
+	CompactWide(R.layout.widget_compact_wide, 240, 90, 1, true, true);
+
+	private WidgetSize(int layout, int minWidth, int minHeight, int keys,
+			boolean hasVolumeKeys, boolean hasMute) {
+		this.layout = layout;
+		this.minWidth = minWidth;
+		this.minHeight = minHeight;
+		this.keys = keys;
+		this.hasVolumeKeys = hasVolumeKeys;
+		this.hasMute = hasMute;
+	}
+
+	static WidgetSize[] of(boolean compact) {
+		return compact ? new WidgetSize[] { Compact, CompactTall, CompactWide }
+				: new WidgetSize[] { Small, Large };
+	}
+
+	/** The one Android 12 and newer would choose from {@link #of}. */
+	static WidgetSize find(boolean compact, int width, int height) {
+		final WidgetSize[] sizes = of(compact);
+		WidgetSize ret = sizes[0];
+		for (WidgetSize s : sizes) {
+			if (s.minWidth <= width && s.minHeight <= height
+					&& s.minWidth * s.minHeight > ret.minWidth * ret.minHeight) {
+				ret = s;
+			}
+		}
+		return ret;
+	}
+
+	boolean hasStatusLine() {
+		return this == Large;
+	}
+
+	final int layout;
+	/** dp */
+	final int minWidth;
+	/** dp */
+	final int minHeight;
+	/** How many of the chosen keys it has */
+	final int keys;
+	final boolean hasVolumeKeys;
+	final boolean hasMute;
+}
