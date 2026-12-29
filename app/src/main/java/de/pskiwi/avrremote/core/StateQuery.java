@@ -46,7 +46,10 @@ public final class StateQuery {
 		}, state.getClass(), false);
 	}
 
-	/** Blockiert, also nicht im GUI-Thread. null, wenn keine Antwort kam. */
+	/**
+	 * Blockiert, also nicht im GUI-Thread. null, wenn keine Antwort kam, "n/d",
+	 * wenn dabei die Verbindung abriss.
+	 */
 	public String await() {
 		try {
 			for (int i = 1; !latch.await(INTERVAL, TimeUnit.MILLISECONDS)
