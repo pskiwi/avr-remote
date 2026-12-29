@@ -79,6 +79,13 @@ public final class WidgetController {
 			values.commit(System.currentTimeMillis(), wasLive && !live, !live);
 		}
 
+		void forgetSource() {
+			if (values.isReceiverPlays()) {
+				values.setReceiverPlays(false);
+				values.save();
+			}
+		}
+
 		/** The receiver does not have this zone, another one may have had it. */
 		void leave() {
 			values.commit(System.currentTimeMillis(), live, true);
@@ -101,7 +108,8 @@ public final class WidgetController {
 						VolumeDisplay.Relative, false), volume
 						.getPrintableVolume(VolumeDisplay.Absolute, false));
 			}
-			if (WidgetSession.isInputKnown(app, zone)) {
+			if (WidgetSession.isInputKnown(app, zone)
+					&& (session == null || session.isInputAsked(zone))) {
 				values.setReceiverPlays(app.getDisplayManager().getPlayer(
 						zone) != null);
 			}
@@ -153,19 +161,42 @@ public final class WidgetController {
 			onEnd.run();
 			return;
 		}
-		failure = null;
+		if (failure != null) {
+			failure = null;
+			WidgetFailureJob.cancel(app);
+		}
 		if (session == null) {
 			session = new WidgetSession(app, getZones(config.zone),
 					result -> {
 						session = null;
-						failure = result == WidgetStatus.Disconnected ? null
-								: result;
+						setFailure(result);
 						refresh();
 						onEnd.run();
 					});
 		}
 		session.tap(WidgetCommand.create(action, config));
 		refreshNow(false);
+	}
+
+	private void setFailure(WidgetStatus result) {
+		if (result == WidgetStatus.Disconnected) {
+			failure = null;
+			return;
+		}
+		failure = result;
+		WidgetFailureJob.schedule(app, result);
+		if (result != WidgetStatus.Busy) {
+			// Out of reach the keys for music are for this device again
+			for (ZoneView view : views.values()) {
+				view.forgetSource();
+			}
+		}
+	}
+
+	/** Shown long enough. The process may have been started for this. */
+	void forgetFailure() {
+		failure = null;
+		refreshNow(true);
 	}
 
 	/** Those of all widgets, the given one first. */

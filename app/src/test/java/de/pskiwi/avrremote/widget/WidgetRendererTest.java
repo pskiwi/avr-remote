@@ -230,6 +230,23 @@ public final class WidgetRendererTest {
 				true, KeyStyle.Flat), WidgetSize.Compact), R.id.widgetTime));
 	}
 
+	@Test
+	public void onlyAFailureHasARedEdge() {
+		for (WidgetStatus status : WidgetStatus.values()) {
+			for (WidgetSize size : WidgetSize.values()) {
+				final int background = Shadows.shadowOf(apply(content(status,
+						true, true, KeyStyle.Flat), size).findViewById(
+						android.R.id.background).getBackground())
+						.getCreatedFromResId();
+				assertEquals(status == WidgetStatus.Busy
+						|| status == WidgetStatus.NoAnswer
+						|| status == WidgetStatus.OtherNetwork
+								? R.drawable.widget_background_failed
+								: R.drawable.widget_background, background);
+			}
+		}
+	}
+
 	/** The launcher then applies the new one to the same views. */
 	@Test
 	public void pulledWiderItGetsMuteBack() {

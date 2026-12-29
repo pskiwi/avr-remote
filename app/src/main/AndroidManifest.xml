@@ -146,6 +146,10 @@
             android:name=".widget.WidgetService"
             android:exported="false"
             android:foregroundServiceType="shortService" />
+        <service
+            android:name=".widget.WidgetFailureJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 
 </manifest>

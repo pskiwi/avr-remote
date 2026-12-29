@@ -19,10 +19,8 @@ package de.pskiwi.avrremote.widget;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 
 import android.os.Handler;
@@ -107,7 +105,7 @@ final class WidgetSession {
 			runPending(now);
 			if (pending.isEmpty()) {
 				// for the next tap on a key for music, nothing waits for it
-				zones.forEach(this::askInput);
+				zones.forEach(this::isInputUpToDate);
 			}
 			if (isMacroRunning()) {
 				// also its last command has to get out before hanging up
@@ -122,6 +120,7 @@ final class WidgetSession {
 				connectedSince = -1;
 				disconnectedSince = now;
 				lost = true;
+				inputAsked.clear();
 			}
 			if (lost && pending.isEmpty() && !isMacroRunning()) {
 				end(WidgetStatus.Disconnected);
@@ -235,12 +234,7 @@ final class WidgetSession {
 	private boolean sendMedia(WidgetCommand command, AbstractSwitch power) {
 		final boolean on = !power.isDefined() || power.isOn();
 		if (on) {
-			askInput(command.zone);
-			if (!isInputKnown(app, command.zone)) {
-				if (inputAsked.contains(command.zone) && app.getAvrState()
-						.getState(command.zone, InputSelect.class).isSource()) {
-					askInput(Zone.Main);
-				}
+			if (!isInputUpToDate(command.zone)) {
 				return false;
 			}
 		}
@@ -258,21 +252,43 @@ final class WidgetSession {
 		return true;
 	}
 
-	/** Once: nobody resets this state when the widget hangs up. */
-	private void askInput(Zone zone) {
-		if (!inputAsked.add(zone)) {
-			return;
-		}
-		final ZoneState state = app.getAvrState().getZone(zone);
-		final InputSelect input = state.getState(InputSelect.class);
-		// on the connection of the app it is up to date
-		if (ownConnection || !input.isDefined()) {
-			input.reset();
-			state.updateState(InputSelect.class);
-		}
+	/** Otherwise asks for it. Another zone can follow the main zone. */
+	private boolean isInputUpToDate(Zone zone) {
+		return askInput(zone) && (!app.getAvrState().getState(zone,
+				InputSelect.class).isSource() || askInput(Zone.Main));
 	}
 
-	/** Another zone can follow the main zone. */
+	/** @return whether the answer is there */
+	private boolean askInput(Zone zone) {
+		final long now = SystemClock.elapsedRealtime();
+		final ZoneState state = app.getAvrState().getZone(zone);
+		final InputSelect input = state.getState(InputSelect.class);
+		final Long asked = inputAsked.get(zone);
+		if (asked == null) {
+			inputAsked.put(zone, now);
+			// Nobody resets it when the widget hangs up. On the connection of
+			// the app it is up to date.
+			if (ownConnection) {
+				input.reset();
+			}
+			if (!input.isDefined()) {
+				state.updateState(InputSelect.class);
+			}
+		} else if (!input.isDefined() && now - asked > ASK_AGAIN_AFTER) {
+			// many a question gets no answer right after switching something
+			inputAsked.put(zone, now);
+			state.updateState(InputSelect.class);
+		}
+		return input.isDefined();
+	}
+
+	/** Until then the state may be from an earlier connection. */
+	boolean isInputAsked(Zone zone) {
+		return inputAsked.containsKey(zone) && (!app.getAvrState().getState(
+				zone, InputSelect.class).isSource() || inputAsked
+				.containsKey(Zone.Main));
+	}
+
 	static boolean isInputKnown(AVRApplication app, Zone zone) {
 		final InputSelect input = app.getAvrState().getState(zone,
 				InputSelect.class);
@@ -304,6 +320,11 @@ final class WidgetSession {
 		ended = true;
 		handler.removeCallbacks(checkRunnable);
 		Logger.info("widget: end " + result);
+		if (result == WidgetStatus.OtherNetwork) {
+			// away from the receiver they can only be meant for this device
+			pending.stream().filter(c -> c.kind == Kind.Media).forEach(
+					c -> c.media.send(app));
+		}
 		// before hanging up, the listeners should already see the session gone
 		onEnd.accept(result);
 		// The state stays reduced until the app is opened: asking for the rest
@@ -334,7 +355,9 @@ final class WidgetSession {
 	private long waitingSince;
 	private long connectedSince = -1;
 	private long disconnectedSince;
-	private final Set<Zone> inputAsked = EnumSet.noneOf(Zone.class);
+	/** When the source of a zone was asked for last. */
+	private final Map<Zone, Long> inputAsked = new EnumMap<Zone, Long>(
+			Zone.class);
 	private Thread macroThread;
 	/** When this session has switched a zone on. */
 	private final Map<Zone, Long> switchedOn = new EnumMap<Zone, Long>(
@@ -351,5 +374,6 @@ final class WidgetSession {
 	private static final long MAX_WAIT_FOR_STATE = 4000;
 	// a receiver that was just switched on may miss a command
 	private static final long AFTER_SWITCHING_ON = 1000;
+	private static final long ASK_AGAIN_AFTER = 1500;
 	private static final int MAX_PENDING = 20;
 }

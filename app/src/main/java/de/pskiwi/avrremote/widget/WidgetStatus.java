@@ -59,6 +59,11 @@ enum WidgetStatus {
 		return this == Connected || this == Muted;
 	}
 
+	/** The last tap did not get through. */
+	boolean isFailure() {
+		return this == Busy || this == NoAnswer || this == OtherNetwork;
+	}
+
 	/** Nothing can be sent, every key opens the app. */
 	boolean isUnusable() {
 		return this == Setup || this == NoZone;

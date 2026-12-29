@@ -102,7 +102,7 @@ final class WidgetValues {
 		}
 	}
 
-	private void save() {
+	void save() {
 		final SharedPreferences.Editor editor = prefs.edit().clear()
 				.putString("receiver", receiver).putBoolean("mute", mute)
 				.putString("relative", relative)

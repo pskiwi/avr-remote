@@ -125,6 +125,9 @@ final class WidgetRenderer {
 
 		setStyle(views, c.keyStyle, size, ctx.getResources()
 				.getDimensionPixelSize(R.dimen.button_margin));
+		setBackground(views, android.R.id.background, c.status.isFailure()
+				? R.drawable.widget_background_failed
+				: R.drawable.widget_background);
 		showPower(ctx, views, c);
 		// An old "off" may be wrong by now, a tap then finds out
 		final boolean enabled = !live || !c.isOff();

@@ -183,7 +183,7 @@ final class SwitchableReceiver {
 		case "ZM?":
 			return power ? "ZMON" : "ZMOFF";
 		case "Z2?":
-			return zone2 ? "Z2ON" : "Z2OFF";
+			return zone2 ? "Z2ON\rZ2" + input2 : "Z2OFF";
 		case "Z2ON":
 		case "Z2OFF":
 			zone2 = command.equals("Z2ON");
@@ -191,6 +191,10 @@ final class SwitchableReceiver {
 		case "Z2MU?":
 			return "Z2MUOFF";
 		case "SI?":
+			if (inputUnanswered > 0) {
+				inputUnanswered--;
+				return null;
+			}
 			return "SI" + input;
 		case "MV?":
 			return "MV" + volume;
@@ -232,6 +236,8 @@ final class SwitchableReceiver {
 	}
 
 	volatile String input = "DVD";
+	volatile String input2 = "DVD";
+	volatile int inputUnanswered;
 	volatile boolean power = true;
 	volatile boolean zone2;
 	volatile boolean mute;

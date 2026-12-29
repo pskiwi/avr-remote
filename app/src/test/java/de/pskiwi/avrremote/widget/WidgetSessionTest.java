@@ -29,6 +29,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
 import android.appwidget.AppWidgetManager;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
 import android.media.AudioManager;
 import android.preference.PreferenceManager;
 import android.view.KeyEvent;
@@ -37,6 +39,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
@@ -542,6 +545,78 @@ public final class WidgetSessionTest {
 		await("not for the music app", () -> takeMediaKey()
 				== KeyEvent.KEYCODE_MEDIA_PREVIOUS);
 		assertEquals(4, receiver.getCommands().size());
+	}
+
+	@Test
+	public void theMusicKeysFollowTheMainZoneToo() throws Exception {
+		new WidgetConfig(Zone.Z2, WidgetConfig.Key.ofMacro(1),
+				WidgetConfig.Key.ofMacro(2), WidgetConfig.Key.ofMacro(3))
+				.save(app, widgetId);
+		receiver.zone2 = true;
+		receiver.input2 = "SOURCE";
+		receiver.input = "NET/USB";
+		tap(WidgetAction.Mute);
+		await("not learnt", () -> shown().receiverPlays);
+		hangUp();
+
+		receiver.input = "DVD";
+		tap(WidgetAction.Next);
+		await("not for the music app", () -> takeMediaKey()
+				== KeyEvent.KEYCODE_MEDIA_NEXT);
+		assertFalse(receiver.getCommands().contains("NS9D"));
+		await("not shown", () -> !shown().receiverPlays);
+	}
+
+	/** The AVR-3310 does not answer everything right after a change. */
+	@Test
+	public void asksForTheSourceAgain() throws Exception {
+		receiver.input = "NET/USB";
+		receiver.inputUnanswered = 1;
+		tap(WidgetAction.VolumeUp);
+		await("not learnt", () -> shown().receiverPlays);
+	}
+
+	/** On the road the music on the phone must still be operable. */
+	@Test
+	public void theMusicKeysWorkInAnotherNetwork() throws Exception {
+		receiver.input = "NET/USB";
+		tap(WidgetAction.VolumeUp);
+		await("not learnt", () -> shown().receiverPlays);
+		hangUp();
+
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putBoolean("AVRUseMobileNetwork", false).commit();
+		tap(WidgetAction.Next);
+		await("not for the music app", () -> takeMediaKey()
+				== KeyEvent.KEYCODE_MEDIA_NEXT);
+		await("not shown", () -> shown().status == WidgetStatus.OtherNetwork
+				&& !shown().receiverPlays);
+		tap(WidgetAction.Next);
+		assertEquals("at once from now on", KeyEvent.KEYCODE_MEDIA_NEXT,
+				takeMediaKey());
+	}
+
+	@Test
+	public void aFailureDisappearsByItself() throws Exception {
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putBoolean("AVRUseMobileNetwork", false).commit();
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> shown().status == WidgetStatus.OtherNetwork);
+		final JobScheduler jobs = app.getSystemService(JobScheduler.class);
+		assertEquals(1, jobs.getAllPendingJobs().size());
+		assertEquals("waits for a Wi-Fi", JobInfo.NETWORK_TYPE_UNMETERED, jobs
+				.getAllPendingJobs().get(0).getNetworkType());
+
+		assertFalse(Robolectric.buildService(WidgetFailureJob.class).create()
+				.get().onStartJob(null));
+		assertEquals(WidgetStatus.Disconnected, shown().status);
+
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> shown().status == WidgetStatus.OtherNetwork);
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putBoolean("AVRUseMobileNetwork", true).commit();
+		tap(WidgetAction.VolumeUp);
+		assertEquals("no longer needed", 0, jobs.getAllPendingJobs().size());
 	}
 
 	/** @return its code, 0 without one */

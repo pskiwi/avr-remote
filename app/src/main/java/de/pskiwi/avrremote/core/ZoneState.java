@@ -468,6 +468,11 @@ public final class ZoneState {
 			return "SOURCE".equals(getSelected());
 		}
 
+		/** The socket for a media player, there since 2013 on many receivers. */
+		public boolean isExternalPlayer() {
+			return getSelected().contains("MPLAY");
+		}
+
 		public boolean isNetworked() {
 			final String s = getSelected();
 			for (String c : NETWORK_SOURCES) {
