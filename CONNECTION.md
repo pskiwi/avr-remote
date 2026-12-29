@@ -610,8 +610,8 @@ Three things about that question are deliberate:
   refusing would have left it unreachable for good with no dialog able to explain why. The address
   answers all three without a case distinction: `isDirectlyConnected()` walks `NetworkInterface` —
   java.net, not the `ConnectivityManager`, precisely because the interfaces that matter here are the
-  ones that are no `Network` — and compares prefixes. `LocalNetworkTest` pins that arithmetic; it is
-  the one part of this area a JVM test can reach.
+  ones that are no `Network` — and compares prefixes. `LocalNetworkTest` pins that arithmetic, and
+  `ResilentConnectorTest` that a refused round opens no connection and the loop goes on.
 - **Every uncertainty answers "try anyway".** An unresolvable name, IPv6, an enumeration that throws:
   the gate saves timeouts, so in doubt it must not prevent anything. Same for the two bypasses of the
   preference — no Application context, which is what keeps `HTTPSupportTest` and `ConnectorTest` able
