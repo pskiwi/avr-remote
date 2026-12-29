@@ -146,7 +146,7 @@ a device or emulator instead. Worth knowing before writing more tests:
   That test runs the real loop under Robolectric with the real pauses, so each case takes seconds.
   Its address carries a port, which switches the probing off: `Reachable`, `controlPortBusy` and
   everything Doze does still need a device.
-  `core/ConnectorTest` is on the clock as well. It injects its three timings through a
+  `core/ConnectorTest` is on the clock as well. It injects its four timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
   seconds; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
   whatever the timings say. The silent connections fail with the watchdog removed, the one hung up at

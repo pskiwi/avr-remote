@@ -77,6 +77,7 @@ public final class Connector implements ISender, IConnector {
 					if (ch != -1) {
 						// jedes Byte ist ein Lebenszeichen, nicht erst die
 						// vollständige Zeile
+						answered = true;
 						idleMillis = 0;
 						probeSentAt = NO_PROBE;
 					}
@@ -112,7 +113,10 @@ public final class Connector implements ISender, IConnector {
 				doSend(ALIVE_PROBE);
 				return true;
 			}
-			if (idleMillis - probeSentAt < probeGrace) {
+			// Ein Receiver, der gerade hochfaehrt, nimmt die Verbindung schon
+			// an, bevor er antwortet
+			if (idleMillis - probeSentAt < (answered ? probeGrace
+					: firstAnswerGrace)) {
 				Logger.info("nothing received for " + idleMillis
 						+ "ms -> probing again");
 				doSend(ALIVE_PROBE);
@@ -205,6 +209,7 @@ public final class Connector implements ISender, IConnector {
 		}
 
 		// nur vom Receiver-Thread gelesen und geschrieben
+		private boolean answered;
 		private int idleMillis;
 		private int probeSentAt = NO_PROBE;
 
@@ -244,7 +249,7 @@ public final class Connector implements ISender, IConnector {
 	public Connector(ConnectionConfiguration connectionConfiguration,
 			int sendDelay, IEventListener eventListener) throws Exception {
 		this(connectionConfiguration, sendDelay, eventListener, READ_TIMEOUT,
-				IDLE_PROBE, PROBE_GRACE);
+				IDLE_PROBE, PROBE_GRACE, FIRST_ANSWER_GRACE);
 	}
 
 	// Paketprivat mit expliziten Zeiten, damit ConnectorTest "die Verbindung
@@ -253,12 +258,13 @@ public final class Connector implements ISender, IConnector {
 	// ModelConfigurator.createModel(String).
 	Connector(ConnectionConfiguration connectionConfiguration, int sendDelay,
 			IEventListener eventListener, int readTimeout, int idleProbe,
-			int probeGrace) throws Exception {
+			int probeGrace, int firstAnswerGrace) throws Exception {
 		this.connectionConfiguration = connectionConfiguration;
 		this.sendDelay = sendDelay;
 		this.readTimeout = readTimeout;
 		this.idleProbe = idleProbe;
 		this.probeGrace = probeGrace;
+		this.firstAnswerGrace = firstAnswerGrace;
 		listener = eventListener;
 		socket = new Socket();
 
@@ -439,6 +445,7 @@ public final class Connector implements ISender, IConnector {
 	private final int readTimeout;
 	private final int idleProbe;
 	private final int probeGrace;
+	private final int firstAnswerGrace;
 	private final ArrayBlockingQueue<String> sendQueue = new ArrayBlockingQueue<String>(
 			MAX_QUEUE_SIZE);
 	private final CountDownLatch closeSignal = new CountDownLatch(1);
@@ -452,6 +459,9 @@ public final class Connector implements ISender, IConnector {
 	private static final int IDLE_PROBE = 10000;
 	// ... und so lange darf die Antwort darauf ausbleiben
 	private static final int PROBE_GRACE = 10000;
+	// solange auf dieser Verbindung noch nie etwas kam: ein AVR-3310 antwortete
+	// nach einem Stromausfall erst 15 s nach dem Verbinden
+	private static final int FIRST_ANSWER_GRACE = 60000;
 	private static final String ALIVE_PROBE = "PW?";
 	private final static int MAX_QUEUE_SIZE = 100;
 }

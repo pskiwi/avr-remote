@@ -84,7 +84,9 @@ public final class ConnectorTest {
 	 */
 	@Test
 	public void aConnectionThatGoesSilentIsGivenUp() throws Exception {
-		// der Receiver antwortet auf nichts, auch nicht auf die Probe
+		// nach dem Gruß antwortet der Receiver auf nichts, auch nicht auf die
+		// Probe
+		greeting = "PWON\r";
 		reply = null;
 		connector = connect();
 
@@ -97,9 +99,25 @@ public final class ConnectorTest {
 		// nicht vor der Probe aufgeben, sonst wäre eine bloß ruhige
 		// Verbindung nicht von einer toten zu unterscheiden
 		assertTrue("gab schon nach " + waited + "ms auf", waited >= IDLE_PROBE);
+		assertTrue("gab erst nach " + waited + "ms auf",
+				waited < IDLE_PROBE + FIRST_ANSWER_GRACE);
 		// die Probe muss die Power-Abfrage sein: sie ist die einzige, die auch
 		// ein Receiver im Standby beantwortet
 		assertEquals("PW?", received.poll(5, TimeUnit.SECONDS));
+	}
+
+	/**
+	 * Ein AVR-3310 nahm nach einem Stromausfall die Verbindung an und antwortete
+	 * erst 15 s später. So einer bekommt mehr Zeit, aber nicht unbegrenzt.
+	 */
+	@Test
+	public void aReceiverThatStillBootsGetsMoreTime() throws Exception {
+		reply = null;
+		connector = connect();
+
+		assertTrue("zu früh aufgegeben", stillOpenAfter(IDLE_PROBE
+				+ PROBE_GRACE + 200));
+		assertFalse("Verbindung blieb stehen", stillOpenAfter(10000));
 	}
 
 	/**
@@ -126,12 +144,14 @@ public final class ConnectorTest {
 	 */
 	@Test
 	public void oneMissedAnswerDoesNotEndTheConnection() throws Exception {
+		greeting = "MUOFF\r";
 		reply = "PWON";
 		unanswered = 1;
 		connector = connect();
 
 		assertTrue("Watchdog hat sie abgeräumt",
 				stillOpenAfter(2 * (IDLE_PROBE + PROBE_GRACE)));
+		assertEquals("MUOFF", events.poll(5, TimeUnit.SECONDS).toString());
 		assertEquals("PWON", events.poll(5, TimeUnit.SECONDS).toString());
 		assertEquals("PW?", received.poll());
 		assertEquals("PW?", received.poll());
@@ -233,7 +253,7 @@ public final class ConnectorTest {
 			public void received(InData s) {
 				events.add(s);
 			}
-		}, READ_TIMEOUT, IDLE_PROBE, PROBE_GRACE);
+		}, READ_TIMEOUT, IDLE_PROBE, PROBE_GRACE, FIRST_ANSWER_GRACE);
 	}
 
 	/**
@@ -309,4 +329,5 @@ public final class ConnectorTest {
 	private static final int READ_TIMEOUT = 100;
 	private static final int IDLE_PROBE = 300;
 	private static final int PROBE_GRACE = 400;
+	private static final int FIRST_ANSWER_GRACE = 1500;
 }

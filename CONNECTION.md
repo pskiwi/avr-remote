@@ -104,7 +104,12 @@ the receiver thread sends a `PW?` itself, and a second one 5 s later if nothing 
 new one. So a receiver that loses mains power is noticed within about 20 s; up to 1.9.1 `IDLE_PROBE`
 was 60 s and it took over a minute. Two probes, because an AVR-3310 ignores most queries for about
 1.5 s after an input or mode change: one missed answer must not cost a live connection. The grace
-stayed at 10 s, so a slow receiver gets as long to answer as before. `PW?` because every model answers it in
+stayed at 10 s, so a slow receiver gets as long to answer as before.
+
+A connection on which nothing has arrived yet gets `FIRST_ANSWER_GRACE` (60 s) instead, 70 s in all
+as up to 1.9.1. After a power cut an AVR-3310 accepted the connection and gave its first answer only
+15 s later (measured 2026-12-29); hanging up on a slower one after 20 s would start it over again and
+again. `PW?` because every model answers it in
 every state — a receiver in standby replies `PWSTANDBY`, which is where `StatusFlag.Power` comes
 from in the first place.
 
@@ -154,7 +159,7 @@ Two rules in the reading loop are load-bearing:
   enough for it to matter.
 
 `core/ConnectorTest` covers both on the JVM against a fake receiver on a local `ServerSocket`, with
-the three timings injected through a package-private constructor so the suite spends milliseconds
+the four timings injected through a package-private constructor so the suite spends milliseconds
 where the app spends seconds.
 
 ### What the receiver does when its one session is taken
