@@ -211,7 +211,9 @@ public final class WidgetRendererTest {
 	@Test
 	public void theServiceKeepsTheConnectionInUseUntilItEnds() {
 		PreferenceManager.getDefaultSharedPreferences(app).edit()
-				.putString("avrip", "127.0.0.1:1:1").commit();
+				.putString("avrip", "127.0.0.1:1:1")
+				// or the round fails before the first look at the service
+				.putBoolean("AVRUseMobileNetwork", true).commit();
 		app.getModelConfigurator().update();
 		final ServiceController<WidgetService> controller = startService();
 		assertNotNull(Shadows.shadowOf(controller.get())
