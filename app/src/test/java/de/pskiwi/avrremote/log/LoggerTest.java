@@ -77,6 +77,21 @@ public class LoggerTest {
 				"\\d{4}-\\d\\d-\\d\\d  \\d\\d:\\d\\d:\\d\\d\\.\\d{3} - DEBUG : \\[receiver\\] from elsewhere"));
 	}
 
+	/** Der Name kommt vom Aufrufer und geht nicht durch {@link Logger}. */
+	@Test
+	public void anAddressInTheThreadNameIsReplaced() throws Exception {
+		final Logger.RoundRobinLogger ring = new Logger.RoundRobinLogger();
+		try (TestPrivacy privacy = new TestPrivacy()) {
+			final Thread t = new Thread(() -> ring.append("DEBUG", "ping",
+					null), "scan 192.168.77.23");
+			t.start();
+			t.join();
+		}
+		final String log = ring.getLog();
+		assertTrue(log, log.contains("ping"));
+		assertTrue(log, !log.contains("192.168.77.23"));
+	}
+
 	@Test
 	public void errorKeepsTheExceptionButNoTrace() {
 		final Logger.RoundRobinLogger ring = new Logger.RoundRobinLogger();

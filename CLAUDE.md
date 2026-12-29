@@ -157,7 +157,8 @@ a device or emulator instead. Worth knowing before writing more tests:
 user has chosen, titles, station names and search terms are not in it. `Logger` replaces addresses in
 every line by itself; text it cannot recognise, so **a new log line carrying text from the receiver
 or the user has to pass it through `Privacy.text()` or `name()`**, and a receiver command that
-carries text belongs in the pattern behind `Privacy.textStart()`. Debug builds replace nothing.
+carries text belongs in the pattern behind `Privacy.textStart()`; one the app sends itself goes into the log
+through `Privacy.command()`. Debug builds replace nothing.
 `core/PersonalDataInLogTest` sends invented titles and names through the connector, the displays and
 the web page parsers and fails when one shows up in the log. It only sees what it feeds in, so **a new
 display, parser or text command needs an entry there**; whatever wants a `Context` (macros, renames,

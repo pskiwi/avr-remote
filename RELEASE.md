@@ -5,8 +5,9 @@ because none of it was recorded anywhere and most of it is not guessable from th
 
 ## What the automation does — and what it does not
 
-`.github/workflows/releasebuild.yml` triggers on a tag matching `v*`. It builds with JDK 17, signs
-the release APK from the repository secrets, renames it to `avr-remote-<tag>.apk` and attaches it to
+`.github/workflows/releasebuild.yml` triggers on a tag matching `v*`. It builds with JDK 17: tests
+and lint in a first job without the signing key, then `assembleRelease` in a second one that signs
+the APK from the repository secrets, renames it to `avr-remote-<tag>.apk` and attaches it to
 a **GitHub Release**, whose description it fills from the release notes (see below). A tag containing
 `rc` produces a pre-release.
 
@@ -33,6 +34,10 @@ sign for anything else: by the time the step runs the tag is pushed and the APK 
 there would leave a tag with no release at all. The two things that trigger it are notes that were
 never written and a heading that does not match the tag exactly — `<b>v1.6.1</b>` or `<b>1.6.1a</b>`
 for tag `v1.6.1` do not match. Only whitespace inside the `<b>` is tolerated.
+
+**The actions in this workflow are pinned to commit hashes**, with the version in a comment behind
+them. Nothing updates them by itself; to take a newer version, look up the commit of its tag with
+`git ls-remote --tags` and replace both.
 
 **There is no Play Store automation.** No fastlane, no gradle-play-publisher, no service account —
 the Play upload has always been done by hand in the Play Console, and still has to be. The GitHub

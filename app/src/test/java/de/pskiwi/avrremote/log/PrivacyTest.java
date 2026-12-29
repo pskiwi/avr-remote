@@ -122,6 +122,29 @@ public class PrivacyTest {
 	}
 
 	@Test
+	public void searchTermsInCommandsAreReplaced() {
+		assertEquals("NSD<9 chars>", privacy.command("NSDSome Song"));
+		// großgeschrieben sieht der Begriff aus wie ein Befehl
+		assertEquals("IPD<4 chars>", privacy.command("IPDSONG"));
+		assertEquals("CMD:NSD<9 chars>",
+				privacy.macroLine("CMD:NSDSome Song"));
+		assertEquals("<11 chars>", privacy.macroLine("second line"));
+		assertNull(privacy.command(null));
+	}
+
+	/** Sonst sagt das Log nicht mehr, was gesendet wurde. */
+	@Test
+	public void otherCommandsStayReadable() {
+		for (String cmd : new String[] { "PW?", "MV45", "SIDVD", "R1CD",
+				"NSE", "NS9D", "NSH01", "SSFUN ?", "PSFRONT?", "IP94",
+				"VSASP ?" }) {
+			assertEquals(cmd, privacy.command(cmd));
+		}
+		assertEquals("DELAY:10", privacy.macroLine("DELAY:10"));
+		assertEquals("# saved : Mon", privacy.macroLine("# saved : Mon"));
+	}
+
+	@Test
 	public void settings() {
 		privacy.receiver(0, "10.0.0.5");
 		assertEquals("receiver-1", privacy.setting("avrip", "10.0.0.5"));

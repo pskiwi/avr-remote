@@ -135,6 +135,24 @@ public final class ConnectorTest {
 	}
 
 	/**
+	 * Ein TCP-Reset statt eines ordentlichen Endes, etwa von einem Receiver, der
+	 * stromlos war und von der Verbindung nichts mehr weiß. Jedes weitere read()
+	 * wirft dann sofort dieselbe Exception: der Thread lief im Leerlauf, und der
+	 * Reconnect-Loop wartete für immer.
+	 */
+	@Test
+	public void aConnectionThatIsResetIsGivenUp() throws Exception {
+		reply = "PWON";
+		connector = connect();
+		// der Server-Thread liest noch, sein Fehler danach ist gewollt
+		stopping = true;
+		accepted.setSoLinger(true, 0);
+		accepted.close();
+
+		assertFalse("Verbindung blieb stehen", stillOpenAfter(5000));
+	}
+
+	/**
 	 * Ein Receiver, der annimmt und sofort auflegt, hat abgelehnt. Als
 	 * aufgebaute Verbindung gemeldet, setzte das den Reconnect-Loop in jeder
 	 * Runde zurueck, und der Hinweis auf den belegten Steuerport kam nie.

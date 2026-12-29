@@ -140,10 +140,10 @@ public final class AVRScanner {
 
 	private final static class ScanThread extends Thread {
 
-		public ScanThread(List<InetAddress> addresses, FoundBy foundBy,
+		public ScanThread(int nr, List<InetAddress> addresses, FoundBy foundBy,
 				Map<InetAddress, List<String>> locations, String[] modelNames) {
-			super("Scan-Thread [" + addresses.get(0).getHostAddress() + "+"
-					+ addresses.size() + "]");
+			// ohne Adresse: der Name steht in jeder Log-Zeile
+			super("Scan-Thread-" + nr + " [" + addresses.size() + "]");
 			this.addresses = addresses;
 			this.foundBy = foundBy;
 			this.locations = locations;
@@ -393,7 +393,7 @@ public final class AVRScanner {
 		final String[] modelNames = ctx.getResources().getStringArray(
 				R.array.modelNames);
 		for (int i = 0; i < ranges.length; i++) {
-			threads[i] = new ScanThread(addresses.subList(ranges[i][0],
+			threads[i] = new ScanThread(i, addresses.subList(ranges[i][0],
 					ranges[i][1]), foundBy, locations, modelNames);
 			threads[i].start();
 		}
