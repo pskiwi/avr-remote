@@ -37,7 +37,8 @@ for tag `v1.6.1` do not match. Only whitespace inside the `<b>` is tolerated.
 
 **The actions in this workflow are pinned to commit hashes**, with the version in a comment behind
 them. Nothing updates them by itself; to take a newer version, look up the commit of its tag with
-`git ls-remote --tags` and replace both.
+`git ls-remote --tags` and replace both. Where it prints a second line ending in `^{}`, that one is
+the commit.
 
 **There is no Play Store automation.** No fastlane, no gradle-play-publisher, no service account —
 the Play upload has always been done by hand in the Play Console, and still has to be. The GitHub

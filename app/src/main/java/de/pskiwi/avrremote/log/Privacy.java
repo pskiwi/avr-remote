@@ -146,8 +146,8 @@ public final class Privacy {
 		if (!active || cmd == null) {
 			return cmd;
 		}
-		final Matcher search = SEARCH_COMMAND.matcher(cmd);
-		final int start = search.lookingAt() ? search.end() : foreignText(cmd);
+		final Matcher known = SENT_TEXT.matcher(cmd);
+		final int start = known.lookingAt() ? known.end() : foreignText(cmd);
 		return start < 0 ? cmd : cmd.substring(0, start)
 				+ text(cmd.substring(start));
 	}
@@ -399,8 +399,14 @@ public final class Privacy {
 	private static final Pattern TEXT_COMMAND = Pattern
 			.compile("(?:NS|IP)[AE]\\d[\\x00-\\x1f]?|NS[A-Z]{3}(?:USN|PAS)|(?:NS|IP)D|NSFRN|NSH\\d{0,2}|OPTPN\\d{0,2}|SSFUN(?:[A-Z0-9/.]+ )?|SSQSN[A-Z0-9]*|SS[A-Z]{1,2}PN[A-G]\\d|R[1-4](?=[^0-9])|TFANNAME|DA(?:STN|ENL|PTY|INF)|(?:HD|XM|ST|SR)(?:ST NAME|CH NAME|ARTIST|TITLE|ALBUM|GENRE|PTY|CHNAME|CAT)");
 
-	/** Die Suche in Netzwerk und iPod, siehe NetDisplay.search(). */
-	private static final Pattern SEARCH_COMMAND = Pattern.compile("(?:NS|IP)D");
+	/**
+	 * Gesendete Befehle mit Text: die Suche in Netzwerk und iPod, siehe
+	 * NetDisplay.search(), und was sich unter "Denon protocol command" von Hand
+	 * eintippen lässt - Zugangsdaten, Name im Netz, Vorwahl- und Eingangsnamen.
+	 * Abfragen bleiben lesbar.
+	 */
+	private static final Pattern SENT_TEXT = Pattern
+			.compile("(?:NS|IP)D|(?:NSFRN|NS[A-Z]{3}(?:USN|PAS)|OPTPN\\d{0,2}|SS(?:FUN|QSN)[A-Z0-9/.]+ )(?! ?\\?)");
 
 	/** Seitenzähler und Spielzeit der Anzeige: "[ 1/26 ]", "1:13 100%". */
 	private static final Pattern POSITION = Pattern

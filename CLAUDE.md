@@ -149,8 +149,9 @@ a device or emulator instead. Worth knowing before writing more tests:
   `core/ConnectorTest` is on the clock as well. It injects its three timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
   minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
-  whatever the timings say. Two of its five cases fail with the watchdog removed and one without
-  `checkNotHungUp()`; the other two are the positive controls and pass either way.
+  whatever the timings say. The silent connections fail with the watchdog removed, the one hung up at
+  once without `checkNotHungUp()`, the reset one without the close after a read error; the others
+  are the positive controls and pass either way.
 
 **What the user is promised about a report is kept in `log/Privacy`.** The notices before sending
 (`R.string.FeedbackNotice`, `CrashNotice`) say that IP addresses, names the
@@ -356,8 +357,8 @@ Consequences:
 - **Within Java 11, write modern Java.** The code dates from 2010 and mostly predates it, but new and
   touched code should not imitate that. In particular use **try-with-resources** rather than the
   manual `try { … } finally { x.close(); }` pattern — `http/HTTPSupport` is the reference. The tree
-  was converted in August 2026 and `core/Connector.java:250` — the `boolean ok = false` ahead of the
-  constructor's `try` — is the only manual block left: it is
+  was converted in August 2026 and the one in the constructor of `core/Connector` — `boolean ok = false`
+  ahead of the `try` — is the only manual block left: it is
   not convertible at all, it closes the socket only on the failure path (`if (!ok)`) — on success
   the socket has to outlive the constructor. It covers the whole setup, binding and connect
   included, and that is deliberate: `Network.bindSocket()` forces the file descriptor into

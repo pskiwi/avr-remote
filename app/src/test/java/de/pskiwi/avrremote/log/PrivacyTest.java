@@ -132,11 +132,22 @@ public class PrivacyTest {
 		assertNull(privacy.command(null));
 	}
 
+	/** Von Hand eingetippt; der Dialog macht Großbuchstaben daraus. */
+	@Test
+	public void namesInCommandsAreReplaced() {
+		assertEquals("NSFRN<12 chars>", privacy.command("NSFRNANNAS KELLER"));
+		assertEquals("NSFRN<12 chars>", privacy.command("NSFRN ANNAS KELLER"));
+		assertEquals("SSFUNDVD <10 chars>",
+				privacy.command("SSFUNDVD ANNAS FILM"));
+		assertEquals("NSPANPAS<6 chars>", privacy.command("NSPANPASGEHEIM"));
+		assertEquals("OPTPN01<8 chars>", privacy.command("OPTPN01ANNAS FM"));
+	}
+
 	/** Sonst sagt das Log nicht mehr, was gesendet wurde. */
 	@Test
 	public void otherCommandsStayReadable() {
 		for (String cmd : new String[] { "PW?", "MV45", "SIDVD", "R1CD",
-				"NSE", "NS9D", "NSH01", "SSFUN ?", "PSFRONT?", "IP94",
+				"NSE", "NS9D", "NSH01", "SSFUN ?", "NSFRN ?", "NSFRN?", "OPTPN?", "PSFRONT?", "IP94",
 				"VSASP ?" }) {
 			assertEquals(cmd, privacy.command(cmd));
 		}

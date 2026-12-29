@@ -8,7 +8,8 @@ on:
 name: Create release
 
 # Tests, lint and everything they download run in a job of their own, without the signing key.
-# The second job starts on a fresh machine and only assembles the APK and signs it.
+# The second job starts on a fresh machine and only runs assembleRelease,
+# which checks the release build briefly (lintVital) and signs the APK.
 # The actions are pinned to commits, because a tag can be moved later.
 jobs:
   test:

@@ -131,8 +131,9 @@ way as at the end of the stream. It used to read again, which was harmless after
 read returned end-of-stream) but not after a TCP reset: `SocketInputStream` remembers that one and
 throws `Connection reset` on every further read, so the thread would spin and the reconnect loop
 wait forever. `ConnectorTest` pins it. A lost Wi-Fi takes the abort path too, the system kills the
-bound socket itself, so `wifiChanged()` needs no explicit reconnect (Pixel 8, 2026-10-10). What remains untested is a foreground connection
-held across a real Doze window; there the ticks would accumulate while the network is down.
+bound socket itself, so `wifiChanged()` needs no explicit reconnect (Pixel 8, 2026-10-10). What remains
+untested is a foreground connection held across a real Doze window; there the ticks would accumulate
+while the network is down.
 
 Two rules in the reading loop are load-bearing:
 
