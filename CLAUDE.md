@@ -50,8 +50,8 @@ puts the kotlin-stdlib into the APK of this pure Java app (release 381 KB -> 101
 **The tests cover the logic, hardly the screens.** They live in `app/src/test`, in the package of
 the class they test, and run on the JVM with `./gradlew test` (since AGP 9 only for the debug
 variant); there is no `src/androidTest`. Parsers, model lookup and the socket layer are covered
-best, the reconnect loop against a receiver on localhost. The menus and most of the tuner and
-Blu-ray displays are not covered, and the screens are only started. So do not report a change as verified because the build passed; verify on
+best, the reconnect loop against a receiver on localhost. The menus are not covered, and the
+screens are only started. So do not report a change as verified because the build passed; verify on
 a device or emulator instead. Worth knowing before writing more tests:
 
 - `ScreenStartTest` opens every activity of the manifest in Robolectric's simulated Android 7 and
