@@ -159,8 +159,11 @@ final class WidgetSession {
 				// one after the other, or their commands get mixed up
 				return;
 			}
-			if (pending.peek().kind == Kind.Media && pausing) {
-				// what it does depends on the one before
+			if (pausing && pending.peek().kind != Kind.Mute
+					&& pending.peek().kind != Kind.VolumeUp
+					&& pending.peek().kind != Kind.VolumeDown) {
+				// The old command for pause may still follow, and that is meant
+				// for the present source
 				return;
 			}
 			if (!run(pending.peek(), now)) {

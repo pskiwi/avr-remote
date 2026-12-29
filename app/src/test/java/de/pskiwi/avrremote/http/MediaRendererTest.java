@@ -101,8 +101,34 @@ public final class MediaRendererTest {
 		receiver.refused = "Pause";
 		assertEquals(Result.NotPossible, toggle());
 		receiver.refused = null;
+		ShadowSystemClock.advanceBy(Duration.ofSeconds(11));
 		receiver.unanswered = "Pause";
 		assertEquals(Result.Unknown, toggle());
+	}
+
+	/** For example a radio station that cannot be paused this way. */
+	@Test
+	public void triesTheOldWayWhenPauseHadNoEffect() {
+		receiver.ignoring = true;
+		assertEquals(Result.Done, toggle());
+		assertEquals(Result.NotPossible, toggle());
+		assertEquals(Result.Done, toggle());
+		// later somebody else may have resumed it
+		ShadowSystemClock.advanceBy(Duration.ofSeconds(11));
+		assertEquals(Result.Done, toggle());
+	}
+
+	/** Otherwise one slow answer would bring Enter back for ten minutes. */
+	@Test
+	public void oneSlowAnswerIsForgiven() {
+		assertEquals(Result.Done, toggle());
+		receiver.silentFor = 3000;
+		final long start = System.nanoTime();
+		assertEquals(Result.NotPossible, toggle());
+		final long millis = (System.nanoTime() - start) / 1000000;
+		assertTrue("gave up after " + millis + " ms", millis < 2900);
+		receiver.silentFor = 0;
+		assertEquals(Result.Done, toggle());
 	}
 
 	@Test

@@ -23,9 +23,10 @@ does not apply to those users at all.
 2. **HTTP, port 80** — `http/AVRHTTPClient` scrapes the receiver's own web UI (`*.asp`, XML
    endpoints) for things the telnet protocol does not expose: input/zone names, quick-select
    presets, NET audio search. `http/Series08*` parse the 2008-series variant. Every request goes
-   through `http/HTTPSupport` (`HttpURLConnection`, GET and form POST, nothing else); its three
-   callers are `http/AVRHTTPClient`, `http/Series08Reader` and — easy to miss —
-   `core/display/NetDisplay`.
+   through `http/HTTPSupport` (`HttpURLConnection`, GET and form POST); its callers here
+   are `http/AVRHTTPClient`, `http/Series08Reader` and — easy to miss —
+   `core/display/NetDisplay`. On port 8080 `http/DeviceDescription` reads the UPnP description, and
+   `http/MediaRenderer` calls UPnP actions.
 
 Three things in `HTTPSupport` are deliberate and load-bearing against the receivers' 2008-era
 GoAhead webservers, and all three look removable to someone who does not know why they exist:
@@ -306,8 +307,9 @@ the close it was never refused. That is what these rest on:
   service, whose address is in `description.xml`, and sends `Pause` or `Play`. On an AVR-3310 both worked
   with a title from a music server on 2026-12-29; internet radio reports `PLAYING` but pausing it was not
   tried. In any other state, or without the service, `NS94` is still sent, because it is not known whether
-  every source is reported there; after a failure UPnP is left alone for ten minutes. When the
-  answer to `Pause` itself is lost, nothing else is sent, it would resume. Next and previous stay on the
+  every source is reported there. A receiver that never told its state is asked again after ten
+  minutes only. When the answer to `Pause` itself is lost, nothing else is sent, it would resume; but
+  a second tap within ten seconds that finds the state unchanged sends `NS94`. Next and previous stay on the
   control port. Never ask `X_WholeHomeAudio`: `GetDeviceStatusInfo` got no answer, and port 80 was
   stuck for a while afterwards.
 - **A failure is shown with a red edge until the next tap that is for the

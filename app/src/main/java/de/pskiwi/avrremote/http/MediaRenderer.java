@@ -17,6 +17,7 @@
 package de.pskiwi.avrremote.http;
 
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.URL;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -61,6 +62,8 @@ public final class MediaRenderer {
 			descriptionURL = description;
 			controlURL = null;
 			failedAt = NEVER;
+			works = false;
+			lastState = null;
 		}
 		if (failedAt != NEVER
 				&& SystemClock.elapsedRealtime() - failedAt < TRY_AGAIN_AFTER) {
@@ -77,7 +80,9 @@ public final class MediaRenderer {
 		} catch (IOException | RuntimeException x) {
 			// the address comes from the receiver, see DeviceDescription.read()
 			Logger.info("no UPnP state: " + x);
-			giveUpForNow();
+			if (!works) {
+				giveUpForNow();
+			}
 			return Result.NotPossible;
 		}
 		if (state == null) {
@@ -86,6 +91,17 @@ public final class MediaRenderer {
 			return Result.NotPossible;
 		}
 		Logger.info("UPnP state: " + state);
+		works = true;
+		final long now = SystemClock.elapsedRealtime();
+		// The last one had no effect, maybe this source cannot be paused here
+		final boolean ignored = state.equals(lastState)
+				&& now - lastChange < IGNORED_WITHIN;
+		lastState = state;
+		lastChange = now;
+		if (ignored) {
+			lastState = null;
+			return Result.NotPossible;
+		}
 		if (state.equals(PLAYING)) {
 			return change("Pause", "");
 		}
@@ -109,6 +125,9 @@ public final class MediaRenderer {
 		try {
 			return call(action, arguments) != null ? Result.Done
 					: Result.NotPossible;
+		} catch (ConnectException x) {
+			Logger.info("UPnP " + action + " not sent: " + x);
+			return Result.NotPossible;
 		} catch (IOException | RuntimeException x) {
 			Logger.info("no answer to UPnP " + action + ": " + x);
 			return Result.Unknown;
@@ -151,6 +170,11 @@ public final class MediaRenderer {
 	private String descriptionURL;
 	private String controlURL;
 	private long failedAt = NEVER;
+	/** Has told its state before, a single lost answer means nothing then. */
+	private boolean works;
+	/** Before the last command. */
+	private String lastState;
+	private long lastChange;
 
 	private static final long NEVER = -1;
 	private static final int UPNP_PORT = 8080;
@@ -158,6 +182,8 @@ public final class MediaRenderer {
 	private static final int TIMEOUT = 2000;
 	/** A receiver without it should not cost the time on every tap. */
 	private static final long TRY_AGAIN_AFTER = 10 * 60 * 1000;
+	/** An impatient second tap, not one after somebody else resumed. */
+	private static final long IGNORED_WITHIN = 10 * 1000;
 	private static final int MAX_LENGTH = 64 * 1024;
 	private static final String SERVICE = "urn:schemas-upnp-org:service:AVTransport:1";
 	private static final String PLAYING = "PLAYING";

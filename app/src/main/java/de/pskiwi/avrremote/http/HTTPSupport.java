@@ -31,8 +31,8 @@ import de.pskiwi.avrremote.scan.LocalNetwork;
 
 /**
  * GET und POST gegen den Receiver. Ersetzt den früheren Apache-HttpClient, der
- * nur noch als optionale Plattform-Bibliothek existierte. Mehr als diese beiden
- * Operationen hat die App nie benutzt.
+ * nur noch als optionale Plattform-Bibliothek existierte. Dazu kommen
+ * UPnP-Aufrufe ({@link #callAction}).
  */
 public final class HTTPSupport {
 
@@ -42,7 +42,7 @@ public final class HTTPSupport {
 
 	/** GET, dessen Antwort höchstens maxBytes lang sein darf. */
 	public static byte[] get(String url, int maxBytes) throws IOException {
-		return execute(url, null, maxBytes, READ_TIMEOUT, null);
+		return execute(url, null, maxBytes, CONNECT_TIMEOUT, READ_TIMEOUT, null);
 	}
 
 	/**
@@ -96,12 +96,12 @@ public final class HTTPSupport {
 	public static byte[] postForm(String url, Map<String, String> formParams)
 			throws IOException {
 		return execute(url, encodeForm(formParams).getBytes("US-ASCII"),
-				MAX_RESPONSE, READ_TIMEOUT, null);
+				MAX_RESPONSE, CONNECT_TIMEOUT, READ_TIMEOUT, null);
 	}
 
 	/** GET for something the user waits for: gives up after {@code timeout}. */
 	static byte[] get(String url, int maxBytes, int timeout) throws IOException {
-		return execute(url, null, maxBytes, timeout, null);
+		return execute(url, null, maxBytes, timeout, timeout, null);
 	}
 
 	/**
@@ -114,11 +114,12 @@ public final class HTTPSupport {
 	static byte[] callAction(String url, String soapAction, String envelope,
 			int maxBytes, int timeout) throws IOException {
 		return execute(url, envelope.getBytes("UTF-8"), maxBytes, timeout,
-				soapAction);
+				timeout, soapAction);
 	}
 
 	private static byte[] execute(String url, byte[] body, int maxBytes,
-			int timeout, String soapAction) throws IOException {
+			int connectTimeout, int readTimeout, String soapAction)
+			throws IOException {
 		final String method = body != null ? "POST" : "GET";
 		// vor dem Request loggen: bei Timeout oder Exception taucht die URL
 		// sonst nirgends im Log auf, das FeedbackReporter verschickt
@@ -126,8 +127,8 @@ public final class HTTPSupport {
 		final HttpURLConnection connection = (HttpURLConnection) LocalNetwork
 				.openConnection(new URL(url));
 		try {
-			connection.setConnectTimeout(Math.min(CONNECT_TIMEOUT, timeout));
-			connection.setReadTimeout(timeout);
+			connection.setConnectTimeout(connectTimeout);
+			connection.setReadTimeout(readTimeout);
 			// HttpURLConnection fragt von sich aus gzip an, der Apache-Client
 			// tat das nie. Für die betagten Receiver-Webserver abschalten.
 			connection.setRequestProperty("Accept-Encoding", "identity");
@@ -139,6 +140,9 @@ public final class HTTPSupport {
 				if (soapAction != null) {
 					connection.setRequestProperty("SOAPACTION", "\"" + soapAction
 							+ "\"");
+					// Android would reuse the connection, and the receiver may
+					// already be closing it: the call would get lost
+					connection.setRequestProperty("Connection", "close");
 				}
 				// ohne feste Länge wird chunked gesendet, das versteht der
 				// Receiver nicht. Nebeneffekt: mit gestreamtem Body kann

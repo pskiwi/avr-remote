@@ -568,6 +568,21 @@ public final class WidgetSessionTest {
 		hangUp();
 	}
 
+	/** As Enter it would hit the new source. */
+	@Test
+	public void theOldCommandForPauseIsNotOvertaken() throws Exception {
+		playItself();
+		upnp.state = "STOPPED";
+		new WidgetConfig(Zone.Main, WidgetConfig.Key.ofInput("TUNER", "Radio"),
+				WidgetConfig.Key.ofMacro(2), WidgetConfig.Key.ofMacro(3))
+				.save(app, widgetId);
+		tap(WidgetAction.PlayPause);
+		tap(WidgetAction.Key1);
+		await("not sent", () -> receiver.getCommands().contains("SITUNER"));
+		assertEquals(Arrays.asList("MVUP", "NS94", "SITUNER"), receiver
+				.getCommands());
+	}
+
 	/** It would take back a pause that has arrived. */
 	@Test
 	public void doesNotSendASecondCommandWhenTheAnswerIsLost()

@@ -89,12 +89,19 @@ public final class UPnPReceiver implements AutoCloseable {
 			send(socket, "500 Internal Server Error", "<s:Fault/>");
 			return;
 		}
+		if (silentFor > 0) {
+			try {
+				Thread.sleep(silentFor);
+			} catch (InterruptedException x) {
+				return;
+			}
+		}
 		String content = "";
 		if (action.equals("GetTransportInfo")) {
 			content = "\r\n\t\t\t<CurrentTransportState>" + state
 					+ "</CurrentTransportState>\r\n\t\t\t<CurrentTransportStatus>OK</CurrentTransportStatus>"
 					+ "\r\n\t\t\t<CurrentSpeed>1</CurrentSpeed>\r\n\t\t";
-		} else {
+		} else if (!ignoring) {
 			state = action.equals("Pause") ? "PAUSED_PLAYBACK" : "PLAYING";
 		}
 		if (action.equals(unanswered)) {
@@ -154,6 +161,10 @@ public final class UPnPReceiver implements AutoCloseable {
 	public volatile String refused;
 	/** This action is carried out, but the answer gets lost. */
 	public volatile String unanswered;
+	/** Accepts the call and stays silent for this long. */
+	volatile int silentFor;
+	/** Answers Pause and Play, but goes on as before. */
+	volatile boolean ignoring;
 	/** The actions called, and "description". */
 	public final List<String> requests = new CopyOnWriteArrayList<String>();
 	volatile String lastCall;
