@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Titelzeile eines Dialogs mit X, siehe DialogTitle. Der Text steht, wo ihn
+     auch der Titel eines Material-Dialogs hat. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:gravity="center_vertical"
+	android:minHeight="56dp"
+	android:orientation="horizontal"
+	android:paddingEnd="8dp"
+	android:paddingStart="@dimen/dialog_side"
+	android:paddingTop="6dp">
+
+	<TextView
+		android:id="@+id/dialogTitle"
+		style="@style/AVRDialogTitle"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_weight="1"
+		android:accessibilityHeading="true"
+		android:ellipsize="end" />
+
+	<!-- erst sichtbar, wenn DialogTitle.connect() es belegt -->
+	<ImageButton
+		android:id="@+id/btnDialogClose"
+		android:layout_width="48dp"
+		android:layout_height="48dp"
+		android:background="?android:attr/selectableItemBackgroundBorderless"
+		android:contentDescription="@string/CloseView"
+		android:src="@drawable/close"
+		android:visibility="gone" />
+</LinearLayout>

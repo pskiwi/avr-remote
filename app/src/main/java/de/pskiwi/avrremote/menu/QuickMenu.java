@@ -18,11 +18,14 @@ package de.pskiwi.avrremote.menu;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
+import android.os.Bundle;
 import android.widget.Toast;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.HelpType;
 import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.RestorableDialog;
 import de.pskiwi.avrremote.core.RenameService;
 import de.pskiwi.avrremote.core.ResilentConnector;
 import de.pskiwi.avrremote.core.Zone;
@@ -54,6 +57,21 @@ public final class QuickMenu {
 					.makeText(activity, R.string.longPressHelp,
 							Toast.LENGTH_SHORT).show();
 		}
+		final Bundle args = new Bundle();
+		args.putString(Zone.INTENT_KEY, zone.getId());
+		args.putBoolean(DEFINE, context);
+		RestorableDialog.show(activity, RestorableDialog.QUICK, args);
+	}
+
+	/** Fuer onCreateDialog() der Activity, siehe {@link RestorableDialog}. */
+	public static Dialog createDialog(ResilentConnector connector,
+			Activity activity, RenameService renameService, Bundle args) {
+		return new QuickMenu(Zone.fromId(args.getString(Zone.INTENT_KEY)),
+				connector, activity, renameService).createDialog(args
+				.getBoolean(DEFINE));
+	}
+
+	private Dialog createDialog(final boolean context) {
 		final QuickSelect quickSelect = renameService.getQuickSelect(zone);
 
 		final String title;
@@ -64,7 +82,8 @@ public final class QuickMenu {
 			title = activity.getString(R.string.QuickSelect);
 		}
 
-		new AlertDialog.Builder(activity).setTitle(title).setItems(
+		return RestorableDialog.createList(activity, RestorableDialog.QUICK,
+				new AlertDialog.Builder(activity).setItems(
 				quickSelect.getValues(), new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						if (which >= 0) {
@@ -82,7 +101,7 @@ public final class QuickMenu {
 							}
 						}
 					}
-				}).show();
+				}), title);
 	}
 
 	private void quick(int i) {
@@ -96,6 +115,8 @@ public final class QuickMenu {
 	private void quickMemory(int i) {
 		connector.send(quickString(i) + " MEMORY");
 	}
+
+	private static final String DEFINE = "DEFINE";
 
 	private final RenameService renameService;
 	private final Activity activity;

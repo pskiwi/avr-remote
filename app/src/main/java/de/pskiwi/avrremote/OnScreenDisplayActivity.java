@@ -19,6 +19,7 @@ package de.pskiwi.avrremote;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import android.app.Dialog;
 import android.app.ListActivity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -262,6 +263,12 @@ public final class OnScreenDisplayActivity extends ListActivity {
 				.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
 						| Intent.FLAG_ACTIVITY_SINGLE_TOP));
 		finish();
+	}
+
+	@Override
+	protected Dialog onCreateDialog(int id, Bundle args) {
+		final Dialog dialog = optionsMenu.createDialog(id);
+		return dialog != null ? dialog : screenMenu.createDialog(id, args);
 	}
 
 	@Override

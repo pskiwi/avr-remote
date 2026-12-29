@@ -115,12 +115,41 @@ public final class Privacy {
 		}
 	}
 
-	/** Eine Zeile der Makrodatei: Befehle bleiben, der Name nicht. */
+	/**
+	 * Eine Zeile der Makrodatei: Befehle bleiben, der Name und ein Suchbegriff
+	 * nicht.
+	 */
 	public String macroLine(String line) {
-		if (active && line.toUpperCase(Locale.ROOT).startsWith(MACRO_NAME)) {
+		if (!active) {
+			return line;
+		}
+		final String upper = line.toUpperCase(Locale.ROOT);
+		if (upper.startsWith(MACRO_NAME)) {
 			return MACRO_NAME + macro(line.substring(MACRO_NAME.length()));
 		}
-		return line;
+		if (upper.startsWith(MACRO_CMD)) {
+			return MACRO_CMD + command(line.substring(MACRO_CMD.length()));
+		}
+		if (line.startsWith("#") || upper.startsWith(MACRO_DELAY)) {
+			return line;
+		}
+		// die zweite Zeile eines mehrzeiligen Suchbegriffs
+		return text(line);
+	}
+
+	/**
+	 * Ein Befehl an den Receiver, ohne das, was der Anwender darin eingetippt
+	 * hat. Nicht über {@link #TEXT_COMMAND}: das beschreibt Meldungen, und ein
+	 * gesendetes "R1CD" ist kein Text.
+	 */
+	public String command(String cmd) {
+		if (!active || cmd == null) {
+			return cmd;
+		}
+		final Matcher known = SENT_TEXT.matcher(cmd);
+		final int start = known.lookingAt() ? known.end() : foreignText(cmd);
+		return start < 0 ? cmd : cmd.substring(0, start)
+				+ text(cmd.substring(start));
 	}
 
 	/** Wert einer Einstellung, so wie er im Bericht stehen darf. */
@@ -183,6 +212,11 @@ public final class Privacy {
 		if (known.lookingAt()) {
 			return known.end();
 		}
+		return foreignText(message);
+	}
+
+	/** Was nicht nach Protokoll aussieht, ist Text; -1, wenn alles so aussieht. */
+	private static int foreignText(String message) {
 		for (int i = 0; i < message.length(); i++) {
 			final char ch = message.charAt(i);
 			if (ch < ' ' || ch > '~' || Character.isLowerCase(ch)) {
@@ -350,18 +384,29 @@ public final class Privacy {
 	private int hostCount;
 
 	private static final String MACRO_NAME = "NAME:";
+	private static final String MACRO_CMD = "CMD:";
+	private static final String MACRO_DELAY = "DELAY:";
 	private static final int UNKNOWN_COMMAND_LENGTH = 5;
 	// ein Suchlauf fragt über tausend Adressen ab
 	private static final int MAX_HOSTS = 2000;
 
 	/**
 	 * Befehle, hinter denen Text steht: die Anzeige für Netzwerk und iPod samt
-	 * Steuerzeichen, Zugangsdaten der Musikdienste (NSPANUSN, NSPANPAS), Name
-	 * im Netz, Vorwahl- und Eingangsnamen, Zonennamen, Sender und Titel der
-	 * Tuner.
+	 * Steuerzeichen, die Suche darin, Zugangsdaten der Musikdienste (NSPANUSN,
+	 * NSPANPAS), Name im Netz, Vorwahl- und Eingangsnamen, Zonennamen, Sender
+	 * und Titel der Tuner.
 	 */
 	private static final Pattern TEXT_COMMAND = Pattern
-			.compile("(?:NS|IP)[AE]\\d[\\x00-\\x1f]?|NS[A-Z]{3}(?:USN|PAS)|NSFRN|NSH\\d{0,2}|OPTPN\\d{0,2}|SSFUN(?:[A-Z0-9/.]+ )?|SSQSN[A-Z0-9]*|SS[A-Z]{1,2}PN[A-G]\\d|R[1-4](?=[^0-9])|TFANNAME|DA(?:STN|ENL|PTY|INF)|(?:HD|XM|ST|SR)(?:ST NAME|CH NAME|ARTIST|TITLE|ALBUM|GENRE|PTY|CHNAME|CAT)");
+			.compile("(?:NS|IP)[AE]\\d[\\x00-\\x1f]?|NS[A-Z]{3}(?:USN|PAS)|(?:NS|IP)D|NSFRN|NSH\\d{0,2}|OPTPN\\d{0,2}|SSFUN(?:[A-Z0-9/.]+ )?|SSQSN[A-Z0-9]*|SS[A-Z]{1,2}PN[A-G]\\d|R[1-4](?=[^0-9])|TFANNAME|DA(?:STN|ENL|PTY|INF)|(?:HD|XM|ST|SR)(?:ST NAME|CH NAME|ARTIST|TITLE|ALBUM|GENRE|PTY|CHNAME|CAT)");
+
+	/**
+	 * Gesendete Befehle mit Text: die Suche in Netzwerk und iPod, siehe
+	 * NetDisplay.search(), und was sich unter "Denon protocol command" von Hand
+	 * eintippen lässt - Zugangsdaten, Name im Netz, Vorwahl- und Eingangsnamen.
+	 * Abfragen bleiben lesbar.
+	 */
+	private static final Pattern SENT_TEXT = Pattern
+			.compile("(?:NS|IP)D|(?:NSFRN|NS[A-Z]{3}(?:USN|PAS)|OPTPN\\d{0,2}|SS(?:FUN|QSN)[A-Z0-9/.]+ )(?! ?\\?)");
 
 	/** Seitenzähler und Spielzeit der Anzeige: "[ 1/26 ]", "1:13 100%". */
 	private static final Pattern POSITION = Pattern

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Die letzte Seite von NewsActivity: was kein Bild braucht -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/newsMorePage"
+	android:layout_width="wrap_content"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center"
+		android:orientation="vertical"
+		android:paddingEnd="@dimen/news_side"
+		android:paddingStart="@dimen/news_side">
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:accessibilityHeading="true"
+			android:text="@string/NewsMore"
+			android:textColor="@color/textPrimary"
+			android:textSize="22sp"
+			android:textStyle="bold" />
+
+		<LinearLayout
+			android:id="@+id/newsList"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingBottom="16dp"
+			android:paddingTop="8dp" />
+
+		<Button
+			android:id="@+id/newsAll"
+			style="@style/MainButton"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="-4dp"
+			android:layout_marginStart="-4dp"
+			android:text="@string/NewsAll" />
+	</LinearLayout>
+</ScrollView>

@@ -49,7 +49,9 @@ public final class Logger {
 		 */
 		public synchronized void append(String level, String txt, Throwable x) {
 			location[locPos] = dateFormat.format(new Date()) + " - " + level
-					+ " : [" + Thread.currentThread().getName() + "] " + txt
+					+ " : ["
+					+ Privacy.get().addresses(
+							Thread.currentThread().getName()) + "] " + txt
 					+ (x == null ? "" : " -> "
 							+ Privacy.get().addresses(x.toString()));
 			locPos = (locPos + 1) % RING_SIZE;

@@ -16,29 +16,27 @@
  */
 package de.pskiwi.avrremote;
 
-import java.util.concurrent.atomic.AtomicReference;
-
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.AlertDialog.Builder;
+import android.app.Dialog;
 import android.app.SearchManager;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
+import android.os.Bundle;
 import android.text.Editable;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
-import android.widget.TextView;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.InputSelect;
@@ -74,13 +72,12 @@ public final class ScreenMenu implements IScreenMenu {
 		if (inputType != SearchInputType.None) {
 			doSearch(inputType);
 		} else {
-			doKeySearch();
+			RestorableDialog.show(activity, RestorableDialog.JUMP_TO,
+					new Bundle());
 		}
 	}
 
-	private void doKeySearch() {
-		final AtomicReference<AlertDialog> dialog = new AtomicReference<AlertDialog>();
-
+	private Dialog createKeySearchDialog() {
 		final TableLayout layout = new TableLayout(activity);
 		layout.setStretchAllColumns(true);
 		layout.setLayoutParams(new LayoutParams(LayoutParams.FILL_PARENT,
@@ -95,37 +92,31 @@ public final class ScreenMenu implements IScreenMenu {
 					break;
 				}
 				final String ch = Character.toString(KEYBOARD[i]);
-				final TextView button = new TextView(activity);
+				final Button button = new Button(activity);
 				button.setText(ch);
-				button.setGravity(Gravity.CENTER);
+				button.setAllCaps(false);
 				Logger.setLocation("doKeySearch-1");
 				button.setOnClickListener(new OnClickListener() {
 					public void onClick(View v) {
 						Logger.setLocation("doKeySearch-2");
 						screen.search(ch);
-						final AlertDialog alertDialog = dialog.get();
-						if (alertDialog != null) {
-							Logger.setLocation("doKeySearch-3");
-							alertDialog.dismiss();
-						}
+						Logger.setLocation("doKeySearch-3");
+						// nicht dismissDialog(): das wirft beim zweiten von zwei
+						// schnellen Tipps
+						activity.removeDialog(RestorableDialog.JUMP_TO);
 					}
 				});
-				final android.widget.TableRow.LayoutParams layoutParams = new TableRow.LayoutParams(
-						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-				// Für die Umrandung
-				layoutParams.setMargins(j > 0 ? 1 : 5, 1, j == colums - 1 ? 5
-						: 0, 0);
-
-				button.setBackgroundColor(Color.BLACK);
-				button.setPadding(10, 5, 10, 5);
-				button.setTypeface(Typeface.DEFAULT_BOLD);
-				innerLayout.addView(button, layoutParams);
+				button.setMinWidth(0);
+				button.setMinimumWidth(0);
+				innerLayout.addView(button);
 				i++;
 			}
 		}
+		final ScrollView scroll = new ScrollView(activity);
+		scroll.addView(layout);
 		final Builder builder = new AlertDialog.Builder(activity)
 				.setTitle(R.string.JumpTo)
-				.setView(layout)
+				.setView(DialogContent.inset(scroll))
 				.setNegativeButton(R.string.Cancel,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
@@ -133,17 +124,42 @@ public final class ScreenMenu implements IScreenMenu {
 							}
 						});
 
-		AlertDialog d = builder.create();
-		dialog.set(d);
-		d.show();
+		return RestorableDialog.createQuestion(activity,
+				RestorableDialog.JUMP_TO, builder);
 	}
 
 	private void doSearch(final SearchInputType type) {
+		final Bundle args = new Bundle();
+		args.putString(INPUT_TYPE, type.name());
+		RestorableDialog.show(activity, RestorableDialog.SEARCH, args);
+	}
+
+	@Override
+	public Dialog createDialog(int id, Bundle args) {
+		switch (id) {
+		case RestorableDialog.SEARCH:
+			return createSearchDialog(SearchInputType.valueOf(args
+					.getString(INPUT_TYPE)));
+		case RestorableDialog.CLASSIC_SEARCH:
+			return createClassicSearchDialog();
+		case RestorableDialog.JUMP_TO:
+			return createKeySearchDialog();
+		case RestorableDialog.DISPLAY_MENU:
+			return createMenu(args.getBoolean(EXTENDED));
+		case RestorableDialog.DISPLAY_EXTRA_MENU:
+			return createExtraMenu();
+		default:
+			return null;
+		}
+	}
+
+	private Dialog createSearchDialog(final SearchInputType type) {
 		final LinearLayout layout = new LinearLayout(activity);
 		layout.setOrientation(LinearLayout.VERTICAL);
 		final Spinner spinner;
 		if (type.supportsType()) {
 			spinner = new Spinner(activity);
+			spinner.setId(R.id.dialogSpinner);
 			final ArrayAdapter<CharSequence> adapter = ArrayAdapter
 					.createFromResource(activity, R.array.searchType,
 							android.R.layout.simple_spinner_item);
@@ -154,19 +170,22 @@ public final class ScreenMenu implements IScreenMenu {
 			spinner = null;
 		}
 		final EditText input = new EditText(activity);
+		input.setId(R.id.dialogInput);
 		layout.addView(input);
 
-		new AlertDialog.Builder(activity)
+		return RestorableDialog.create(activity, RestorableDialog.SEARCH,
+				new AlertDialog.Builder(activity)
 				.setTitle(R.string.Search)
-				.setView(layout)
+				.setView(DialogContent.inset(layout))
 				.setPositiveButton(R.string.OK,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
 									int whichButton) {
 								Editable value = input.getText();
-								AVRHTTPClient.SearchType searchType = spinner != null ? AVRHTTPClient.SearchType
-										.fromString(""
-												+ spinner.getSelectedItem())
+								// die Eintraege sind uebersetzt, die Reihenfolge ist die von SearchType
+								final SearchType searchType = spinner != null ? SearchType
+										.fromPosition(spinner
+												.getSelectedItemPosition())
 										: SearchType.None;
 								search(type, searchType, value.toString());
 							}
@@ -177,7 +196,7 @@ public final class ScreenMenu implements IScreenMenu {
 									int whichButton) {
 								// Do nothing.
 							}
-						}).show();
+						}));
 
 	}
 
@@ -203,10 +222,17 @@ public final class ScreenMenu implements IScreenMenu {
 	}
 
 	public void doClassicSearch() {
+		RestorableDialog.show(activity, RestorableDialog.CLASSIC_SEARCH,
+				new Bundle());
+	}
+
+	private Dialog createClassicSearchDialog() {
 		final EditText input = new EditText(activity);
-		new AlertDialog.Builder(activity)
+		input.setId(R.id.dialogInput);
+		return RestorableDialog.create(activity,
+				RestorableDialog.CLASSIC_SEARCH, new AlertDialog.Builder(activity)
 				.setTitle(R.string.Search)
-				.setView(input)
+				.setView(DialogContent.inset(input))
 				.setPositiveButton(R.string.OK,
 						new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog,
@@ -221,15 +247,19 @@ public final class ScreenMenu implements IScreenMenu {
 									int whichButton) {
 								// Do nothing.
 							}
-						}).show();
+						}));
 	}
 
 	public void showExtraMenu() {
 		if (!AVRSettings.isDevelopMode(activity)) {
 			return;
 		}
+		RestorableDialog.show(activity, RestorableDialog.DISPLAY_EXTRA_MENU,
+				new Bundle());
+	}
 
-		final MenuBuilder extras = new MenuBuilder(activity, "Options");
+	private Dialog createExtraMenu() {
+		final MenuBuilder extras = new MenuBuilder(activity, activity.getString(R.string.Options));
 
 		extras.add("Menu on", new Runnable() {
 			public void run() {
@@ -264,31 +294,37 @@ public final class ScreenMenu implements IScreenMenu {
 			}
 		});
 
-		extras.showMenu();
+		return extras.create(RestorableDialog.DISPLAY_EXTRA_MENU);
 	}
 
 	public void showMenu(boolean longMenu) {
-		final MenuBuilder extras = new MenuBuilder(activity, "Options");
+		final Bundle args = new Bundle();
+		args.putBoolean(EXTENDED, longMenu);
+		RestorableDialog.show(activity, RestorableDialog.DISPLAY_MENU, args);
+	}
+
+	private Dialog createMenu(boolean longMenu) {
+		final MenuBuilder extras = new MenuBuilder(activity, activity.getString(R.string.Options));
 		if (longMenu) {
-			extras.add("Play", new Runnable() {
+			extras.add(activity.getString(R.string.MenuPlay), new Runnable() {
 				public void run() {
 					screen.play();
 				}
 			});
 
-			extras.add("Pause", new Runnable() {
+			extras.add(activity.getString(R.string.MenuPause), new Runnable() {
 				public void run() {
 					screen.pause();
 				}
 			});
 
-			extras.add("Stop", new Runnable() {
+			extras.add(activity.getString(R.string.MenuStop), new Runnable() {
 				public void run() {
 					screen.stop();
 				}
 			});
 
-			extras.add("Search", new Runnable() {
+			extras.add(activity.getString(R.string.Search), new Runnable() {
 				public void run() {
 					doSearch();
 				}
@@ -297,15 +333,16 @@ public final class ScreenMenu implements IScreenMenu {
 
 		final TrackInfo currentTrackInfo = screen.getCurrentTrackInfo();
 		if (currentTrackInfo != null && currentTrackInfo.isDefined()) {
-			extras.add("Music search '" + currentTrackInfo.getTrack() + "'",
+			extras.add(activity.getString(R.string.MusicSearch,
+					currentTrackInfo.getTrack()),
 					new Runnable() {
 						public void run() {
 							screen.musicSearch(activity);
 						}
 					});
 			if (currentTrackInfo.getStation().length() > 0) {
-				extras.add("Station search '" + currentTrackInfo.getStation()
-						+ "'", new Runnable() {
+				extras.add(activity.getString(R.string.StationSearch,
+						currentTrackInfo.getStation()), new Runnable() {
 					public void run() {
 						Intent search = new Intent(Intent.ACTION_WEB_SEARCH);
 						search.putExtra(SearchManager.QUERY,
@@ -316,31 +353,31 @@ public final class ScreenMenu implements IScreenMenu {
 			}
 		}
 
-		extras.add("Repeat one", new Runnable() {
+		extras.add(activity.getString(R.string.RepeatOne), new Runnable() {
 
 			public void run() {
 				screen.repeatOne();
 			}
 		});
-		extras.add("Repeat all", new Runnable() {
+		extras.add(activity.getString(R.string.RepeatAll), new Runnable() {
 
 			public void run() {
 				screen.repeatAll();
 			}
 		});
-		extras.add("Repeat off", new Runnable() {
+		extras.add(activity.getString(R.string.RepeatOff), new Runnable() {
 
 			public void run() {
 				screen.repeatOff();
 			}
 		});
-		extras.add("Random on", new Runnable() {
+		extras.add(activity.getString(R.string.RandomOn), new Runnable() {
 
 			public void run() {
 				screen.randomOn();
 			}
 		});
-		extras.add("Random off", new Runnable() {
+		extras.add(activity.getString(R.string.RandomOff), new Runnable() {
 
 			public void run() {
 				screen.randomOff();
@@ -348,13 +385,13 @@ public final class ScreenMenu implements IScreenMenu {
 		});
 
 		if (longMenu) {
-			extras.add("Skip plus", new Runnable() {
+			extras.add(activity.getString(R.string.SkipPlus), new Runnable() {
 
 				public void run() {
 					screen.skipPlus();
 				}
 			});
-			extras.add("Skip minus", new Runnable() {
+			extras.add(activity.getString(R.string.SkipMinus), new Runnable() {
 
 				public void run() {
 					screen.skipMinus();
@@ -362,7 +399,7 @@ public final class ScreenMenu implements IScreenMenu {
 			});
 		}
 
-		extras.showMenu();
+		return extras.create(RestorableDialog.DISPLAY_MENU);
 	}
 
 	public boolean handleKey(ZoneState zoneState, int keyCode, KeyEvent event) {
@@ -400,6 +437,9 @@ public final class ScreenMenu implements IScreenMenu {
 		}
 		return true;
 	}
+
+	private static final String INPUT_TYPE = "INPUT_TYPE";
+	private static final String EXTENDED = "EXTENDED";
 
 	private final Zone zone;
 	private final ModelConfigurator configurator;

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="@dimen/remote_volume_btn_size"
+	android:layout_height="220dp"
+	android:layout_gravity="center"
+	android:background="?attr/volumePanelBackground"
+	android:foreground="?attr/volumeBar"
+	android:orientation="vertical">
+
+	<ImageView
+		android:layout_width="match_parent"
+		android:layout_height="64dp"
+		android:scaleType="center"
+		android:src="@drawable/plus" />
+
+	<TextView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:gravity="center"
+		android:text="-38.0"
+		android:textColor="@color/textPrimary"
+		android:textSize="28dp" />
+
+	<ImageView
+		android:layout_width="match_parent"
+		android:layout_height="64dp"
+		android:scaleType="center"
+		android:src="@drawable/minus" />
+</LinearLayout>

@@ -1,32 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
         <color name="buildInfo">#A8A8A8</color>
-        <!-- Das Rot des Treiberrings im App-Icon (ic_launcher_foreground.xml),
-             aufgehellt statt abgedunkelt. Ein Wert fuer alles: reines FF0000 flimmert
-             auf Schwarz, ein dunkles Rot dagegen verliert die Lesbarkeit, wo es
-             darauf ankommt. Auf dem Dialogpanel sind es 3.5:1 - Schwelle fuer grosse
-             Schrift ist 3:1 - und als Reglerfuellung gegen die abgedunkelte Rille
-             4.0:1, Schwelle fuer Bedienelemente ebenfalls 3:1. -->
-        <color name="accent">#D98080</color>
-        <!-- Die dunklen Flaechen der App, von hell nach dunkel. Vorher standen diese
-             Werte als Zahlen in den Drawables, teils doppelt - #3A3A3A war einmal
-             benannt und einmal abgetippt. surfaceRaised ist auch die Rille der
-             Regler: das Grau der Plattform (#707370) ist dafuer zu hell, gegen jede
-             Rotstufe bleibt es unter 2:1, und dann sieht man nicht mehr, wo der
-             Regler steht. -->
-        <color name="surfacePressed">#4A4A4A</color>
+        <!-- Die dunklen Flaechen der App, von hell nach dunkel. surfaceRaised ist
+             auch die Rille der Regler: heller traegt das Rot zu wenig gegen sie ab,
+             und dann sieht man nicht mehr, wo der Regler steht. -->
         <color name="surfaceRaised">#3A3A3A</color>
         <color name="surface">#2E2E2E</color>
-        <color name="surfaceLow">#242424</color>
         <color name="surfaceSunken">#1A1A1A</color>
         <color name="outline">#666666</color>
         <!-- Der Grund schwebender Flaechen: derselbe Grauton, den das dunkle
              Material-Dialogpanel benutzt, damit das Popup-Menue nicht als schwarze
              Flaeche in einer schwarzen App steht. -->
         <color name="floating">#424242</color>
-        <!-- Der Balken unter dem aktiven Reiter darf das Rot des Icons fast
-             ungebrochen tragen: eine kleine gefuellte Flaeche ohne Schrift darauf,
-             die nur markieren soll, wo man ist. Die Ruecksicht, die accent nimmt,
-             gilt hier nicht. -->
+        <!-- Band hinter den Ueberschriften darin, wie das der Einstellungen -->
+        <color name="floatingHeader">#303030</color>
+        <!-- Fast das ungebrochene Rot des Treiberrings im App-Icon. Nur fuer Flaechen
+             und Symbole: Balken unter dem aktiven Reiter, Haekchen. Schrift
+             ist weiss, Ueberschriften fett - als Schrift ist das Rot zu dunkel, und
+             aufgehellt wird es rosa. -->
         <color name="accentBright">#F51414</color>
+
+        <!-- Grund der App. Settings, Level und Umbenennen nehmen ihn aus dem Theme,
+             der Hauptbildschirm und die Anzeige aus BackgroundTheme.Default. -->
+        <color name="background">#121212</color>
+        <!-- Durchscheinend, weil auch ein eigenes Bild dahinter liegen kann. Auf dem
+             Grund oben ergibt button #2E2E2E. -->
+        <color name="button">#D0343434</color>
+        <color name="buttonDisabled">#D0202020</color>
+        <color name="buttonRipple">#40FFFFFF</color>
+        <!-- Fuellung von Lautstaerkebalken und Reglern. Als lange Striche, davon
+             viele untereinander, waere accentBright zu grell: dunkler im selben
+             Ton, nicht durchscheinend oder heller, das wird rosa. -->
+        <color name="levelFill">#C81414</color>
+        <!-- etwas heller, den Griff sucht man -->
+        <color name="sliderThumb">#DC1616</color>
+        <!-- dunkle Rille: auf einer hellen hebt sich das Rot zu wenig ab -->
+        <color name="volumeBarTrack">#80000000</color>
+        <!-- Rand der Ein/Aus-Taste, leiser als das Symbol darin -->
+        <color name="powerRing">#A0F51414</color>
+        <!-- Tastenstil "3D": Verlauf der Flaeche, Lichtkante und Sockel -->
+        <color name="keyTop">#F0484848</color>
+        <color name="keyBottom">#F02A2A2A</color>
+        <color name="keyLight">#6E6E6E</color>
+        <color name="keyEdge">#050505</color>
+        <!-- Tastenstil "Classic": die Werte aus custom_button bis 1.9.0 -->
+        <color name="classicStatusOn">#30A030</color>
+        <color name="classicStatusOff">#A03030</color>
+        <color name="classicStatusProblem">#A0A0A0</color>
+        <color name="classicTop">#D0555555</color>
+        <color name="classicBottom">#D0000000</color>
+        <color name="classicPressedTop">#D0CCCCCC</color>
+        <color name="classicPressedBottom">#D0777777</color>
+        <color name="classicFocusedTop">#D0AAAAAA</color>
+        <color name="classicFocusedBottom">#D0333333</color>
+        <color name="tab">#A0121212</color>
+        <color name="textPrimary">#F2F2F2</color>
+        <color name="textSecondary">#B4B4B4</color>
+        <color name="textDisabled">#707070</color>
+        <!-- Die Status-Leiste: etwas dunkler als die Tasten, damit sie als
+             Anzeige und nicht als Taste wirkt. Den Zustand zeigt der helle
+             Punkt, der Rand deutet ihn nur an. Als Flaeche war das Gruen der
+             einzige grosse Farbfleck und biss sich mit rotem Hintergrund. -->
+        <color name="statusSurface">#D0262626</color>
+        <color name="statusOnEdge">#2A4F2F</color>
+        <color name="statusOnDot">#5CB867</color>
+        <color name="statusOffEdge">#5E2626</color>
+        <color name="statusOffDot">#E05050</color>
+        <color name="statusProblemEdge">#424242</color>
+        <color name="statusProblemDot">#8A8A8A</color>
 </resources>

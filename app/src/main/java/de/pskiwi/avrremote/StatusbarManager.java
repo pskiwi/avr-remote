@@ -51,7 +51,7 @@ public final class StatusbarManager {
 	private void updateNotification() {
 		Context context = app.getApplicationContext();
 		CharSequence contentTitle = "AVR-Remote";
-		CharSequence contentText = "Switch to AVR-Remote !";
+		CharSequence contentText = app.getString(R.string.NotificationText);
 		Intent notificationIntent = new Intent(app, appClass);
 		notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 		PendingIntent contentIntent = PendingIntent.getActivity(app, 0,

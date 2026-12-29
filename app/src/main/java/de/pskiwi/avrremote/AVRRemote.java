@@ -16,14 +16,18 @@
  */
 package de.pskiwi.avrremote;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.TabActivity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.KeyEvent;
@@ -37,6 +41,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.TabHost;
 import android.widget.TabHost.OnTabChangeListener;
 import android.widget.TextView;
@@ -90,6 +95,18 @@ public final class AVRRemote extends TabActivity implements
 	public void onCreate(Bundle savedInstanceState) {
 		showing = true;
 		super.onCreate(savedInstanceState);
+
+		// Erst das Aussehen, es startet uns danach neu. Nach einem Update davor
+		// die Neuigkeiten, sie stellen vor, was dort zur Wahl steht. Nach
+		// finish() in onCreate kommt nur noch onDestroy.
+		if (!AVRSettings.isLookChosen(this)) {
+			final int last = AVRSettings.getLastVersion(this);
+			startActivity(last > 0 && NewsActivity.isNewFor(last) ? NewsActivity
+					.createStartIntent(this) : new Intent(this,
+					KeyStyleActivity.class));
+			finish();
+			return;
+		}
 
 		Logger.setLocation("AVRRemote-onCreate-1");
 
@@ -168,6 +185,7 @@ public final class AVRRemote extends TabActivity implements
 		AVRState avrState = getApp().getAvrState();
 
 		textDisplayHandler = new TextDisplayHandler(
+				(TextView) findViewById(R.id.textDisplaySource),
 				(TextView) findViewById(R.id.textDisplay));
 
 		// Nur im Test-Build: Branch, Commit und Commit-Zeit über der Status-Zeile.
@@ -192,17 +210,11 @@ public final class AVRRemote extends TabActivity implements
 		getApp().getMacroGUI().initButtons(this, null, viewList,
 				R.id.btnMacro1, R.id.btnMacro2, R.id.btnMacro3);
 
-		final Button menuButton = (Button) findViewById(R.id.btnMenu);
-		if (menuButton!=null) {
-            menuButton.setOnClickListener(new OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                	optionsMenu.showPopup(view);
-                    //openOptionsMenu();
-                }
-            });
-        }
-
+		findViewById(R.id.btnMenu).setOnClickListener(new OnClickListener() {
+			public void onClick(View view) {
+				optionsMenu.showPopup(view);
+			}
+		});
 
 		final RenameService renameService = getApp().getRenameService();
 		zoneStates = new ZoneState[zoneCount];
@@ -210,20 +222,18 @@ public final class AVRRemote extends TabActivity implements
 		for (int i = 0; i < zoneCount; i++) {
 			final Zone zone = Zone.fromNumber(i);
 			CharSequence zoneName = renameService.getZoneName(zone);
+			zoneNames.add(String.valueOf(zoneName));
 			Logger.debug("create zone #" + i + " ["
 					+ Privacy.get().name(String.valueOf(zoneName)) + "]");
-			tabHost.addTab(tabHost.newTabSpec(zone.getTabTag())
-					.setIndicator(zoneName).setContent(zone.getLayoutId()));
+			tabHost.addTab(AVRTheme.createTab(tabHost, zone.getTabTag(),
+					zoneName).setContent(zone.getLayoutId()));
 
 			zoneStates[i] = avrState.getZone(zone);
 			zoneViews[i] = createZoneView(zoneStates[i],
 					(LinearLayout) findViewById(zone.getLayoutId()));
 		}
 		Logger.debug("create " + zoneCount + " zones ok.");
-
-		getApp().getAvrTheme().saveTabSettings(tabHost);
-
-		getApp().getAvrTheme().updateTabSettings(tabHost);
+		getApp().setReconfigureListener(zoneCheck);
 
 		tabHost.setCurrentTab(0);
 		Logger.info("AVRRemote:init tabs ok");
@@ -237,15 +247,13 @@ public final class AVRRemote extends TabActivity implements
 				currentZoneState = getCurrentFrontState();
 
 				updateDisplayListener();
-
-				getApp().getAvrTheme().updateTabSettings(tabHost);
 			}
 
 		});
 
-		getApp().getEnableManager().setClassListener(
-				new StatusAreaManager((Button) findViewById(R.id.btnConnect),
-						this));
+		statusArea = new StatusAreaManager(
+				(Button) findViewById(R.id.btnConnect), this);
+		getApp().getEnableManager().setClassListener(statusArea);
 
 		connectionProgressMonitor = new ConnectionProgressMonitor(this);
 		getApp().getEnableManager().setClassListener(connectionProgressMonitor);
@@ -339,9 +347,14 @@ public final class AVRRemote extends TabActivity implements
 	private void showChangeLog() {
 		if (getApp().getModelConfigurator().getConnectionConfig().isDefined()
 				&& AVRSettings.isShowChangeLog(this)) {
-			Intent intent = new Intent(AVRRemote.this, AboutActivity.class);
-			intent.putExtra("toShow", "whatsnew");
-			startActivity(intent);
+			final int previous = AVRSettings.getPreviousVersion(this);
+			if (previous == 0) {
+				// frisch installiert, da ist nichts neu
+				return;
+			}
+			startActivity(NewsActivity.isNewFor(previous) ? NewsActivity
+					.createIntent(this) : AboutActivity.createIntent(this,
+					AboutActivity.WHATS_NEW));
 		}
 	}
 
@@ -442,7 +455,9 @@ public final class AVRRemote extends TabActivity implements
 			}
 		}
 
-		getApp().getAvrTheme().updateTabSettings(getTabHost());
+		// Meist steht die neue Einstellung hier schon fest, der Umweg ueber
+		// reconfigure() dauert je nach Geraet einige Sekunden.
+		checkZones();
 	}
 
 	@Override
@@ -484,13 +499,45 @@ public final class AVRRemote extends TabActivity implements
 
 	}
 
+	@Override
+	protected Dialog onCreateDialog(int id, Bundle args) {
+		switch (id) {
+		case RestorableDialog.MACRO_NAME:
+			return getApp().getMacroGUI().createNameDialog(this, args);
+		case RestorableDialog.MODEL_LIST:
+			return configurationAssistant.createModelListDialog();
+		case RestorableDialog.SELECT:
+			return SelectButtonExtender.createDialog(this, zoneStates, getApp()
+					.getRenameService(), args);
+		case RestorableDialog.QUICK:
+			return QuickMenu.createDialog(getApp().getConnector(), this,
+					getApp().getRenameService(), args);
+		case RestorableDialog.OPTION:
+			return new ExtrasMenu(this).createOptionDialog(args);
+		case RestorableDialog.RECEIVER:
+			return statusArea.createReceiverDialog();
+		case RestorableDialog.MACRO_RECORD:
+			return getApp().getMacroGUI().createRecordDialog(args);
+		default:
+			return optionsMenu.createDialog(id);
+		}
+	}
+
 	private View createZoneView(final ZoneState zone, LinearLayout parentLayout) {
 		final StatusFlag flag = getApp().getModelConfigurator().getModel()
 				.translateZoneFlag(zone.getZone().getFlag());
 
 		final LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
 		final View view = inflater.inflate(R.layout.remote, null);
-		parentLayout.addView(view);
+		// In einem kleinen Fenster (Split-Screen, Aussendisplay) passen die
+		// Knoepfe nicht untereinander - ohne Scrollen bekaeme die letzte
+		// Reihe die Hoehe 0. Bewusst ohne fillViewport: das streckte die
+		// Lautstaerke-Knoepfe ueber den ganzen Bildschirm.
+		final ScrollView scroll = new ScrollView(this);
+		// je Zone eine eigene Id, sonst sichert Android die Position nicht
+		scroll.setId(ZONE_SCROLL_IDS[zone.getZone().getZoneNumber()]);
+		scroll.addView(view);
+		parentLayout.addView(scroll);
 
 		final int orientation = getScreenOrientation();
 
@@ -504,14 +551,16 @@ public final class AVRRemote extends TabActivity implements
 				.getModelConfigurator().getModel().hasZones()
 				|| zone.getZone() != Zone.Main ? ZoneMode.class
 				: PowerState.class;
-		SwitchImageButtonExtender.extend(zoneButton, this, zone, powerClass,
-				R.drawable.power, R.drawable.power);
+		SwitchImageButtonExtender.extendPower(zoneButton, zone, powerClass);
 
 		final ImageView muteButton = (ImageView) view
 				.findViewById(R.id.btnMute);
 		viewList.addView(muteButton, flag);
 		SwitchImageButtonExtender.extend(muteButton, this, zone,
-				MuteState.class, R.drawable.volume_mute, R.drawable.volume);
+				MuteState.class, R.drawable.volume_mute,
+				R.drawable.volume_muted,
+				// stumm: der Balken der Lautstaerke wird grau
+				view.findViewById(R.id.panelVolume)::setActivated);
 		final TextView inputSelect = (TextView) view
 				.findViewById(R.id.btnInput);
 		viewList.addView(inputSelect, flag);
@@ -626,7 +675,6 @@ public final class AVRRemote extends TabActivity implements
 			public void onClick(View v) {
 				Intent intent = new Intent(AVRRemote.this, OptionActivity.class);
 				startActivity(intent);
-				// new ExtrasMenu(AVRRemote.this).show();
 			}
 		});
 
@@ -659,14 +707,76 @@ public final class AVRRemote extends TabActivity implements
 		final TextView lblVolume = (TextView) view
 				.findViewById(R.id.textVolume);
 
-		avrTheme.setTextColor(lblVolume);
+		// Auf dem Hauptbildschirm steht der Wert auf einer eigenen dunklen
+		// Flaeche, dort waere eine zum eigenen Bild gewaehlte dunkle
+		// Schriftfarbe nicht zu lesen
+		if (small) {
+			avrTheme.setTextColor(lblVolume);
+		}
 		viewList.addView(lblVolume, flag);
+		// Die Wippe unter den beiden Knoepfen, nur auf dem Hauptbildschirm
+		final View panel = view.findViewById(R.id.panelVolume);
+		if (panel != null) {
+			viewList.addView(panel, flag);
+		}
 		zone.setListener(new IStateListener<Volume>() {
 			public void changedState(Volume state) {
-				lblVolume.setText(state
-						.getPrintableVolume(volumeDisplay, small));
+				final String text = state.getPrintableVolume(volumeDisplay,
+						small);
+				lblVolume.setText(small ? text : LabelledText.unitBelow(text));
+				if (panel != null) {
+					showVolumeBar(panel.getForeground(), state);
+				}
 			}
 		}, Volume.class);
+	}
+
+	/** Nur Anzeige, kein Regler: ein falscher Griff waere sofort laut. */
+	private static void showVolumeBar(Drawable bar, Volume volume) {
+		bar.setAlpha(volume.isDefined() ? 255 : 0);
+		bar.setLevel(Math.round(volume.getFraction() * 10000));
+	}
+
+	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		getApp().clearReconfigureListener(zoneCheck);
+	}
+
+	/**
+	 * Die Reiter entstehen in onCreate. Andere Zahl oder andere Namen - aus den
+	 * Einstellungen, dem Umbenennen, der Einrichtung oder beim Wechsel des
+	 * Receivers - brauchen deshalb einen neuen Aufbau.
+	 *
+	 * Nur im Vordergrund: verdeckt neu gebaut, nimmt diese Activity dem
+	 * Bildschirm darueber die Listener weg und plant das Trennen der
+	 * Verbindung. onResume() holt es nach.
+	 */
+	private void checkZones() {
+		if (!showing) {
+			return;
+		}
+		final List<String> names = new ArrayList<String>();
+		final int zoneCount = getApp().getModelConfigurator().getZoneCount();
+		for (int i = 0; i < zoneCount; i++) {
+			names.add(String.valueOf(getApp().getRenameService().getZoneName(
+					Zone.fromNumber(i))));
+		}
+		if (!names.equals(zoneNames) && !isFinishing()) {
+			Logger.info("zones changed, " + zoneNames.size() + " -> "
+					+ zoneCount);
+			// Nicht sofort: aus dem Klick eines Dialogs heraus kaeme der
+			// Neuaufbau vor dessen Dismiss-Meldung, und RestorableDialog
+			// verwuerfe ihn nicht mehr.
+			getWindow().getDecorView().removeCallbacks(rebuild);
+			getWindow().getDecorView().post(rebuild);
+		}
+	}
+
+	private void rebuild() {
+		if (showing && !isFinishing() && !isDestroyed()) {
+			recreate();
+		}
 	}
 
 	@Override
@@ -705,11 +815,19 @@ public final class AVRRemote extends TabActivity implements
 		return configurationAssistant;
 	}
 
+	private static final int[] ZONE_SCROLL_IDS = { R.id.zoneScroll1,
+			R.id.zoneScroll2, R.id.zoneScroll3, R.id.zoneScroll4 };
+
+	private final Runnable zoneCheck = this::checkZones;
+	private final Runnable rebuild = this::rebuild;
+	/** Die Reiter, wie sie gerade zu sehen sind. */
+	private final List<String> zoneNames = new ArrayList<String>();
 	private View[] zoneViews = new View[4];
 	private ZoneState[] zoneStates;
 	private VolumeDisplay volumeDisplay = VolumeDisplay.Relative;
 	private ConnectionProgressMonitor connectionProgressMonitor;
 	private ConfigurationAssistant configurationAssistant;
+	private StatusAreaManager statusArea;
 	private boolean showing;
 	/** Die Berechtigungskette aus onCreate laeuft noch, siehe dort. */
 	private boolean notificationRequestPending;

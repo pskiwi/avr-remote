@@ -776,20 +776,9 @@ public final class NetDisplay implements IAVRState, IDisplay {
 
 			} else {
 				if ("Napster".equals(cursorText)) {
-					// Ansonsten kommt es u.U. zu merkwürdigem Verhalten
-					if (modelConfigurator.isNapsterEnabled()) {
-						doEnter();
-						handler.postDelayed(new Runnable() {
-
-							public void run() {
-								update();
-							}
-						}, 1000);
-					} else {
-						Logger.info("Napster disabled");
-						displayListener
-								.displayInfo("Napster is disabled. Please enable it in the settings.");
-					}
+					// Den Dienst gibt es seit Januar 2026 nicht mehr, und
+					// manche Receiver haengen sich an dem Eintrag auf
+					displayListener.displayInfo(R.string.NapsterGone);
 				} else {
 					doEnter();
 				}
@@ -1105,10 +1094,10 @@ public final class NetDisplay implements IAVRState, IDisplay {
 			i.putExtra(MediaStore.EXTRA_MEDIA_ALBUM, trackInfo.getAlbum());
 			i.putExtra(MediaStore.EXTRA_MEDIA_TITLE, trackInfo.getTrack());
 			i.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "audio/*");
-			activity.startActivity(Intent.createChooser(i, "Search for "
-					+ trackInfo.getTrack()));
+			activity.startActivity(Intent.createChooser(i, activity.getString(
+					R.string.MusicSearch, trackInfo.getTrack())));
 		} else {
-			Toast.makeText(activity, "No track info available",
+			Toast.makeText(activity, R.string.NoTrackInfo,
 					Toast.LENGTH_SHORT).show();
 		}
 	}

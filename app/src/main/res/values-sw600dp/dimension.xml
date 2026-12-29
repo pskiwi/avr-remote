@@ -4,4 +4,5 @@
          (values-xlarge/dimension.xml); sw600dp ist der Nachfolger und ab
          minSdk 24 überall verfügbar. -->
     <dimen name="osd_row_text_size">26sp</dimen>
+    <dimen name="news_side">64dp</dimen>
 </resources>

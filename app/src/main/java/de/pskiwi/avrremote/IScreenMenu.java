@@ -16,6 +16,8 @@
  */
 package de.pskiwi.avrremote;
 
+import android.app.Dialog;
+import android.os.Bundle;
 import android.view.KeyEvent;
 import de.pskiwi.avrremote.core.ZoneState;
 
@@ -30,6 +32,16 @@ public interface IScreenMenu {
 	void showExtraMenu();
 
 	void showMenu(boolean extended);
+
+	/**
+	 * Baut einen Dialog fuer Activity.onCreateDialog(), auch nach einer
+	 * Neuerzeugung der Activity - siehe {@link RestorableDialog}.
+	 *
+	 * @return null, wenn dieses Menue den Dialog nicht kennt
+	 */
+	default Dialog createDialog(int id, Bundle args) {
+		return null;
+	}
 
 	public final static IScreenMenu NULL_MENU = new IScreenMenu() {
 

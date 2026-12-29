@@ -4,7 +4,7 @@
 
 	<string name="app_name">AVR-Remote</string>
 
-	<string name="Zone1">Main Zone</string>
+	<string name="Zone1">Hauptzone</string>
 	<string name="Zone2">Zone 2</string>
 	<string name="Zone3">Zone 3</string>
 	<string name="Zone4">Zone 4</string>
@@ -21,7 +21,6 @@
 	<string name="NoIpDefined">Die definierte Netzwerkadresse ist ungültig. Wollen
 		Sie im lokale Netzwerk nach einem Receiver suchen lassen ?</string>
 	<string name="ConfigProblem">Konfigurationsproblem</string>
-	<string name="Undefined">undefiniert</string>
 
 	<string name="Status">Status</string>
 	<string name="Reconnect">Neu verbinden</string>
@@ -79,13 +78,25 @@
 
 	<!-- ++++ -->
 	<!-- Menu -->
+	<string name="Menu">Menü</string>
+	<string name="MenuMore">Weiteres</string>
 	<!-- ++++ -->
 
-	<string name="About">Info</string>
+	<string name="Help">Hilfe</string>
+	<string name="HelpFeatures">Funktionen</string>
+	<string name="HelpProblems">Probleme lösen</string>
+	<!-- Dateien in assets, je Sprache eigene (HelpPagesTest) -->
+	<string name="HelpFeaturesFile">features-de</string>
+	<string name="HelpProblemsFile">faq-de</string>
+	<string name="HelpMoved">Wo ist was?</string>
+	<string name="HelpMovedFile">moved-de</string>
+	<string name="AboutApp">Über AVR-Remote</string>
+	<string name="About">Über</string>
 	<string name="Settings">Einstellungen</string>
 	<string name="Quick">Quick Select</string>
-	<string name="Power">Power</string>
-	<string name="PDAMenu">Receiver Website</string>
+	<string name="Power">Ein/Aus</string>
+	<string name="AllZonesPower">Alle Zonen ein/aus</string>
+	<string name="PDAMenu">Receiver-Website</string>
 
 	<string name="about_title">AVR-Remote</string>
 
@@ -137,8 +148,8 @@
 
 	<string name="ScanForReceiver">Receiver suchen</string>
 	<string name="ScanForReceiver2">2. Receiver suchen</string>
-	<string name="ResetReceiver">Receiver ein/ausschalten (zurücksetzen)</string>
-	<string name="ResetSettings">Lokale Einstellungen zurücksetzen</string>
+	<string name="ResetReceiver">Receiver neu starten</string>
+	<string name="ResetSettings">App zurücksetzen</string>
 	<string name="ExitApplication">Programm beenden</string>
 
 	<!-- ++++++++ -->
@@ -147,102 +158,103 @@
 	<string name="Define">Definiere</string>
 	<string name="Preset">Preset</string>
 	<string name="QuickSelect">Quick select</string>
-	<string name="Options">Options</string>
+	<string name="Options">Optionen</string>
 
 	<!-- ++++++++ -->
 	<!-- Settings -->
 	<!-- ++++++++ -->
 
-	<string name="NetworkSettings">Netzwerk Einstellungen</string>
-	<string name="ModelSettings">Modell Einstellungen</string>
-	<string name="SecondReceiverSettings">Einstellungen für 2. Receiver (siehe FAQ)</string>
-	<string name="ThirdReceiverSettings">Einstellungen für 3. Receiver (siehe FAQ)</string>
-	<string name="DisplaySettings">Anzeige Einstellungen</string>
-	<string name="ExtendedSettings">Erweiterte Einstellungen</string>
-	<string name="SettingIP">Receiver IP Adresse</string>
-	<string name="SettingIPSummary">Receiver IP Adresse ($value$)</string>
-	<string name="SettingPDA">Receiver Website</string>
-	<string name="SettingPDASummary">Receiver Website (http://avraddress/$value$)</string>
+	<string name="ReceiverSettings">Receiver</string>
+	<string name="MoreReceivers">Weitere Receiver</string>
+	<string name="MoreReceiversNone">Keine eingerichtet</string>
+	<string name="Appearance">Aussehen</string>
+	<string name="Look">Tastenstil und Hintergrund</string>
+	<string name="KeyStyleHeading">Tastenstil</string>
+	<string name="KeyStyleTitle">Wie soll die App aussehen?</string>
+	<!-- nur nach einem Update -->
+	<string name="KeyStyleMoved">Manches liegt jetzt woanders. „Wo ist was?“ ansehen, später auch im Menü unter „Hilfe“.</string>
+	<string name="LookDone">Übernehmen</string>
+	<string name="KeyStyleHelp">Später änderbar in den Einstellungen unter „Aussehen“.</string>
+	<string name="KeyStyleFlat">Flach</string>
+	<string name="KeyStyleRaised">3D</string>
+	<string name="KeyStyleClassic">Klassisch</string>
+	<string name="OtherSettings">Weiteres</string>
+	<string name="ExtendedSettingsSummary">Verbindung, Eingänge, Diagnose</string>
+	<string name="InputSettings">Eingänge</string>
+	<string name="DiagnosticSettings">Diagnose</string>
+	<string name="SettingValue">$value$</string>
+	<string name="SettingUnset">Nicht festgelegt</string>
+	<string name="NetworkSettings">Verbindung</string>
+	<string name="SecondReceiverSettings">2. Receiver</string>
+	<string name="ThirdReceiverSettings">3. Receiver</string>
+	<string name="ExtendedSettings">Erweitert</string>
+	<string name="SettingIP">Adresse</string>
+	<string name="SettingPDA">Pfad der Receiver-Website</string>
 	<string name="UseMobileNetwork">Mobilfunk nutzen</string>
-	<string name="UseMobileNetworkSummary">Auch verbinden, wenn die Receiver-Adresse in keinem
-		lokalen Netz liegt - nötig für einen Receiver, der von außen erreichbar ist (VPN,
-		Portweiterleitung).
-	</string>
+	<string name="UseMobileNetworkSummary">Nur für einen Receiver, der von außen erreichbar ist (VPN, Portweiterleitung)</string>
 
-	<string name="SettingModelSummary">Receiver Modell : $value$</string>
-	<string name="SettingModelAreaSummary">Receiver Region : $value$</string>
-	<string name="SettingZoneCountSummary">Anzahl angezeigte Zonen (benötigt Neustart) :
-		$value$
-	</string>
-	<string name="VolumeDisplaySummary">Lautstärke relativ (-80..18 dB) oder absolut
-		(0..99) : $value$</string>
+	<string name="SettingZoneCountSummary">$value$</string>
+	<string name="VolumeDisplaySummary">$value$ (-80..18 dB oder 0..99)</string>
 
 	<string name="SettingTuner">Tunertyp</string>
 	<string name="SettingTunerSummary">Tunertyp für "Preset": $value$</string>
 
-	<string name="BackgroundTheme">Hintergrundthema</string>
-	<string name="BackgroundThemeSummary">Hintergrundthema : $value$</string>
+	<string name="BackgroundTheme">Hintergrund</string>
 
-	<string name="CustomTextColor">Textfarbe für Anzeige</string>
-	<string name="CustomTextColorSummary">Textfarbe für Anzeige : $value$</string>
-
-	<string name="CustomBackground">Hintergrundbild</string>
-	<string name="CustomBackgroundSummary">Auswahl des zu vewendenden Hintergrundbild</string>
+	<string name="PickImage">Bild wählen</string>
+	<string name="CropImage">Ausschnitt</string>
+	<string name="CropHelp">Mit einem Finger verschieben, mit zwei Fingern vergrößern.</string>
 
 
-	<string name="DebugModeSummary">Protokollierung : $value$</string>
 
 
-	<string name="UseReceiverSettings">Receiver-Einstellungen</string>
-	<string name="UseReceiverSettingsSummary">Receiver-Einstellungen falls möglich verwenden.
-		Dies kann die angezeigten Eingänge reduzieren.</string>
+	<string name="UseReceiverSettings">Namen und Eingänge vom Receiver</string>
+	<string name="UseReceiverSettingsSummary">Kann die Liste der Eingänge verkürzen</string>
 
 
 	<string name="SettingShowHelp">Hilfe anzeigen</string>
 	<string name="SettingShowHelpSummary">Hilfe-Einblendungen anzeigen</string>
 
-	<string name="Model">Model</string>
+	<string name="Model">Modell</string>
 	<string name="Region">Region</string>
 	<string name="RegionAutomatic">Automatisch (%1$s)</string>
 	<string name="ZoneCount">Angezeigte Zonen</string>
-	<string name="VolumeDisplay">Lautstärke Anzeige</string>
+	<string name="VolumeDisplay">Lautstärkeanzeige</string>
 	<string name="LoggingMode">Protokollierung</string>
 	<string name="Rename">Umbenennen</string>
+	<string name="RenameSummary">Eingänge, Zonen, Modi und Quick Select</string>
 
-	<string name="WhatsNew">Versionshistorie</string>
+	<string name="WhatsNew">Neuigkeiten</string>
+	<string name="WhatsNewFile">whatsnew-de</string>
 	<string name="ResetAllSettings">Alle Einstellungen zurücksetzen</string>
 	<string name="Confirm">Bestätigen</string>
 
 	<string name="DeveloperMode">Entwicklermodus</string>
 	<string name="DeveloperModeHelp">Nur für Entwicklerzwecke</string>
 
-	<string name="ShowNotification">Permanentes Symbol</string>
-	<string name="ShowNotificationHelp">Symbol für schnellen Zugriff in der Statuszeile permanent anzeigen.
-	</string>
+	<string name="ShowNotification">Symbol in der Statuszeile</string>
+	<string name="ShowNotificationHelp">Dauerhaft anzeigen, für schnellen Zugriff</string>
 
-	<string name="EnableNapster">Napster einschalten</string>
-	<string name="EnableNapsterHelp">Verwenden Sie dies nur, wenn Sie einen Account
-		haben (benötigt Neustart).</string>
+	<string name="NapsterGone">Napster hat seinen Musikdienst eingestellt.</string>
 
-	<string name="DisconnectTimeout">Verbindungstrennzeit</string>
-	<string name="DisconnectTimeoutHelp">Zeit bis zum Trennen der Verbindung im Hintergrund. Neuere Android-Versionen können das Netz einer App im Hintergrund allerdings schon nach wenigen Sekunden unterbrechen.</string>
+	<string name="DisconnectTimeout">Trennen im Hintergrund nach</string>
+	<string name="DisconnectTimeoutHelp">$value$. Neuere Android-Versionen können das Netz schon nach wenigen Sekunden unterbrechen.</string>
 
-	<string name="iPodInput">iPod Eingang</string>
-	<string name="iPodInputHelp">Name des umbenannten iPod Eingangs (AVR-4306)
-	</string>
+	<string name="iPodInput">iPod-Eingang</string>
+	<string name="iPodInputHelp">$value$. Nur bei umbenanntem iPod-Eingang (AVR-4306).</string>
 
 	<!-- ++++++++ -->
 	<!-- States -->
 	<!-- ++++++++ -->
 
-	<string name="AudioMode">Audio Mode</string>
-	<string name="MultiEQMode">MultiEQ Mode</string>
+	<string name="AudioMode">Audiomodus</string>
+	<string name="MultiEQMode">MultiEQ</string>
 	<string name="AudioRestorer">Audio Restorer</string>
-	<string name="CinemaEQMode">Cinema EQ Mode</string>
-	<string name="SurroundBackSPMode">Surround Back SP Mode</string>
+	<string name="CinemaEQMode">Cinema EQ</string>
+	<string name="SurroundBackSPMode">Surround hinten</string>
 	<string name="DynamicVolume">Dynamic Volume</string>
-	<string name="DynamicVolumeSetting">Dynamic Volume Setting</string>
-	<string name="SleepSetting">Sleep Setting</string>
+	<string name="DynamicVolumeSetting">Dynamic Volume</string>
+	<string name="SleepSetting">Sleep-Timer</string>
 	<string name="Input">Eingang</string>
 	<string name="SurroundMode">Modus</string>
 	<string name="Mute">Stumm</string>
@@ -258,25 +270,20 @@
 		nicht.</string>
 	<string name="OK">OK</string>
 	<string name="No">Nein</string>
-	<string name="Cancel">Abbruch</string>
+	<string name="Cancel">Abbrechen</string>
 
 	<!--  Rename -->
-	<string name="categorySelect">Kategrorie auswählen</string>
+	<string name="categorySelect">Kategorie</string>
+	<string name="categoryDeleted">wird nicht angezeigt</string>
 	<string name="categoryDelete">Nicht anzeigen</string>
 	<string name="renameItem">Umbenennen von</string>
-	<string name="renameHelp">Hinweis: Änderungen an den Zonen-Namen erfordern
-		einen App-Neustart.</string>
-	<string name="levelHelp">
-		<i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe
-			FAQ).</i>
-	</string>
+	<string name="levelHelp"><i>Hinweis: Nicht jeder Regler funktioniert in jedem Modus (siehe „Hilfe“ im Menü).</i></string>
 
 	<string name="longPressHelp">Knopf lange drücken, um die Einstellungen zu
 		definieren.</string>
 
 	<string name="Search">Suche</string>
 	<string name="RadioSearch">Stations-Suche</string>
-	<string name="NapsterSearch">Napster Suche</string>
 	<string name="JumpTo">Springe zu</string>
 
 	<string name="FeedbackText">Bitte senden Sie mir Fragen, Probleme und
@@ -311,7 +318,9 @@
 		um die Aufnahme
 		zu stoppen.\n
 		(Anzeige Operationen werden nicht unterstützt.)</string>
-	<string name="StopRecording">Aufnahme beenden</string>
+	<!-- auf der Taste, muss dort in eine Zeile passen; der lange Text ist fuer TalkBack -->
+	<string name="StopRecording">Stopp</string>
+	<string name="StopRecordingLong">Aufnahme beenden</string>
 	<string name="EnterMacroName">Knopfnamen eingeben</string>
 	<string name="MacroName">Knopfname</string>
 	<string name="NoMacroRecorded">Keine Befehle aufgezeichnet</string>
@@ -320,6 +329,7 @@
 	<string name="ReceiverHangDetected">Ihr Receiver reagiert nicht mehr korrekt.\nBitte
 		ziehen sie den Stecker für etwa eine Minute.</string>
 	<string name="UseSearchButton">Bitte benutzen Sie den \'Suchen\'-Knopf</string>
+	<string name="GoBack">Zurück</string>
 	<string name="CloseView">Schließen</string>
 	<string name="BackToMainView">Zurück zur Hauptansicht</string>
 	
@@ -330,4 +340,89 @@
 	<string name="PlayConnected">Verbindung mit Google Play hergestellt.</string>
 	<string name="PlayFailed">Problem beim Zugriff auf Google Play.</string>
 	<string name="DonateAgain">Sie haben diesen Betrag bereits gespendet. Wollen Sie ihn erneut spenden ?</string>	
+	<string name="AutoScanNotSupported">Die Suche geht nur in Netzen der Klasse C (255.255.255.0).\nBitte geben Sie die IP-Adresse des Receivers von Hand ein.</string>
+	<string name="Level">Pegel</string>
+	<string name="NightMode">Nachtmodus</string>
+	<string name="ToneControl">Klangregelung</string>
+	<string name="FrontSpeakerSetting">Frontlautsprecher</string>
+	<string name="DRCSetting">Dynamikkompression (DRC)</string>
+	<string name="DCOSetting">Dynamikkompression (DCO)</string>
+	<string name="ReferenceLevelOffsetSetting">Referenzpegel-Offset</string>
+	<string name="VideoSelect">Videoauswahl</string>
+	<string name="VideoMode">Videomodus</string>
+	<string name="VideoResolution">Videoauflösung</string>
+	<string name="HDMIAudioOutputMode">HDMI-Audioausgabe</string>
+	<string name="HDMIVideoResolution">HDMI-Videoauflösung</string>
+	<string name="LevelGroupTone">Klang</string>
+	<string name="LevelGroupEffect">Effekte</string>
+	<string name="LevelGroupChannel">Kanäle</string>
+	<string name="LevelBalance">Balance</string>
+	<string name="LevelBass">Bass</string>
+	<string name="LevelTreble">Höhen</string>
+	<string name="LevelLowFrequencyEffect">Tieftoneffekt (LFE)</string>
+	<string name="LevelEffect">Effekt</string>
+	<string name="LevelDelay">Verzögerung</string>
+	<string name="LevelFrontLeft">Front links</string>
+	<string name="LevelFrontRight">Front rechts</string>
+	<string name="LevelCenter">Center</string>
+	<string name="LevelSubwoofer">Subwoofer</string>
+	<string name="LevelSurroundLeft">Surround links</string>
+	<string name="LevelSurroundRight">Surround rechts</string>
+	<string name="LevelSurroundBackLeft">Surround hinten links</string>
+	<string name="LevelSurroundBack">Surround hinten</string>
+	<string name="LevelSurroundBackRight">Surround hinten rechts</string>
+	<string name="LevelFrontHeightLeft">Front Height links</string>
+	<string name="LevelFrontHeightRight">Front Height rechts</string>
+	<string name="LevelFrontWideLeft">Front Wide links</string>
+	<string name="LevelFrontWideRight">Front Wide rechts</string>
+	<string name="OptionGroupAudio">Audio</string>
+	<string name="OptionGroupVideo">Video</string>
+	<string name="OptionGroupMisc">Sonstiges</string>
+	<string name="MenuPlay">Wiedergabe</string>
+	<string name="MenuPause">Pause</string>
+	<string name="MenuStop">Stopp</string>
+	<string name="RepeatOne">Titel wiederholen</string>
+	<string name="RepeatAll">Alle wiederholen</string>
+	<string name="RepeatOff">Wiederholen aus</string>
+	<string name="RandomOn">Zufallswiedergabe ein</string>
+	<string name="RandomOff">Zufallswiedergabe aus</string>
+	<string name="SkipPlus">Nächster Titel</string>
+	<string name="SkipMinus">Vorheriger Titel</string>
+	<string name="MusicSearch">Musik suchen: „%1$s“</string>
+	<string name="StationSearch">Sender suchen: „%1$s“</string>
+	<string name="DABActiveStation">Aktive Sender</string>
+	<string name="DABProgramType">Programmtyp</string>
+	<string name="DABAlphanumeric">Alphabetisch</string>
+	<string name="DABFavoriteStation">Lieblingssender</string>
+	<string name="HDAutoTuning">HD-Sendersuchlauf</string>
+	<string name="AutoTuning">Automatische Sendersuche</string>
+	<string name="ManualTuning">Manuelle Sendersuche</string>
+	<string name="DABMode">DAB-Modus</string>
+	<string name="SetPreset">%1$s speichern</string>
+	<string name="MenuRepeat">Wiederholen</string>
+	<string name="MenuRandom">Zufallswiedergabe</string>
+	<string name="NoTrackInfo">Keine Angaben zum Titel vorhanden</string>
+	<string name="SelectReceiver">Receiver wählen</string>
+	<string name="NotificationText">Zu AVR-Remote wechseln</string>
+	<string name="ThemeFailed">Der Hintergrund konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.</string>
+	<string name="LoggingActive">Protokoll läuft</string>
+	<!-- NewsActivity -->
+	<string name="NewsTitle">Neu in 2.0.0</string>
+	<string name="NewsWelcome">Willkommen bei Version\u00A02</string>
+	<string name="NewsWelcomeText">AVR-Remote sieht neu aus. Dieser kurze Rundgang zeigt, was sich geändert hat.</string>
+	<string name="NewsTour">Rundgang durch Version 2 starten</string>
+	<string name="NewsStyles">Drei Tastenstile</string>
+	<string name="NewsStylesText">„%1$s“ behält die gewohnten Tasten. Später änderbar in den Einstellungen unter „%2$s“.</string>
+	<string name="NewsBackgrounds">Neue Hintergründe</string>
+	<string name="NewsBackgroundsText">Dazu Metall, ruhige Farben oder ein eigenes Bild mit frei wählbarem Ausschnitt.</string>
+	<string name="NewsMenu">Menü hinter drei Punkten</string>
+	<string name="NewsMenuText">Manches ist dabei umgezogen. In der Hilfe zeigt „%1$s“, wohin.</string>
+	<string name="NewsVolume">Lautstärke auf einen Blick</string>
+	<string name="NewsVolumeText">Der Balken zeigt, wie nah die Lautstärke am Maximum ist.</string>
+	<string name="NewsMore">Außerdem</string>
+	<string name="NewsAll">Alle Neuigkeiten ansehen</string>
+	<string name="NewsNext">Weiter</string>
+	<string name="NewsDone">Fertig</string>
+	<string name="NewsChooseLook">Aussehen wählen</string>
+	<string name="NewsPosition">Seite %1$d von %2$d</string>
 </resources>

@@ -113,6 +113,42 @@ public final class PersonalDataInLogTest {
 		assertNothingPersonal();
 	}
 
+	/** Was die App selbst sendet: der Suchbegriff geht als Befehl hinaus. */
+	@Test
+	public void searchTermsSentToTheReceiver() throws Exception {
+		try (ServerSocket server = new ServerSocket(0, 1,
+				InetAddress.getByName("127.0.0.1"))) {
+			final Connector connector = new Connector(
+					new ConnectionConfiguration("127.0.0.1:"
+							+ server.getLocalPort()), 0, data -> {
+						// geantwortet wird nicht
+					});
+			try (Socket receiver = server.accept()) {
+				receiver.setSoTimeout(5000);
+				connector.send("NSD" + SECRET);
+				connector.send("IPD" + UPPER);
+				connector.send("PWON");
+				final BufferedReader in = new BufferedReader(
+						new InputStreamReader(receiver.getInputStream(),
+								"US-ASCII"));
+				// auf dem Draht steht er natürlich
+				assertEquals("NSD" + SECRET, in.readLine());
+				assertEquals("IPD" + UPPER, in.readLine());
+				assertEquals("PWON", in.readLine());
+				// die Zeile folgt erst nach dem Senden
+				for (int i = 0; i < 100 && !isLogged("SEND [PWON]"); i++) {
+					Thread.sleep(20);
+				}
+			} finally {
+				connector.close();
+			}
+		}
+		assertLogged("SEND [NSD<");
+		assertLogged("SEND [IPD<");
+		assertLogged("SEND [PWON]");
+		assertNothingPersonal();
+	}
+
 	/** Die Anzeigen protokollieren ihren Inhalt, sobald ein Bildschirm zuhört. */
 	@Test
 	public void displaysWithAListener() {
@@ -195,11 +231,18 @@ public final class PersonalDataInLogTest {
 		}
 	}
 
-	private void assertLogged(String part) {
+	private boolean isLogged(String part) {
 		for (String line : log.getLines()) {
 			if (line.contains(part)) {
-				return;
+				return true;
 			}
+		}
+		return false;
+	}
+
+	private void assertLogged(String part) {
+		if (isLogged(part)) {
+			return;
 		}
 		fail("no line with \"" + part + "\" in " + log.getLines());
 	}

@@ -1,60 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:orientation="vertical" android:layout_width="fill_parent"
-	android:layout_height="fill_parent">
+	android:layout_height="fill_parent" android:paddingLeft="@dimen/screen_padding"
+	android:paddingRight="@dimen/screen_padding">
 	<LinearLayout android:orientation="horizontal"
 		android:layout_width="fill_parent" android:layout_height="wrap_content"
 		android:paddingBottom="@dimen/remote_padding_normal"
 		android:paddingTop="@dimen/remote_padding_small">
 		<ImageButton android:id="@+id/btnZone"
-			android:layout_width="wrap_content" android:layout_height="wrap_content"
-			android:layout_weight="1" android:width="0dip" />
-		<TextView android:layout_width="wrap_content"
-			android:layout_height="wrap_content" android:layout_weight="1"
-			android:width="0dip" />
+			android:layout_width="@dimen/round_button_size"
+			android:layout_height="@dimen/round_button_size"
+			android:background="?attr/roundKeyBackground" />
+		<View android:layout_width="0dip" android:layout_height="1dip"
+			android:layout_weight="1" />
 		<ImageButton android:id="@+id/btnMute"
-			android:layout_width="wrap_content" android:layout_height="wrap_content"
-			android:layout_weight="1" android:width="0dip" />
+			android:layout_width="@dimen/round_button_size"
+			android:layout_height="@dimen/round_button_size"
+			android:background="?attr/roundKeyBackground" />
 	</LinearLayout>
 	<LinearLayout android:orientation="horizontal"
 		android:layout_width="fill_parent" android:layout_height="fill_parent">
 		<LinearLayout android:orientation="vertical"
-			android:layout_width="wrap_content" android:layout_height="fill_parent"
+			android:layout_width="0dip" android:layout_height="wrap_content"
 			android:layout_weight="1">
-			<Button android:id="@+id/btnInput" android:layout_width="fill_parent"
+			<Button android:id="@+id/btnInput" style="@style/SelectButton"
+				android:text="@string/Input" android:layout_width="fill_parent"
 				android:layout_height="wrap_content" />
-			<Button android:id="@+id/btnMode" android:layout_width="fill_parent"
+			<Button android:id="@+id/btnMode" style="@style/SelectButton"
+				android:text="@string/SurroundMode" android:layout_width="fill_parent"
 				android:layout_height="wrap_content" />
-			<Button android:id="@+id/btnDisplay" android:text="@string/OnScreenDisplay"
+			<Button android:id="@+id/btnDisplay" style="@style/MainButton" android:gravity="start|center_vertical"
+				android:paddingLeft="20dip" android:text="@string/OnScreenDisplay"
 				android:layout_width="fill_parent" android:layout_height="wrap_content" />
 		</LinearLayout>
-		<LinearLayout android:orientation="vertical"
-			android:layout_width="wrap_content" android:layout_height="fill_parent"
-			android:gravity="right" android:paddingLeft="@dimen/remote_padding_big">
+		<LinearLayout android:id="@+id/panelVolume" android:orientation="vertical"
+			android:layout_width="@dimen/remote_volume_btn_size"
+			android:layout_height="fill_parent"
+			android:layout_marginLeft="@dimen/remote_padding_big"
+			android:background="?attr/volumePanelBackground"
+			android:foreground="?attr/volumeBar">
 			<ImageButton android:id="@+id/btnVolUp" android:src="@drawable/plus"
-				android:layout_width="@dimen/remote_volume_btn_size"
-				android:layout_height="wrap_content" android:layout_weight="1"
-				style="@style/VolumeButtons" />
-			<TextView android:layout_width="wrap_content"
-				android:layout_height="wrap_content" android:id="@+id/textVolume"
-				android:gravity="center" android:paddingRight="10dip" />
+				android:layout_width="fill_parent" android:layout_height="64dip"
+				android:background="?attr/rockerBackground" />
+			<!-- autoSize greift ab Android 8, darunter bleibt es bei textSize -->
+			<TextView android:id="@+id/textVolume"
+				android:layout_width="fill_parent" android:layout_height="0dip"
+				android:layout_weight="1" android:minHeight="64dip"
+				android:gravity="center" android:paddingLeft="4dip"
+				android:paddingRight="4dip" android:textColor="@color/button_text"
+				android:textSize="28sp" android:maxLines="2"
+				android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+				android:autoSizeMaxTextSize="28sp" />
 			<ImageButton android:id="@+id/btnVolDown" android:src="@drawable/minus"
-				android:layout_width="@dimen/remote_volume_btn_size"
-				android:layout_height="wrap_content" android:layout_weight="1"
-				style="@style/VolumeButtons" />
+				android:layout_width="fill_parent" android:layout_height="64dip"
+				android:background="?attr/rockerBackground" />
 		</LinearLayout>
 	</LinearLayout>
 	<LinearLayout android:orientation="horizontal"
-		android:paddingTop="@dimen/remote_padding_normal"
+		android:baselineAligned="false" android:paddingTop="@dimen/remote_padding_normal"
 		android:layout_width="fill_parent" android:layout_height="fill_parent" android:id="@+id/panelMenus">
-		<Button android:id="@+id/btnQuick" android:layout_width="wrap_content"
+		<Button android:id="@+id/btnQuick" style="@style/MainButton" android:layout_width="wrap_content"
 			android:layout_height="wrap_content" android:text="@string/quickSelect"
 			android:layout_weight="1" android:width="0dip" />
-		<Button android:id="@+id/btnLevels" android:layout_width="wrap_content"
+		<Button android:id="@+id/btnLevels" style="@style/MainButton" android:layout_width="wrap_content"
 			android:layout_height="wrap_content" android:text="@string/Level"
 			android:layout_weight="1" android:width="0dip" />
-		<Button android:id="@+id/btnExtras" android:layout_width="wrap_content"
-			android:layout_height="wrap_content" android:text="@string/optionsSelect"
+		<Button android:id="@+id/btnExtras" style="@style/MainButton" android:layout_width="wrap_content"
+			android:layout_height="wrap_content" android:text="@string/Options"
 			android:layout_weight="1" android:width="0dip" />
 	</LinearLayout>
 </LinearLayout>

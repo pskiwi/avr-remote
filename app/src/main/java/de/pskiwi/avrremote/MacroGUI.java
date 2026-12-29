@@ -21,7 +21,9 @@ import java.util.List;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
+import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.View.OnLongClickListener;
@@ -35,62 +37,6 @@ import de.pskiwi.avrremote.core.MacroManager;
 import de.pskiwi.avrremote.log.Logger;
 
 public final class MacroGUI {
-
-	private final class StopRecord implements Runnable {
-
-		private StopRecord(Activity activity, ButtonHandler buttonHandler) {
-			this.activity = activity;
-			this.buttonHandler = buttonHandler;
-		}
-
-		public void run() {
-			// Titel erstmal zurücksetzen
-			updateMacroFromSettings();
-
-			// Nichts aufgenommen -> abbrechen
-			if (!macroManager.isMacroRecorded()) {
-				Toast.makeText(activity, R.string.NoMacroRecorded,
-						Toast.LENGTH_SHORT).show();
-				macroManager.cancelRecording();
-
-				return;
-			}
-			final Macro oldMacro = buttonHandler.getMacro();
-			final EditText input = new EditText(activity);
-			input.setText(oldMacro.getName());
-			new AlertDialog.Builder(activity).setTitle(R.string.MacroName)
-					.setMessage(R.string.EnterMacroName).setView(input)
-					.setPositiveButton(R.string.OK,
-							new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface dialog,
-										int whichButton) {
-									final String name = input.getText()
-											.toString().trim();
-									macroManager.remove(oldMacro);
-									final Macro newMacro = macroManager
-											.saveRecording(name);
-									if (newMacro != null) {
-										if (buttonHandler != null) {
-											buttonHandler.setMacro(newMacro);
-										}
-									} else {
-										macroManager.add(oldMacro);
-									}
-									reduceMacros();
-								}
-							}).setNegativeButton(R.string.Cancel,
-							new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface dialog,
-										int whichButton) {
-									macroManager.cancelRecording();
-								}
-							}).show();
-		}
-
-		private final Activity activity;
-		private final ButtonHandler buttonHandler;
-
-	}
 
 	private final class ButtonHandler {
 
@@ -132,21 +78,36 @@ public final class MacroGUI {
 				// Null-Object
 				macro = new Macro("F" + nr);
 			}
-			button.setText(macro.getName());
+			// Waehrend der Aufnahme beendet der Knopf sie. Hier und nicht einmalig
+			// beim Start gesetzt: Drehen und Aufklappen bauen alle Knoepfe
+			// neu, und ohne den Text waere die laufende Aufnahme nicht mehr
+			// zu beenden.
+			final boolean recording = nr == recordingNr;
+			button.setText(recording ? activity
+					.getString(R.string.StopRecording) : macro.getName());
+			button.setContentDescription(recording ? activity
+					.getString(R.string.StopRecordingLong) : null);
 		}
 
 		protected void runLongClick() {
-			new AlertDialog.Builder(activity).setTitle(
+			final Bundle args = new Bundle();
+			args.putInt(BUTTON_NR, nr);
+			RestorableDialog.show(activity, RestorableDialog.MACRO_RECORD,
+					args);
+		}
+
+		Dialog createRecordDialog() {
+			return RestorableDialog.createQuestion(activity,
+					RestorableDialog.MACRO_RECORD,
+					new AlertDialog.Builder(activity).setTitle(
 					R.string.RecordMacroTitle).setMessage(R.string.RecordMacro)
 					.setPositiveButton(R.string.OK,
 							new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog,
 										int which) {
 									macroManager.startRecording();
-									setAction(activity
-											.getString(R.string.StopRecording),
-											new StopRecord(activity,
-													ButtonHandler.this));
+									recordingNr = nr;
+									updateMacroFromSettings();
 								}
 							}).setNegativeButton(R.string.Cancel,
 							new DialogInterface.OnClickListener() {
@@ -154,17 +115,12 @@ public final class MacroGUI {
 										int which) {
 									// ignore
 								}
-							}).create().show();
+							}));
 		}
 
 		void runMacro() {
-			if (action != null) {
-				try {
-					action.run();
-				} finally {
-					action = null;
-					updateMacroFromSettings();
-				}
+			if (nr == recordingNr) {
+				stopRecording(activity, nr);
 			} else {
 				if (!macro.isEmpty()) {
 					macroManager.run(macro);
@@ -175,16 +131,6 @@ public final class MacroGUI {
 			}
 		}
 
-		public void setAction(String title, Runnable runnable) {
-			MacroGUI.this.setAction(nr, title, runnable);
-		}
-
-		public void setButtonAction(String title, Runnable runnable) {
-			button.setText(title);
-			action = runnable;
-		}
-
-		private Runnable action;
 		private Macro macro;
 		private final Activity activity;
 		private final Button button;
@@ -244,14 +190,89 @@ public final class MacroGUI {
 		}
 	}
 
-	public void setAction(int nr, String title, Runnable runnable) {
-		for (ButtonHandler h : currentButtons) {
-			if (h.nr == nr) {
-				h.setButtonAction(title, runnable);
-			}
+	private void stopRecording(Activity activity, int nr) {
+		// Titel erstmal zurücksetzen
+		recordingNr = NOT_RECORDING;
+		updateMacroFromSettings();
+
+		// Nichts aufgenommen -> abbrechen
+		if (!macroManager.isMacroRecorded()) {
+			Toast.makeText(activity, R.string.NoMacroRecorded,
+					Toast.LENGTH_SHORT).show();
+			macroManager.cancelRecording();
+			return;
 		}
+		final Bundle args = new Bundle();
+		args.putInt(BUTTON_NR, nr);
+		RestorableDialog.show(activity, RestorableDialog.MACRO_NAME, args);
 	}
 
+	/**
+	 * Fuer AVRRemote.onCreateDialog().
+	 *
+	 * @return null, wenn es keine Aufnahme mehr gibt - sie lebt nur im
+	 *         Speicher, der Dialog dagegen wird auch nach einem Prozess-Tod
+	 *         wiederhergestellt
+	 */
+	Dialog createNameDialog(Activity activity, Bundle args) {
+		final ButtonHandler buttonHandler = findButton(args.getInt(BUTTON_NR));
+		if (buttonHandler == null || !macroManager.isMacroRecorded()) {
+			return null;
+		}
+		final Macro oldMacro = buttonHandler.getMacro();
+		final EditText input = new EditText(activity);
+		input.setId(R.id.dialogInput);
+		input.setText(oldMacro.getName());
+		return RestorableDialog.create(activity, RestorableDialog.MACRO_NAME,
+				new AlertDialog.Builder(activity).setTitle(R.string.MacroName)
+						.setMessage(R.string.EnterMacroName).setView(
+								DialogContent.inset(input))
+						.setPositiveButton(R.string.OK,
+								new DialogInterface.OnClickListener() {
+									public void onClick(DialogInterface dialog,
+											int whichButton) {
+										final String name = input.getText()
+												.toString().trim();
+										macroManager.remove(oldMacro);
+										final Macro newMacro = macroManager
+												.saveRecording(name);
+										if (newMacro != null) {
+											buttonHandler.setMacro(newMacro);
+										} else {
+											macroManager.add(oldMacro);
+										}
+										reduceMacros();
+									}
+								}).setNegativeButton(R.string.Cancel,
+								new DialogInterface.OnClickListener() {
+									public void onClick(DialogInterface dialog,
+											int whichButton) {
+										macroManager.cancelRecording();
+									}
+								}));
+	}
+
+	/** Fuer AVRRemote.onCreateDialog(). */
+	Dialog createRecordDialog(Bundle args) {
+		final ButtonHandler buttonHandler = findButton(args.getInt(BUTTON_NR));
+		return buttonHandler == null ? null : buttonHandler
+				.createRecordDialog();
+	}
+
+	private ButtonHandler findButton(int nr) {
+		for (ButtonHandler h : currentButtons) {
+			if (h.nr == nr) {
+				return h;
+			}
+		}
+		return null;
+	}
+
+	private static final int NOT_RECORDING = 0;
+	private static final String BUTTON_NR = "BUTTON_NR";
+
+	/** Knopf (1..n), dessen Makro gerade aufgenommen wird. */
+	private int recordingNr = NOT_RECORDING;
 	private final List<ButtonHandler> currentButtons = new ArrayList<ButtonHandler>();
 	private final MacroManager macroManager;
 

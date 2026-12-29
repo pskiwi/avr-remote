@@ -22,12 +22,15 @@ import java.util.List;
 import java.util.Map;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.ExpandableListActivity;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ExpandableListAdapter;
 import android.widget.ExpandableListView;
 import android.widget.SimpleExpandableListAdapter;
+import android.widget.TextView;
 import de.pskiwi.avrremote.core.IAVRState;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.OptionGroup;
@@ -60,22 +63,24 @@ public final class OptionActivity extends ExpandableListActivity implements
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 
+		setContentView(R.layout.options);
+		((TextView) findViewById(R.id.dialogTitle)).setText(R.string.Options);
+		final View close = findViewById(R.id.btnDialogClose);
+		close.setVisibility(View.VISIBLE);
+		close.setOnClickListener(v -> finish());
+		setFinishOnTouchOutside(true);
+
 		extrasMenu = new ExtrasMenu(this);
 
 		final List<Map<String, String>> groupData = new ArrayList<Map<String, String>>();
 		final List<List<Map<String, String>>> childData = new ArrayList<List<Map<String, String>>>();
 		int i = 0;
 		for (final OptionGroup ot : ZoneState.OptionGroup.values()) {
-			Map<String, String> curGroupMap = new HashMap<String, String>();
-			groupData.add(curGroupMap);
-			curGroupMap.put(NAME, ot.getTitle());
-
 			final List<Map<String, String>> children = new ArrayList<Map<String, String>>();
 			for (String s : getValues(ot, i)) {
 				final Map<String, String> curChildMap = new HashMap<String, String>();
 				children.add(curChildMap);
 				curChildMap.put(NAME, s);
-				// curChildMap.put(DESC,"");
 			}
 			if (ot == OptionGroup.MISC && AVRSettings.isDevelopMode(this)) {
 				final Map<String, String> curChildMap = new HashMap<String, String>();
@@ -84,20 +89,40 @@ public final class OptionActivity extends ExpandableListActivity implements
 				curChildMap.put(NAME, "Direct command");
 			}
 
+			if (children.isEmpty()) {
+				continue;
+			}
+			final Map<String, String> curGroupMap = new HashMap<String, String>();
+			curGroupMap.put(NAME, getString(ot.getTitle()));
+			groupData.add(curGroupMap);
 			childData.add(children);
 			i++;
 
 		}
 
-		// Set up our adapter
+		final String[] from = { NAME };
+		final int[] to = { android.R.id.text1 };
 		mAdapter = new SimpleExpandableListAdapter(this, groupData,
-				android.R.layout.simple_expandable_list_item_1, new String[] {
-						NAME, DESC }, new int[] { android.R.id.text1,
-						android.R.id.text2 }, childData,
-				android.R.layout.simple_expandable_list_item_2, new String[] {
-						NAME, DESC }, new int[] { android.R.id.text1,
-						android.R.id.text2 });
+				R.layout.option_group, from, to, childData,
+				R.layout.option_item, from, to);
 		setListAdapter(mAdapter);
+
+		// Die Gruppen sind nur Ueberschriften: alles offen, nichts zum Zuklappen
+		final ExpandableListView list = getExpandableListView();
+		list.setGroupIndicator(null);
+		list.setDivider(null);
+		// Abstand zwischen dem Titel und dem Band der ersten Ueberschrift
+		list.setPadding(0, getResources().getDimensionPixelSize(
+				R.dimen.option_list_top), 0, 0);
+		list.setOnGroupClickListener(new ExpandableListView.OnGroupClickListener() {
+			public boolean onGroupClick(ExpandableListView parent, View v,
+					int groupPosition, long id) {
+				return true;
+			}
+		});
+		for (int group = 0; group < groupData.size(); group++) {
+			list.expandGroup(group);
+		}
 	}
 
 	@Override
@@ -118,6 +143,38 @@ public final class OptionActivity extends ExpandableListActivity implements
 		return super.onChildClick(parent, v, groupPosition, childPosition, id);
 	}
 
+	/**
+	 * Der Rand um die sichtbare Flaeche (dialog_background) gehoert schon zum
+	 * Fenster, fuer die Plattform ist ein Tipp dorthin nicht daneben. Neben
+	 * dieser Liste ist aber kaum mehr Platz als dieser Rand.
+	 */
+	@Override
+	public boolean onTouchEvent(MotionEvent event) {
+		final View content = findViewById(android.R.id.content);
+		final int[] at = new int[2];
+		content.getLocationInWindow(at);
+		final float x = event.getX() - at[0];
+		final float y = event.getY() - at[1];
+		if (event.getAction() == MotionEvent.ACTION_UP
+				&& (x < 0 || y < 0 || x > content.getWidth() || y > content
+						.getHeight())) {
+			finish();
+			return true;
+		}
+		return super.onTouchEvent(event);
+	}
+
+	@Override
+	protected Dialog onCreateDialog(int id, Bundle args) {
+		if (id == RestorableDialog.COMMAND) {
+			return extrasMenu.createCommandDialog();
+		}
+		if (id == RestorableDialog.OPTION) {
+			return extrasMenu.createOptionDialog(args);
+		}
+		return super.onCreateDialog(id, args);
+	}
+
 	@Override
 	protected void onResume() {
 		super.onResume();
@@ -135,7 +192,6 @@ public final class OptionActivity extends ExpandableListActivity implements
 	}
 
 	private static final String NAME = "NAME";
-	private static final String DESC = "DESC";
 
 	private ExpandableListAdapter mAdapter;
 	private ExtrasMenu extrasMenu;

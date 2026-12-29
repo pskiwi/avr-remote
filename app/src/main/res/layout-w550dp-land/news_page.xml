@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eine Seite von NewsActivity: das Bild links, der Text rechts -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/newsPage1"
+	android:layout_width="wrap_content"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:baselineAligned="false"
+		android:gravity="center"
+		android:orientation="horizontal"
+		android:paddingEnd="@dimen/news_side"
+		android:paddingStart="@dimen/news_side">
+
+		<!-- nur zum Ansehen, der Text daneben sagt alles -->
+		<FrameLayout
+			android:id="@+id/newsPicture"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:background="@drawable/news_picture"
+			android:importantForAccessibility="noHideDescendants"
+			android:minHeight="@dimen/news_picture_height"
+			android:paddingBottom="12dp"
+			android:paddingEnd="16dp"
+			android:paddingStart="16dp"
+			android:paddingTop="12dp" />
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="28dp"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/newsHeading"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:accessibilityHeading="true"
+				android:textColor="@color/textPrimary"
+				android:textSize="22sp"
+				android:textStyle="bold" />
+
+			<TextView
+				android:id="@+id/newsText"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:lineSpacingMultiplier="1.2"
+				android:textColor="@color/textSecondary"
+				android:textSize="16sp" />
+		</LinearLayout>
+	</LinearLayout>
+</ScrollView>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- gleiche Flaeche wie die Reiter daneben, siehe tab_indicator_avr -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/buttonRipple">
+    <item android:drawable="@color/tab" />
+</ripple>

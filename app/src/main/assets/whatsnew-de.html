@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<small>
+		<h2>AVR-Remote - Neuigkeiten</h2>
+		<p>
+			<i><b>Wenn es nach einem Update Probleme gibt, ziehen Sie bitte
+					für etwa eine Minute den Netzstecker des Receivers.</b></i>
+		</p>
+		<b>2.0.0</b>
+		<ul>
+			<li><b>Neues Aussehen:</b> drei Tastenstile und mehrere Hintergründe oder
+				ein eigenes Bild. Die App fragt einmal, später steht es in den
+				Einstellungen. „Klassisch“ behält die gewohnten Tasten (pskiwi)</li>
+			<li><b>Das Menü liegt jetzt hinter den drei Punkten</b> oben rechts, und
+				manches ist umgezogen. <i>Hilfe, Wo ist was?</i> zeigt, wohin (pskiwi)</li>
+			<li>Die Einstellungen sind kürzer, Seltenes liegt auf eigenen Seiten
+				(pskiwi)</li>
+			<li>Neue Hilfe mit kurzen Anleitungen, auf Deutsch und Englisch
+				(pskiwi)</li>
+			<li>Die Lautstärketaste zeigt die Lautstärke als Balken, Listen haben eine
+				Taste zum Schließen (pskiwi)</li>
+			<li>Besser auf Tablets, Foldables und im geteilten Bildschirm: Dialoge
+				bleiben beim Drehen und Aufklappen offen (pskiwi)</li>
+			<li>Behoben: Ein Makro mit Doppelpunkt im Namen war nach einem Neustart
+				verloren (#97/pskiwi)</li>
+			<li>Behoben: Alle Umbenennungen konnten verloren gehen, wenn ein Name ein
+				ungültiges Zeichen enthielt (#98/pskiwi)</li>
+			<li>Behoben: Eine Zone, die der Hauptzone folgt, zeigte ihren Eingang
+				nicht an (#100/pskiwi)</li>
+			<li>Behoben: Eine Option ließ sich direkt nach einem Wechsel von Eingang
+				oder Modus manchmal nicht öffnen (#102/pskiwi)</li>
+			<li>Behoben: War der Receiver kurz ohne Strom, merkte die App das erst nach
+				Minuten und nannte dann seine Adresse falsch. Jetzt merkt sie es nach etwa
+				20 Sekunden und verbindet sich von selbst neu (#106/pskiwi)</li>
+			<li>Entfallen: Napster und die Einstellung für die Textfarbe (pskiwi)</li>
+		</ul>
+		<b>1.9.1</b>
+		<ul>
+			<li>Behoben: Feedback und Absturzberichte ließen sich nicht senden, die App
+				meldete immer, dass keine Mail-App gefunden wurde. Wenn Sie etwas zu 1.9.0
+				melden wollten, versuchen Sie es bitte noch einmal (pskiwi)</li>
+			<li>SERVER, IRADIO und FAVORITES sollten bei einigen Modellen nicht mehr in
+				der Eingangsliste fehlen. Noch an keinem Receiver bestätigt, bitte melden
+				Sie, wenn weiterhin einer fehlt (#80/pskiwi)</li>
+		</ul>
+		<b>1.9.0</b>
+		<ul>
+			<li><b>29 neue Receiver</b> von 2016 bis 2019, 22 von Marantz und 7 von
+				Denon. Noch keiner wurde an einem echten Gerät ausprobiert, bitte melden
+				Sie, wie es mit Ihrem klappt (pskiwi)</li>
+			<li><b>Marantz 2010 bis 2013, AVR-990, AVR-3310 und AVR-4520:</b> Eingänge,
+				Optionen und Zonen wurden überarbeitet, bitte prüfen Sie
+				sie an Ihrem Receiver. Bei diesen
+				Marantz-Modellen ist die absolute Lautstärke jetzt um 1,0 niedriger, das ist
+				der richtige Wert (pskiwi)</li>
+			<li>Die Region kommt vom Receiver, wenn er eine meldet (pskiwi)</li>
+			<li>Die Netzwerk-Anzeige hat eine Taste zum Schließen (pskiwi)</li>
+			<li>Behoben: Dynamic EQ bei Marantz und Audio Restorer bei vielen Modellen
+				schickten den falschen Befehl; ein neu gewähltes Modell brauchte einen
+				Neustart; irreführende Hinweise, wenn die Verbindung scheitert (pskiwi)</li>
+		</ul>
+		<b>1.8.0</b>
+		<ul>
+			<li><b>49 neue Receiver</b>, als <i>(experimental)</i> gekennzeichnet, bis
+				ein Receiver sie bestätigt: 37 von Denon, meist von 2014 bis 2022 (darunter
+				die Reihen AVR-X...W, AVR-X...H und AVR-S...H, AVR-X7200W, AVR-A1H,
+				DRA-800H), und 12 von Marantz, 2014 und 2015 (AV7702, AV7702mkII, AV8802,
+				NR1506, NR1605, NR1606, SR5009, SR5010, SR6009, SR6010, SR7009, SR7010).
+				AVR-3310, AVR-990 und die meisten bekannten Marantz-Modelle bekommen aus
+				denselben Dokumenten zusätzlich eine Variante mit „-G“; der gewohnte Eintrag
+				bleibt Standard. Bitte melden Sie, wie es mit Ihrem klappt (pskiwi)</li>
+			<li><b>Einfachere Einrichtung:</b> Die App sucht zuerst nach dem Receiver
+				und schlägt das Modell vor, das er meldet. Bisher nur an einem AVR-3310
+				bestätigt (pskiwi)</li>
+			<li>Die Suche zeigt den eigenen Namen des Receivers; nach einem fehlenden
+				Modell wird je Start einmal gefragt (pskiwi)</li>
+			<li>Keine Verbindungsversuche mehr im Hintergrund; die App verbindet sich
+				neu, wenn Sie zurückkommen (pskiwi)</li>
+			<li>Behoben: Die Pegel für Front Height und Front Wide gingen bis +49 dB,
+				jetzt bis +12 dB wie alle Kanäle; langsames Neuverbinden nach einem
+				WLAN-Wechsel; doppeltes Verbinden nach dem Erlauben des Zugriffs auf das
+				lokale Netz; die Neuigkeiten verdeckten
+				die Frage nach diesem Zugriff; die Anzeige fragte nicht erneut, wenn er
+				entzogen worden war; Fortschrittsfenster blieben stehen
+				(pskiwi)</li>
+		</ul>
+		<b>1.7.0</b>
+		<ul>
+			<li><b>Angepasst an Android 17.</b> Die App fragt jetzt nach dem Zugriff auf
+				Geräte im lokalen Netz. Ohne ihn funktionieren weder die Suche nach dem
+				Receiver noch die Verbindung (pskiwi)</li>
+			<li>Wurde der Zugriff abgelehnt, führen der Hinweis darauf und der neue
+				Menüpunkt <i>Android-App-Einstellungen</i> direkt zu der Seite, auf der er
+				sich wieder erlauben lässt (pskiwi)</li>
+			<li><b>Mobilfunk:</b> Ohne WLAN versucht die App nicht mehr, einen Receiver
+				außerhalb des lokalen Netzes zu erreichen. Wenn Sie Ihren Receiver von
+				unterwegs steuern, über ein VPN oder eine Portweiterleitung, schalten Sie in den Einstellungen
+				unter „Erweitert“ <i>Mobilfunk nutzen</i> ein
+				(pskiwi)</li>
+			<li>Verbindungen zum Receiver laufen über das WLAN, auch wenn mobile Daten
+				eingeschaltet sind (pskiwi)</li>
+			<li>Die Suche nach dem Receiver ist viel schneller, funktioniert in Netzen
+				mit mehr als 255 Adressen und lässt nicht mehr jede 16. Adresse aus
+				(pskiwi)</li>
+			<li>Antwortet der Receiver, ist seine Steuerverbindung aber von einer
+				anderen App oder einem anderen Gerät belegt, sagt die App das jetzt, statt
+				den Fehler beim Receiver zu suchen (pskiwi)</li>
+			<li>Eine still abgebrochene Verbindung wird jetzt bemerkt und neu aufgebaut
+				(pskiwi)</li>
+			<li>Behoben: War die App länger im Hintergrund, konnte die Meldung über den
+				Verbindungsversuch dauerhaft stehen bleiben und den Hinweis auf die Ursache
+				verdecken (pskiwi)</li>
+			<li>Behoben: Absturz, wenn die eingestellte Adresse zu einem anderen Gerät
+				statt zum Receiver gehörte (pskiwi)</li>
+			<li>Die Receiver-Website öffnet die Startseite, wenn es die eingestellte
+				Seite bei Ihrem Modell nicht gibt (pskiwi)</li>
+			<li>Die Netzwerkerkennung wurde neu geschrieben. Findet oder erreicht die
+				App Ihren Receiver nicht mehr, senden Sie bitte Feedback über das Menü
+				(pskiwi)</li>
+			<li>Feedback-Mails enthalten jetzt die letzten Protokollzeilen, ohne dass
+				Sie vorher die Protokollierung in eine Datei einschalten müssen. Darin kann
+				stehen, was Ihr Receiver anzeigt, etwa Titel und Suchbegriffe. Entfernen Sie
+				den Haken, um sie wegzulassen. Sie sehen die Mail, bevor sie gesendet wird
+				(pskiwi)</li>
+		</ul>
+		<b>1.6.1</b>
+		<ul>
+			<li>Behoben: Ein Absturz konnte die ganze App beenden, wenn das WLAN ein-
+				oder ausgeschaltet wurde (pskiwi)</li>
+			<li>Behoben: Nach langem Standby kam die App ohne Verbindung zurück und
+				blieb so, bis sie beendet und neu gestartet wurde (pskiwi)</li>
+			<li>Behoben: Beim Zurückkehren konnte die App etwa eine Sekunde lang hängen
+				(pskiwi)</li>
+			<li>Behoben: Bei Receivern mit vier Zonen blieb die Bedienung von Zone 4
+				nach einem Verbindungsverlust aktiv (pskiwi)</li>
+			<li>Behoben: Das Lesen der Eingangsnamen eines Receivers von 2008 konnte
+				scheitern, wenn er mit einer unerwarteten Seite antwortete (pskiwi)</li>
+			<li>Die Anzeige des Receivers dreht sich wieder mit dem Gerät und ist nicht
+				mehr auf Hochformat festgelegt (pskiwi)</li>
+			<li>Per Mail gesendete Protokolle sind deutlich nützlicher: Sie enthalten
+				die Einzelheiten der Fehler, den Thread und eine laufende Nummer zum
+				Sortieren. Wenn Sie schon einmal ein Problem gemeldet haben, das sich nicht
+				nachstellen ließ, lohnt sich ein neues Protokoll (pskiwi)</li>
+		</ul>
+		<b>1.6.0</b>
+		<ul>
+			<li><b>Diese Version braucht Android 7.0 oder neuer.</b> Für ältere Geräte
+				bleibt 1.5.1 die letzte Version (pskiwi)</li>
+			<li>Angepasst an Android 16 (pskiwi)</li>
+			<li>Neues App-Symbol als Vektorgrafik, mit anpassbarer und farblich
+				abgestimmter Variante (pskiwi)</li>
+			<li>Das Protokoll lässt sich wieder per Mail senden, die mit Android 10
+				eingeführten Speicherregeln hatten das verhindert (pskiwi)</li>
+			<li>Behoben: Die App blieb hängen, wenn sie nach langer Zeit im Hintergrund
+				wieder nach vorn geholt wurde (#13/netmindz)</li>
+			<li>Behoben: Die Berechtigung für Benachrichtigungen wurde nie angefragt, wenn die
+				dauerhafte Benachrichtigung in den Einstellungen eingeschaltet wurde
+				(pskiwi)</li>
+			<li>Optionen für den DN-500AV aktualisiert (#9/rdoursenaud)</li>
+			<li>Der Teil, der Namen und Voreinstellungen von der Weboberfläche des
+				Receivers liest, wurde neu gebaut. Sollte dort etwas fehlen, senden Sie
+				bitte ein Protokoll (pskiwi)</li>
+			<li>Das Auslesen der XML-Daten und zweier Seiten der Weboberfläche ist
+				robuster
+				(pskiwi)</li>
+		</ul>
+		<p><i>Ältere Versionen auf Englisch</i></p>
+		<b>1.5.1</b>
+		<ul>
+			<li>Persistent notification stopped working (#5/pskiwi)</li>
+			<li>Receiver renames not visible (#6/pskiwi)</li>
+			<li>Releases also available on GitHub (#4/pskiwi)</li>
+			<li>Update project link to GitHub page</li>
+		</ul>
+		<b>1.5.0</b>
+		<ul>
+			<li>AVR-Remote is now OpenSource <a href="https://github.com/pskiwi/avr-remote">Github Project</a></li>
+			<li>Update scanner to detect newer amps such as the X2600H (netmindz)</li>
+			<li>Update target SDK version (netmindz)</li>
+			<li>Icons updated to <a href="https://material.io/resources/icons/?style=baseline">Material Icons</a> (pskiwi)</li>
+			<li>New Menu-button to access settings (pskiwi)</li>
+			<li>Scanner not working on newer Android versions (pskiwi)</li>
+		</ul>
+		<b>1.4.4</b>
+		<ul>
+			<li>Scan did not work anymore on Android 6.0</li>
+		</ul>
+		<b>1.4.3</b>
+		<ul>
+			<li>Scan did not work anymore on Android 5.0</li>
+		</ul>
+		<b>1.4.2</b>
+		<ul>
+			<li>Volume off by one for some models.</li>
+		</ul>
+		 <b>1.4.1</b>
+		<ul>
+			<li>Denon *13-models: fix for display problems after firmware update.</li>
+		</ul>
+		<b>1.4.0</b>
+		<ul>
+			<li>Marantz
+				AV-8801,AV-7701,SR-7008,SR-6008,SR-5008,NR-1604,NR-1504 support</li>
+		</ul> <b>1.3.1</b>
+		<ul>
+			<li>Volume off by one for Denon-13,X,E models</li>
+			<li>Small fixes</li>m
+		</ul> <b>1.3.0</b>
+		<ul>
+			<li>AVR-X4000/X3000/X2000/X1000/E400/E300</li>
+			<li>New 'Donation' option.
+			<li>New 'Reference Level Offset' audio setting</li>
+		</ul> <b>1.2.3</b>
+		<ul>
+			<li>"Spotify" for AVR-*13-models</li>
+			<li>MediaPlayer ("MPLAY") for Marantz-SR*7 and NR*3-models</li>
+		</ul>
+		</p> <b>1.2.2</b>
+		<ul>
+			<li>Fix for Dynamic Volume</li>
+		</ul>
+		</p> <b>1.2.1</b>
+		<ul>
+			<li>Layout fix (Note 2)</li>
+			<li>Dynamic Volume 'OFF' Mode (x11/x12 models)</li>
+			<li>Small fixes</li>
+		</ul> <b>1.2.0</b>
+		<ul>
+			<li>Denon AVR-4520/DN-500AV support</li>
+			<li>Marantz SR-7007/6007/5007 support</li>
+			<li>Support for third receiver</li>
+			<li>Phono support for AVR-3313</li>
+			<li>Tuner support for North American AVR-3313</li>
+			<li>Sleep mode fix for AVR-3313</li>
+		</ul> <b>1.1.2</b>
+		<ul>
+			<li>Tuner support for AVR-*13 models</li>
+			<li>Marantz NR-1603 support</li>
+			<li>Dynamic volume for AVR-1613,1713,2312</li>
+			<li>Updated 2 receiver handling</li>
+			<li>Sleep AVR-3312/NR-1602</li>
+		</ul> <b>1.1.1</b>
+
+		<ul>
+			<li>Denon AVR-1613/1713 support</li>
+			<li>Denon AVR-1913 support fix</li>
+		</ul> <b>1.1.0</b>
+		<ul>
+			<li>Denon AVR-1913/2113/2313/3313 support</li>
+			<li>Marantz AV-7005 model option</li>
+			<li>FAQ enhancements</li>
+			<li>Various fixes</li>
+		</ul> <b>1.0.0</b>
+		<ul>
+			<li>Renamed inputs/zone names/quickselects for '08 models</li>
+			<li>Delay-level fix for AVR-3310/3808</li>
+			<lI>Dynamic-EQ option for AVR-3808</li>
+			<li>Fix: Zone names not saved</li>
+			<li>Fix: Empty lines selectable</li>
+			<li>Fix: Renamed input name not displayed</li>
+			<li>Fix: Tuner function buttons not shown on tablets</li>
+			<li>Experimental support for DNP-720AE</li>
+		</ul> <b>0.9.24</b>
+		<ul>
+			<li>New options menu style</li>
+			<li>Music search IRADIO/SERVER (menu/search)</li>
+			<li>DAB/SIRIUS/XM info display on supporting models</li>
+		</ul> <b>0.9.23</b>
+		<ul>
+			<li>M-CR603 updates(Inputs/Sleep/CD/Options)</li>
+			<li>Mode long press for audio mode (Music/Cinema/...) on
+				supporting models</li>
+			<li>Display fix for single zone devices</li>
+			<li>Disable unused display buttons</li>
+			<li>Options/Misc/Night Mode (Denon *06 and *08 models)</li>
+			<li>Sleep fix</li>
+		</ul> <b>0.9.22</b>
+		<ul>
+			<li>Marantz NR-1602/SR-5006/SR-6005/SR-6006 support</li>
+			<li>IP scan shows IP and hostname</li>
+			<li>"Quick Select" names from receiver (Denon)</li>
+			<li>Honeycomb IP-settings fix</li>
+			<li>Better resume handling</li>
+			<li>Title/status text fix</li>
+			<li>Select tracks on some models fixed(AVR-4306)</li>
+		</ul> <b>0.9.21</b>
+		<ul>
+			<li>Home Button</li>
+			<li>Internet Radio station search</li>
+			<li>Marantz M-CR603 experimental support</li>
+			<li>Basic CD/DVD/BD support for MCR603,MER803,RCDN7 (no
+				display!)</li>
+			<li>Direct keyboard character search</li>
+			<li>Fix for landscape layout</li>
+			<li>Receiver hang detector</li>
+		</ul> <b>0.9.20</b>
+		<ul>
+			<li>Denon AVR-1912/2112/2312/3312 support</li>
+			<li>Denon AVR-3808/4306 IPod display support</li>
+			<li>Model region auto detect</li>
+			<li>Button theme updated</li>
+			<li>New 'About' dialog</li>
+		</ul> <b>0.9.19</b>
+		<ul>
+			<li>Updates for tiny screens</li>
+			<li>AVR-990/991 support for second zone</li>
+			<li>Initial model selection fix</li>
+		</ul> <b>0.9.18</b>
+		<ul>
+			<li>User defined buttons</li>
+			<li>Denon AVR-991 support</li>
+			<li>Initial model setup</li>
+			<li>Proxy support (see FAQ)</li>
+			<li>Basic tablet support</li>
+			<li>Auto Disconnect Timeout setting</li>
+		</ul> <b>0.9.17</b>
+		<ul>
+			<li>Front Speaker Settings(A/B/A+B)</li>
+			<li>Fixes</li>
+		</ul> <b>0.9.16</b>
+		<ul>
+			<li>Custom background from gallery</li>
+			<li>New water theme</li>
+			<li>Napster Search (Artist/Track/Album)</li>
+			<li>Experimental Marantz Melody (M-ER803) support (no CD)</li>
+		</ul> <b>0.9.15</b>
+		<ul>
+			<li>Channel, effect and tone levels</li>
+			<li>Control second receiver</li>
+			<li>Denon AVR-5805 support</li>
+			<li>Basic Sirius support (feedback needed)</li>
+		</ul> <b>0.9.14</b>
+		<ul>
+			<li>UI updates</li>
+			<li>iPod display</li>
+			<li>Use receiver zone names (models>=10)</li>
+			<li>Napster option</li>
+			<li>HDMI-monitor selection</li>
+			<li>FAQ</li>
+			<li>AVR-100 support</li>
+		</ul> <b>0.9.13</b>
+		<ul>
+			<li>OSD: HD Radio Support (US model)</li>
+			<li>OSD: Analog Tuner (other models)</li>
+			<li>OSD: stop and pause button</li>
+		</ul> <b>0.9.12</b>
+		<ul>
+			<li>New OSD. Classic OSD could be selected in Settings</li>
+		</ul> <b>0.9.11</b>
+		<ul>
+			<li>Quick Select Fix</li>
+		</ul>
+		</li> <b>0.9.10</b>
+		<ul>
+			<li>Denon AVR 3806, 4311, 4806, 5308 and AVC-A1HDA support</li>
+			<li>Feedback</li>
+			<li>Fixes</li>
+		</ul> <b>0.9.9</b>
+		<ul>
+			<li>Rename zones, inputs names and quick selects (no receiver
+				sync)</li>
+			<li>Receiver options (Audio and video modes)</li>
+			<li>Quick select per zone</li>
+			<li>Short display info on main screen</li>
+			<li>New background (changeable)</li>
+			<li>What's new</li>
+		</ul> <b>0.9.8</b>
+		<ul>
+			<li>Icons</li>
+			<li>Denon AVR 4306 support</li>
+			<li>Fixes</li>
+		</ul> <b>0.9.7</b>
+		<ul>
+			<li>Screen menu (repeat,random)</li>
+			<li>Fixes</li>
+		</ul> <b>0.9.6</b>
+		<ul>
+			<li>Denon AVR 3805, 4310 support</li>
+			<li>Volume display absolute/relative</li>
+			<li>Apps2SD</li>
+			<li>Language : german</li>
+		</ul> <b>0.9.5</b>
+		<ul>
+			<li>Marantz SR-7005 support</li>
+			<li>Connection progress</li>
+		</ul>
+		</li> <b>0.9.4</b>
+		<ul>
+			<li>Fixes</li>
+		</ul> <b>0.9.3</b>
+		<ul>
+			<li>Layout</li>
+			<li>About dialog</li>
+			<li>Fixes and optimization</li>
+		</ul> <b>0.9.2</b>
+		<ul>
+			<li>Support for multiple models (Denon AVR 990, 3310, 3311,
+				3808, 4308 and 4810)</li>
+			<li>Reduce showing zones</li>
+			<li>Fixes</li>
+		</ul> <b>0.9.1</b>
+		<ul>
+			<li>Fixes</li>
+		</ul> <b>0.9</b>
+		<ul>
+			<li>First release</li>
+		</ul>
+	</small>
+</body>
+</html>

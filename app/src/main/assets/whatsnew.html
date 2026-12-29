@@ -1,4 +1,10 @@
+<!DOCTYPE html>
 <html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<link rel="stylesheet" href="style.css" />
+</head>
 <body>
 	<small>
 		<h2>AVR-Remote - Release notes</h2>
@@ -7,6 +13,35 @@
 					the plug of your receiver for about a minute.</b></i>
 		</p>
 		</p>
+		</ul>
+		<b>2.0.0</b>
+		<ul>
+			<li><b>New look:</b> three button styles and several backgrounds, or
+				your own picture. The app asks once, later it is in the settings.
+				"Classic" keeps the buttons you know (pskiwi)</li>
+			<li><b>The menu is now behind the three dots</b> at the top right, and
+				some items have moved. <i>Help, What moved?</i> shows where to
+				(pskiwi)</li>
+			<li>The settings are shorter, rarely used ones are on pages of their
+				own (pskiwi)</li>
+			<li>New help with short instructions, in English and German
+				(pskiwi)</li>
+			<li>The volume key shows the level as a bar, lists have a close button
+				(pskiwi)</li>
+			<li>Better on tablets, foldables and in split screen: dialogs stay open
+				when you rotate or unfold (pskiwi)</li>
+			<li>Fixed: a macro with a colon in its name was lost after a restart
+				(#97/pskiwi)</li>
+			<li>Fixed: all your renames could be lost when one name contained an
+				invalid character (#98/pskiwi)</li>
+			<li>Fixed: a zone that follows the main zone did not show its input
+				(#100/pskiwi)</li>
+			<li>Fixed: opening an option right after changing the input or sound
+				mode could fail (#102/pskiwi)</li>
+			<li>Fixed: when the receiver lost power, the app took minutes to notice and
+				then called its address wrong. It now notices within about 20 seconds
+				and connects again by itself (#106/pskiwi)</li>
+			<li>Removed: Napster and the text colour setting (pskiwi)</li>
 		</ul>
 		<b>1.9.1</b>
 		<ul>
@@ -68,7 +103,7 @@
 			<li><b>Mobile network:</b> without Wi-Fi the app no longer tries to
 				reach a receiver outside your local network. If you control your
 				receiver from elsewhere, over a VPN or a forwarded port, switch on
-				Settings &gt; Network Settings &gt; Use mobile network (pskiwi)</li>
+				Settings &gt; Advanced &gt; Use mobile network (pskiwi)</li>
 			<li>Connections to the receiver go through the Wi-Fi even when mobile
 				data is on (pskiwi)</li>
 			<li>The receiver search is much faster, works in networks larger

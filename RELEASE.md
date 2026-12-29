@@ -5,15 +5,16 @@ because none of it was recorded anywhere and most of it is not guessable from th
 
 ## What the automation does — and what it does not
 
-`.github/workflows/releasebuild.yml` triggers on a tag matching `v*`. It builds with JDK 17, signs
-the release APK from the repository secrets, renames it to `avr-remote-<tag>.apk` and attaches it to
+`.github/workflows/releasebuild.yml` triggers on a tag matching `v*`. It builds with JDK 17: tests
+and lint in a first job without the signing key, then `assembleRelease` in a second one that signs
+the APK from the repository secrets, renames it to `avr-remote-<tag>.apk` and attaches it to
 a **GitHub Release**, whose description it fills from the release notes (see below). A tag containing
 `rc` produces a pre-release.
 
-The description is generated from `app/src/main/assets/whatsnew.html`, the same file the in-app
-dialog renders: `misc/release-notes.py` cuts out the block whose `<b>version</b>` heading matches the
+The description is generated from `app/src/main/assets/whatsnew.html`, the same file the English
+in-app list renders: `misc/release-notes.py` cuts out the block whose `<b>version</b>` heading matches the
 tag without its leading `v` and turns the `<li>` items into Markdown bullets. So the notes are
-written once, in step 2 below, and both places get them.
+written once, in step 2 below, and both places get them; the German list in the app is a file of its own.
 
 **This is a deliberate trade, and it costs.** The workflow used to set no description at all, so the
 1.6.0 and 1.6.1 pages were written by hand afterwards — and written *longer* than the in-app dialog:
@@ -33,6 +34,11 @@ sign for anything else: by the time the step runs the tag is pushed and the APK 
 there would leave a tag with no release at all. The two things that trigger it are notes that were
 never written and a heading that does not match the tag exactly — `<b>v1.6.1</b>` or `<b>1.6.1a</b>`
 for tag `v1.6.1` do not match. Only whitespace inside the `<b>` is tolerated.
+
+**The actions in this workflow are pinned to commit hashes**, with the version in a comment behind
+them. Nothing updates them by itself; to take a newer version, look up the commit of its tag with
+`git ls-remote --tags` and replace both. Where it prints a second line ending in `^{}`, that one is
+the commit.
 
 **There is no Play Store automation.** No fastlane, no gradle-play-publisher, no service account —
 the Play upload has always been done by hand in the Play Console, and still has to be. The GitHub
@@ -69,21 +75,31 @@ the alias CI actually signs with comes from the `KEY_ALIAS` secret and cannot be
    `app/src/main/AndroidManifest.xml` and nowhere else — there is no `versionCode` in
    `app/build.gradle`. Both must be raised; Play rejects a `versionCode` that is not higher than the
    last one.
-2. **Add release notes** in two places, which say the same thing at different lengths.
+2. **Add release notes** in three places, which say the same thing at different lengths.
 
-   `app/src/main/assets/whatsnew.html` is the in-app dialog **and the GitHub release description** —
+   `app/src/main/assets/whatsnew.html` is the in-app list **and the GitHub release description** —
    a new `<b>version</b>` block at the top of the list, with the version written exactly as in the
-   tag but without the `v`. `AboutActivity` renders the file, and `AVRRemote` opens it automatically
+   tag but without the `v`. `AboutActivity` renders the file (*⋮ → About AVR-Remote*, second tab), and `AVRRemote` opens it automatically
    on the first start after an update, but only once a receiver is configured: the check in
    `AVRRemote.showChangeLog()` is `getConnectionConfig().isDefined() && AVRSettings.isShowChangeLog(this)`,
    and it waits until the permission dialogs of that start are answered.
    `isShowChangeLog()` compares `packageInfo.versionCode` against the stored `AVRLastVersionCode`
    preference, so **an unchanged `versionCode` means nobody ever sees the notes**.
+   A fresh installation gets nothing, there is no older version to compare with.
 
-   **English only.** The app ships two locales, but this file is not one of the localised resources —
-   there is a single `assets/whatsnew.html`, and German readers get the English text in the dialog
-   just as they do on the release page. Adding a German block would show it to everyone, twice. The
-   German wording belongs in `version.xml` below, where the Console splits it by language tag.
+   A big release can have pages to swipe through as well, one picture and one sentence each, in both
+   languages (`NewsActivity`, `News…` in `strings.xml`, `newsMore` in `lists.xml`). They are shown
+   instead of the list to anyone who updates from before `NewsActivity.VERSION_CODE`, so a later small
+   release leaves them alone (anyone among them who has not chosen a look yet gets the pages
+   before that choice, ahead of the permission dialogs and with or without a receiver, see
+   `AVRRemote.onCreate`): whoever has seen them gets the list, whoever skipped that version still
+   gets the pages. If the `versionCode` they were written for changes before the release, change the
+   constant with it. For the next big release, replace the pages, `NewsTitle`,
+   `NewsWelcome`, `NewsTour` and the constant.
+
+   **`assets/whatsnew-de.html` is the same list in German**, for the app only; the release page takes the
+   English one. Every new block goes into both, `HelpPagesTest` compares the versions and the number
+   of entries. Versions before 1.6.0 were left in English there.
 
    `version.xml` is the Play Store wording, 500 characters per language. It is **not** checked in;
    `.gitignore` covers it, because it is input for the Console rather than part of the app. Its
@@ -175,6 +191,17 @@ the alias CI actually signs with comes from the `KEY_ALIAS` secret and cannot be
       and the store SVG).
 
 ### Store listing
+
+**Foldable screenshots are required from April 2027** for every listing update, beside the two phone
+screenshots. Three at least, up to eight, PNG or JPEG, at most 8 MB, sides 960 to 3840 px
+([help page](https://support.google.com/googleplay/android-developer/answer/9866151),
+[capture commands](https://developer.android.com/google/play/requirements/screenshots-android-cli)):
+
+| Screen | Ratio | Emulator output |
+| --- | --- | --- |
+| 1:1 foldable, unfolded | 1:1 | 2106 × 2106 |
+| 4:3 foldable, unfolded, landscape | 4:3 | 2688 × 2016 |
+| 4:3 foldable, folded, portrait | 10:16 | 1260 × 2016 |
 
 Not part of a release — the listing has its own review and can be edited at any time. The text lives
 in [store-listing.txt](store-listing.txt), both languages, short and full description, with the

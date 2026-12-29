@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lauter und Leiser in der Wippe: keine eigene Flaeche, nur der Druck - mit
+     derselben Welle wie custom_button -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/buttonRipple">
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="@android:color/white" />
+            <corners android:radius="@dimen/panel_corners" />
+        </shape>
+    </item>
+</ripple>

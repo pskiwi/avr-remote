@@ -98,18 +98,29 @@ on their own, so no traffic is not evidence of anything. The reading loop theref
 silence itself.
 
 **The read watchdog.** The socket carries `setSoTimeout(READ_TIMEOUT)` (5 s), which is a tick rate
-and not a deadline — a quiet connection is normal. After `IDLE_PROBE` (60 s) without a single byte
-the receiver thread sends one `PW?` itself; if `PROBE_GRACE` (10 s) passes with no answer it closes
-the connection and the reconnect loop builds a new one. `PW?` because every model answers it in
+and not a deadline — a quiet connection is normal. After `IDLE_PROBE` (10 s) without a single byte
+the receiver thread sends a `PW?` itself, and a second one 5 s later if nothing came; if
+`PROBE_GRACE` (10 s) passes with no answer it closes the connection and the reconnect loop builds a
+new one. So a receiver that loses mains power is noticed within about 20 s; up to 1.9.1 `IDLE_PROBE`
+was 60 s and it took over a minute. Two probes, because an AVR-3310 ignores most queries for about
+1.5 s after an input or mode change: one missed answer must not cost a live connection. The grace
+stayed at 10 s, so a slow receiver gets as long to answer as before.
+
+A connection on which nothing has arrived yet gets `FIRST_ANSWER_GRACE` (60 s) instead, 70 s in all
+as up to 1.9.1. After a power cut an AVR-3310 accepted the connection and gave its first answer only
+15 s later (measured 2026-12-29); hanging up on a slower one after 20 s would start it over again and
+again. `PW?` because every model answers it in
 every state — a receiver in standby replies `PWSTANDBY`, which is where `StatusFlag.Power` comes
 from in the first place.
 
 Silence is counted in timeout ticks rather than by the clock, because the question is "were we
 awake and heard nothing": a frozen thread stops counting, where the clock would run on.
 
-**What it costs is one probe per minute, forever.** Nothing else sends on the control channel while
-the user is idle, so the watchdog never finds the line busy: measured on an AVR-3310, four probes in
-four minutes, each answered within 22–118 ms. A resting connection used to rest; now it ticks.
+**What it costs is one probe every 10 s while the app is open.** Nothing else sends on the control
+channel while the user is idle, so the watchdog never finds the line busy: measured on an AVR-3310
+with the old interval, four probes in four minutes, each answered within 22–118 ms. In the log that
+is at least two lines per probe, so the last 500 lines in a report reach back about 40 minutes at
+most. A resting connection used to rest; now it ticks.
 
 **Doze is less of a worry than it looks**, and for a reason outside this file: with the screen off
 `ActiveHandler` hangs up 10 s after the activity pauses (*Who decides when to hang up*), so there is
@@ -126,8 +137,14 @@ idle:
 ```
 
 The abort came from the suspended network, not from the watchdog — it arrives through `readChar()`
-like any other `IOException` and is passed on. What remains untested is a foreground connection
-held across a real Doze window; there the ticks would accumulate while the network is down.
+like any other `IOException`. `Receiver.run()` closes the connection on every one of them, the same
+way as at the end of the stream. It used to read again, which was harmless after this abort (the next
+read returned end-of-stream) but not after a TCP reset: `SocketInputStream` remembers that one and
+throws `Connection reset` on every further read, so the thread would spin and the reconnect loop
+wait forever. `ConnectorTest` pins it. A lost Wi-Fi takes the abort path too, the system kills the
+bound socket itself, so `wifiChanged()` needs no explicit reconnect (Pixel 8, 2026-10-10). What remains
+untested is a foreground connection held across a real Doze window; there the ticks would accumulate
+while the network is down.
 
 Two rules in the reading loop are load-bearing:
 
@@ -142,8 +159,8 @@ Two rules in the reading loop are load-bearing:
   enough for it to matter.
 
 `core/ConnectorTest` covers both on the JVM against a fake receiver on a local `ServerSocket`, with
-the three timings injected through a package-private constructor so the suite spends milliseconds
-where the app spends minutes.
+the four timings injected through a package-private constructor so the suite spends milliseconds
+where the app spends seconds.
 
 ### What the receiver does when its one session is taken
 
@@ -202,7 +219,7 @@ The 60 s are a cap, not the window, and the reason for the cap is that the disco
 set as high as two hours while `isRunning()` is only worth seconds: it rests on
 `Socket.isConnected()`, which stays `true` forever once a connect succeeded, including for a socket
 Doze severed long ago. The shortcut is for rotation, dialogs and tab switches. The read watchdog
-does take such a socket down now, but only some 70 s after it went quiet and only while the
+does take such a socket down now, but only some 20 s after it went quiet and only while the
 receiver thread is really running — which in the background is exactly what is not guaranteed. So
 the cap stays.
 
@@ -359,6 +376,29 @@ Three details keep it from lying:
   next dialog recommends the mains plug for an address we never spoke to. The failure path in
   `Reconnector.run()` does not call `clearState()`, so the flag still outlives the run that sets
   it.
+
+### A receiver that is only away for a moment
+
+Cut the mains and plug it back in, and the reconnect loop finds the receiver again by itself. The
+hint used to come first: the progress dialog gives up after 33 s, and with nothing answering the
+assistant announced an invalid address and offered a scan — for an address that had worked a minute
+earlier (seen on an AVR-3310 in December 2026, same address before and after). So
+`ConnectionProgressMonitor` asks `ResilentConnector.isExpectedBack()` first and keeps trying while
+that is true: this very address held a connection until less than `RETURN_WAIT` (3 min) ago, and an
+attempt within the last `BOOT_WAIT` (60 s) got no answer.
+
+- `RETURN_WAIT` ends because DHCP may hand the receiver another address after a power cut, and then
+  the scan is the right advice.
+- `BOOT_WAIT` covers the end of the boot, where port 80 may answer before port 23 does and look like
+  a taken control session. A receiver that answered all along never counts as expected back, so the
+  busy hint of a real ghost session comes as early as before. Two exceptions: if the phone itself had
+  no network when the connection dropped, it can come one 33 s round later, and with an extended
+  config, where nothing is probed, any failed connect counts as silence and waits for `RETURN_WAIT`.
+- A missing Wi-Fi or a missing permission is not waited out either.
+
+Cancelling the progress dialog in that time only closes it, the hint still comes later if it has to.
+And a hint that is open when the connection comes up closes itself (`closeProblem()`), unless it has
+already been answered.
 
 Why a dialog and not a log line: `debugMode` defaults to `adb`, so there is no file log on a
 normal installation and no way to ask for one after the fact. Whatever the app does not say on

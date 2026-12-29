@@ -16,13 +16,16 @@
  */
 package de.pskiwi.avrremote;
 
+import android.view.View;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.DialogInterface.OnCancelListener;
 import android.content.DialogInterface.OnClickListener;
+import android.os.Bundle;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
 import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.scan.AVRScanner;
@@ -125,10 +128,20 @@ public final class ConfigurationAssistant {
 		if (visible.get() || !ctx.isShowing()) {
 			return false;
 		}
+		RestorableDialog.show(ctx, RestorableDialog.MODEL_LIST, new Bundle());
+		return true;
+	}
+
+	/**
+	 * Fuer AVRRemote.onCreateDialog(). Die Liste muss Drehen und Aufklappen
+	 * ueberstehen: checkModel() fragt nur einmal je Prozess, sie kaeme sonst
+	 * nicht wieder.
+	 */
+	Dialog createModelListDialog() {
 		final AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
 		visible.set(true);
 		builder.setCancelable(true);
-		ModelListPreference.setTitleWithHint(builder,
+		final View title = ModelListPreference.setTitleWithHint(builder,
 				ctx.getText(R.string.SetupMessageModel));
 		Logger.setLocation("showSetupDialog-1");
 
@@ -153,8 +166,11 @@ public final class ConfigurationAssistant {
 
 			}
 		});
-		builder.create().show();
-		return true;
+		RestorableDialog.discardOnDismiss(ctx, RestorableDialog.MODEL_LIST,
+				builder);
+		final Dialog dialog = builder.create();
+		DialogTitle.connect(title, dialog);
+		return dialog;
 	}
 
 	public void checkStatus(ReceiverStatus currentStatus) {
@@ -250,8 +266,11 @@ public final class ConfigurationAssistant {
 				visible.set(false);
 			}
 		});
-		AlertDialog alert = builder.create();
+		final AlertDialog alert = builder.create();
 		alert.show();
+		if (!setupMode) {
+			problem = alert;
+		}
 	}
 
 	/**
@@ -296,7 +315,7 @@ public final class ConfigurationAssistant {
 				visible.set(false);
 			}
 		});
-		builder.create().show();
+		problem = builder.show();
 	}
 
 	private void alertNoWLan() {
@@ -335,8 +354,7 @@ public final class ConfigurationAssistant {
 				visible.set(false);
 			}
 		});
-		AlertDialog alert = builder.create();
-		alert.show();
+		problem = builder.show();
 	}
 
 	private void checkReset() {
@@ -380,8 +398,32 @@ public final class ConfigurationAssistant {
 						visible.set(false);
 					}
 				});
-		AlertDialog alert = builder.create();
-		alert.show();
+		problem = builder.show();
+	}
+
+	/**
+	 * Die Verbindung steht, der Hinweis ist ueberholt. Einen, der schon
+	 * beantwortet ist, laesst das in Ruhe: ein laufender Suchlauf oder
+	 * Neustart gibt visible selbst wieder frei.
+	 */
+	void closeProblem() {
+		if (problem != null && problem.isShowing()) {
+			Logger.info("assistant: connected -> closing the hint");
+			problem.dismiss();
+			visible.set(false);
+		}
+		problem = null;
+	}
+
+	/**
+	 * Ob der Receiver nur gerade weg ist, siehe ResilentConnector. Fehlt das
+	 * WLAN oder die Berechtigung, liegt es daran, und der Hinweis kommt gleich.
+	 */
+	boolean isReceiverExpectedBack(ReceiverStatus currentStatus) {
+		return (currentStatus.is(StatusFlag.WLAN) || EmulationDetector
+				.isEmulator())
+				&& !AVRSettings.isLocalNetworkBlocked(ctx)
+				&& app.getConnector().isExpectedBack();
 	}
 
 	public boolean isVisible() {
@@ -390,6 +432,8 @@ public final class ConfigurationAssistant {
 
 	private final AVRRemote ctx;
 	private final AVRApplication app;
+	/** Der offene Hinweis auf ein Verbindungsproblem, siehe closeProblem(). */
+	private Dialog problem;
 	private final AtomicBoolean visible = new AtomicBoolean();
 	/** Siehe checkModel(). Statisch, weil der Assistent je Activity neu entsteht. */
 	private static boolean modelAskedInProcess;

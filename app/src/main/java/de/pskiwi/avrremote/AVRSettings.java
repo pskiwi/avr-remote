@@ -24,6 +24,7 @@ import java.util.Map;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -36,11 +37,17 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.preference.EditTextPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceClickListener;
 import android.preference.PreferenceActivity;
+import android.preference.PreferenceGroup;
 import android.preference.PreferenceManager;
+import android.preference.PreferenceScreen;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import de.pskiwi.avrremote.core.ConnectionConfiguration;
 import de.pskiwi.avrremote.log.LogMode;
 import de.pskiwi.avrremote.log.Logger;
@@ -54,6 +61,8 @@ public final class AVRSettings extends PreferenceActivity implements
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		addPreferencesFromResource(R.xml.settings);
+		addTitle(findViewById(android.R.id.content),
+				getString(R.string.Settings), this::finish);
 		EdgeToEdge.apply(this);
 
 		getPreferenceScreen().getSharedPreferences()
@@ -63,24 +72,34 @@ public final class AVRSettings extends PreferenceActivity implements
 		initRegions();
 		summaryUpdater = new PreferenceSummaryUpdater(this);
 
-		Preference customPref = (Preference) findPreference("customBackground");
-		customPref
-				.setOnPreferenceClickListener(new OnPreferenceClickListener() {
-
+		findPreference("look").setOnPreferenceClickListener(
+				new OnPreferenceClickListener() {
 					public boolean onPreferenceClick(Preference preference) {
-
-						AVRSettings.this
-								.startActivityForResult(
-										new Intent(
-												Intent.ACTION_PICK,
-												android.provider.MediaStore.Images.Media.INTERNAL_CONTENT_URI),
-										SELECT_IMAGE);
-
+						startActivity(KeyStyleActivity
+								.createSettingsIntent(AVRSettings.this));
 						return true;
 					}
-
 				});
-		updateEnablement();
+		findPreference("rename").setOnPreferenceClickListener(
+				new OnPreferenceClickListener() {
+					public boolean onPreferenceClick(Preference preference) {
+						showRename();
+						return true;
+					}
+				});
+	}
+
+	/**
+	 * Die Liste nennt die Eingaenge und Modi des Modells. Ein eben erst
+	 * gewaehltes uebernimmt sonst erst onStop(), und das laeuft, nachdem der
+	 * naechste Bildschirm seine Liste schon aufgebaut hat.
+	 */
+	private void showRename() {
+		if (changed) {
+			getApp().reconfigure();
+			changed = false;
+		}
+		startActivity(new Intent(this, RenameActivity.class));
 	}
 
 	/**
@@ -91,44 +110,96 @@ public final class AVRSettings extends PreferenceActivity implements
 	private void initRegions() {
 		final ListPreference pref = (ListPreference) findPreference(MODEL_AREA);
 		final String[] regions = getResources().getStringArray(R.array.regions);
+		final String[] names = getResources().getStringArray(
+				R.array.regionNames);
 		final String automatic = getApp().getModelConfigurator()
 				.getAutomaticArea().name();
 		final String[] entries = new String[regions.length + 1];
 		final String[] values = new String[regions.length + 1];
 		values[0] = "";
 		for (int i = 0; i < regions.length; i++) {
-			entries[i + 1] = regions[i];
+			entries[i + 1] = names[i];
 			values[i + 1] = regions[i];
 			// "North America" -> "NorthAmerica"
 			if (regions[i].replace(" ", "").equals(automatic)) {
-				entries[0] = getString(R.string.RegionAutomatic, regions[i]);
+				entries[0] = getString(R.string.RegionAutomatic, names[i]);
 			}
 		}
 		pref.setEntries(entries);
 		pref.setEntryValues(values);
 	}
 
-	private void updateEnablement() {
-		boolean enable = getBackgroundTheme(this) == BackgroundTheme.Custom;
-		Preference customPref = (Preference) findPreference("customBackground");
-		customPref.setEnabled(enable);
-		Preference colorPref = (Preference) findPreference("AVRTextColor");
-		colorPref.setEnabled(enable);
+	@Override
+	public boolean onPreferenceTreeClick(PreferenceScreen screen,
+			Preference preference) {
+		final boolean ret = super.onPreferenceTreeClick(screen, preference);
+		// Der Dialog ist hier schon offen: performClick() zeigt ihn vorher.
+		preparePages();
+		keepInput(getPreferenceScreen());
+		return ret;
 	}
 
-	public void onActivityResult(int requestCode, int resultCode, Intent data) {
-		super.onActivityResult(requestCode, resultCode, data);
-		if (requestCode == SELECT_IMAGE)
-			if (resultCode == Activity.RESULT_OK) {
-				Uri selectedImage = data.getData();
-				Logger.info("set background: own image");
-				AVRSettings.setCustomBackground(this, selectedImage.toString());
+	@Override
+	protected void onRestoreInstanceState(Bundle state) {
+		super.onRestoreInstanceState(state);
+		// nach einer Drehung öffnet das Framework Unterseite und Eingabefeld
+		// von selbst
+		preparePages();
+		keepInput(getPreferenceScreen());
+	}
+
+	/**
+	 * Eine Unterseite ist ein Dialog mit eigenem Fenster über den ganzen
+	 * Bildschirm. {@link EdgeToEdge} der Activity erreicht ihn nicht, und das
+	 * Theme zeigt keinen Titel - beides bekommt er hier.
+	 */
+	private void preparePages() {
+		for (String key : PAGES) {
+			final PreferenceScreen page = (PreferenceScreen) findPreference(key);
+			final Dialog dialog = page.getDialog();
+			if (dialog == null || !dialog.isShowing()) {
+				continue;
 			}
+			final ViewGroup content = dialog.findViewById(android.R.id.content);
+			if (content == null || content.getChildCount() != 1
+					|| content.findViewById(R.id.screenTitle) != null) {
+				continue;
+			}
+			addTitle(content, page.getTitle(), dialog::dismiss);
+			EdgeToEdge.apply(content);
+		}
+	}
+
+	/** Setzt die Titelzeile über die Liste, die das Framework gebaut hat. */
+	private void addTitle(ViewGroup content, CharSequence title, Runnable back) {
+		final View list = content.getChildAt(0);
+		content.removeView(list);
+		final ViewGroup titled = (ViewGroup) getLayoutInflater().inflate(
+				R.layout.settings_page, content, false);
+		ScreenTitle.init(titled, title, back);
+		titled.addView(list, new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+		content.addView(titled);
+	}
+
+	/** Ein Tipp neben ein offenes Eingabefeld verwürfe das Getippte. */
+	private static void keepInput(PreferenceGroup group) {
+		for (int i = 0; i < group.getPreferenceCount(); i++) {
+			final Preference p = group.getPreference(i);
+			if (p instanceof PreferenceGroup) {
+				keepInput((PreferenceGroup) p);
+			} else if (p instanceof EditTextPreference) {
+				final Dialog dialog = ((EditTextPreference) p).getDialog();
+				if (dialog != null) {
+					dialog.setCanceledOnTouchOutside(false);
+				}
+			}
+		}
 	}
 
 	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
 			String key) {
-		updateEnablement();
+		changed = true;
 		// Meldet eine neue Adresse bei Privacy an, bevor die nächste Zeile sie
 		// protokolliert: einen Hostnamen erkennt sie sonst nicht.
 		for (int i = 0; i < MAX_RECEIVERS; i++) {
@@ -439,6 +510,7 @@ public final class AVRSettings extends PreferenceActivity implements
 	protected void onStop() {
 		super.onStop();
 		getApp().reconfigure();
+		changed = false;
 		Logger.info("stop preferences");
 	}
 
@@ -507,8 +579,10 @@ public final class AVRSettings extends PreferenceActivity implements
 		Logger.info("reset all settings ...");
 		// nur 1. IP behalten
 		final String avrip = getAVRIP(ctx, 0);
+		// Die Frage nach dem Aussehen gehoert zum ersten Start, sonst kaeme sie
+		// irgendwann danach, beim naechsten Drehen.
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit().clear()
-				.commit();
+				.putBoolean(LOOK_CHOSEN, true).commit();
 		setAVRIP(ctx, avrip, 0);
 		Logger.info("reset all settings ok.");
 	}
@@ -600,16 +674,31 @@ public final class AVRSettings extends PreferenceActivity implements
 		}
 	}
 
-	public static ColorType getTextColor(Context ctx) {
-		return ColorType
-				.fromString(PreferenceManager.getDefaultSharedPreferences(ctx)
-						.getString("AVRTextColor", ""));
+	/** Wurde das Aussehen schon gewaehlt, siehe KeyStyleActivity */
+	public static boolean isLookChosen(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(
+				LOOK_CHOSEN, false);
+	}
+
+	public static void setLook(Context ctx, KeyStyle style,
+			BackgroundTheme background, String ownImage, String crop) {
+		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
+				.putString(KEY_STYLE, style.name())
+				.putString(BACKGROUND_THEME, background.name())
+				.putString(AVR_BACKGROUND, ownImage)
+				.putString(BACKGROUND_CROP, crop)
+				.putBoolean(LOOK_CHOSEN, true).apply();
+	}
+
+	public static KeyStyle getKeyStyle(Context ctx) {
+		return KeyStyle.fromString(PreferenceManager
+				.getDefaultSharedPreferences(ctx).getString(KEY_STYLE, ""));
 	}
 
 	public static BackgroundTheme getBackgroundTheme(Context ctx) {
 		return BackgroundTheme.fromString(PreferenceManager
 				.getDefaultSharedPreferences(ctx).getString(
-						"AVRBackgroundTheme", ""));
+						BACKGROUND_THEME, ""));
 	}
 
 	public static boolean isDevelopMode(Context ctx) {
@@ -635,8 +724,6 @@ public final class AVRSettings extends PreferenceActivity implements
 	}
 
 	public static boolean isShowChangeLog(Context ctx) {
-		final String settingsKey = "AVRLastVersionCode";
-
 		final int versionCode;
 		try {
 			versionCode = ctx.getPackageManager().getPackageInfo(
@@ -646,14 +733,25 @@ public final class AVRSettings extends PreferenceActivity implements
 			return false;
 		}
 		int lastCode = PreferenceManager.getDefaultSharedPreferences(ctx)
-				.getInt(settingsKey, 0);
+				.getInt(LAST_VERSION, 0);
 		if (lastCode == versionCode) {
 			return false;
 		}
 		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
 				.putInt(PREVIOUS_VERSION, lastCode)
-				.putInt(settingsKey, versionCode).commit();
+				.putInt(LAST_VERSION, versionCode).commit();
 		return true;
+	}
+
+	/**
+	 * versionCode, dessen Neuigkeiten zuletzt gezeigt wurden, siehe
+	 * isShowChangeLog(). Gemerkt wird er mit eingerichtetem Receiver oder
+	 * beim Verlassen der Neuigkeiten vor der Auswahl des Aussehens; beides gab
+	 * es bei einer Neuinstallation noch nicht, sie hat dort also 0.
+	 */
+	static int getLastVersion(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getInt(
+				LAST_VERSION, 0);
 	}
 
 	/** versionCode vor dem letzten Update, 0 nach einer Neuinstallation. */
@@ -677,19 +775,15 @@ public final class AVRSettings extends PreferenceActivity implements
 				.putInt(AVR_INDEX, index).commit();
 	}
 
-	private static void setCustomBackground(Context ctx, String uri) {
-		PreferenceManager.getDefaultSharedPreferences(ctx).edit()
-				.putString(AVR_BACKGROUND, uri).commit();
-	}
-
 	public static String getCustomBackground(Context ctx) {
 		return PreferenceManager.getDefaultSharedPreferences(ctx).getString(
 				AVR_BACKGROUND, "");
 	}
 
-	public static boolean isNapsterEnabled(Context ctx) {
-		return PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(
-				"AVRNapster", false);
+	/** Ausschnitt des eigenen Bildes, siehe {@link ImageCrop} */
+	public static String getBackgroundCrop(Context ctx) {
+		return PreferenceManager.getDefaultSharedPreferences(ctx).getString(
+				BACKGROUND_CROP, "");
 	}
 
 	public static boolean isShowHelp(Context ctx, HelpType help) {
@@ -787,24 +881,32 @@ public final class AVRSettings extends PreferenceActivity implements
 	public static LogMode getDebugMode(Context ctx) {
 		return LogMode
 				.fromString(PreferenceManager.getDefaultSharedPreferences(ctx)
-						.getString("debugMode", "adb"));
+						.getString("debugMode", DEFAULT_DEBUG_MODE));
 
 	}
 
+	/** Seit dem letzten reconfigure() etwas geaendert? */
+	private boolean changed;
 	private PreferenceSummaryUpdater summaryUpdater;
+	static final String DEFAULT_DEBUG_MODE = "adb";
+	private static final String[] PAGES = { "pageReceivers", "pageAdvanced" };
 	private static final String MODEL_AREA = "AVRModelArea";
 	private static final String REPORTED_AREA = "AVRReportedArea";
 	private static final String REPORTED_AREA_IP = "AVRReportedAreaIP";
 	private boolean visible;
 	private static final String AVR_INDEX = "AVRIndex";
 	private static final String AVR_BACKGROUND = "AVRBackground";
+	private static final String BACKGROUND_CROP = "AVRBackgroundCrop";
 	private static final String LEVEL_PRESET = "LevelPreset";
 	private final static String AVRIP = "avrip";
+	private final static String KEY_STYLE = "AVRKeyStyle";
 	private final static String AVRMACRO = "avrmacro_";
+	private final static String BACKGROUND_THEME = "AVRBackgroundTheme";
+	private final static String LOOK_CHOSEN = "AVRLookChosen";
+	private final static String LAST_VERSION = "AVRLastVersionCode";
 	private final static String PREVIOUS_VERSION = "AVRPreviousVersionCode";
 	private final static String NOTIFICATION_KEY = "AVRNotification";
 	private final static String LOCAL_NETWORK_ASKED = "local-network-asked";
-	protected static final int SELECT_IMAGE = 6789;
 	public static final int REQUEST_POST_NOTIFICATIONS = 1;
 	public static final int REQUEST_ACCESS_LOCAL_NETWORK = 2;
 	

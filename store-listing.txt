@@ -52,7 +52,7 @@ MADE FOR DAILY USE
 • Rename inputs and zones so the app shows your names, not "CD" and "DVD"
 • Up to three receivers, switched from inside the app
 • An optional notification puts volume control in the status bar without opening the app
-• Your own background image, text colour and theme
+• Three button styles and several backgrounds, or your own picture
 
 HOW IT CONNECTS
 
@@ -109,7 +109,7 @@ FÜR DEN TÄGLICHEN GEBRAUCH
 • Eingänge und Zonen umbenennen, damit die App Ihre Namen zeigt und nicht „CD“ und „DVD“
 • Bis zu drei Receiver, umschaltbar in der App
 • Eine optionale Benachrichtigung bringt die Lautstärkeregelung in die Statusleiste, ohne die App zu öffnen
-• Eigenes Hintergrundbild, eigene Textfarbe und eigenes Design
+• Drei Tastenstile und mehrere Hintergründe oder ein eigenes Bild
 
 WIE DIE VERBINDUNG ZUSTANDE KOMMT
 

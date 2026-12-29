@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="horizontal" android:layout_width="fill_parent"
+	android:layout_height="fill_parent" android:paddingLeft="@dimen/screen_padding"
+	android:paddingRight="@dimen/screen_padding">
+	<LinearLayout android:orientation="vertical"
+		android:layout_width="wrap_content" android:layout_height="fill_parent"
+		android:paddingRight="20dip" android:paddingTop="20dip">
+		<ImageButton android:id="@+id/btnZone"
+			android:layout_width="@dimen/round_button_size"
+			android:layout_height="@dimen/round_button_size"
+			android:background="?attr/roundKeyBackground" />
+		<ImageButton android:id="@+id/btnMute"
+			android:layout_width="@dimen/round_button_size"
+			android:layout_height="@dimen/round_button_size"
+			android:background="?attr/roundKeyBackground" />
+	</LinearLayout>
+	<LinearLayout android:orientation="vertical"
+		android:layout_width="wrap_content" android:layout_height="fill_parent"
+		android:layout_weight="4" android:paddingTop="20dip"
+		android:paddingRight="20dip">
+		<Button android:id="@+id/btnInput" style="@style/SelectButton"
+				android:text="@string/Input" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" />
+		<Button android:id="@+id/btnMode" style="@style/SelectButton"
+				android:text="@string/SurroundMode" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" />
+		<Button android:id="@+id/btnDisplay" style="@style/MainButton" android:gravity="start|center_vertical"
+				android:paddingLeft="20dip" android:text="@string/OnScreenDisplay"
+			android:layout_width="fill_parent" android:layout_height="wrap_content" />
+	</LinearLayout>
+
+	<!-- so hoch wie Eingang und Modus, damit die Reihen fluchten -->
+	<LinearLayout android:orientation="vertical"
+		android:paddingTop="20dip" android:layout_width="wrap_content"
+		android:layout_height="fill_parent" android:paddingRight="20dip"
+		android:layout_weight="1" android:id="@+id/panelMenus">
+		<Button android:id="@+id/btnQuick" style="@style/MainButton"
+			android:minHeight="@dimen/select_min_height" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:text="@string/quickSelect" />
+
+		<Button android:id="@+id/btnLevels" style="@style/MainButton"
+			android:minHeight="@dimen/select_min_height" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:text="@string/Level" />
+		<Button android:id="@+id/btnExtras" style="@style/MainButton" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:text="@string/Options" />
+	</LinearLayout>
+
+	<!-- macro_min_width: Platz fuer "Stopp", sonst wird die Spalte waehrend der
+		Aufnahme breiter und schiebt alles andere -->
+	<LinearLayout android:orientation="vertical"
+		android:paddingTop="20dip" android:layout_width="wrap_content"
+		android:layout_height="fill_parent" android:paddingRight="20dip"
+		android:layout_weight="1">
+		<Button android:id="@+id/btnMacro1" style="@style/MainButton"
+			android:minWidth="@dimen/macro_min_width"
+			android:minHeight="@dimen/select_min_height" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:text="F1" />
+		<Button android:id="@+id/btnMacro2" style="@style/MainButton"
+			android:minWidth="@dimen/macro_min_width"
+			android:minHeight="@dimen/select_min_height" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:text="F2" />
+		<Button android:id="@+id/btnMacro3" style="@style/MainButton"
+			android:minWidth="@dimen/macro_min_width" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:text="F3" />
+	</LinearLayout>
+
+
+	<LinearLayout android:id="@+id/panelVolume" android:orientation="vertical"
+		android:layout_width="@dimen/remote_volume_btn_size"
+		android:layout_height="fill_parent"
+		android:layout_marginTop="20dip"
+		android:background="?attr/volumePanelBackground"
+			android:foreground="?attr/volumeBar">
+		<ImageButton android:id="@+id/btnVolUp" android:src="@drawable/plus"
+			android:layout_width="fill_parent" android:layout_height="64dip"
+			android:background="?attr/rockerBackground" />
+		<!-- autoSize greift ab Android 8, darunter bleibt es bei textSize -->
+		<TextView android:id="@+id/textVolume"
+			android:layout_width="fill_parent" android:layout_height="0dip"
+			android:layout_weight="1" android:minHeight="64dip"
+			android:gravity="center" android:paddingLeft="4dip"
+			android:paddingRight="4dip" android:textColor="@color/button_text"
+			android:textSize="28sp" android:maxLines="2"
+			android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+			android:autoSizeMaxTextSize="28sp" />
+		<ImageButton android:id="@+id/btnVolDown" android:src="@drawable/minus"
+			android:layout_width="fill_parent" android:layout_height="64dip"
+			android:background="?attr/rockerBackground" />
+	</LinearLayout>
+
+</LinearLayout>

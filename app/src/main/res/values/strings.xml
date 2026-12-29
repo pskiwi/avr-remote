@@ -20,7 +20,6 @@
 	<string name="NoIpDefined">The defined network address is not valid. Do you
 		want to scan the local network for a receiver ?</string>
 	<string name="ConfigProblem">Configuration problem</string>
-	<string name="Undefined">undefined</string>
 
 	<string name="Status">Status</string>
 	<string name="Reconnect">Reconnect</string>
@@ -72,17 +71,28 @@
 
 	<!-- ++++ -->
 	<!-- Menu -->
+	<string name="Menu">Menu</string>
+	<string name="MenuMore">More</string>
 	<!-- ++++ -->
 
-	<string name="Info">Info</string>
+	<string name="Help">Help</string>
+	<string name="HelpFeatures">Features</string>
+	<string name="HelpProblems">Problems</string>
+	<!-- Dateien in assets, je Sprache eigene (HelpPagesTest) -->
+	<string name="HelpFeaturesFile">features</string>
+	<string name="HelpProblemsFile">faq</string>
+	<string name="HelpMoved">What moved?</string>
+	<string name="HelpMovedFile">moved</string>
+	<string name="AboutApp">About AVR-Remote</string>
 	<string name="About">About</string>
-	<string name="FAQ">FAQ</string>
 	<string name="WhatsNew">Release notes</string>
+	<string name="WhatsNewFile">whatsnew</string>
 	
 	<string name="Timer">Timer</string>
 	<string name="Settings">Settings</string>
 	<string name="Quick">Quick Select</string>
 	<string name="Power">Power</string>
+	<string name="AllZonesPower">All zones on/off</string>
 	<string name="Feedback">Feedback</string>
 	<string name="PDAMenu">Receiver website</string>
 
@@ -131,7 +141,7 @@
 
 	<string name="ScanForReceiver">Scan for receiver</string>
 	<string name="ScanForReceiver2">Scan for 2. receiver</string>
-	<string name="ResetReceiver">Restart receiver(reset)</string>
+	<string name="ResetReceiver">Restart receiver</string>
 	<string name="ResetSettings">Reset all local settings</string>
 	<string name="ExitApplication">Exit Application</string>
 
@@ -148,46 +158,50 @@
 	<!-- Settings -->
 	<!-- ++++++++ -->
 
-	<string name="NetworkSettings">Network Settings</string>
-	<string name="ModelSettings">Model Settings</string>
-	<string name="SecondReceiverSettings">Second Receiver Settings (see FAQ)</string>
-	<string name="ThirdReceiverSettings">Third Receiver Settings (see FAQ)</string>
-	<string name="DisplaySettings">Display Settings</string>
-	<string name="ExtendedSettings">Extended Settings</string>
-	<string name="SettingIP">Receiver IP address</string>
-	<string name="SettingIPSummary">Receiver IP or host address ($value$)</string>
-	<string name="SettingPDA">Receiver website</string>
-	<string name="SettingPDASummary">Receiver website (http://avraddress/$value$)</string>
+	<string name="ReceiverSettings">Receiver</string>
+	<string name="MoreReceivers">More receivers</string>
+	<string name="MoreReceiversNone">None set up</string>
+	<string name="Appearance">Appearance</string>
+	<string name="Look">Button style and background</string>
+	<string name="KeyStyleHeading">Button style</string>
+	<string name="KeyStyleTitle">Choose your look</string>
+	<!-- nur nach einem Update -->
+	<string name="KeyStyleMoved">Some things have moved. See “What moved?”, later also in the menu under Help.</string>
+	<string name="LookDone">Apply</string>
+	<string name="KeyStyleHelp">You can change this later in the settings under Appearance.</string>
+	<string name="KeyStyleFlat">Flat</string>
+	<string name="KeyStyleRaised">3D</string>
+	<string name="KeyStyleClassic">Classic</string>
+	<string name="OtherSettings">More</string>
+	<string name="ExtendedSettingsSummary">Connection, inputs, diagnostics</string>
+	<string name="InputSettings">Inputs</string>
+	<string name="DiagnosticSettings">Diagnostics</string>
+	<string name="SettingValue">$value$</string>
+	<string name="SettingUnset">Not set</string>
+	<string name="NetworkSettings">Connection</string>
+	<string name="SecondReceiverSettings">Second receiver</string>
+	<string name="ThirdReceiverSettings">Third receiver</string>
+	<string name="ExtendedSettings">Advanced</string>
+	<string name="SettingIP">Address</string>
+	<string name="SettingPDA">Receiver website path</string>
 	<string name="UseMobileNetwork">Use mobile network</string>
-	<string name="UseMobileNetworkSummary">Keep trying when the receiver address is in no local
-		network - needed for a receiver reachable from outside (VPN, forwarded port).
-	</string>
+	<string name="UseMobileNetworkSummary">Only for a receiver reachable from outside (VPN, forwarded port)</string>
 
-	<string name="SettingModelSummary">Receiver model : $value$</string>
-	<string name="SettingModelAreaSummary">Receiver region : $value$</string>
-	<string name="SettingZoneCountSummary">Reduce zone count (needs restart) : $value$
-	</string>
-	<string name="VolumeDisplaySummary">Display volume relative (-80..18 dB) or absolute
-		(0..99) : $value$</string>
+	<string name="SettingZoneCountSummary">$value$</string>
+	<string name="VolumeDisplaySummary">$value$ (-80..18 dB or 0..99)</string>
 
 	<string name="SettingTuner">Tuner type</string>
 	<string name="SettingTunerSummary">Tuner type for "Preset": $value$</string>
 
-	<string name="BackgroundTheme">Background theme</string>
-	<string name="BackgroundThemeSummary">Background theme : $value$</string>
+	<string name="BackgroundTheme">Background</string>
 
-	<string name="CustomTextColor">Display text color</string>
-	<string name="CustomTextColorSummary">Display text color : $value$
-	</string>
+	<string name="PickImage">Choose image</string>
+	<string name="CropImage">Position image</string>
+	<string name="CropHelp">Move it with one finger, zoom with two.</string>
 
-	<string name="CustomBackground">Custom Background</string>
-	<string name="CustomBackgroundSummary">Custom background image</string>
 
-	<string name="DebugModeSummary">Debug setting : $value$</string>
-
-	<string name="UseReceiverSettings">Use receiver renames</string>
-	<string name="UseReceiverSettingsSummary">Use receiver definitions presets when available.
-		Could reduce input modes.</string>
+	<string name="UseReceiverSettings">Names and inputs from the receiver</string>
+	<string name="UseReceiverSettingsSummary">Can shorten the list of inputs</string>
 
 	<string name="SettingShowHelp">Show help</string>
 	<string name="SettingShowHelpSummary">Show help popups</string>
@@ -195,11 +209,12 @@
 	<string name="Model">Model</string>
 	<string name="Region">Region</string>
 	<string name="RegionAutomatic">Automatic (%1$s)</string>
-	<string name="ZoneCount">Zone Count</string>
-	<string name="VolumeDisplay">Volume Display</string>
+	<string name="ZoneCount">Zones shown</string>
+	<string name="VolumeDisplay">Volume display</string>
 	<string name="LoggingMode">Logging Mode</string>
 
 	<string name="Rename">Rename</string>
+	<string name="RenameSummary">Inputs, zones, modes and Quick Select</string>
 
 	<string name="ResetAllSettings">Reset all settings.</string>
 	<string name="Confirm">Confirm</string>
@@ -207,18 +222,16 @@
 	<string name="DeveloperMode">Developer Mode</string>
 	<string name="DeveloperModeHelp">Only for development</string>
 
-	<string name="ShowNotification">Permanent Status-Area Icon</string>
-	<string name="ShowNotificationHelp">Show permanent notification for quick switching.</string>
+	<string name="ShowNotification">Status bar icon</string>
+	<string name="ShowNotificationHelp">Always show it, for quick access</string>
 
-	<string name="EnableNapster">Enable Napster</string>
-	<string name="EnableNapsterHelp">Enable only if you have a Napster account (needs
-		restart).</string>
+	<string name="NapsterGone">Napster has shut down its music service.</string>
 
-	<string name="DisconnectTimeout">Disconnect Time</string>
-	<string name="DisconnectTimeoutHelp">Time until disconnect in background. Newer Android versions may cut an app\'s network in the background after a few seconds, though.</string>
+	<string name="DisconnectTimeout">Disconnect in background after</string>
+	<string name="DisconnectTimeoutHelp">$value$. Newer Android versions may cut the network after a few seconds.</string>
 	
-	<string name="iPodInput">iPod Input</string>
-	<string name="iPodInputHelp">Enter name of iPod input mapping (AVR-4306)</string>
+	<string name="iPodInput">iPod input</string>
+	<string name="iPodInputHelp">$value$. Only if the iPod input was renamed (AVR-4306).</string>
 
 	<!-- ++++++++ -->
 	<!-- States -->
@@ -273,25 +286,20 @@
 	<string name="Cancel">Cancel</string>
 
 	<!--  Rename -->
-	<string name="categorySelect">Select category</string>
+	<string name="categorySelect">Category</string>
+	<string name="categoryDeleted">not shown</string>
 	<string name="categoryDelete">Don\'t show</string>
 	<string name="renameItem">Rename</string>
-	<string name="renameHelp">Hint: Zone name settings require app restart.
-	</string>
-	<string name="levelHelp">
-		<i>Hint: Not every control works in every mode (see FAQ).</i>
-	</string>
+	<string name="levelHelp"><i>Hint: Not every control works in every mode (see Help in the menu).</i></string>
 
 
 	<!--  Buttons -->
 	<string name="quickSelect">Quick</string>
 	<string name="presetSelect">Preset</string>
-	<string name="optionsSelect">Options</string>
 	<string name="longPressHelp">Long press button to configure presets.</string>
 
 	<string name="Search">Search</string>
 	<string name="RadioSearch">Station Search</string>
-	<string name="NapsterSearch">Napster Search</string>
 	<string name="JumpTo">Jump to</string>
 	<!-- What log/Privacy replaces -->
 	<string name="ReportWhatHappened">What happened?</string>
@@ -323,7 +331,9 @@
 		have to press a series of
 		functions and then press the button again to stop recording.\n
 		(Display movements are not supported.)</string>
-	<string name="StopRecording">Stop recording</string>
+	<!-- auf der Taste, muss dort in eine Zeile passen; der lange Text ist fuer TalkBack -->
+	<string name="StopRecording">Stop</string>
+	<string name="StopRecordingLong">Stop recording</string>
 	<string name="EnterMacroName">Enter button name</string>
 	<string name="MacroName">Button Name</string>
 	<string name="NoMacroRecorded">No commands recorded</string>
@@ -332,6 +342,7 @@
 	
 	<string name="ReceiverHangDetected">Your receiver does not respond correctly.\nPlease pull the plug for about a minute.</string>
 	<string name="UseSearchButton">Please use search button.</string>
+	<string name="GoBack">Back</string>
 	<string name="CloseView">Close</string>	
 	<string name="BackToMainView">Back to main view</string>
 	
@@ -344,4 +355,76 @@
 	<string name="PlayFailed">Problem accessing Google Play.</string>
 	<string name="DonateAgain">You have already donated this amount. Do want to donate it again ?</string>
 	    
+	<string name="LevelGroupTone">Tone control</string>
+	<string name="LevelGroupEffect">Effect control</string>
+	<string name="LevelGroupChannel">Channel control</string>
+	<string name="LevelBalance">Balance</string>
+	<string name="LevelBass">Bass</string>
+	<string name="LevelTreble">Treble</string>
+	<string name="LevelLowFrequencyEffect">Low Frequency Effect</string>
+	<string name="LevelEffect">Effect</string>
+	<string name="LevelDelay">Delay</string>
+	<string name="LevelFrontLeft">Front left</string>
+	<string name="LevelFrontRight">Front right</string>
+	<string name="LevelCenter">Center</string>
+	<string name="LevelSubwoofer">Subwoofer</string>
+	<string name="LevelSurroundLeft">Surround left</string>
+	<string name="LevelSurroundRight">Surround right</string>
+	<string name="LevelSurroundBackLeft">Surround back left</string>
+	<string name="LevelSurroundBack">Surround back</string>
+	<string name="LevelSurroundBackRight">Surround back right</string>
+	<string name="LevelFrontHeightLeft">Front height left</string>
+	<string name="LevelFrontHeightRight">Front height right</string>
+	<string name="LevelFrontWideLeft">Front wide left</string>
+	<string name="LevelFrontWideRight">Front wide right</string>
+	<string name="OptionGroupAudio">Audio</string>
+	<string name="OptionGroupVideo">Video</string>
+	<string name="OptionGroupMisc">Misc</string>
+	<string name="MenuPlay">Play</string>
+	<string name="MenuPause">Pause</string>
+	<string name="MenuStop">Stop</string>
+	<string name="RepeatOne">Repeat one</string>
+	<string name="RepeatAll">Repeat all</string>
+	<string name="RepeatOff">Repeat off</string>
+	<string name="RandomOn">Random on</string>
+	<string name="RandomOff">Random off</string>
+	<string name="SkipPlus">Skip plus</string>
+	<string name="SkipMinus">Skip minus</string>
+	<string name="MusicSearch">Music search \'%1$s\'</string>
+	<string name="StationSearch">Station search \'%1$s\'</string>
+	<string name="DABActiveStation">Active Station</string>
+	<string name="DABProgramType">Program Type</string>
+	<string name="DABAlphanumeric">Alphanumeric</string>
+	<string name="DABFavoriteStation">Favorite Station</string>
+	<string name="HDAutoTuning">HD Auto Tuning</string>
+	<string name="AutoTuning">Auto Tuning</string>
+	<string name="ManualTuning">Manual Tuning</string>
+	<string name="DABMode">DAB Mode</string>
+	<string name="SetPreset">Set %1$s</string>
+	<string name="MenuRepeat">Repeat</string>
+	<string name="MenuRandom">Random</string>
+	<string name="NoTrackInfo">No track info available</string>
+	<string name="SelectReceiver">Select Receiver</string>
+	<string name="NotificationText">Switch to AVR-Remote !</string>
+	<string name="ThemeFailed">Theme failed. Please try again</string>
+	<string name="LoggingActive">Logging</string>
+	<!-- NewsActivity -->
+	<string name="NewsTitle">New in 2.0.0</string>
+	<string name="NewsWelcome">Welcome to version\u00A02</string>
+	<string name="NewsWelcomeText">AVR-Remote has a new look. This short tour shows what has changed.</string>
+	<string name="NewsTour">Take the tour of version 2</string>
+	<string name="NewsStyles">Three button styles</string>
+	<string name="NewsStylesText">“%1$s” keeps the buttons you know. You can change the style later in the settings under “%2$s”.</string>
+	<string name="NewsBackgrounds">New backgrounds</string>
+	<string name="NewsBackgroundsText">Also metal, quiet colours or your own picture, cropped the way you like.</string>
+	<string name="NewsMenu">Menu behind three dots</string>
+	<string name="NewsMenuText">Some items have moved. “%1$s” in the help shows where to.</string>
+	<string name="NewsVolume">Volume at a glance</string>
+	<string name="NewsVolumeText">The bar shows how close the volume is to its maximum.</string>
+	<string name="NewsMore">Also new</string>
+	<string name="NewsAll">Show all release notes</string>
+	<string name="NewsNext">Next</string>
+	<string name="NewsDone">Done</string>
+	<string name="NewsChooseLook">Choose look</string>
+	<string name="NewsPosition">Page %1$d of %2$d</string>
 </resources>

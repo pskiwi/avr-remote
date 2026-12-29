@@ -1,104 +1,87 @@
-<html>
-<body>
-<small>
-<h2>AVR-Remote - FAQ</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="help">
+<details>
+<summary>The receiver is not found</summary>
 <ul>
-	<li><a href="#NotFound">Receiver not found</a></li>
-	<li><a href="#NoResponse">Receiver does not respond anymore</a></li>
-	<li><a href="#Power">Power on is not working</a></li>
-	<li><a href="#Model">Something does not work with my model</a></li>
-	<li><a href="#Streaming">Streaming from your Android device</a></li>
-	<li><a href="#Icon">Icon remains in status area</a></li>
-	<li><a href="#Quick">Predefine Quick-Settings</a></li>
-	<li><a href="#Level">Enable more level controls</a></li>
-	<li><a href="#Second">Control a second receiver</a></li>
-	<li><a href="#Proxy">Proxy support</a></li>
-	<li><a href="#Feature">Request a new feature</a></li>
-	<li><a href="#Help">Request additional help</a></li>
+	<li>Receiver and phone must be in the same network. A guest Wi-Fi often keeps devices apart.</li>
+	<li>Enable network standby on the receiver. Depending on the model it is under "Manual Setup", "Network Setup" or "Other".</li>
+	<li>Allow AVR-Remote to access the local network. Android calls the permission "Nearby devices", you find it under <b>Menu</b> &#8594; <b>More</b> &#8594; <b>Android app settings</b>.</li>
+	<li>Open the web page of the receiver in a browser. If that works, enter the same address under <b>Settings</b> &#8594; <b>Address</b>.</li>
+	<li>Your router must allow TCP ports 23 and 80 between phone and receiver.</li>
+	<li>Unplug receiver and router for about a minute.</li>
 </ul>
-
-<b><a id="NotFound">The application does not find your receiver</a></b>
+</details>
+<details>
+<summary>The receiver stops responding</summary>
 <ul>
-    <li>Make sure you own a supported receiver</li>
-	<li>To use this application, you have to enable "Manual Setup" /
-	"Network Setup" / "Other" / "Network Standby" on your receiver</li>
-	<li>Your receiver has to be connected to your wireless access
-	point (WLAN/WiFi)</li>
-	<li>Your phone must be connected as well</li>	
-	<li>Your router/access point must allow communication on TCP ports 23 and 80 between your phone and receiver</li>
-	<li>Try to connect to the receivers web-page, if this works, try
-	AVR-Remote</li>
-	<li>Try to pull the plug of your receiver and router for about a minute</li>	
+	<li>Tap <b>Menu</b> &#8594; <b>More</b> &#8594; <b>Reconnect</b>.</li>
+	<li>Many receivers allow only one control connection. Close other apps and devices that control it.</li>
+	<li>Unplug the receiver for at least a minute. Standby is often not enough.</li>
+	<li>Check whether there is new firmware for the receiver.</li>
 </ul>
-<b><a id="NoResponse">The receiver stops responding to commands</a></b>
+</details>
+<details>
+<summary>Power on does not work</summary>
 <ul>
-	<li>Your receiver maybe hung. Try to cold restart your receiver.
-	If this does not help, pull the plug for at least one minute. Try the same with your WiFi/WLAN router.</li>
-	<li>Try to update your receivers firmware. After the update you
-	should do cold restart again</li>
-	<li>Try to avoid WLAN-connection losses, this hangs your receiver
-	when AVR-remote is active</li>	
+	<li>Network standby must be enabled on the receiver, otherwise it cannot be reached while it is off.</li>
 </ul>
-<b><a id="Power">Power on does not work</a></b>
-<ul>
-	<li>Make sure network standby is enabled on your receiver.</li>
-</ul>
-<b><a id="Model">Something does not work with my model</a></b>
+</details>
+<details>
+<summary>Something is wrong with my model</summary>
 <ul>
 	<li>Most models follow the manufacturers' protocol documents and were never checked on a real device.</li>
 	<li>Some devices do not support the complete command set.</li>
-	<li>Please tell us what is wrong: Menu, Feedback.</li>
+	<li>Please tell us what is wrong: <b>Menu</b> &#8594; <b>Feedback</b>.</li>
 </ul>
-<b><a id="Streaming">Streaming from Android device</a></b>
+</details>
+<details>
+<summary>Inputs are missing from the list</summary>
 <ul>
-	<li>AVR-Remote does not support DLNA/Airplay streaming from your Android device to your receiver.</li>
-	<li>There are many other Apps which support this functionality (Skifta, UPnPlay, DS audio, Fritz media,...)</li>
+	<li>Turn off <b>Names and inputs from the receiver</b> under <b>Settings</b> &#8594; <b>Advanced</b>. The app then shows all inputs of the model.</li>
+	<li>Check <b>Model</b> and <b>Region</b> in the settings.</li>
+	<li>Check under <b>Settings</b> &#8594; <b>Rename</b> whether the input is hidden.</li>
 </ul>
-<b><a id="Icon">Icon remains in status area</a></b>
+</details>
+<details>
+<summary>Level controls do not move</summary>
 <ul>
-	<li>This is actually an optional feature. To disable it uncheck the "Permanent Status-Area Icon" setting </li>	
+	<li>Which controls work depends on the mode. Try a mode like "Matrix" or "Rock Arena".</li>
+	<li>For bass and treble set <b>Options</b> &#8594; <b>Tone Control</b> to <b>ON</b>, or else <b>Multi EQ Mode</b> to <b>MANUAL</b>.</li>
 </ul>
-<b><a id="Quick">Predefine Quick-Settings</a></b>
+</details>
+<details>
+<summary>The icon in the status bar is in the way</summary>
 <ul>
-	<li>You have to long press "Quick" and then select an option.</li>
+	<li>Turn off <b>Status bar icon</b> in the settings under <b>Appearance</b>.</li>
 </ul>
-<b><a id="Level">Enable more level controls</a></b>
+</details>
+<details>
+<summary>Play music from the phone</summary>
 <ul>
-	<li>The exact conditions for every control are unknown for me, but
-	"Options/Audio/[Tone Control=On|MultiEQ=Manual]" are good starting
-	points. Choosing a surround-mode like "Matrix" could help. Pressing
-	"Cancel" resets all levels to the state before modification.</li>
-	<li>Try Matrix/Rock-Arena Surround modes.</li>
+	<li>AVR-Remote cannot do that. Use an app for DLNA or AirPlay and choose the matching input here.</li>
 </ul>
-
-<b><a id="Second">Control a second receiver</a></b>
+</details>
+<details>
+<summary>Access from outside (VPN, forwarded port)</summary>
 <ul>
-	<li>Manually define the IP and model of your second receiver in
-	settings under "2. receiver".</li>
-	<li>You could also use "Menu/extended/Scan for 2. receiver" to do a scan.</li>
-	<li>To switch receivers press the status button on the main
-	screen.</li>
+	<li>Turn on <b>Use mobile network</b> under <b>Settings</b> &#8594; <b>Advanced</b>.</li>
+	<li>The address may contain ports: IP[:ControlPort[:HTTP_Port[:HTTP_IP]]], for example 192.168.1.12:23:80:192.168.1.12.</li>
+	<li>Do not forward the ports openly to the internet, the receiver has no password. A VPN is safer.</li>
 </ul>
-
-<b><a id="Proxy">Proxy support</a></b>
-<ul>
-	<li>Control a receiver behind a proxy (Socks/OpenVPN)</li>
-	<li>Manually define the IP and Port addresses in the settings.</li>
-	<li>Format is IP[:ControlPort[:HTTP_Port[:HTTP_IP]]]. Default example '192.168.1.12:23:80:192.168.1.12'</li>
-</ul>
-
-<b><a id="Help">Request additional help</a></b>
-<ul>
-	<li>Set Logging to file. (Settings/Develop/Logging)</li>
-	<li>Try to reproduce the problem.</li>
-	<li>Please press Menu/Feedback and attach the log file.</li>
-</ul>
-<b><a id="Feature">Request a new feature</a></b>
-<ul>
-	<li>Please send me a feedback email, so I can ask for further details.</li>	
-	<li>Maybe I don't have the hardware or account to test, so I will need your help.</li>
-</ul>
-
-</small>
+</details>
+<details>
+<summary>Report a problem or request a feature</summary>
+<ol>
+	<li>For a problem set <b>Settings</b> &#8594; <b>Advanced</b> &#8594; <b>Logging Mode</b> to <b>file</b> and repeat what does not work.</li>
+	<li>Tap <b>Menu</b> &#8594; <b>Feedback</b> and leave the technical log checked.</li>
+	<li>Send requests the same way. For some features I need your help with testing.</li>
+</ol>
+</details>
 </body>
 </html>

@@ -1,39 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="button_margin" >12dp</dimen>
-    <dimen name="button_margin_small" >10dp</dimen>
+    <!-- Rand rund um jeden Knopf, also die Haelfte des Abstands zweier Knoepfe -->
+    <dimen name="button_inset">4dp</dimen>
+    <dimen name="button_corners">12dp</dimen>
+    <dimen name="panel_corners">28dp</dimen>
+    <dimen name="classic_corners">0dp</dimen>
+    <dimen name="round_corners">40dp</dimen>
+    <!-- button_inset und die 3dp Sockel aus round_key_raised -->
+    <dimen name="power_ring_raised_bottom">7dp</dimen>
+    <!-- mit Rand; groesser ab 700dp Hoehe -->
+    <dimen name="round_button_size">64dp</dimen>
+    <!-- mit Rand: sichtbar sind 48dp -->
+    <dimen name="button_min_height">56dp</dimen>
+    <!-- Groesser ab 700dp Hoehe, siehe values-h700dp -->
+    <dimen name="main_button_height">56dp</dimen>
+    <dimen name="select_min_height">64dp</dimen>
+    <!-- im Querformat; sp, weil ein Wort hineinpassen muss -->
+    <dimen name="macro_min_width">76sp</dimen>
+    <!-- mit button_inset 16dp bis zur sichtbaren Kante der Tasten -->
+    <dimen name="screen_padding">12dp</dimen>
 
-    <dimen name="remote_bottom_margin" >105dp</dimen>
-    <dimen name="neg_remote_bottom_margin" >-105dp</dimen>
-    
-    <dimen name="hd_bottom_margin" >150dp</dimen>
-    <dimen name="neg_hd_bottom_margin" >-150dp</dimen>
-    
-    <dimen name="remote_padding_small">10dip</dimen>
-    <dimen name="remote_padding_normal">15dip</dimen>
-    <dimen name="remote_padding_big">40dip</dimen>
+    <!-- groesser ab 700dp Hoehe -->
+    <dimen name="remote_padding_small">4dip</dimen>
+    <dimen name="remote_padding_normal">6dip</dimen>
+    <dimen name="remote_padding_big">8dip</dimen>
     
     <dimen name="remote_land_padding_small">20dip</dimen>
     <dimen name="remote_land_padding_big">20dip</dimen>
     
-    <dimen name="remote_volume_btn_size">100dip</dimen>
-    
-    <dimen name="osd_bottom_margin">100dip</dimen>
-    <dimen name="neg_osd_bottom_margin">-100dip</dimen>
+    <dimen name="remote_volume_btn_size">124dip</dimen>
 
     <!-- sp, nicht dip: die Zeile soll der Schriftgröße des Nutzers folgen.
          Größer nur ab sw600dp, siehe values-sw600dp. -->
-    <dimen name="osd_row_text_size">22sp</dimen>
-    
-    <dimen name="button_corners">0dip</dimen>
-    <dimen name="button_stroke">5dip</dimen>
-    
+    <dimen name="osd_row_text_size">20sp</dimen>
+
     <dimen name="widget_button_width">45dip</dimen>
     
      <dimen name="donation_bottom_margin" >65dp</dimen>
     <dimen name="neg_donation_bottom_margin" >-65dp</dimen>
-    
-    <dimen name="level_bottom_margin" >100dp</dimen>
-    <dimen name="neg_level_bottom_margin" >-100dp</dimen>
-    
+
+    <dimen name="option_list_top">12dp</dimen>
+    <dimen name="volume_bar_margin">44dp</dimen>
+    <!-- Rand des Textes in den AlertDialogs von Material -->
+    <dimen name="dialog_side">24dp</dimen>
+    <dimen name="dialog_checkbox_side">17dp</dimen>
+    <dimen name="dialog_content_top">8dp</dimen>
+
+    <!-- NewsActivity; breiter ab 600dp, damit die Zeilen lesbar bleiben -->
+    <dimen name="news_side">24dp</dimen>
+    <dimen name="news_picture_height">300dp</dimen>
+    <dimen name="news_screen_height">200dp</dimen>
 </resources>

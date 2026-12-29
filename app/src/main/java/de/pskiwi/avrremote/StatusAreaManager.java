@@ -16,6 +16,13 @@
  */
 package de.pskiwi.avrremote;
 
+import android.app.Dialog;
+import android.content.res.TypedArray;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
@@ -36,33 +43,38 @@ public final class StatusAreaManager implements IStatusListener {
 		infoView.setOnClickListener(new OnClickListener() {
 
 			public void onClick(View v) {
-
-				MenuBuilder menuBuilder = new MenuBuilder(activity,
-						"Select Receiver");
-				for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {
-					final String ip = AVRSettings.getAVRIP(activity, i);
-					final String model = AVRSettings.getAVRModel(activity, i);
-					final int currentIndex = i;
-					if (ip.length() > 0) {
-						menuBuilder.add(
-								"[" + (i + 1) + "] " + model + " " + ip,
-								new Runnable() {
-									public void run() {
-										// neu laden der Eingänge ermöglichen
-										nextXMLUpdate = 0;
-										xmlRetried = false;
-										final AVRApplication app = activity
-												.getApp();
-										app.getModelConfigurator()
-												.selectReceiver(currentIndex);
-										app.reconfigure();
-									}
-								});
-					}
-				}
-				menuBuilder.showMenu();
+				RestorableDialog.show(activity, RestorableDialog.RECEIVER,
+						new Bundle());
 			}
 		});
+	}
+
+	/** Fuer AVRRemote.onCreateDialog(). */
+	Dialog createReceiverDialog() {
+		MenuBuilder menuBuilder = new MenuBuilder(activity,
+				activity.getString(R.string.SelectReceiver));
+		for (int i = 0; i < AVRSettings.MAX_RECEIVERS; i++) {
+			final String ip = AVRSettings.getAVRIP(activity, i);
+			final String model = AVRSettings.getAVRModel(activity, i);
+			final int currentIndex = i;
+			if (ip.length() > 0) {
+				menuBuilder.add(
+						"[" + (i + 1) + "] " + model + " " + ip,
+						new Runnable() {
+							public void run() {
+								// neu laden der Eingänge ermöglichen
+								nextXMLUpdate = 0;
+								xmlRetried = false;
+								final AVRApplication app = activity
+										.getApp();
+								app.getModelConfigurator()
+										.selectReceiver(currentIndex);
+								app.reconfigure();
+							}
+						});
+			}
+		}
+		return menuBuilder.create(RestorableDialog.RECEIVER);
 	}
 
 	public void statusChanged(ReceiverStatus currentStatus) {
@@ -72,18 +84,37 @@ public final class StatusAreaManager implements IStatusListener {
 			handleDisconnected(currentStatus);
 		}
 
-		infoView.setText(activity.getApp().getModelConfigurator().getModel()
+		final String text = activity.getApp().getModelConfigurator().getModel()
 				.getName()
-				+ " - " + infoView.getText());
-
-		if (currentStatus.is(StatusFlag.Logging)) {
-			infoView.setText(infoView.getText() + " - Logging");
+				+ " - "
+				+ infoView.getText()
+				+ (currentStatus.is(StatusFlag.Logging) ? " - "
+						+ activity.getString(R.string.LoggingActive) : "");
+		// ohne den Punkt, TalkBack liest ihn sonst vor
+		infoView.setContentDescription(text);
+		if (AVRSettings.getKeyStyle(activity) == KeyStyle.Classic) {
+			// wie in 1.9.0, der Verlauf ist kraeftig genug
+			infoView.setText(text);
+			return;
 		}
+		final SpannableString withDot = new SpannableString("\u25CF  " + text);
+		withDot.setSpan(
+				new ForegroundColorSpan(activity.getColor(dotColor)), 0, 1,
+				Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		infoView.setText(withDot);
+	}
+
+	private Drawable themed(int attr) {
+		final TypedArray a = activity.obtainStyledAttributes(new int[] { attr });
+		final Drawable ret = a.getDrawable(0);
+		a.recycle();
+		return ret;
 	}
 
 	private void handleDisconnected(ReceiverStatus currentStatus) {
 		Logger.info("handleDisconnected " + currentStatus);
-		infoView.setBackgroundResource(R.drawable.connection_problem);
+		infoView.setBackground(themed(R.attr.statusProblemBackground));
+		dotColor = R.color.statusProblemDot;
 		if (currentStatus.is(StatusFlag.Reachable)) {
 			infoView.setText(R.string.DisconnectedReachable);
 			// Auch ohne Verbindung holen: erreichbar heisst, Port 80
@@ -102,10 +133,12 @@ public final class StatusAreaManager implements IStatusListener {
 
 		if (currentStatus.is(StatusFlag.Power)) {
 			infoView.setText(R.string.ConnectedPowerOn);
-			infoView.setBackgroundResource(R.drawable.connected_power);
+			infoView.setBackground(themed(R.attr.statusOnBackground));
+			dotColor = R.color.statusOnDot;
 		} else {
 			infoView.setText(R.string.ConnectedPowerOff);
-			infoView.setBackgroundResource(R.drawable.connected_poweroff);
+			infoView.setBackground(themed(R.attr.statusOffBackground));
+			dotColor = R.color.statusOffDot;
 		}
 	}
 
@@ -187,6 +220,8 @@ public final class StatusAreaManager implements IStatusListener {
 	/** War der letzte Versuch schon der Nachschlag ? Siehe loadXMLStatus(). */
 	private volatile boolean xmlRetried;
 
+	/** Farbe des Punkts vor dem Text, passend zum Hintergrund. */
+	private int dotColor;
 	private final Button infoView;
 	private final AVRRemote activity;
 	// 1h

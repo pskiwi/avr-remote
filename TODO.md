@@ -8,6 +8,30 @@ Finished items are removed rather than ticked — the git history holds what was
 this file stayed readable only by not accumulating them. What a closed item established and a live
 one still depends on has been folded into the live one.
 
+## April 2027: Google Play "Adaptive ready"
+
+From April 2027 Play blocks updates of apps below
+[Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) on
+foldables, and store-listing updates without foldable screenshots
+([announcement](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)).
+The gaps found in December 2026 are closed. Checked on emulators (Android 14 with a picture, Android
+16 without) against a simulated receiver, by switching the display between the folded and unfolded
+sizes of the 1:1 foldable with `wm size`: the text dialogs for renaming (with the on-screen keyboard,
+which comes back too), macro name and direct command, the input list, macro recording, the scroll
+positions, landscape, a small window, and plugging in a keyboard. At the 4:3 sizes only the main
+screen, the rename list and the input list were checked.
+
+- [ ] **Look at it once on a real device.** Still unchecked: the real switch between two displays, true
+      split-screen, the two search dialogs (simulation only), whether the WebView in `AboutActivity`
+      keeps its scroll position (its activity is not recreated, unless the two displays differ in
+      density; without hardware acceleration the emulator's WebView crashes on that page, with or
+      without a resize), and mouse and stylus input.
+- [ ] **Upload the foldable screenshots** with 2.0.0, which brings the new look. They are made, rendered
+      from the real layouts in a simulation; sizes in [RELEASE.md](RELEASE.md).
+- [ ] Still lost when folding or rotating with one of them open: the three-dot menu (a `PopupMenu`)
+      and a running receiver scan with its result list. The menu is one tap away again, the scan has
+      to be restarted.
+
 ## Android 17: Local Network Protection
 
 `targetSdk` is **37**, so it is in force: without `ACCESS_LOCAL_NETWORK` no socket reaches the local
@@ -86,7 +110,7 @@ What is left is the part no build can answer.
       the rationale flag, the app takes it for a final refusal and never asks. The hint's button
       still leads out. Which flags the disuse revoke sets is unmeasured.
 - [ ] **The idle probe `PW?` is only measured on an AVR-3310.** A model that leaves it unanswered
-      in some state would see a healthy connection torn down and rebuilt about every 70 s — churn,
+      in some state would see a healthy connection torn down and rebuilt about every 20 s — churn,
       not a hang. A log full of `no answer to the probe` from an otherwise working setup is the sign.
 
 - [ ] **The model suggestion knows the reported name of four models.** Setup scans first and then
@@ -104,7 +128,7 @@ What is left is the part no build can answer.
       hourly fetch in `StatusAreaManager` reports a different model than the one selected.
 
       `<presentationURL>` is worth taking as well, because it settles a guess made elsewhere:
-      `menu/OptionsMenu.java:237` opens the receiver's web UI by probing the configured page and
+      `menu/OptionsMenu.java:223` opens the receiver's web UI by probing the configured page and
       treating **only** a 404 as proof that it is missing, then falling back to the bare base URL —
       a heuristic whose confirmation is still outstanding with the reporter of the AVR-1912. On the
       AVR-3310 `presentationURL` is exactly that bare base URL, which corroborates the fallback for
@@ -122,24 +146,6 @@ What is left is the part no build can answer.
       only ever looks at replies to its own `M-SEARCH`. If a receiver turns out to answer nothing
       (no `MulticastLock` — see [CONNECTION.md](CONNECTION.md)), the sweep fallback hides it, and
       the only sign is `SSDP: 0 device(s) answered` in the log.
-- [ ] **`Connector.Receiver.run()` logs a read error and tries again, without closing anything**
-      (`core/Connector.java:168`). Predates the read watchdog, which only covers the timeout path.
-      Only the `IOException` arm is meant here — the `catch (Exception)` beside it is new and does its
-      job, keeping an unchecked throw from taking the receive path down.
-      An `IOException` that persists — a `Software caused connection abort` on a socket whose
-      `isClosed()` is still false — would be thrown again immediately by the next `read()`, so the
-      thread spins at full speed, `closeSignal` never counts down, and `ResilentConnector` stays
-      parked in `waitUntilClosed()` with no reconnect behind it. Not observed: in the Doze log in
-      [CONNECTION.md](CONNECTION.md) the next `read()` returned end-of-stream 3 ms later and the
-      thread left through the normal path. Closing on any `IOException` is the obvious fix and is
-      exactly what the surrounding comments decided against, so it needs a case first — a captured
-      log with the same error repeating would be one.
-      Seen once more on a Pixel 8 on 2026-10-10, and again harmless: Wi-Fi switched off with the app
-      in the background, Android aborted the Wi-Fi-bound socket about 100 ms after `WiFi lost`
-      (`read failed … Software caused connection abort`), the next read returned end-of-stream and
-      the thread left through the normal path. The same run settles a side question: a lost Wi-Fi
-      needs no explicit reconnect from `wifiChanged()`, the system kills the bound socket itself.
-
 - [ ] **Two cases behind the "Use mobile network" switch that no hardware here can produce.** The
       switch and the address test behind it (`LocalNetwork.mayConnect(String)`, the guard at the top
       of `ResilentConnector.Reconnector.run()`) were verified on a Pixel 8 against an AVR-3310 on
@@ -363,10 +369,10 @@ came later and are not counted). None of it is tested on hardware; the documents
       `ExpandableListActivity` / `PreferenceActivity` → Fragments and `androidx.preference`,
       `AsyncTask` (5 files) → executors, `ProgressDialog` (4 files) → inline progress,
       `startActivityForResult` → Activity Result API, 12× `new Handler()` → `Handler(Looper)`.
-      All deprecated, all still compiles. Worth doing only when the look is to change — at which
-      point it is unavoidable, because the pre-Holo platform themes do not allow modern styling.
+      All deprecated, all still compiles. The look alone is no reason for it: buttons, tabs,
+      sliders and checkboxes have drawables of their own, on top of the pre-Holo platform themes.
 - [ ] **A model list one can find a receiver in.** `@array/modelNames` is one flat
-      `ListPreference` (`res/xml/settings.xml:17`) of 138 entries — Denon, Marantz and the network
+      `ListPreference` (`AVRModel` in `res/xml/settings.xml`) of 138 entries — Denon, Marantz and the network
       players interleaved, hand-written and generated mixed. Ideas:
       grouped by brand (and perhaps by generation); a filter field that narrows the list with
       every keystroke to the matching models only (ignoring dashes and case, as the suggestion
@@ -389,7 +395,7 @@ came later and are not counted). None of it is tested on hardware; the documents
       | 15 | `PreferenceActivity.findPreference()` / `getPreferenceScreen()` / `addPreferencesFromResource()` | 7 | `AVRSettings`, `PreferenceSummaryUpdater` |
       | 15 | `Display.getWidth()` / `getHeight()` | 4 | `AVRRemote` |
       | 15 | `LayoutParams.FILL_PARENT` | 3 | `LevelActivity`, `ScreenMenu` |
-      | 16 | `Configuration.ORIENTATION_SQUARE` | 1 | `AVRRemote.java:429` |
+      | 16 | `Configuration.ORIENTATION_SQUARE` | 1 | `AVRRemote.java:472` |
       | 22 | `Resources.getDrawable()` | 8 | `AVRTheme`, `IconManager`, `OnScreenDisplayActivity` |
       | 23 | `AlertDialog.Builder.setInverseBackgroundForced()` | 6 | 4 files |
       | 29/30 | `android.preference.*` (31× `PreferenceManager`), `AsyncTask`, `TabHost`, `ListActivity`, `ExpandableListActivity`, 12× `new Handler()` | 61 | this item |
@@ -398,31 +404,16 @@ came later and are not counted). None of it is tested on hardware; the documents
       **15 years**. It cannot be picked off on its own: it and the API 29/30 block are the same
       AppCompat migration, which is why the age does not translate into urgency.
 - [ ] The one entry in that table that is a genuine decision rather than a rename:
-      `Configuration.ORIENTATION_SQUARE` (`AVRRemote.java:429`) is **not** dead code. The app
+      `Configuration.ORIENTATION_SQUARE` (`AVRRemote.java:472`) is **not** dead code. The app
       computes the orientation itself from display width and height and returns that constant, so
       the branch can still fire on a square window. It is the *constant* that is obsolete — the
       platform has not reported it since Android 4.1 — so replacing it means deciding what a square
       window should mean here.
-- [ ] The custom-background picker stores the picked URI (`AVRSettings.java:92`, listener registered
-      at `:62`) without `takePersistableUriPermission()`, so it does not survive a restart. Note the
-      fix is not just an added call: the picker uses `ACTION_PICK`, and persistable permissions need
-      `ACTION_OPEN_DOCUMENT`. Part of the same Activity-Result-API rewrite.
-- [ ] **The status bar paints itself from three drawables, not from `colors.xml`.**
-      `StatusAreaManager` switches between `connected_power.xml` (`#30a030`),
-      `connected_poweroff.xml` (`#a03030`) and `connection_problem.xml` (`#a0a0a0`), each a
-      gradient with the colour written into it. So the states of the one element every user watches
-      are the only colours in the app that are not named anywhere — worth pulling into `colors.xml`
-      next time that area is touched, together with the greens: `#30a030` there has nothing to do
-      with the green of the pre-Holo checkmark next to it in `LevelActivity`.
-- [ ] Three smaller leftovers from the same pass, none of them broken, all of them arguable:
-      the checkbox in `LevelActivity` is still the green pre-Holo drawable while the radio buttons
-      in dialogs are tinted with the accent — `android:buttonTint` in a `checkboxStyle` would align
-      them, at the price of the established "green = on"; the dialog title carries the same red as
-      the dialog's text buttons and is separated from them only by size and position, where
-      `textStyle bold` in `AVRDialogTitle` would help; and `drawable/edit_text_avr.xml` has no
-      `state_enabled="false"` variant, which the platform nine-patch it replaced did have.
-- [ ] **`LevelActivity.java:210` adds a divider that is zero pixels high.** It is an empty `View`
-      with `WRAP_CONTENT` and a background colour, so it measures to nothing and has never been
-      visible — not in the light theme it was written for and not in the dark one the screen uses
-      now. Either give it a height (`1dp`) and a colour from `colors.xml`, or drop it and the
-      `0xFFCCCCCC` with it.
+- [ ] `drawable/edit_text_avr.xml` has no `state_enabled="false"` variant, which the platform
+      nine-patch it replaced did have. Not broken, and arguable.
+- [ ] Leaving the first setup without an address (Manual settings, then back) shows the "trying to
+      connect" progress over the main screen although there is nothing to connect to. It stays until
+      Back is pressed. `ConnectionProgressMonitor.checkOnResume()` does not ask whether a connection
+      is configured. Seen on an emulator, twice.
+- [ ] The release notes open on the first rotation after a first setup: `AVRRemote.onCreate` found no
+      address on the first start, so `showChangeLog()` had not noted the version yet.

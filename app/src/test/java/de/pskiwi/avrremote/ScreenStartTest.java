@@ -20,10 +20,12 @@ import static org.junit.Assert.assertFalse;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.preference.PreferenceManager;
 
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ErrorCollector;
@@ -50,6 +52,13 @@ public final class ScreenStartTest {
 
 	@Rule
 	public final ErrorCollector errors = new ErrorCollector();
+
+	/** Ohne das beendet sich der Hauptbildschirm und fragt zuerst danach. */
+	@Before
+	public void chooseLook() {
+		PreferenceManager.getDefaultSharedPreferences(getApp()).edit()
+				.putBoolean("AVRLookChosen", true).commit();
+	}
 
 	/** Frisch installiert: kein Modell, keine Adresse. */
 	@Test
@@ -90,13 +99,20 @@ public final class ScreenStartTest {
 
 	private static void start(Class<? extends Activity> screen) {
 		final ActivityController<? extends Activity> controller = Robolectric
-				.buildActivity(screen).setup();
+				.buildActivity(screen, createIntent(screen)).setup();
 		checkOpen(controller);
 		// recreate() allein bliebe im Hochformat, layout-land käme nie dran
 		RuntimeEnvironment.setQualifiers("+land");
 		controller.recreate();
 		checkOpen(controller);
 		controller.pause().stop().destroy();
+	}
+
+	private static Intent createIntent(Class<? extends Activity> screen) {
+		return screen == ImageCropActivity.class ? ImageCropActivity
+				.createIntent(getApp(), "android.resource://"
+						+ getApp().getPackageName() + "/" + R.drawable.ic_action_like_red,
+						"", KeyStyle.values()[0]) : new Intent(getApp(), screen);
 	}
 
 	private static void checkOpen(ActivityController<?> controller) {

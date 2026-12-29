@@ -16,59 +16,109 @@
  */
 package de.pskiwi.avrremote;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Scanner;
+
 import android.app.TabActivity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.webkit.WebView;
 import android.webkit.WebViewDatabase;
-import android.widget.Button;
 import android.widget.TabHost;
 import android.widget.Toast;
 import de.pskiwi.avrremote.log.Logger;
 
+/**
+ * Zwei Menuepunkte, ein Bildschirm mit Reitern: "Hilfe" zeigt die
+ * Funktionen, die Problemloesung und was seit 1.9.0 umgezogen ist, "Ueber"
+ * die Angaben zur App und die Neuigkeiten.
+ */
 public final class AboutActivity extends TabActivity {
+
+	public static final String HELP = "help";
+	/** Die Hilfe, aufgeschlagen bei "Wo ist was?" */
+	public static final String MOVED = "moved";
+	public static final String ABOUT = "about";
+	public static final String WHATS_NEW = "whatsnew";
+
+	public static Intent createIntent(Context ctx, String page) {
+		return new Intent(ctx, AboutActivity.class).putExtra(TO_SHOW, page);
+	}
+
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.infotabhost);
 		EdgeToEdge.apply(this);
 
-		initTab(R.id.panel_about, R.id.info_about, "about",
-				getString(R.string.About));
-		initTab(R.id.panel_faq, R.id.info_faq, "faq", getString(R.string.FAQ));
-		initTab(R.id.panel_whatsnew, R.id.info_whatsnew, "whatsnew",
-				getString(R.string.WhatsNew));
+		final String page = getIntent().getStringExtra(TO_SHOW);
+		if (HELP.equals(page) || MOVED.equals(page)) {
+			setTitle(R.string.Help);
+			// welche Datei, sagt die Sprache
+			initTab(R.id.info_tab1, R.id.info_page1,
+					getString(R.string.HelpFeaturesFile),
+					getString(R.string.HelpFeatures));
+			// die Einfuehrung nach dem Update sucht man auch hier
+			initTour(R.id.btnHelpNews);
+			initTab(R.id.info_tab2, R.id.info_page2,
+					getString(R.string.HelpProblemsFile),
+					getString(R.string.HelpProblems));
+			final String movedFile = getString(R.string.HelpMovedFile);
+			initTab(R.id.info_page3, R.id.info_page3, movedFile,
+					getString(R.string.HelpMoved));
+			if (MOVED.equals(page)) {
+				getTabHost().setCurrentTabByTag(movedFile);
+			}
+		} else {
+			setTitle(R.string.AboutApp);
+			initTab(R.id.info_tab1, R.id.info_page1, ABOUT,
+					getString(R.string.About));
+			final String newsFile = getString(R.string.WhatsNewFile);
+			initTab(R.id.info_tab2, R.id.info_page2, newsFile,
+					getString(R.string.WhatsNew));
+			initTour(R.id.btnNews);
+			if (WHATS_NEW.equals(page)) {
+				getTabHost().setCurrentTabByTag(newsFile);
+			}
+		}
 
-		final Button btnOk = (Button) findViewById(R.id.btnAboutOk);
-		btnOk.setOnClickListener(new OnClickListener() {
+		findViewById(R.id.btnAboutOk).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				finish();
 			}
-		});	
-
-		// Whatsnew nach vorne
-		final Bundle extras = getIntent().getExtras();
-		if (extras != null) {
-			String param = extras.getString("toShow");
-			if ("whatsnew".equals(param)) {
-				getTabHost().setCurrentTab(2);
-			}
-		}
+		});
 	}
 
-	private void initTab(int panelId, int webviewId, String toShow, String title) {
+	private void initTour(int buttonId) {
+		final View news = findViewById(buttonId);
+		news.setVisibility(View.VISIBLE);
+		news.setOnClickListener(v -> startActivity(NewsActivity
+				.createIntent(this)));
+	}
+
+	private void initTab(int contentId, int webviewId, String toShow,
+			String title) {
 		// http://code.google.com/p/android/issues/detail?id=10789 #26
 		final WebViewDatabase webViewDB = WebViewDatabase.getInstance(this);
 		if (webViewDB != null) {
 
 			TabHost tabHost = getTabHost();
-			tabHost.addTab(tabHost.newTabSpec(toShow).setIndicator(title)
-					.setContent(panelId));
+			tabHost.addTab(AVRTheme.createTab(tabHost, toShow, title)
+					.setContent(contentId));
 
 			final WebView webview = (WebView) findViewById(webviewId);
-			webview.loadUrl("file:///android_asset/" + toShow + ".html");
+			// sonst blitzt es weiss auf, bis die Seite geladen ist
+			webview.setBackgroundColor(getColor(R.color.background));
+			if (ABOUT.equals(toShow)) {
+				webview.loadDataWithBaseURL(ASSETS, loadAbout(), "text/html",
+						"utf-8", null);
+			} else {
+				webview.loadUrl(ASSETS + toShow + ".html");
+			}
 		} else {
 			Toast.makeText(
 					this,
@@ -80,20 +130,44 @@ public final class AboutActivity extends TabActivity {
 
 	}
 
+	/** about.html mit der Versionsnummer an ihrer Stelle. */
+	private String loadAbout() {
+		try (InputStream in = getAssets().open("about.html");
+				Scanner scanner = new Scanner(in, "UTF-8")
+						.useDelimiter("\\A")) {
+			return scanner.next().replace("$version$",
+					BuildConfig.VERSION_NAME);
+		} catch (IOException e) {
+			Logger.error("about.html", e);
+			return "";
+		}
+	}
+
+	private static final String TO_SHOW = "toShow";
+	private static final String ASSETS = "file:///android_asset/";
+
 	private AVRApplication getApp() {
 		return (AVRApplication) getApplication();
 	}
 
+	/**
+	 * Aus den Neuigkeiten oder der Auswahl des Aussehens geoeffnet, darf noch
+	 * keine Verbindung entstehen, siehe KeyStyleActivity.onResume().
+	 */
 	@Override
 	protected void onResume() {
 		super.onResume();
-		getApp().activityResumed(this);
+		if (AVRSettings.isLookChosen(this)) {
+			getApp().activityResumed(this);
+		}
 	}
 
 	@Override
 	protected void onPause() {
 		super.onPause();
-		getApp().activityPaused(this);
+		if (AVRSettings.isLookChosen(this)) {
+			getApp().activityPaused(this);
+		}
 	}
 
 }

@@ -255,10 +255,10 @@ public final class FeedbackReporter {
 				.getHistory());
 
 		out.println("Log     : " + AVRSettings.getDebugMode(ctx));
+		out.println("Keys    : " + AVRSettings.getKeyStyle(ctx));
 		out.println("Theme   : " + AVRSettings.getBackgroundTheme(ctx));
 		out.println("Rec.Set.: " + AVRSettings.isUseReceiverSettings(ctx));
 		out.println("Volume  : " + AVRSettings.getVolumeDisplay(ctx));
-		out.println("Napster : " + AVRSettings.isNapsterEnabled(ctx));
 		out.println("Notification   : " + AVRSettings.isShowNotification(ctx));
 
 		out.println("-----------------------");

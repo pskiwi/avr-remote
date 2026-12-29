@@ -81,7 +81,7 @@ a device or emulator instead. Worth knowing before writing more tests:
 - A test that reads project files from disk rather than from the classpath — `res/` and `src/` are
   on neither — must be declared as a task input, or Gradle calls the test up to date on exactly the
   change it exists to catch. `ModelConfiguratorTest` reads `res/values/lists.xml` (and lends its
-  reader to `ModelSuggestionTest`), hence the
+  reader to `ModelSuggestionTest`) and `SettingsKeysTest` reads `res/xml/settings.xml`, hence the
   `tasks.withType(Test).configureEach { inputs.file(...) }` block at the bottom of `app/build.gradle`
   (it covers every test task there is). It also
   resolves its paths against both the module and the root directory, because the working directory
@@ -146,18 +146,20 @@ a device or emulator instead. Worth knowing before writing more tests:
   That test runs the real loop under Robolectric with the real pauses, so each case takes seconds.
   Its address carries a port, which switches the probing off: `Reachable`, `controlPortBusy` and
   everything Doze does still need a device.
-  `core/ConnectorTest` is on the clock as well. It injects its three timings through a
+  `core/ConnectorTest` is on the clock as well. It injects its four timings through a
   package-private `Connector` constructor, so the suite spends milliseconds where the app waits
-  minutes; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
-  whatever the timings say. Two of its five cases fail with the watchdog removed and one without
-  `checkNotHungUp()`; the other two are the positive controls and pass either way.
+  seconds; its floor is the `Thread.sleep(1000)` in that constructor — one second per test,
+  whatever the timings say. The silent connections fail with the watchdog removed, the one hung up at
+  once without `checkNotHungUp()`, the reset one without the close after a read error; the others
+  are the positive controls and pass either way.
 
 **What the user is promised about a report is kept in `log/Privacy`.** The notices before sending
 (`R.string.FeedbackNotice`, `CrashNotice`) say that IP addresses, names the
 user has chosen, titles, station names and search terms are not in it. `Logger` replaces addresses in
 every line by itself; text it cannot recognise, so **a new log line carrying text from the receiver
 or the user has to pass it through `Privacy.text()` or `name()`**, and a receiver command that
-carries text belongs in the pattern behind `Privacy.textStart()`. Debug builds replace nothing.
+carries text belongs in the pattern behind `Privacy.textStart()`; one the app sends itself goes into the log
+through `Privacy.command()`. Debug builds replace nothing.
 `core/PersonalDataInLogTest` sends invented titles and names through the connector, the displays and
 the web page parsers and fails when one shows up in the log. It only sees what it feeds in, so **a new
 display, parser or text command needs an entry there**; whatever wants a `Context` (macros, renames,
@@ -227,6 +229,10 @@ it over through `AVRState.modelUpdated()`. Reading the model only in a construct
 old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
 fresh start.
 
+The zone tabs are built only in `AVRRemote.onCreate`. `checkZones()` recreates the screen when the
+number or the names of the zones have changed, on resume and after every `reconfigure()`: leaving the
+settings calls that in `onStop`, which comes after the main screen's `onResume`.
+
 The region (`ModelArea`) decides which inputs and whether DAB are offered. The one picked in the
 settings wins, then the one the receiver reported (`SalesArea` on the status page, stored per
 receiver together with its address), then the country of the phone's locale. Only `SalesArea` 0 and
@@ -291,8 +297,8 @@ Consequences:
   is what turns that silent drift into a red build, in both directions; it drives the real lookup in
   `ModelConfigurator.createModel(String)`, split out of `update()` because there it sat behind a
   `Context`. Its own `expectedClassName` restates the dash and `(experimental)` stripping on purpose
-  — that second copy is what pins the naming convention. (Note `lists.xml` holds 208 `<item>`s
-  across 14 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
+  — that second copy is what pins the naming convention. (Note `lists.xml` holds 284 `<item>`s
+  across 23 arrays; only the 138 in `modelNames` are receivers, `AVR-Generic` included.)
 - The stored preference is the whole list entry, remark included, and `ModelConfigurator.update()`
   rewrites it to the list's current spelling on every load (`currentListName`, matched like the
   setup suggestion). That is how the `(experimental)` of 1.8.0 disappears; the
@@ -321,14 +327,38 @@ Consequences:
   `PreferenceActivity`, `TabHost`/`TabWidget` layouts, and pre-Holo platform themes
   (`Theme.NoTitleBar`, plus `Theme.Light` and `Theme.Dialog` used directly from the manifest).
   They still compile; match the surrounding style rather than modernising piecemeal.
+- **The look comes from drawables and `colors.xml`, not from the platform theme.** The gap between two
+  buttons is the inset inside the key drawables (`drawable/custom_button.xml`), so layouts must not add margins of their
+  own; every state there keeps the same padding, or the text jumps. Icons are vectors tinted with
+  `@color/button_text`, which also greys them out when disabled. Red (`accentBright`) is for surfaces
+  and icons only; text is white and headings are bold, never tinted. The surfaces are translucent because
+  the user can put a picture behind them (`OwnImageDrawable` crops it to the window, at the place chosen in `ImageCropActivity`, does the same for our own pictures, and darkens bright ones, as the
+  text on it is always white). A background of our own (`BackgroundTheme`, `drawable/background_*`)
+  is clearly darker or clearly lighter than the keys (#2E2E2E), or the flat ones disappear in it. Groups are headed by a band (`layout/section_heading`), as in the
+  settings, and a view of our own in a dialog goes through `DialogContent.inset()`.
+- **Every screen and dialog shows how to close it**: a full screen has the back arrow (`ScreenTitle`,
+  `layout/screen_title`), a dialog that is only a list has an X (`DialogTitle.create()` instead of
+  `setTitle()` and `create()`), any other dialog has its buttons. A dialog with a text field ignores
+  a tap beside it (`RestorableDialog.create()`), or the typed text would be gone.
+- **The keys come in three styles** (`KeyStyle`: flat, 3D, classic), and a style swaps only the surfaces.
+  A layout names them as `?attr/keyBackground`, `?attr/roundKeyBackground`,
+  `?attr/volumePanelBackground` and `?attr/rockerBackground`, never as a drawable. The power key has a
+  red icon and a fine red ring while its zone is on, a light grey icon while it is off and a dark one
+  until the receiver has answered (`SwitchImageButtonExtender.showPower`); classic keeps the one red icon of 1.9.0. The status
+  bar follows the same idea: a surface slightly darker than the keys, with the state in its dot and hinted at in its edge; classic keeps the coloured gradients. The bar in
+  the volume rocker (`?attr/volumeBar`) shows only, hence its darker red, and is absent in classic. `KeyStyle.install()`
+  lays the chosen style over the theme of every activity. `KeyStyleActivity` sets the style and
+  the background, from the settings and once by itself, for as long as `AVRLookChosen` is not stored; `AVRRemote.onCreate` hands over to it before anything else, so that
+  permissions and setup only start once it is answered. After an update the news pages come first and lead
+  to it (`NewsActivity.createStartIntent`); neither reports to `ActiveHandler` then, as nothing may connect yet.
 - **JDK 17 builds the project, but the source level is Java 11** (`sourceCompatibility`/
   `targetCompatibility VERSION_11`). No records (16), no switch expressions (14), no text blocks (15)
   — Java 11 syntax only.
 - **Within Java 11, write modern Java.** The code dates from 2010 and mostly predates it, but new and
   touched code should not imitate that. In particular use **try-with-resources** rather than the
   manual `try { … } finally { x.close(); }` pattern — `http/HTTPSupport` is the reference. The tree
-  was converted in August 2026 and `core/Connector.java:250` — the `boolean ok = false` ahead of the
-  constructor's `try` — is the only manual block left: it is
+  was converted in August 2026 and the one in the constructor of `core/Connector` — `boolean ok = false`
+  ahead of the `try` — is the only manual block left: it is
   not convertible at all, it closes the socket only on the failure path (`if (!ok)`) — on success
   the socket has to outlive the constructor. It covers the whole setup, binding and connect
   included, and that is deliberate: `Network.bindSocket()` forces the file descriptor into
@@ -359,13 +389,25 @@ Consequences:
   device is attached to. The question is deliberately about the address and not about the default
   network's transport, because an unbound socket reaches every interface's own subnet; Ethernet and
   tethering leave `boundNetwork` null too. The reasoning is in [CONNECTION.md](CONNECTION.md).
+- **The news pages show the real keys and backgrounds** (`NewsActivity`, `PagedScrollView`), not pictures of
+  them. When to replace them: [RELEASE.md](RELEASE.md) step 2.
+- **The help exists once per language** (`features`, `faq` and `moved` in `assets/`, German with `-de`; the
+  string resources `Help…File` pick the file), and so do the release notes (`whatsnew`, `WhatsNewFile`). The help puts the names of keys and menu items in
+  `<b>`, and `HelpPagesTest` fails when one no longer exists in the app. It does not notice an item that
+  only moved, so change the paths there along with the menu or the settings. `moved` lists what changed since 1.9.0.
+- **Lists that are stored and shown are two arrays**: `regions` holds the stored values and stays
+  out of `values-de`, `regionNames` is what the user reads (`SettingsKeysTest` compares the lengths).
+  The values of an option (`ON`, `LOW`) are translated on display by `menu/OptionText`; what is missing
+  in `optionValues` is treated as a name and shown as it is. Feature names (Dynamic EQ, Audio Restorer,
+  Source Direct, Quick Select) stay English in German.
 - Indentation is tabs. Comments are a mix of German and English.
 - `R` fields are not final (the AGP default), so `switch`/`case R.id.*` does not compile. Compare with
   `if`/`else`, as `menu/OptionsMenu.java` does.
 
 ### When adding an Activity
 
-Three things are easy to forget and all are required at `targetSdk 37`:
+Five things are easy to forget; the first three are required at `targetSdk 37`, the last two by
+Google Play's "Adaptive ready" tier (April 2027, see [TODO.md](TODO.md)):
 
 1. `android:exported` in the manifest. For a component **with** an intent filter, omitting it is a
    build error; without a filter it is optional but set explicitly here for consistency.
@@ -380,6 +422,18 @@ Three things are easy to forget and all are required at `targetSdk 37`:
    of the two was on top), sharing the static per-process flag
    `AVRRemote.permissionsRequestedInProcess`. The comment in `AVRRemote.onCreate` explains why,
    including the one duplicate request this accepts; do not "fix" it back.
+4. `android:configChanges="keyboard|keyboardHidden|navigation|touchscreen"`, so that connecting a
+   keyboard or mouse does not restart it. `AdaptiveResourcesTest` checks this.
+5. A dialog the user opens goes through `RestorableDialog` and the activity's
+   `onCreateDialog(int, Bundle)`, never `AlertDialog.Builder.show()`: rotating and unfolding recreate
+   the activity, and a plain dialog vanishes with everything typed into it. Its id must differ from
+   the one of the dialog it is opened from. Views built in code need an id from `res/values/ids.xml`,
+   or Android does not save their content.
+
+The main screen's landscape layout is `layout-w550dp-land`, not `layout-land`: a split-screen window
+can be landscape and still too narrow for five columns. `w550dp` outranks `xlarge`, hence
+`values-w550dp-xlarge-land`, which gives tablets their dimensions back. Its F1 to F3 stand beside the
+other keys, so no `macro_panel` for landscape may have them again.
 
 ## What comes next
 

@@ -36,6 +36,7 @@ import android.widget.Toast;
 
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
+import de.pskiwi.avrremote.DialogTitle;
 import de.pskiwi.avrremote.EmulationDetector;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.http.DeviceDescription;
@@ -139,10 +140,10 @@ public final class AVRScanner {
 
 	private final static class ScanThread extends Thread {
 
-		public ScanThread(List<InetAddress> addresses, FoundBy foundBy,
+		public ScanThread(int nr, List<InetAddress> addresses, FoundBy foundBy,
 				Map<InetAddress, List<String>> locations, String[] modelNames) {
-			super("Scan-Thread [" + addresses.get(0).getHostAddress() + "+"
-					+ addresses.size() + "]");
+			// ohne Adresse: der Name steht in jeder Log-Zeile
+			super("Scan-Thread-" + nr + " [" + addresses.size() + "]");
 			this.addresses = addresses;
 			this.foundBy = foundBy;
 			this.locations = locations;
@@ -392,7 +393,7 @@ public final class AVRScanner {
 		final String[] modelNames = ctx.getResources().getStringArray(
 				R.array.modelNames);
 		for (int i = 0; i < ranges.length; i++) {
-			threads[i] = new ScanThread(addresses.subList(ranges[i][0],
+			threads[i] = new ScanThread(i, addresses.subList(ranges[i][0],
 					ranges[i][1]), foundBy, locations, modelNames);
 			threads[i].start();
 		}
@@ -516,7 +517,7 @@ public final class AVRScanner {
 					for (int i = 0; i < result.size(); i++) {
 						values[i] = result.get(i).info;
 					}
-					new AlertDialog.Builder(ctx)
+					DialogTitle.create(new AlertDialog.Builder(ctx)
 							.setCancelable(true)
 							.setOnCancelListener(new OnCancelListener() {
 
@@ -524,7 +525,6 @@ public final class AVRScanner {
 									runFinished.run();
 								}
 							})
-							.setTitle(R.string.SelectAVRIP)
 							.setItems(values,
 									new DialogInterface.OnClickListener() {
 										public void onClick(
@@ -553,7 +553,7 @@ public final class AVRScanner {
 														selected);
 											}
 										}
-									}).show();
+									}), ctx.getString(R.string.SelectAVRIP)).show();
 
 				}
 

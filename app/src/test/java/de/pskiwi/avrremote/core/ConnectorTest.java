@@ -84,7 +84,9 @@ public final class ConnectorTest {
 	 */
 	@Test
 	public void aConnectionThatGoesSilentIsGivenUp() throws Exception {
-		// der Receiver antwortet auf nichts, auch nicht auf die Probe
+		// nach dem Gruß antwortet der Receiver auf nichts, auch nicht auf die
+		// Probe
+		greeting = "PWON\r";
 		reply = null;
 		connector = connect();
 
@@ -97,9 +99,25 @@ public final class ConnectorTest {
 		// nicht vor der Probe aufgeben, sonst wäre eine bloß ruhige
 		// Verbindung nicht von einer toten zu unterscheiden
 		assertTrue("gab schon nach " + waited + "ms auf", waited >= IDLE_PROBE);
+		assertTrue("gab erst nach " + waited + "ms auf",
+				waited < IDLE_PROBE + FIRST_ANSWER_GRACE);
 		// die Probe muss die Power-Abfrage sein: sie ist die einzige, die auch
 		// ein Receiver im Standby beantwortet
 		assertEquals("PW?", received.poll(5, TimeUnit.SECONDS));
+	}
+
+	/**
+	 * Ein AVR-3310 nahm nach einem Stromausfall die Verbindung an und antwortete
+	 * erst 15 s später. So einer bekommt mehr Zeit, aber nicht unbegrenzt.
+	 */
+	@Test
+	public void aReceiverThatStillBootsGetsMoreTime() throws Exception {
+		reply = null;
+		connector = connect();
+
+		assertTrue("zu früh aufgegeben", stillOpenAfter(IDLE_PROBE
+				+ PROBE_GRACE + 200));
+		assertFalse("Verbindung blieb stehen", stillOpenAfter(10000));
 	}
 
 	/**
@@ -121,6 +139,25 @@ public final class ConnectorTest {
 	}
 
 	/**
+	 * Der AVR-3310 überhört nach einem Eingangs- oder Moduswechsel eine Weile
+	 * jede Frage. Eine verpasste Antwort darf die Verbindung nicht kosten.
+	 */
+	@Test
+	public void oneMissedAnswerDoesNotEndTheConnection() throws Exception {
+		greeting = "MUOFF\r";
+		reply = "PWON";
+		unanswered = 1;
+		connector = connect();
+
+		assertTrue("Watchdog hat sie abgeräumt",
+				stillOpenAfter(2 * (IDLE_PROBE + PROBE_GRACE)));
+		assertEquals("MUOFF", events.poll(5, TimeUnit.SECONDS).toString());
+		assertEquals("PWON", events.poll(5, TimeUnit.SECONDS).toString());
+		assertEquals("PW?", received.poll());
+		assertEquals("PW?", received.poll());
+	}
+
+	/**
 	 * Stirbt die Verbindung mitten in einer Zeile, darf das den Watchdog nicht
 	 * abschalten - sonst hinge der Receiver-Thread für immer im Lese-Timeout.
 	 */
@@ -132,6 +169,24 @@ public final class ConnectorTest {
 		sendRaw("MV5");
 
 		assertFalse("Verbindung blieb stehen", stillOpenAfter(10000));
+	}
+
+	/**
+	 * Ein TCP-Reset statt eines ordentlichen Endes, etwa von einem Receiver, der
+	 * stromlos war und von der Verbindung nichts mehr weiß. Jedes weitere read()
+	 * wirft dann sofort dieselbe Exception: der Thread lief im Leerlauf, und der
+	 * Reconnect-Loop wartete für immer.
+	 */
+	@Test
+	public void aConnectionThatIsResetIsGivenUp() throws Exception {
+		reply = "PWON";
+		connector = connect();
+		// der Server-Thread liest noch, sein Fehler danach ist gewollt
+		stopping = true;
+		accepted.setSoLinger(true, 0);
+		accepted.close();
+
+		assertFalse("Verbindung blieb stehen", stillOpenAfter(5000));
 	}
 
 	/**
@@ -198,7 +253,7 @@ public final class ConnectorTest {
 			public void received(InData s) {
 				events.add(s);
 			}
-		}, READ_TIMEOUT, IDLE_PROBE, PROBE_GRACE);
+		}, READ_TIMEOUT, IDLE_PROBE, PROBE_GRACE, FIRST_ANSWER_GRACE);
 	}
 
 	/**
@@ -233,7 +288,9 @@ public final class ConnectorTest {
 					received.add(line.toString());
 					line.setLength(0);
 					final String answer = reply;
-					if (answer != null) {
+					if (unanswered > 0) {
+						unanswered--;
+					} else if (answer != null) {
 						out.write((answer + "\r").getBytes("US-ASCII"));
 						out.flush();
 					}
@@ -260,6 +317,8 @@ public final class ConnectorTest {
 	private volatile boolean stopping;
 	private volatile IOException failure;
 	private volatile String reply;
+	/** So viele Kommandos bleiben zuerst ohne Antwort. */
+	private volatile int unanswered;
 	private volatile boolean hangUpAtOnce;
 	private volatile String greeting;
 	private volatile Socket accepted;
@@ -269,5 +328,6 @@ public final class ConnectorTest {
 	private static final int SEND_DELAY = 10;
 	private static final int READ_TIMEOUT = 100;
 	private static final int IDLE_PROBE = 300;
-	private static final int PROBE_GRACE = 200;
+	private static final int PROBE_GRACE = 400;
+	private static final int FIRST_ANSWER_GRACE = 1500;
 }

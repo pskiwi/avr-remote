@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vordergrund der Wippe: wie weit die Lautstaerke aufgedreht ist, als Level
+     0 bis 10000. Aktiviert heisst stumm. Oben und unten bleibt die Rundung der
+     Wippe frei. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+	<item
+		android:width="4dp"
+		android:bottom="@dimen/volume_bar_margin"
+		android:end="14dp"
+		android:gravity="fill_vertical|end"
+		android:top="@dimen/volume_bar_margin">
+		<selector>
+			<item
+				android:drawable="@android:color/transparent"
+				android:state_enabled="false" />
+			<item android:state_activated="true">
+				<layer-list>
+					<item>
+						<shape>
+							<size android:width="4dp" />
+							<solid android:color="@color/volumeBarTrack" />
+							<corners android:radius="2dp" />
+						</shape>
+					</item>
+					<item>
+						<clip
+							android:clipOrientation="vertical"
+							android:gravity="bottom">
+							<shape>
+								<solid android:color="@color/textDisabled" />
+								<corners android:radius="2dp" />
+							</shape>
+						</clip>
+					</item>
+				</layer-list>
+			</item>
+			<item>
+				<layer-list>
+					<item>
+						<shape>
+							<size android:width="4dp" />
+							<solid android:color="@color/volumeBarTrack" />
+							<corners android:radius="2dp" />
+						</shape>
+					</item>
+					<item>
+						<clip
+							android:clipOrientation="vertical"
+							android:gravity="bottom">
+							<shape>
+								<solid android:color="@color/levelFill" />
+								<corners android:radius="2dp" />
+							</shape>
+						</clip>
+					</item>
+				</layer-list>
+			</item>
+		</selector>
+	</item>
+</layer-list>

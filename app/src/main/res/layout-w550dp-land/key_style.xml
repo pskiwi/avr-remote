@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quer reicht die Hoehe nicht fuer drei Karten uebereinander -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical" android:layout_width="fill_parent"
+	android:layout_height="fill_parent">
+	<!-- nur aus den Einstellungen -->
+	<include android:id="@+id/lookTitle" layout="@layout/screen_title" />
+<ScrollView android:id="@+id/keyStyleScroll"
+	android:layout_width="fill_parent" android:layout_height="0dip"
+	android:layout_weight="1">
+	<LinearLayout android:orientation="vertical" android:layout_width="fill_parent"
+		android:layout_height="wrap_content" android:clipToPadding="false"
+		android:padding="16dip">
+		<!-- nur beim ersten Start -->
+		<LinearLayout android:id="@+id/lookQuestion"
+			android:orientation="vertical" android:layout_width="fill_parent"
+			android:layout_height="wrap_content">
+			<TextView android:layout_width="fill_parent"
+				android:layout_height="wrap_content" android:text="@string/KeyStyleTitle"
+				android:textColor="@color/textPrimary" android:textSize="22sp" />
+			<TextView android:layout_width="fill_parent"
+				android:layout_height="wrap_content" android:paddingTop="4dip"
+				android:text="@string/KeyStyleHelp" android:textColor="@color/textPrimary"
+				android:textSize="14sp" />
+		</LinearLayout>
+		<TextView android:id="@+id/keyStyleMoved"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginTop="8dip" android:background="@drawable/key_style_card"
+			android:drawableEnd="@drawable/chevron_right" android:gravity="center_vertical"
+			android:minHeight="48dip" android:padding="12dip"
+			android:text="@string/KeyStyleMoved" android:textColor="@color/textPrimary"
+			android:textSize="14sp" android:visibility="gone" />
+		<!-- Baender ueber die ganze Breite, den Text setzt KeyStyleActivity -->
+		<include android:id="@+id/keyStyleHeading" layout="@layout/section_heading"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginLeft="-16dip" android:layout_marginRight="-16dip"
+			android:layout_marginTop="16dip" />
+		<LinearLayout android:id="@+id/keyStyles"
+			android:orientation="horizontal" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" />
+		<include android:id="@+id/backgroundHeading" layout="@layout/section_heading"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginLeft="-16dip" android:layout_marginRight="-16dip"
+			android:layout_marginTop="16dip"
+			android:layout_marginBottom="8dip" />
+		<!-- fuellt KeyStyleActivity -->
+		<HorizontalScrollView android:id="@+id/backgroundScroll"
+			android:layout_width="fill_parent" android:layout_height="wrap_content"
+			android:layout_marginLeft="-16dip" android:layout_marginRight="-16dip"
+			android:clipToPadding="false" android:fadingEdgeLength="24dip"
+			android:paddingLeft="12dip" android:paddingRight="12dip"
+			android:requiresFadingEdge="horizontal" android:scrollbars="none">
+			<LinearLayout android:id="@+id/backgrounds"
+				android:orientation="horizontal" android:layout_width="wrap_content"
+				android:layout_height="wrap_content" />
+		</HorizontalScrollView>
+		<LinearLayout android:id="@+id/ownImageButtons"
+			android:orientation="horizontal" android:layout_width="fill_parent"
+			android:layout_height="wrap_content" android:layout_marginTop="8dip"
+			android:visibility="gone">
+			<Button android:id="@+id/btnPickImage" style="@style/MainButton"
+				android:layout_width="0dip" android:layout_height="wrap_content"
+				android:layout_weight="1" android:text="@string/PickImage" />
+			<Button android:id="@+id/btnCropImage" style="@style/MainButton"
+				android:layout_width="0dip" android:layout_height="wrap_content"
+				android:layout_weight="1" android:text="@string/CropImage" />
+		</LinearLayout>
+	</LinearLayout>
+</ScrollView>
+	<Button android:id="@+id/btnLookDone" style="@style/MainButton"
+		android:layout_width="fill_parent" android:layout_height="wrap_content"
+		android:layout_marginLeft="12dip" android:layout_marginRight="12dip"
+		android:layout_marginBottom="8dip" android:text="@string/LookDone" />
+</LinearLayout>

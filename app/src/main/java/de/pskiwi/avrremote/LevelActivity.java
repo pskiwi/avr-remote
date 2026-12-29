@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 
 import android.app.Activity;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
@@ -147,8 +146,7 @@ public final class LevelActivity extends Activity {
 				value = value / 10;
 			}
 			seekbar.setProgress(value - type.getMin());
-			text.setText(type.getText() + " : "
-					+ type.convertToDisplay(value, absoluteMode));
+			text.setText(type.convertToDisplay(value, absoluteMode));
 
 		}
 
@@ -186,6 +184,14 @@ public final class LevelActivity extends Activity {
 		if (savedInstanceState != null) {
 			checkBoxLink.setChecked(savedInstanceState.getBoolean(
 					LINK_CHANNELS, true));
+			// Was "Abbrechen" zuruecksetzt, muss Drehen und Aufklappen
+			// ueberstehen, sonst bleiben die Aenderungen von davor stehen.
+			final Bundle saved = savedInstanceState.getBundle(RESTORE);
+			if (saved != null) {
+				for (String type : saved.keySet()) {
+					restore.put(LevelType.valueOf(type), saved.getInt(type));
+				}
+			}
 		}
 
 		final Set<LevelType> supportedLevels = getApp().getModelConfigurator()
@@ -200,15 +206,10 @@ public final class LevelActivity extends Activity {
 		for (LevelType ct : LevelType.values()) {
 			if (supportedLevels.contains(ct)) {
 				if (lastGroup != ct.getGroup()) {
-					TextView textView = new TextView(this);
-					textView.setText(ct.getGroup().getText());
-					textView.setTypeface(Typeface.DEFAULT_BOLD);
-					content.addView(textView);
-					View ruler = new View(this);
-					ruler.setBackgroundColor(0xFFCCCCCC);
-					content.addView(ruler, new ViewGroup.LayoutParams(
-							ViewGroup.LayoutParams.FILL_PARENT,
-							ViewGroup.LayoutParams.WRAP_CONTENT));
+					final TextView heading = (TextView) getLayoutInflater()
+							.inflate(R.layout.section_heading, content, false);
+					heading.setText(ct.getGroup().getText());
+					content.addView(heading);
 
 					lastGroup = ct.getGroup();
 				}
@@ -285,6 +286,11 @@ public final class LevelActivity extends Activity {
 	protected void onSaveInstanceState(Bundle outState) {
 		super.onSaveInstanceState(outState);
 		outState.putBoolean(LINK_CHANNELS, checkBoxLink.isChecked());
+		final Bundle toSave = new Bundle();
+		for (Map.Entry<LevelType, Integer> e : restore.entrySet()) {
+			toSave.putInt(e.getKey().name(), e.getValue());
+		}
+		outState.putBundle(RESTORE, toSave);
 	}
 
 	private void savePreset(int presetNr) {
@@ -330,25 +336,31 @@ public final class LevelActivity extends Activity {
 		}
 	}
 
+	private int dp(int value) {
+		return Math.round(value * getResources().getDisplayMetrics().density);
+	}
+
 	private View createChannel(final LevelType ct) {
 		final LinearLayout ll = new LinearLayout(this);
 
 		ll.setOrientation(LinearLayout.VERTICAL);
-		ll.setPadding(30, 0, 30, 0);
+		// nicht am ganzen Inhalt: die Ueberschriften gehen bis zum Rand
+		ll.setPadding(dp(16), dp(4), dp(16), dp(4));
 		TextView textView = new TextView(this);
 		textView.setText(ct.getText());
 		final LinearLayout textPanel = new LinearLayout(this);
 		textPanel.setOrientation(LinearLayout.HORIZONTAL);
 
-		textPanel.addView(textView);
+		textPanel.addView(textView, new LinearLayout.LayoutParams(0,
+				ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+		final TextView valueView = new TextView(this);
+		textPanel.addView(valueView);
 		ll.addView(textPanel);
 		SeekBar sb = new SeekBar(this);
-		sb.setThumbOffset(8);
-		sb.setPadding(8, 0, 8, 0);
 		sb.setMax(ct.getMax() - ct.getMin());
 		ll.addView(sb);
 
-		levelSeeker.put(ct, new Level(ct, sb, textView));
+		levelSeeker.put(ct, new Level(ct, sb, valueView));
 
 		return ll;
 	}
@@ -372,5 +384,6 @@ public final class LevelActivity extends Activity {
 	private final Map<LevelType, Integer> restore = new HashMap<LevelType, Integer>();
 	private final Map<LevelType, Level> levelSeeker = new HashMap<LevelType, Level>();
 	private static final String LINK_CHANNELS = "LinkChannels";
+	private static final String RESTORE = "Restore";
 
 }

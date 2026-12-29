@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    
+    <dimen name="remote_padding_small">5dip</dimen>
+    <dimen name="remote_padding_normal">10dip</dimen>
+    <dimen name="remote_padding_big">40dip</dimen>
+    
+    <dimen name="remote_volume_btn_size">124dip</dimen>
+
+    <!-- niedriges Querformat: Bild und Weiter passen untereinander -->
+    <dimen name="news_picture_height">240dp</dimen>
+    <dimen name="news_screen_height">160dp</dimen>
+</resources>

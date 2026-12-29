@@ -1,8 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<style name="VolumeButtons">
-		<item name="android:textSize">30sp</item>
-		<item name="android:textStyle">bold</item>
+	<!-- Die Tasten des Hauptbildschirms, groesser als die in Leisten und Dialogen -->
+	<style name="MainButton" parent="MyButtonStyle">
+		<item name="android:minHeight">@dimen/main_button_height</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
+	<style name="NewsMenuItem">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:paddingTop">6dp</item>
+		<item name="android:paddingBottom">6dp</item>
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
+	<!-- Eingang und Modus: Bezeichnung und Wert untereinander, linksbuendig -->
+	<style name="SelectButton" parent="MyButtonStyle">
+		<item name="android:gravity">start|center_vertical</item>
+		<item name="android:minHeight">@dimen/select_min_height</item>
+		<item name="android:paddingLeft">20dp</item>
+		<item name="android:paddingRight">16dp</item>
+		<item name="android:paddingTop">8dp</item>
+		<item name="android:paddingBottom">8dp</item>
+		<item name="android:maxLines">2</item>
+		<item name="android:ellipsize">end</item>
+	</style>
+
+	<!-- Anzeige des Receivers: Trennlinien wie im Rest der App -->
+	<style name="DisplayList" parent="@android:style/Widget.ListView">
+		<item name="android:divider">@color/surface</item>
+		<item name="android:dividerHeight">1dp</item>
 	</style>
 
 	<!-- Alle Auswahllisten der App sind Plattform-Dialoge: Input/Mode
@@ -17,19 +45,34 @@
 	     Invertieren. AlertDialog.Builder loest alertDialogTheme aus dem Theme des
 	     uebergebenen Context auf, deshalb steht es in beiden App-Themes. -->
 	<style name="AVRAlertDialog" parent="@android:style/Theme.Material.Dialog.Alert">
-		<item name="android:colorAccent">@color/accent</item>
+		<item name="android:windowBackground">@drawable/dialog_background</item>
+		<item name="android:colorAccent">@color/accentBright</item>
 		<item name="android:windowTitleStyle">@style/AVRDialogTitle</item>
 		<item name="android:textAppearanceListItemSmall">@style/AVRListItemText</item>
+		<item name="android:buttonBarButtonStyle">@style/AVRDialogButton</item>
+	</style>
+
+	<!-- Die Knoepfe eines Dialogs naehmen sonst das Rot von colorAccent, das ist fuer
+	     Schrift zu dunkel -->
+	<style name="AVRDialogButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:minWidth">64dp</item>
+	</style>
+
+	<style name="AVRPopupMenuHeader" parent="@android:style/TextAppearance.Material.Widget.PopupMenu.Small">
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:textStyle">bold</item>
 	</style>
 
 	<!-- Titel und Eintraege eines Auswahldialogs unterscheiden sich bei Material nur
 	     in Groesse und Schnitt, beide weiss - zu wenig, um den Titel als Titel zu
-	     lesen. Der Titel bekommt deshalb die hellere Akzentfarbe. Ohne parent, weil die
+	     lesen. Der Titel ist deshalb fett. Ohne parent, weil die
 	     Plattform ihren DialogWindowTitle.Material nicht oeffentlich macht; die drei
 	     Items sind genau das, was sie dort setzt. -->
 	<style name="AVRDialogTitle">
 		<item name="android:textAppearance">@android:style/TextAppearance.Material.DialogWindowTitle</item>
-		<item name="android:textColor">@color/accent</item>
+		<item name="android:textColor">@color/textPrimary</item>
+		<item name="android:textStyle">bold</item>
 		<item name="android:maxLines">1</item>
 		<item name="android:scrollHorizontally">true</item>
 	</style>
@@ -49,7 +92,12 @@
 	     liefert beides passend, den Grund ueber colorBackgroundFloating, das im
 	     Legacy-Theme auf colorBackground zeigt und damit dunkel ist. -->
 	<style name="AVRPopupMenu" parent="@android:style/Widget.Material.PopupMenu">
-		<item name="android:popupBackground">@color/floating</item>
+		<item name="android:popupBackground">@drawable/popup_background</item>
+	</style>
+
+	<!-- ohne die hellen Trennlinien, die das Legacy-Theme zwischen die Zeilen setzt -->
+	<style name="AVRDropDownList" parent="@android:style/Widget.Material.ListView.DropDown">
+		<item name="android:divider">@null</item>
 	</style>
 
 	<!-- Eine Zeile, die man in einer Liste antippt, hatte je nach Flaeche drei
@@ -65,20 +113,60 @@
 	</style>
 
 	<style name="AVRTheme" parent="@android:style/Theme.NoTitleBar">
+		<item name="keyBackground">@drawable/custom_button</item>
+		<item name="roundKeyBackground">@drawable/round_button</item>
+		<item name="volumePanelBackground">@drawable/volume_panel</item>
+		<item name="rockerBackground">@drawable/rocker_button</item>
+		<item name="volumeBar">@drawable/volume_bar</item>
+		<item name="statusOnBackground">@drawable/connected_power</item>
+		<item name="statusOffBackground">@drawable/connected_poweroff</item>
+		<item name="statusProblemBackground">@drawable/connection_problem</item>
+		<item name="powerOnRing">@drawable/power_ring</item>
+		<item name="powerOffIcon">@color/textSecondary</item>
+		<item name="powerUnknownIcon">@color/textDisabled</item>
+		<item name="android:windowBackground">@color/background</item>
+		<item name="android:checkboxStyle">@style/AVRCheckBox</item>
 		<item name="android:buttonStyle">@style/MyButtonStyle</item>
 		<item name="android:alertDialogTheme">@style/AVRAlertDialog</item>
 		<item name="android:spinnerDropDownItemStyle">@style/AVRSpinnerDropDownItem</item>
-		<item name="android:colorAccent">@color/accent</item>
+		<item name="android:colorAccent">@color/accentBright</item>
 		<item name="android:seekBarStyle">@style/AVRSeekBar</item>
 		<item name="android:popupMenuStyle">@style/AVRPopupMenu</item>
+		<item name="android:dropDownListViewStyle">@style/AVRDropDownList</item>
 		<item name="android:textAppearanceLargePopupMenu">@style/AVRListItemText</item>
 		<item name="android:textAppearanceSmallPopupMenu">@android:style/TextAppearance.Material.Widget.PopupMenu.Small</item>
+		<item name="android:textAppearancePopupMenuHeader">@style/AVRPopupMenuHeader</item>
 		<item name="android:textAppearanceListItem">@style/AVRListItemText</item>
 		<item name="android:textAppearanceLarge">@style/AVRListItemText</item>
 		<item name="android:textAppearanceListItemSmall">@style/AVRListItemText</item>
 		<item name="android:editTextStyle">@style/AVREditText</item>
+		<item name="android:spinnerItemStyle">@style/AVRSpinnerItem</item>
+		<item name="android:spinnerStyle">@style/AVRSpinner</item>
+		<item name="android:listChoiceIndicatorSingle">@drawable/radio_avr</item>
 		<item name="android:editTextBackground">@drawable/edit_text_avr</item>
 		<item name="android:editTextColor">@android:color/primary_text_dark</item>
+	</style>
+
+	<!-- Die Tastenstile neben dem flachen, siehe KeyStyle -->
+	<style name="KeysRaised">
+		<item name="keyBackground">@drawable/key_raised</item>
+		<item name="roundKeyBackground">@drawable/round_key_raised</item>
+		<item name="volumePanelBackground">@drawable/volume_panel_raised</item>
+		<item name="powerOnRing">@drawable/power_ring_raised</item>
+	</style>
+
+	<style name="KeysClassic">
+		<item name="keyBackground">@drawable/key_classic</item>
+		<item name="roundKeyBackground">@drawable/key_classic</item>
+		<item name="volumePanelBackground">@drawable/volume_panel_classic</item>
+		<item name="rockerBackground">@drawable/rocker_classic</item>
+		<item name="volumeBar">@android:color/transparent</item>
+		<item name="statusOnBackground">@drawable/connected_power_classic</item>
+		<item name="statusOffBackground">@drawable/connected_poweroff_classic</item>
+		<item name="statusProblemBackground">@drawable/connection_problem_classic</item>
+		<item name="powerOnRing">@android:color/transparent</item>
+		<item name="powerOffIcon">@color/accentBright</item>
+		<item name="powerUnknownIcon">@color/accentBright</item>
 	</style>
 
 	<style name="AVRDialog" parent="@android:style/Theme.Light.NoTitleBar">
@@ -90,27 +178,49 @@
 	</style>
 
 
-	<!-- OptionActivity hing als einzige noch direkt an einem Plattform-Theme aus
-	     dem Manifest, also wieder am Geraet. Sie zeigt heute keinen Dialog; die
-	     Huelle sorgt dafuer, dass der erste, der dort entsteht, dieselben Farben
-	     erbt wie ueberall sonst. Das Aussehen der Activity selbst aendert sich
-	     nicht, der Elter bleibt derselbe. -->
-	<style name="AVROptionActivity" parent="@android:style/Theme.Dialog">
+	<!-- Sieht aus wie die Auswahldialoge, ist aber eine Activity. -->
+	<style name="AVROptionActivity" parent="@android:style/Theme.Material.Dialog">
+		<!-- die Titelzeile mit dem X bringt layout/options mit -->
+		<item name="android:windowNoTitle">true</item>
+		<item name="android:windowBackground">@drawable/dialog_background</item>
+		<item name="android:windowTitleStyle">@style/AVRDialogTitle</item>
+		<item name="android:windowMinWidthMinor">90%</item>
+		<item name="android:windowMinWidthMajor">65%</item>
 		<item name="android:alertDialogTheme">@style/AVRAlertDialog</item>
 		<item name="android:spinnerDropDownItemStyle">@style/AVRSpinnerDropDownItem</item>
-		<item name="android:colorAccent">@color/accent</item>
+		<item name="android:colorAccent">@color/accentBright</item>
 	</style>
 
-	<!-- Das Gelb der Regler und der orange Fokusrahmen der Eingabefelder sind
-	     pre-Holo-Grafiken. Der Regler wird nur eingefaerbt - progressTint trifft
-	     allein die Fortschritts-Ebene, Knopf und Rille bleiben wie sie sind. Das
-	     Eingabefeld dagegen bekommt einen eigenen Hintergrund: sein Aussehen haengt
-	     an ?attr/editTextBackground, nicht am Widget-Style - Widget.Material.EditText
-	     ist ein leerer Alias von Widget.EditText und aendert nichts. Die Rille wird
-	     mit abgedunkelt, sonst traegt die Fuellung zu wenig gegen sie ab. -->
+	<!-- Regler und Eingabefelder waren pre-Holo-Grafiken und bekommen eigene
+	     Drawables. Beim Eingabefeld haengt das Aussehen an ?attr/editTextBackground,
+	     nicht am Widget-Style - Widget.Material.EditText ist ein leerer Alias von
+	     Widget.EditText und aendert nichts. thumbOffset ist der halbe Knopf: sonst
+	     faehrt er an den Enden ueber die Linie hinaus. -->
 	<style name="AVRSeekBar" parent="@android:style/Widget.SeekBar">
-		<item name="android:progressTint">@color/accent</item>
-		<item name="android:progressBackgroundTint">@color/surfaceRaised</item>
+		<item name="android:progressDrawable">@drawable/seekbar_progress</item>
+		<item name="android:thumb">@drawable/seekbar_thumb</item>
+		<item name="android:thumbOffset">10dp</item>
+		<item name="android:paddingLeft">10dp</item>
+		<item name="android:paddingRight">10dp</item>
+		<item name="android:paddingTop">6dp</item>
+		<item name="android:paddingBottom">6dp</item>
+	</style>
+
+	<!-- der gewaehlte Eintrag, sonst schwarz aus dem pre-Holo-Theme -->
+	<style name="AVRSpinnerItem" parent="@android:style/Widget.TextView.SpinnerItem">
+		<item name="android:textColor">@color/button_text</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
+	<style name="AVRSpinner" parent="@android:style/Widget.Spinner">
+		<item name="android:background">@drawable/spinner_avr</item>
+		<item name="android:minHeight">@dimen/button_min_height</item>
+		<item name="android:paddingLeft">16dp</item>
+		<item name="android:paddingRight">48dp</item>
+	</style>
+
+	<style name="AVRCheckBox" parent="@android:style/Widget.CompoundButton.CheckBox">
+		<item name="android:button">@drawable/checkbox_avr</item>
 	</style>
 
 	<!-- editTextBackground gilt nur, solange Widget.EditText des Geraets dieses
@@ -126,12 +236,15 @@
 
 
 	<style name="MyButtonStyle" parent="@android:style/Widget.Button">
-		<item name="android:background">@drawable/custom_button</item>
+		<item name="android:background">?attr/keyBackground</item>
 		<item name="android:textColor">@color/button_text</item>
+		<item name="android:textSize">15sp</item>
+		<item name="android:minHeight">@dimen/button_min_height</item>
+		<item name="android:minWidth">@dimen/button_min_height</item>
 	</style>
 
 	<style name="MyImageButtonStyle" parent="@android:style/Widget.ImageButton">
-		<item name="android:background">@drawable/custom_button</item>
+		<item name="android:background">?attr/keyBackground</item>
 	</style>
 
 

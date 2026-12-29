@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+	<item android:state_pressed="true">
+		<shape>
+			<gradient
+				android:angle="270"
+				android:endColor="@color/classicPressedBottom"
+				android:startColor="@color/classicPressedTop" />
+			<corners android:radius="@dimen/classic_corners" />
+		</shape>
+	</item>
+	<item android:state_focused="true">
+		<shape>
+			<gradient
+				android:angle="270"
+				android:endColor="@color/classicFocusedBottom"
+				android:startColor="@color/classicFocusedTop" />
+			<corners android:radius="@dimen/classic_corners" />
+		</shape>
+	</item>
+	<item>
+		<shape>
+			<solid android:color="@android:color/transparent" />
+			<corners android:radius="@dimen/classic_corners" />
+		</shape>
+	</item>
+</selector>

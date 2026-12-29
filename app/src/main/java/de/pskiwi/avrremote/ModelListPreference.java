@@ -45,12 +45,13 @@ public final class ModelListPreference extends ListPreference {
 	 * Als eigener Titel, weil ein Dialog mit setMessage() keine Liste mehr
 	 * zeigt. Auch für die Liste der Ersteinrichtung.
 	 */
-	static void setTitleWithHint(AlertDialog.Builder builder,
+	static View setTitleWithHint(AlertDialog.Builder builder,
 			CharSequence title) {
 		// Context des Builders: nur er trägt das Dialog-Theme
 		final View view = LayoutInflater.from(builder.getContext()).inflate(
 				R.layout.model_list_title, null);
-		((TextView) view.findViewById(R.id.textModelListTitle)).setText(title);
+		((TextView) view.findViewById(R.id.dialogTitle)).setText(title);
 		builder.setCustomTitle(view);
+		return view;
 	}
 }
