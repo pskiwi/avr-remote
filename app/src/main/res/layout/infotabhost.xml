@@ -46,15 +46,15 @@
                 android:orientation="vertical" >
 
                 <!-- nur ueber der Hilfe -->
-                <Button
+                <include
                     android:id="@+id/btnHelpNews"
-                    style="@style/MainButton"
+                    layout="@layout/tour_link"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/screen_padding"
                     android:layout_marginRight="@dimen/screen_padding"
                     android:layout_marginTop="8dip"
-                    android:text="@string/NewsTour"
+                    android:layout_marginBottom="4dip"
                     android:visibility="gone" />
 
                 <WebView
@@ -71,15 +71,15 @@
                 android:orientation="vertical" >
 
                 <!-- nur ueber den Neuigkeiten -->
-                <Button
+                <include
                     android:id="@+id/btnNews"
-                    style="@style/MainButton"
+                    layout="@layout/tour_link"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/screen_padding"
                     android:layout_marginRight="@dimen/screen_padding"
                     android:layout_marginTop="8dip"
-                    android:text="@string/NewsTour"
+                    android:layout_marginBottom="4dip"
                     android:visibility="gone" />
 
                 <WebView

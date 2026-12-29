@@ -410,7 +410,7 @@
 	<string name="NewsTitle">New in 2.0.0</string>
 	<string name="NewsWelcome">Welcome to version\u00A02</string>
 	<string name="NewsWelcomeText">AVR-Remote has a new look. This short tour shows what has changed.</string>
-	<string name="NewsTour">Tour of version 2</string>
+	<string name="NewsTour">Take the tour of version 2</string>
 	<string name="NewsStyles">Three button styles</string>
 	<string name="NewsStylesText">“%1$s” keeps the buttons you know. You can change the style later in the settings under “%2$s”.</string>
 	<string name="NewsBackgrounds">New backgrounds</string>

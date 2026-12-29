@@ -408,7 +408,7 @@
 	<string name="NewsTitle">Neu in 2.0.0</string>
 	<string name="NewsWelcome">Willkommen bei Version\u00A02</string>
 	<string name="NewsWelcomeText">AVR-Remote sieht neu aus. Dieser kurze Rundgang zeigt, was sich geändert hat.</string>
-	<string name="NewsTour">Rundgang durch Version 2</string>
+	<string name="NewsTour">Rundgang durch Version 2 starten</string>
 	<string name="NewsStyles">Drei Tastenstile</string>
 	<string name="NewsStylesText">„%1$s“ behält die gewohnten Tasten. Später änderbar in den Einstellungen unter „%2$s“.</string>
 	<string name="NewsBackgrounds">Neue Hintergründe</string>
