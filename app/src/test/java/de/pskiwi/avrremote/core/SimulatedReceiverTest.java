@@ -301,6 +301,27 @@ public final class SimulatedReceiverTest {
 				.getSelected()));
 	}
 
+	/**
+	 * Nach einem Moduswechsel hört der Receiver über eine Sekunde lang nicht zu.
+	 * Wer in dieser Zeit eine Option öffnet, bekommt keinen Wert, denn die App
+	 * fragt nur einmal; erst beim nächsten Öffnen stimmt er.
+	 */
+	@Test
+	public void anOptionAskedDuringASwitchHasToBeAskedAgain()
+			throws Exception {
+		connectBefore("MSSTEREO");
+		final SurroundMode mode = get(Zone.Main, SurroundMode.class);
+		final MultEQMode eq = get(Zone.Main, MultEQMode.class);
+		mode.select("STEREO");
+		eq.reset();
+		connector.query(Zone.Main, eq);
+		await("Modus unverändert", () -> "STEREO".equals(mode.getSelected()));
+		awaitQuiet();
+		assertTrue(receiver.getIgnored().contains("PSMULTEQ: ?"));
+		assertFalse(eq.isDefined());
+		readOption(eq, "AUDYSSEY");
+	}
+
 	@Test
 	public void changesALevel() throws Exception {
 		connectBefore("CVC 40");

@@ -31,6 +31,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Ein Receiver auf localhost, der antwortet, was ein echter geantwortet hat:
@@ -49,11 +50,13 @@ import java.util.concurrent.LinkedBlockingQueue;
  * Nicht aufgenommen und deshalb vereinfacht:
  * <ul>
  * <li>Er beantwortet alles streng nacheinander. Der echte schickt nach einer
- * langen Antwort die aufgelaufenen auf einmal und zieht dabei auch eine vor. Was
- * er auf eine Frage sagt, solange er einen Befehl noch ausführt, ist unbekannt.
- * <li>Nach einem Befehl gilt sofort der Stand, den der echte erst nach 1,5
- * Sekunden Stille zeigte, nach dem Einschalten nach 5. Dazwischen kann er anders
- * antworten.
+ * langen Antwort die aufgelaufenen auf einmal und zieht dabei auch eine vor.
+ * <li>Nach einem Wechsel von Eingang oder Surround-Modus schweigt er eine
+ * Sekunde und schickt dann seine Meldungen. Fragen bis zu deren Ende gehen hier
+ * alle verloren, beim echten fast alle: beantwortet hat er einzelne vom Ende der
+ * Sekunde, und dafür kam seine Meldung "MSSTEREO" eine halbe Sekunde später.
+ * <li>Nach jedem anderen Befehl gilt sofort der neue Stand. Belegt ist das für
+ * Ein- und Ausschalten, sonst nur für 1,5 Sekunden Stille danach.
  * <li>Mehrere Verbindungen zugleich: ob der echte sie zulässt, und dass eine
  * dann die Meldungen der anderen bekäme.
  * </ul>
@@ -109,6 +112,11 @@ public final class ReceiverSimulator implements Closeable {
 	/** Was ankam, ohne dass der Mitschnitt es an dieser Stelle kennt. */
 	public List<String> getUnknown() {
 		return unknown;
+	}
+
+	/** Fragen, für die er noch zu beschäftigt war, siehe oben. */
+	public List<String> getIgnored() {
+		return ignored;
 	}
 
 	/** Die nächste Antwort auf diese Frage geht verloren. */
@@ -169,9 +177,10 @@ public final class ReceiverSimulator implements Closeable {
 				continue;
 			}
 			open.add(socket);
-			final BlockingQueue<List<Recording.Packet>> answers = new LinkedBlockingQueue<>();
-			start("simulator-read", () -> read(socket, answers));
-			start("simulator-answer", () -> answer(socket, answers));
+			final BlockingQueue<Recording.Exchange> answers = new LinkedBlockingQueue<>();
+			final AtomicInteger busy = new AtomicInteger();
+			start("simulator-read", () -> read(socket, answers, busy));
+			start("simulator-answer", () -> answer(socket, answers, busy));
 			if (server.isClosed()) {
 				// close() lief schon und kannte diese Verbindung noch nicht
 				try {
@@ -184,7 +193,7 @@ public final class ReceiverSimulator implements Closeable {
 	}
 
 	private void read(Socket socket,
-			BlockingQueue<List<Recording.Packet>> answers) {
+			BlockingQueue<Recording.Exchange> answers, AtomicInteger busy) {
 		final StringBuilder line = new StringBuilder();
 		try (socket) {
 			final InputStream in = socket.getInputStream();
@@ -201,8 +210,13 @@ public final class ReceiverSimulator implements Closeable {
 				final Recording.Exchange exchange = next(query);
 				if (exchange == null) {
 					unknown.add(query);
+				} else if (Recording.isQuery(query) && busy.get() > 0) {
+					ignored.add(query);
 				} else if (!lost.remove(query)) {
-					answers.add(exchange.packets);
+					if (isSlow(exchange)) {
+						busy.incrementAndGet();
+					}
+					answers.add(exchange);
 				}
 				received.add(query);
 			}
@@ -214,16 +228,28 @@ public final class ReceiverSimulator implements Closeable {
 		}
 	}
 
+	/** Ein Befehl, bei dem er erst einmal für nichts anderes zu haben ist. */
+	private static boolean isSlow(Recording.Exchange e) {
+		return !Recording.isQuery(e.query) && !e.packets.isEmpty()
+				&& e.packets.get(0).delay > SLOW;
+	}
+
 	private void answer(Socket socket,
-			BlockingQueue<List<Recording.Packet>> answers) {
+			BlockingQueue<Recording.Exchange> answers, AtomicInteger busy) {
 		try {
 			final OutputStream out = socket.getOutputStream();
-			List<Recording.Packet> packets;
-			while ((packets = answers.take()) != END) {
+			Recording.Exchange exchange;
+			while ((exchange = answers.take()) != END) {
 				int elapsed = -extraDelay;
-				for (Recording.Packet p : packets) {
+				int left = exchange.packets.size();
+				for (Recording.Packet p : exchange.packets) {
 					Thread.sleep(p.delay - elapsed);
 					elapsed = p.delay;
+					if (--left == 0 && isSlow(exchange)) {
+						// vor dem Schreiben: wer das letzte Paket hat, darf
+						// wieder fragen
+						busy.decrementAndGet();
+					}
 					out.write(p.data);
 					out.flush();
 				}
@@ -239,14 +265,17 @@ public final class ReceiverSimulator implements Closeable {
 		thread.start();
 	}
 
-	// nur als Objekt verglichen, eine leere Antwort ist etwas anderes
-	private static final List<Recording.Packet> END = new ArrayList<>();
+	private static final Recording.Exchange END = new Recording.Exchange("",
+			"", 0);
+	/** Millisekunden; auf andere Befehle kam das erste Paket nach unter 100 */
+	private static final int SLOW = 500;
 
 	private final Recording recording;
 	private final ServerSocket server;
 	private final List<Socket> open = new CopyOnWriteArrayList<>();
 	private final List<String> received = new CopyOnWriteArrayList<>();
 	private final List<String> unknown = new CopyOnWriteArrayList<>();
+	private final List<String> ignored = new CopyOnWriteArrayList<>();
 	private final Set<String> lost = ConcurrentHashMap.newKeySet();
 	private int position;
 	private volatile int extraDelay;

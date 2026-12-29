@@ -161,6 +161,7 @@ public final class Recording {
 				listed.put(current.query, current);
 				changed++;
 			} else if (!section.startsWith(BURST)
+					&& !section.startsWith(QUICK)
 					&& !section.startsWith(SECOND_PASS)) {
 				// im schnellen Durchgang laufen die Antworten ineinander, dort
 				// steht unter einer Frage auch der Rest der vorigen
@@ -228,6 +229,8 @@ public final class Recording {
 	private static final String UNCHANGED = "# unchanged";
 	private static final String END = "end";
 	static final String BURST = "burst";
+	/** Fragen im Takt der App, ohne den Befehl davor abzuwarten. */
+	static final String QUICK = "quick ";
 	static final String SECOND_PASS = "single, second pass";
 	private static final Pattern LINE = Pattern
 			.compile(" *(\\d+) ([<>]) (?:'(?=.*'$)|\"(?=.*\"$))(.*)['\"]");

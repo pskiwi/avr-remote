@@ -82,6 +82,64 @@ public final class ReceiverSimulatorTest {
 		}
 	}
 
+	/**
+	 * Fragen ohne Pause nach einem Befehl, wie die App sie stellt. Abweichen darf
+	 * der Simulator nur in dem, was hier steht: ein paar Antworten vom Ende der
+	 * Sekunde, in der der echte sonst auf nichts hört. Verglichen wird, was
+	 * kommt, nicht in welcher Reihenfolge.
+	 */
+	@Test
+	public void answersRightAfterACommandLikeTheReceiver() throws Exception {
+		assertQuick("PWSTANDBY", "", "");
+		assertQuick("PWON", "", "");
+		assertQuick("SITV", "Z3MUOFF", "");
+		assertQuick("SIDVD", "Z3MUOFF", "");
+		assertQuick("MSSTEREO", "PWON SVSOURCE Z2MUOFF Z340 Z3MUOFF Z3MUOFF"
+				+ " Z3OFF Z3SOURCE", "");
+	}
+
+	/** Spielt den letzten schnellen Durchgang mit diesem Befehl nach. */
+	private static void assertQuick(String command, String onlyReceiver,
+			String onlySimulator) throws Exception {
+		List<Recording.Exchange> quick = new ArrayList<>();
+		for (Recording.Exchange e : Recording.load("avr-3310-quick.txt")
+				.getSection(Recording.QUICK + command)) {
+			if (e.query.equals(command)) {
+				quick = new ArrayList<>();
+			}
+			quick.add(e);
+		}
+		final StringBuilder expected = new StringBuilder();
+		for (Recording.Exchange e : quick) {
+			expected.append(e.getText());
+		}
+		try (ReceiverSimulator simulator = new ReceiverSimulator(
+				Recording.load("avr-3310-switching.txt"));
+				Socket socket = connect(simulator)) {
+			simulator.startBefore(command);
+			final StringBuilder actual = new StringBuilder();
+			final long start = System.nanoTime();
+			for (Recording.Exchange e : quick) {
+				socket.getOutputStream().write(
+						(e.query + "\r").getBytes(StandardCharsets.US_ASCII));
+				read(socket, actual, start
+						+ (e.time - quick.get(0).time + 100) * 1000000L);
+			}
+			read(socket, actual, System.nanoTime() + 1000000000L);
+			assertEquals(command, onlyReceiver, minus(expected, actual));
+			assertEquals(command, onlySimulator, minus(actual, expected));
+			assertEquals(Collections.emptyList(), simulator.getUnknown());
+		}
+	}
+
+	private static String minus(CharSequence a, CharSequence b) {
+		final List<String> ret = lines(a);
+		for (String line : lines(b)) {
+			ret.remove(line);
+		}
+		return String.join(" ", ret);
+	}
+
 	/** Schweigen ist belegt oder nicht, und beides ist zu unterscheiden. */
 	@Test
 	public void staysSilentAndReportsWhatIsNotRecorded() throws Exception {
