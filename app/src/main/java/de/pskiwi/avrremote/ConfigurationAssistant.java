@@ -24,7 +24,10 @@ import android.content.Intent;
 import android.content.DialogInterface.OnCancelListener;
 import android.content.DialogInterface.OnClickListener;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
+import de.pskiwi.avrremote.http.DeviceDescription;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.models.ModelConfigurator;
+import de.pskiwi.avrremote.models.ModelSuggestion;
 import de.pskiwi.avrremote.scan.AVRScanner;
 
 public final class ConfigurationAssistant {
@@ -72,6 +75,76 @@ public final class ConfigurationAssistant {
 	}
 
 	/**
+	 * Meldet der verbundene Receiver ein anderes Modell aus der Liste als das
+	 * eingestellte, einmal anbieten zu wechseln. "Beibehalten" gilt dauerhaft
+	 * fuer dieses Paar, Wegdruecken bis zum naechsten Start der App.
+	 *
+	 * Nur bei stehender Verbindung: sonst laege der Dialog ueber dem
+	 * Verbindungs-Fortschritt und hielte dessen Hinweise zurueck. Gerufen aus
+	 * StatusAreaManager, bei jeder Statusaenderung und nach jedem Abruf der
+	 * Beschreibung.
+	 */
+	public void checkReportedModel() {
+		if (visible.get()
+				|| !ctx.isShowing()
+				|| !app.getEnableManager().getCurrentStatus()
+						.is(StatusFlag.Connected)) {
+			return;
+		}
+		final ModelConfigurator configurator = app.getModelConfigurator();
+		final DeviceDescription description = configurator
+				.getDeviceDescription();
+		if (description == null) {
+			return;
+		}
+		final int receiverNr = configurator.getCurrentReceiver();
+		final String selected = AVRSettings.getAVRModel(ctx, receiverNr);
+		if (selected.length() == 0) {
+			// nie gewaehlt, danach fragt checkModel()
+			return;
+		}
+		final String reported = ModelSuggestion.other(
+				description.getModelName(), selected, ctx.getResources()
+						.getStringArray(R.array.modelNames));
+		if (reported == null
+				|| AVRSettings.isModelKept(ctx, selected, reported)
+				|| (selected + reported).equals(modelHintCancelled)) {
+			return;
+		}
+		visible.set(true);
+		Logger.info("assistant: selected model [" + selected + "] reported ["
+				+ reported + "]");
+		final AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
+		builder.setTitle(R.string.ModelDiffersTitle);
+		builder.setMessage(ctx.getString(R.string.ModelDiffers, reported,
+				selected));
+		builder.setPositiveButton(R.string.ModelDiffersSwitch,
+				new OnClickListener() {
+					public void onClick(DialogInterface dialog, int which) {
+						Logger.info("model switched to [" + reported + "]");
+						visible.set(false);
+						AVRSettings.setAVRModel(ctx, reported, receiverNr);
+						app.reconfigure();
+					}
+				});
+		builder.setNegativeButton(R.string.ModelDiffersKeep,
+				new OnClickListener() {
+					public void onClick(DialogInterface dialog, int which) {
+						Logger.info("model [" + selected + "] kept");
+						visible.set(false);
+						AVRSettings.setModelKept(ctx, selected, reported);
+					}
+				});
+		builder.setOnCancelListener(new OnCancelListener() {
+			public void onCancel(DialogInterface dialog) {
+				visible.set(false);
+				modelHintCancelled = selected + reported;
+			}
+		});
+		builder.create().show();
+	}
+
+	/**
 	 * Modell nach dem Suchlauf der Einrichtung. Hat der Receiver einen Namen
 	 * gemeldet, der in der Liste steht, wird der nur vorgeschlagen - bestaetigt
 	 * ist das Abbild Beschreibung -> Liste bisher nur an einem AVR-3310. Ohne
@@ -109,6 +182,7 @@ public final class ConfigurationAssistant {
 					public void onClick(DialogInterface dialog, int which) {
 						Logger.info("setup model suggestion declined");
 						visible.set(false);
+						declinedSuggestion = suggestion;
 						showModelList();
 					}
 				});
@@ -140,6 +214,12 @@ public final class ConfigurationAssistant {
 					final String selectedModel = names[which];
 					Logger.info("setup model [" + selectedModel + "]");
 					AVRSettings.setAVRModel(ctx, selectedModel, 0);
+					if (declinedSuggestion != null) {
+						// gerade abgelehnt, checkReportedModel() soll
+						// nicht gleich noch einmal fragen
+						AVRSettings.setModelKept(ctx, selectedModel,
+								declinedSuggestion);
+					}
 					visible.set(false);
 					app.reconfigure();
 				}
@@ -393,4 +473,8 @@ public final class ConfigurationAssistant {
 	private final AtomicBoolean visible = new AtomicBoolean();
 	/** Siehe checkModel(). Statisch, weil der Assistent je Activity neu entsteht. */
 	private static boolean modelAskedInProcess;
+	/** Siehe checkReportedModel(). Statisch aus demselben Grund. */
+	private static String modelHintCancelled;
+	/** Der in showModelDialog() abgelehnte Vorschlag, oder null. */
+	private String declinedSuggestion;
 }

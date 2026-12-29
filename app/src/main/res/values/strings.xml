@@ -101,6 +101,10 @@
 	<string name="SetupModelDetected">Your receiver reports itself as %1$s.</string>
 	<string name="SetupModelAccept">Use this model</string>
 	<string name="SetupModelOther">Other model</string>
+	<string name="ModelDiffersTitle">Different model</string>
+	<string name="ModelDiffers">Your receiver reports itself as %1$s, but %2$s is selected. Switch model?</string>
+	<string name="ModelDiffersSwitch">Switch</string>
+	<string name="ModelDiffersKeep">Keep</string>
 
 	<string name="SetupMessageIP">
 		To use this application, you have to connect your

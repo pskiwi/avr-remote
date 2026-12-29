@@ -103,6 +103,10 @@
 	<string name="SetupModelDetected">Ihr Receiver meldet sich als %1$s.</string>
 	<string name="SetupModelAccept">Übernehmen</string>
 	<string name="SetupModelOther">Anderes Modell</string>
+	<string name="ModelDiffersTitle">Anderes Modell</string>
+	<string name="ModelDiffers">Ihr Receiver meldet sich als %1$s, eingestellt ist %2$s. Modell wechseln?</string>
+	<string name="ModelDiffersSwitch">Wechseln</string>
+	<string name="ModelDiffersKeep">Beibehalten</string>
 
 	<string name="SetupMessageIP">
 		Um diese Anwendung zu verwenden, müssen Sie
