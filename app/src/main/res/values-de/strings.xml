@@ -429,7 +429,6 @@
 	<string name="WidgetNotification">Das Widget ist mit dem Receiver verbunden</string>
 	<string name="WidgetOn">An</string>
 	<string name="WidgetOff">Aus</string>
-	<string name="WidgetDisconnected">nicht verbunden</string>
 	<string name="WidgetConnecting">verbinde …</string>
 	<string name="WidgetConnected">verbunden</string>
 	<string name="WidgetMuted">stumm</string>

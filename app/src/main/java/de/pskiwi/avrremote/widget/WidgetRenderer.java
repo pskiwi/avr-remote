@@ -130,11 +130,13 @@ final class WidgetRenderer {
 				views.setBoolean(MACRO_IDS[i], "setEnabled", name != null);
 				setKey(ctx, views, MACRO_IDS[i], MACRO_ACTIONS[i], setup);
 			}
-			final String status = ctx.getString(c.status.text);
-			views.setTextViewText(R.id.widgetStatusText,
-					c.status.withModel ? c.model + " \u00B7 " + status : status);
-			views.setTextColor(R.id.widgetStatusDot,
-					ctx.getColor(c.status.dot));
+			views.setTextViewText(R.id.widgetStatusText, getStatusLine(ctx, c));
+			views.setViewVisibility(R.id.widgetStatusDot,
+					c.status.dot == 0 ? View.GONE : View.VISIBLE);
+			if (c.status.dot != 0) {
+				views.setTextColor(R.id.widgetStatusDot,
+						ctx.getColor(c.status.dot));
+			}
 			views.setOnClickPendingIntent(R.id.widgetStatus, app);
 		}
 		return views;
@@ -212,6 +214,14 @@ final class WidgetRenderer {
 				| Intent.FLAG_ACTIVITY_CLEAR_TOP
 				| Intent.FLAG_ACTIVITY_SINGLE_TOP),
 				PendingIntent.FLAG_IMMUTABLE);
+	}
+
+	private static String getStatusLine(Context ctx, WidgetContent c) {
+		if (c.status.text == 0) {
+			return c.model;
+		}
+		final String status = ctx.getString(c.status.text);
+		return c.status.withModel ? c.model + " \u00B7 " + status : status;
 	}
 
 	/** Without a status line, the small one has to tell a failure here. */

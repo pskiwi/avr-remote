@@ -20,8 +20,11 @@ import de.pskiwi.avrremote.R;
 
 /** What the status line says; the small widget has a short form of it. */
 enum WidgetStatus {
-	/** At rest. The small widget shows the time instead. */
-	Disconnected(R.string.WidgetDisconnected, 0, R.color.statusProblemDot, true),
+	/**
+	 * At rest. Hanging up is what it is meant to do, a "not connected" reads like
+	 * a fault: only the receiver, and the time below the value.
+	 */
+	Disconnected(0, 0, 0, true),
 	/** */
 	Connecting(R.string.WidgetConnecting, R.string.WidgetConnecting,
 			R.color.statusProblemDot, true),
@@ -53,9 +56,11 @@ enum WidgetStatus {
 		return this == Connected || this == Muted;
 	}
 
+	/** 0: none */
 	final int text;
 	/** 0: none */
 	final int shortText;
+	/** 0: none */
 	final int dot;
 	/** The name of the receiver stands in front of it. */
 	final boolean withModel;

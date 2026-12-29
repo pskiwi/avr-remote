@@ -85,13 +85,19 @@ public final class WidgetRendererTest {
 		assertEquals("-38.0 dB", text(rest, R.id.widgetValue));
 		assertEquals(View.VISIBLE, rest.findViewById(R.id.widgetTime)
 				.getVisibility());
-		assertEquals("AVR-3310 \u00B7 not connected",
-				text(rest, R.id.widgetStatusText));
+		// at rest is no fault
+		assertEquals("AVR-3310", text(rest, R.id.widgetStatusText));
+		assertEquals(View.GONE, rest.findViewById(R.id.widgetStatusDot)
+				.getVisibility());
 
 		final View live = apply(new WidgetContent(WidgetStatus.Connected,
 				"AVR-3310", true, true, false, "-38.0 dB", 0, Arrays.asList(
 						null, null, null), KeyStyle.Flat), true);
 		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
+				.getVisibility());
+		assertEquals("AVR-3310 \u00B7 connected",
+				text(live, R.id.widgetStatusText));
+		assertEquals(View.VISIBLE, live.findViewById(R.id.widgetStatusDot)
 				.getVisibility());
 		assertEquals(app.getColor(R.color.textPrimary),
 				((TextView) live.findViewById(R.id.widgetValue))

@@ -431,7 +431,6 @@
 	<string name="WidgetNotification">The widget is connected to the receiver</string>
 	<string name="WidgetOn">On</string>
 	<string name="WidgetOff">Off</string>
-	<string name="WidgetDisconnected">not connected</string>
 	<string name="WidgetConnecting">connecting …</string>
 	<string name="WidgetConnected">connected</string>
 	<string name="WidgetMuted">muted</string>
