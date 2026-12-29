@@ -287,14 +287,15 @@ the close it was never refused. That is what these rest on:
   round is quick; after that the loop is the usual one. After a cold start it first waits up to
   500 ms for the Wi-Fi to be reported (`LocalNetwork.awaitNetwork()`), or the socket would not be
   bound.
-- **`AVRState.setReduced(true)`** asks for power, zone, volume and mute of the main zone only. The
-  normal set is some thirty questions 100 ms apart, and the tapped command would wait behind them.
+- **`AVRState.setReduced(zones)`** asks for power, volume and mute of the zones that have a widget
+  only, the tapped one first. The normal set is some thirty questions 100 ms apart, and the tapped
+  command would wait behind them.
 - **`ActiveHandler` stays the only owner of the disconnect policy.** `widgetStarted()` says whether to
   connect: an open connection of the app is reused only within 4 s of leaving it, before Android cuts
   it. `widgetStopped()` hangs up unless the app is active or its own `StopConnectorTask` is still to
   come. The task itself skips while the widget is active.
 - **Opening the app during a session takes the connection over.** `contextResumed()` would otherwise
-  hang up and be refused. `setReduced(false)` then asks for everything the widget left out; the state
+  hang up and be refused. `endReduced()` then asks for everything the widget left out; the state
   stays reduced until then, also after hanging up.
 
 Values shown while nothing is connected are the last ones, grey and with their time. After leaving the

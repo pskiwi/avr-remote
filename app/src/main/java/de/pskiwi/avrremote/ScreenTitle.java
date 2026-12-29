@@ -20,11 +20,11 @@ import android.view.View;
 import android.widget.TextView;
 
 /** Zurueck-Pfeil und Titel ueber einem ganzen Bildschirm (screen_title.xml). */
-final class ScreenTitle {
+public final class ScreenTitle {
 	private ScreenTitle() {
 	}
 
-	static void init(View root, CharSequence title, Runnable back) {
+	public static void init(View root, CharSequence title, Runnable back) {
 		((TextView) root.findViewById(R.id.screenTitle)).setText(title);
 		root.findViewById(R.id.btnScreenBack).setOnClickListener(
 				v -> back.run());

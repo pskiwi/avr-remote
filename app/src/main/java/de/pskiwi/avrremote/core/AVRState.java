@@ -62,14 +62,12 @@ public final class AVRState implements IEventListener {
 				// Nicht verbunden, alles zurücksetzen ...
 				if (!currentStatus.is(StatusFlag.Connected)) {
 					Logger.info("AVRState:zone state reset");
-					if (reduced) {
-						// The displays would ask again a second later, right
-						// between the taps. setReduced(false) covers the rest.
-						zoneState.get(Zone.Main).resetState(REDUCED_FILTER);
-					} else {
-						for (ZoneState zs : allActive()) {
-							zs.resetState(stateFilter);
-						}
+					// The displays would ask again a second later, right
+					// between the taps. endReduced() covers the rest.
+					final IStateFilter filter = reducedZones != null ? REDUCED_FILTER
+							: stateFilter;
+					for (ZoneState zs : allActive()) {
+						zs.resetState(filter);
 					}
 					lastConnected = false;
 					lastPower = false;
@@ -89,12 +87,15 @@ public final class AVRState implements IEventListener {
 				powerReported = currentStatus.defined(StatusFlag.Power);
 				lastConnected = true;
 				lastPower = power;
-				if (newConnection || powerChanged && !(reduced && firstReport)) {
+				if (newConnection || powerChanged && !(reducedZones != null && firstReport)) {
 
 					Logger.info("AVRState:zone state update");
 
-					if (reduced) {
-						zoneState.get(Zone.Main).initState(REDUCED_FILTER);
+					final List<Zone> zones = reducedZones;
+					if (zones != null) {
+						for (Zone z : zones) {
+							zoneState.get(z).initState(REDUCED_FILTER);
+						}
 					} else {
 						for (ZoneState zs : allActive()) {
 							zs.initState(stateFilter);
@@ -151,8 +152,11 @@ public final class AVRState implements IEventListener {
 			return false;
 		}
 		// Alle checken,ob Antwort da
-		if (reduced) {
-			zoneState.get(Zone.Main).checkDefined(REDUCED_FILTER);
+		final List<Zone> zones = reducedZones;
+		if (zones != null) {
+			for (Zone z : zones) {
+				zoneState.get(z).checkDefined(REDUCED_FILTER);
+			}
 		} else {
 			for (ZoneState zs : allActive()) {
 				zs.checkDefined(stateFilter);
@@ -162,20 +166,28 @@ public final class AVRState implements IEventListener {
 	}
 
 	/**
-	 * Reduced, only what the home screen widget shows is asked for, or its
-	 * command would wait behind some thirty questions. Back to normal on a live
-	 * connection, the rest is asked for right away: that is the app taking over
-	 * the connection of the widget. Main thread.
+	 * Only what the home screen widgets show is asked for from now on, or their
+	 * command would wait behind some thirty questions. Main thread.
+	 *
+	 * @param zones
+	 *            the zones they show, in the order they are asked for
 	 */
-	public void setReduced(boolean newReduced) {
-		if (reduced == newReduced) {
+	public void setReduced(List<Zone> zones) {
+		Logger.info("AVRState:reduced to " + zones);
+		reducedZones = new ArrayList<Zone>(zones);
+	}
+
+	/**
+	 * Back to normal. On a live connection the rest is asked for right away: that
+	 * is the app taking over the connection of the widget. Main thread.
+	 */
+	public void endReduced() {
+		final List<Zone> zones = reducedZones;
+		if (zones == null) {
 			return;
 		}
-		Logger.info("AVRState:reduced " + newReduced);
-		reduced = newReduced;
-		if (newReduced) {
-			return;
-		}
+		Logger.info("AVRState:no longer reduced");
+		reducedZones = null;
 		if (!lastConnected) {
 			// left out while reduced, see statusChanged()
 			for (ZoneState zs : allActive()) {
@@ -184,7 +196,7 @@ public final class AVRState implements IEventListener {
 			return;
 		}
 		for (ZoneState zs : allActive()) {
-			zs.initState(zs.getZone() == Zone.Main ? (IStateFilter) c -> !REDUCED_FILTER
+			zs.initState(zones.contains(zs.getZone()) ? (IStateFilter) c -> !REDUCED_FILTER
 					.accept(c) && stateFilter.accept(c) : stateFilter);
 		}
 		startCheckThread();
@@ -329,8 +341,9 @@ public final class AVRState implements IEventListener {
 	private static final IStateFilter REDUCED_FILTER = new StateFilter(
 			PowerState.class, ZoneMode.class, Volume.class, MuteState.class);
 	private IStateFilter stateFilter = IStateFilter.DEFAULT_FILTER;
-	// set on the main thread, also read by the StateCheckThread
-	private volatile boolean reduced;
+	// null: everything. Set on the main thread, also read by the
+	// StateCheckThread, never changed in place
+	private volatile List<Zone> reducedZones;
 	// the last status, main thread only
 	private boolean lastConnected;
 	private boolean lastPower;

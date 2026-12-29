@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
+import android.appwidget.AppWidgetManager;
 import android.preference.PreferenceManager;
 
 import org.junit.After;
@@ -35,13 +36,16 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
 import de.pskiwi.avrremote.AVRApplication;
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
+import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.core.Macro;
+import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.simulator.ReceiverSimulator;
 import de.pskiwi.avrremote.simulator.Recording;
 
@@ -58,14 +62,21 @@ public final class WidgetSessionTest {
 			.getApplication();
 	private final WidgetController widget = app.getWidgetController();
 	private SwitchableReceiver receiver;
+	private int widgetId;
 	private int ended;
 
 	@Before
 	public void start() throws Exception {
 		receiver = new SwitchableReceiver();
+		widgetId = addWidget();
 		use(receiver.getAddress());
 		// the displays ask once more, a second after the app has started
 		passTime(2000);
+	}
+
+	private int addWidget() {
+		return Shadows.shadowOf(AppWidgetManager.getInstance(app))
+				.createWidget(WidgetProvider.class, R.layout.widget_large);
 	}
 
 	private void use(String address) {
@@ -215,8 +226,8 @@ public final class WidgetSessionTest {
 		AVRSettings.setMacro(app, 2, "Film");
 		// works with the receiver switched off, it may be what switches it on
 		receiver.power = false;
-		tap(WidgetAction.Macro2);
-		assertEquals(Arrays.asList(null, "Film", null), shown().macros);
+		tap(WidgetAction.Key2);
+		assertEquals(Arrays.asList("F1", "Film", "F3"), shown().keys);
 		await("not started", () -> receiver.getCommands().contains("SIDVD"));
 		// the pause is over in real time only
 		passTime(WidgetSession.HANG_UP_AFTER);
@@ -234,8 +245,8 @@ public final class WidgetSessionTest {
 		}
 		app.getMacroManager().add(macro);
 		AVRSettings.setMacro(app, 1, "Long");
-		tap(WidgetAction.Macro1);
-		tap(WidgetAction.Macro1);
+		tap(WidgetAction.Key1);
+		tap(WidgetAction.Key1);
 		await("not started", () -> receiver.getCommands().contains("SITEST0"));
 		passTime(WidgetSession.HANG_UP_AFTER);
 		await("not finished",
@@ -261,9 +272,52 @@ public final class WidgetSessionTest {
 	}
 
 	private boolean muteKnown() {
-		return WidgetSession.getMainZone(app)
+		return app.getAvrState().getZone(Zone.Main)
 				.getState(de.pskiwi.avrremote.core.ZoneState.MuteState.class)
 				.isDefined();
+	}
+
+	/** Zone 2 with an input, beside a widget for the main zone. */
+	@Test
+	public void operatesTheChosenZone() throws Exception {
+		receiver.power = false;
+		final int zone2 = addWidget();
+		new WidgetConfig(Zone.Z2, WidgetConfig.Key.ofInput("TUNER", "Radio"),
+				WidgetConfig.Key.ofMacro(2), WidgetConfig.Key.ofMacro(3))
+				.save(app, zone2);
+
+		tap(WidgetAction.Key1, zone2);
+		assertEquals(Arrays.asList("Radio", "F2", "F3"),
+				widget.getShown(zone2).keys);
+		await("not selected", () -> receiver.getCommands().contains("Z2TUNER"));
+		assertEquals("switched on first", Arrays.asList("Z2ON", "Z2TUNER"),
+				receiver.getCommands());
+		assertEquals("its own zone first", "Z2?", receiver.received.get(0));
+		await("not shown", () -> widget.getShown(zone2).power
+				&& widget.getShown(zone2).status == WidgetStatus.Connected);
+		await("the other one is not shown", () -> shown().isOff()
+				&& shown().status == WidgetStatus.Connected);
+
+		// on already: at once, and the volume of this zone
+		tap(WidgetAction.Key1, zone2);
+		tap(WidgetAction.VolumeUp, zone2);
+		tap(WidgetAction.Power, zone2);
+		await("not off", () -> !receiver.zone2);
+		assertEquals(Arrays.asList("Z2ON", "Z2TUNER", "Z2TUNER", "Z2UP",
+				"Z2OFF"), receiver.getCommands());
+		assertFalse(receiver.power);
+		assertEquals(1, receiver.accepted.get());
+	}
+
+	/** The choice stays, there may be another receiver again tomorrow. */
+	@Test
+	public void aZoneTheReceiverDoesNotHaveIsNotOperated() throws Exception {
+		new WidgetConfig(Zone.Z4, WidgetConfig.load(app, widgetId).keys).save(
+				app, widgetId);
+		tap(WidgetAction.Power);
+		assertEquals(WidgetStatus.NoZone, shown().status);
+		assertEquals(1, ended);
+		assertEquals(0, receiver.accepted.get());
 	}
 
 	/** Right after hanging up the AVR-3310 refuses once. */
@@ -333,7 +387,7 @@ public final class WidgetSessionTest {
 		assertEquals(1, receiver.open.size());
 		assertEquals("the app goes on updating the widget",
 				WidgetStatus.Connected, shown().status);
-		app.getAvrState().getZone(de.pskiwi.avrremote.core.Zone.Main)
+		app.getAvrState().getZone(Zone.Main)
 				.getState(de.pskiwi.avrremote.core.ZoneState.Volume.class)
 				.step(false);
 		await("not updated", () -> "-38.0 dB".equals(shown().volume));
@@ -393,16 +447,16 @@ public final class WidgetSessionTest {
 
 		final WidgetController restarted = new WidgetController(app);
 		restarted.refreshNow(false);
-		assertEquals("-37.0 dB", restarted.getShown().volume);
-		assertTrue(restarted.getShown().power);
-		assertEquals(time, restarted.getShown().time);
+		assertEquals("-37.0 dB", restarted.getShown(widgetId).volume);
+		assertTrue(restarted.getShown(widgetId).power);
+		assertEquals(time, restarted.getShown(widgetId).time);
 
 		AVRSettings.setAVRIP(app, "127.0.0.1:1", 0);
 		restarted.refreshNow(false);
-		assertEquals(WidgetValues.NO_VOLUME, restarted.getShown().volume);
-		assertFalse(restarted.getShown().powerKnown);
-		assertEquals(0, restarted.getShown().time);
-		assertNotEquals(shown(), restarted.getShown());
+		assertEquals(WidgetValues.NO_VOLUME, restarted.getShown(widgetId).volume);
+		assertFalse(restarted.getShown(widgetId).powerKnown);
+		assertEquals(0, restarted.getShown(widgetId).time);
+		assertNotEquals(shown(), restarted.getShown(widgetId));
 	}
 
 	/** The connection changes only when the settings are closed. */
@@ -418,11 +472,15 @@ public final class WidgetSessionTest {
 	}
 
 	private void tap(WidgetAction action) {
-		widget.tap(action, () -> ended++);
+		tap(action, widgetId);
+	}
+
+	private void tap(WidgetAction action, int id) {
+		widget.tap(action, id, () -> ended++);
 	}
 
 	private WidgetContent shown() {
-		return widget.getShown();
+		return widget.getShown(widgetId);
 	}
 
 	private void hangUp() throws Exception {

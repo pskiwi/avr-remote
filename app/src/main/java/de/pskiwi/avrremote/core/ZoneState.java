@@ -171,6 +171,14 @@ public final class ZoneState {
 			}
 		}
 
+		/**
+		 * Even if it seems to be selected already: while the widget is connected
+		 * nobody asks for this state, it may be an old one.
+		 */
+		public void selectAlways(String newSelected) {
+			getSender().sendCommand(zone, this, newSelected);
+		}
+
 		public String getSelected() {
 			return selected != null ? selected : N_D;
 		}

@@ -18,16 +18,18 @@ package de.pskiwi.avrremote.widget;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import de.pskiwi.avrremote.core.Zone;
 
 /**
- * What the receiver reported last. It outlives the process: the widget goes on
+ * What the receiver reported last about one zone. It outlives the process: the widget goes on
  * showing it, with the time, while nothing is connected.
  */
 final class WidgetValues {
 
-	WidgetValues(Context ctx) {
+	WidgetValues(Context ctx, Zone zone) {
 		// a file of its own: the settings end up in every report
-		prefs = ctx.getSharedPreferences("widget", Context.MODE_PRIVATE);
+		prefs = ctx.getSharedPreferences("widget_" + zone.getId(),
+				Context.MODE_PRIVATE);
 		receiver = prefs.getString("receiver", "");
 		powerKnown = prefs.contains("power");
 		power = prefs.getBoolean("power", false);

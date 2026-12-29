@@ -24,17 +24,19 @@ import de.pskiwi.avrremote.KeyStyle;
 /** Everything a widget shows, to be compared with what it already shows. */
 final class WidgetContent {
 
-	WidgetContent(WidgetStatus status, String model, boolean powerKnown,
-			boolean power, boolean mute, String volume, long time,
-			List<String> macros, KeyStyle keyStyle) {
+	WidgetContent(WidgetStatus status, String model, String zone,
+			boolean powerKnown, boolean power, boolean mute, String volume, long time,
+			List<String> keys, List<Boolean> usable, KeyStyle keyStyle) {
 		this.status = status;
 		this.model = model;
+		this.zone = zone;
 		this.powerKnown = powerKnown;
 		this.power = power;
 		this.mute = mute;
 		this.volume = volume;
 		this.time = time;
-		this.macros = macros;
+		this.keys = keys;
+		this.usable = usable;
 		this.keyStyle = keyStyle;
 	}
 
@@ -55,19 +57,23 @@ final class WidgetContent {
 	}
 
 	private List<Object> toList() {
-		return Arrays.asList(status, model, powerKnown, power, mute, volume,
-				time, macros, keyStyle);
+		return Arrays.asList(status, model, zone, powerKnown, power, mute,
+				volume, time, keys, usable, keyStyle);
 	}
 
 	final WidgetStatus status;
 	final String model;
+	/** null for the main zone, its name would only take space */
+	final String zone;
 	final boolean powerKnown;
 	final boolean power;
 	final boolean mute;
 	final String volume;
 	/** 0 while connected or if nothing is known, then no time is shown */
 	final long time;
-	/** F1 to F3, null if nothing is recorded */
-	final List<String> macros;
+	/** The names of the three keys */
+	final List<String> keys;
+	/** false for one of F1 to F3 without a macro */
+	final List<Boolean> usable;
 	final KeyStyle keyStyle;
 }

@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.widget;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -91,8 +92,9 @@ public final class WidgetRendererTest {
 				.getVisibility());
 
 		final View live = apply(new WidgetContent(WidgetStatus.Connected,
-				"AVR-3310", true, true, false, "-38.0 dB", 0, Arrays.asList(
-						null, null, null), KeyStyle.Flat), true);
+				"AVR-3310", null, true, true, false, "-38.0 dB", 0,
+				Arrays.asList("F1", "F2", "F3"), Arrays.asList(false, false,
+						false), KeyStyle.Flat), true);
 		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
 				.getVisibility());
 		assertEquals("AVR-3310 \u00B7 connected",
@@ -121,10 +123,31 @@ public final class WidgetRendererTest {
 		// maybe somebody has switched it on since
 		assertTrue(view.findViewById(R.id.widgetMute).isEnabled());
 		assertTrue(view.findViewById(R.id.widgetPower).isEnabled());
-		assertEquals("Film", text(view, R.id.widgetMacro1));
-		assertTrue(view.findViewById(R.id.widgetMacro1).isEnabled());
-		assertEquals("F2", text(view, R.id.widgetMacro2));
-		assertFalse(view.findViewById(R.id.widgetMacro2).isEnabled());
+		assertEquals("Film", text(view, R.id.widgetKey1));
+		assertTrue(view.findViewById(R.id.widgetKey1).isEnabled());
+		assertEquals("F2", text(view, R.id.widgetKey2));
+		assertFalse(view.findViewById(R.id.widgetKey2).isEnabled());
+	}
+
+	@Test
+	public void anotherZoneIsNamed() {
+		final WidgetContent rest = zone2(WidgetStatus.Disconnected, 1798571640000L);
+		assertEquals("AVR-3310 \u00B7 Zone 2",
+				text(apply(rest, true), R.id.widgetStatusText));
+		// no status line there
+		assertTrue(text(apply(rest, false), R.id.widgetTime).startsWith(
+				"Zone 2 \u00B7 "));
+		final WidgetContent live = zone2(WidgetStatus.Connected, 0);
+		assertEquals("Zone 2 \u00B7 connected",
+				text(apply(live, true), R.id.widgetStatusText));
+		assertEquals("", text(apply(live, true), R.id.widgetTime));
+		assertEquals("Zone 2", text(apply(live, false), R.id.widgetTime));
+	}
+
+	private static WidgetContent zone2(WidgetStatus status, long time) {
+		return new WidgetContent(status, "AVR-3310", "Zone 2", true, true,
+				false, "-38.0 dB", time, Arrays.asList("A", "B", "C"),
+				Arrays.asList(true, true, true), KeyStyle.Flat);
 	}
 
 	@Test
@@ -151,14 +174,18 @@ public final class WidgetRendererTest {
 		for (WidgetAction a : WidgetAction.values()) {
 			assertEquals(a, WidgetAction.fromIntentAction(a.toIntentAction()));
 			for (WidgetAction b : WidgetAction.values()) {
-				assertEquals(a == b, WidgetService.createIntent(app, a)
-						.equals(WidgetService.createIntent(app, b)));
+				assertEquals(a == b, WidgetService.createIntent(app, a, 1)
+						.equals(WidgetService.createIntent(app, b, 1)));
 			}
 		}
+		// another widget may be for another zone
+		assertNotEquals(WidgetService.createIntent(app, WidgetAction.Power, 1),
+				WidgetService.createIntent(app, WidgetAction.Power, 2));
 		assertNull(WidgetAction.fromIntentAction(null));
-		assertEquals(1, WidgetAction.Macro1.getMacroNr());
-		assertEquals(3, WidgetAction.Macro3.getMacroNr());
-		assertEquals(0, WidgetAction.VolumeDown.getMacroNr());
+		assertEquals(0, WidgetAction.Key1.getKeyIndex());
+		assertEquals(2, WidgetAction.Key3.getKeyIndex());
+		assertEquals(-1, WidgetAction.VolumeDown.getKeyIndex());
+		assertEquals(-1, WidgetAction.Power.getKeyIndex());
 	}
 
 	@Test
@@ -216,7 +243,7 @@ public final class WidgetRendererTest {
 	}
 
 	private View apply(WidgetContent content, boolean large) {
-		return WidgetRenderer.create(app, content, large).apply(app,
+		return WidgetRenderer.create(app, 1, content, large).apply(app,
 				new FrameLayout(app));
 	}
 
@@ -226,8 +253,8 @@ public final class WidgetRendererTest {
 
 	private static WidgetContent content(WidgetStatus status,
 			boolean powerKnown, boolean power, KeyStyle style) {
-		return new WidgetContent(status, "AVR-3310", powerKnown, power, false,
-				"-38.0 dB", 1798571640000L,
-				Arrays.asList("Film", null, "Radio"), style);
+		return new WidgetContent(status, "AVR-3310", null, powerKnown, power,
+				false, "-38.0 dB", 1798571640000L, Arrays.asList("Film",
+						"F2", "Radio"), Arrays.asList(true, false, true), style);
 	}
 }

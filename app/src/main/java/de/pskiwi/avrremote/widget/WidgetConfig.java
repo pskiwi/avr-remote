@@ -1,0 +1,131 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import java.util.Arrays;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import de.pskiwi.avrremote.core.Zone;
+
+/** What was chosen for one widget: its zone and the three keys below. */
+final class WidgetConfig {
+
+	/** F1 to F3, or an input of the zone. */
+	static final class Key {
+
+		static Key ofMacro(int nr) {
+			return new Key(nr, "", "");
+		}
+
+		/**
+		 * @param name
+		 *            as shown when it was chosen. A name the receiver has given is
+		 *            only known again once the app has connected.
+		 */
+		static Key ofInput(String input, String name) {
+			return new Key(0, input, name);
+		}
+
+		private Key(int macroNr, String input, String name) {
+			this.macroNr = macroNr;
+			this.input = input;
+			this.name = name;
+		}
+
+		/** 1 to 3, 0 for an input */
+		final int macroNr;
+		final String input;
+		final String name;
+	}
+
+	WidgetConfig(Zone zone, Key... keys) {
+		this.zone = zone;
+		this.keys = keys;
+	}
+
+	/** Also for a widget nobody has chosen anything for. */
+	static WidgetConfig load(Context ctx, int widgetId) {
+		final SharedPreferences prefs = getPrefs(ctx);
+		final Key[] keys = new Key[KEYS];
+		for (int i = 0; i < KEYS; i++) {
+			final String input = prefs.getString(key(widgetId, INPUT + i), "");
+			keys[i] = input.isEmpty() ? Key.ofMacro(prefs.getInt(
+					key(widgetId, MACRO + i), i + 1)) : Key.ofInput(input,
+					prefs.getString(key(widgetId, NAME + i), input));
+		}
+		return new WidgetConfig(Zone.fromNumber(prefs.getInt(
+				key(widgetId, ZONE), 0)), keys);
+	}
+
+	void save(Context ctx, int widgetId) {
+		final SharedPreferences.Editor editor = getPrefs(ctx).edit();
+		remove(editor, widgetId);
+		editor.putInt(key(widgetId, ZONE), zone.getZoneNumber());
+		for (int i = 0; i < KEYS; i++) {
+			if (keys[i].macroNr > 0) {
+				editor.putInt(key(widgetId, MACRO + i), keys[i].macroNr);
+			} else {
+				editor.putString(key(widgetId, INPUT + i), keys[i].input);
+				editor.putString(key(widgetId, NAME + i), keys[i].name);
+			}
+		}
+		editor.apply();
+	}
+
+	static void delete(Context ctx, int widgetId) {
+		final SharedPreferences.Editor editor = getPrefs(ctx).edit();
+		remove(editor, widgetId);
+		editor.apply();
+	}
+
+	private static void remove(SharedPreferences.Editor editor, int widgetId) {
+		editor.remove(key(widgetId, ZONE));
+		for (int i = 0; i < KEYS; i++) {
+			for (String s : new String[] { MACRO, INPUT, NAME }) {
+				editor.remove(key(widgetId, s + i));
+			}
+		}
+	}
+
+	WidgetConfig withZone(Zone newZone) {
+		return new WidgetConfig(newZone, keys);
+	}
+
+	WidgetConfig withKey(int index, Key key) {
+		final Key[] ret = Arrays.copyOf(keys, KEYS);
+		ret[index] = key;
+		return new WidgetConfig(zone, ret);
+	}
+
+	private static String key(int widgetId, String name) {
+		return widgetId + "_" + name;
+	}
+
+	private static SharedPreferences getPrefs(Context ctx) {
+		return ctx.getSharedPreferences("widget_config", Context.MODE_PRIVATE);
+	}
+
+	final Zone zone;
+	final Key[] keys;
+
+	static final int KEYS = 3;
+	private static final String ZONE = "zone";
+	private static final String MACRO = "macro";
+	private static final String INPUT = "input";
+	private static final String NAME = "name";
+}

@@ -122,6 +122,14 @@ final class SwitchableReceiver {
 			return power ? "PWON" : "PWSTANDBY";
 		case "ZM?":
 			return power ? "ZMON" : "ZMOFF";
+		case "Z2?":
+			return zone2 ? "Z2ON" : "Z2OFF";
+		case "Z2ON":
+		case "Z2OFF":
+			zone2 = command.equals("Z2ON");
+			return command;
+		case "Z2MU?":
+			return "Z2MUOFF";
 		case "MV?":
 			return "MV" + volume;
 		case "MU?":
@@ -162,6 +170,7 @@ final class SwitchableReceiver {
 	}
 
 	volatile boolean power = true;
+	volatile boolean zone2;
 	volatile boolean mute;
 	volatile int volume = 42;
 	final AtomicInteger accepted = new AtomicInteger();

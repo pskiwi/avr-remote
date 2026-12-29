@@ -442,6 +442,12 @@
 	<string name="WidgetOtherNetworkShort">Other network</string>
 	<string name="WidgetSetup">Tap to set up in the app</string>
 	<string name="WidgetSetupShort">Set up</string>
+	<string name="WidgetNoZone">This receiver does not have the zone</string>
+	<string name="WidgetNoZoneShort">No zone</string>
+	<string name="WidgetSettings" translatable="false">Widget</string>
+	<string name="WidgetZone" translatable="false">Zone</string>
+	<string name="WidgetKey">Key %1$d</string>
+	<string name="WidgetKeyHelp">An input switches the zone on if necessary. F1 to F3 do what you have recorded in the app, in every widget the same.</string>
 	<string name="WidgetLouder">Louder</string>
 	<string name="WidgetQuieter">Quieter</string>
 	<!-- Examples in the widget picker -->

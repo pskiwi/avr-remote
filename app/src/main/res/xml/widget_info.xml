@@ -3,6 +3,7 @@
      only one connection. The app and a tap bring new values. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
 	android:description="@string/WidgetDescription"
+	android:configure="de.pskiwi.avrremote.widget.WidgetSettingsActivity"
 	android:initialLayout="@layout/widget_large"
 	android:minWidth="250dp"
 	android:minHeight="110dp"
@@ -15,4 +16,5 @@
 	android:targetCellWidth="4"
 	android:targetCellHeight="2"
 	android:updatePeriodMillis="0"
-	android:widgetCategory="home_screen" />
+	android:widgetCategory="home_screen"
+	android:widgetFeatures="reconfigurable" />

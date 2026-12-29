@@ -440,6 +440,10 @@
 	<string name="WidgetOtherNetworkShort">Anderes Netz</string>
 	<string name="WidgetSetup">Tippen, um die App einzurichten</string>
 	<string name="WidgetSetupShort">Einrichten</string>
+	<string name="WidgetNoZone">Der Receiver hat diese Zone nicht</string>
+	<string name="WidgetNoZoneShort">Keine Zone</string>
+	<string name="WidgetKey">Taste %1$d</string>
+	<string name="WidgetKeyHelp">Ein Eingang schaltet die Zone bei Bedarf ein. F1 bis F3 tun, was Sie in der App aufgenommen haben, in jedem Widget dasselbe.</string>
 	<string name="WidgetLouder">Lauter</string>
 	<string name="WidgetQuieter">Leiser</string>
 	<!-- Beispiele in der Widget-Auswahl -->

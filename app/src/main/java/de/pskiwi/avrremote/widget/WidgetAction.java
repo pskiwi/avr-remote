@@ -18,7 +18,7 @@ package de.pskiwi.avrremote.widget;
 
 /** The keys of the widget that send something to the receiver. */
 public enum WidgetAction {
-	Power, Mute, VolumeUp, VolumeDown, Macro1, Macro2, Macro3;
+	Power, Mute, VolumeUp, VolumeDown, Key1, Key2, Key3;
 
 	/** The prefix makes it an intent action, so that every key gets its own. */
 	String toIntentAction() {
@@ -35,14 +35,9 @@ public enum WidgetAction {
 		return null;
 	}
 
-	/** 1 to 3 for F1 to F3, as in AVRSettings.getMacro(), otherwise 0. */
-	int getMacroNr() {
-		return ordinal() < Macro1.ordinal() ? 0 : ordinal() - Macro1.ordinal()
-				+ 1;
-	}
-
-	boolean isVolume() {
-		return this == VolumeUp || this == VolumeDown;
+	/** 0 to 2 for the keys that can be chosen, otherwise -1. */
+	int getKeyIndex() {
+		return Math.max(-1, ordinal() - Key1.ordinal());
 	}
 
 	private static final String PREFIX = "de.pskiwi.avrremote.widget.";

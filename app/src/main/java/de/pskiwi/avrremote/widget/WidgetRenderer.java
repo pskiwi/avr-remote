@@ -45,39 +45,48 @@ final class WidgetRenderer {
 	private WidgetRenderer() {
 	}
 
-	static void show(Context ctx, WidgetContent content) {
+	/** The widgets on the home screen. */
+	static int[] getIds(Context ctx) {
 		// null on devices without widgets
 		final AppWidgetManager manager = AppWidgetManager.getInstance(ctx);
-		if (manager == null) {
-			return;
-		}
-		try {
-			for (int id : manager.getAppWidgetIds(new ComponentName(ctx,
-					WidgetProvider.class))) {
-				manager.updateAppWidget(id,
-						create(ctx, content, manager.getAppWidgetOptions(id)));
+		if (manager != null) {
+			try {
+				return manager.getAppWidgetIds(new ComponentName(ctx,
+						WidgetProvider.class));
+			} catch (RuntimeException x) {
+				// the other side is a system service, that must not stop the app
+				Logger.error("widget: no ids", x);
 			}
+		}
+		return new int[0];
+	}
+
+	static void show(Context ctx, int id, WidgetContent content) {
+		final AppWidgetManager manager = AppWidgetManager.getInstance(ctx);
+		try {
+			manager.updateAppWidget(id,
+					create(ctx, id, content, manager.getAppWidgetOptions(id)));
 		} catch (RuntimeException x) {
 			// the other side is the launcher, that must not stop the app
 			Logger.error("widget: update failed", x);
 		}
 	}
 
-	private static RemoteViews create(Context ctx, WidgetContent content,
-			Bundle options) {
+	private static RemoteViews create(Context ctx, int id,
+			WidgetContent content, Bundle options) {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 			final Map<SizeF, RemoteViews> sizes = new HashMap<SizeF, RemoteViews>();
 			sizes.put(new SizeF(MIN_WIDTH, MIN_HEIGHT),
-					create(ctx, content, false));
+					create(ctx, id, content, false));
 			sizes.put(new SizeF(MIN_WIDTH, LARGE_HEIGHT),
-					create(ctx, content, true));
+					create(ctx, id, content, true));
 			return new RemoteViews(sizes);
 		}
 		// The launcher reports both orientations at once: the lower height is
 		// the one in landscape
-		return new RemoteViews(create(ctx, content, isLarge(options,
+		return new RemoteViews(create(ctx, id, content, isLarge(options,
 				AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)), create(ctx,
-				content, isLarge(options,
+				id, content, isLarge(options,
 						AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)));
 	}
 
@@ -86,10 +95,12 @@ final class WidgetRenderer {
 		return options.getInt(key, LARGE_HEIGHT) >= LARGE_HEIGHT;
 	}
 
-	static RemoteViews create(Context ctx, WidgetContent c, boolean large) {
+	static RemoteViews create(Context ctx, int widgetId, WidgetContent c,
+			boolean large) {
 		final RemoteViews views = new RemoteViews(ctx.getPackageName(),
 				large ? R.layout.widget_large : R.layout.widget_small);
-		final boolean setup = c.status == WidgetStatus.Setup;
+		final KeyIntents intents = new KeyIntents(ctx, views, widgetId,
+				c.status.isUnusable());
 		final boolean live = c.status.isLive();
 
 		setStyle(views, c.keyStyle, large, ctx.getResources()
@@ -114,21 +125,18 @@ final class WidgetRenderer {
 		views.setViewVisibility(R.id.widgetTime,
 				below.isEmpty() ? View.GONE : View.VISIBLE);
 
-		setKey(ctx, views, R.id.widgetPower, WidgetAction.Power, setup);
-		setKey(ctx, views, R.id.widgetMute, WidgetAction.Mute, setup);
-		setKey(ctx, views, R.id.widgetVolumeUp, WidgetAction.VolumeUp, setup);
-		setKey(ctx, views, R.id.widgetVolumeDown, WidgetAction.VolumeDown,
-				setup);
+		intents.set(R.id.widgetPower, WidgetAction.Power);
+		intents.set(R.id.widgetMute, WidgetAction.Mute);
+		intents.set(R.id.widgetVolumeUp, WidgetAction.VolumeUp);
+		intents.set(R.id.widgetVolumeDown, WidgetAction.VolumeDown);
 		final PendingIntent app = createAppIntent(ctx);
 		views.setOnClickPendingIntent(R.id.widgetValueArea, app);
 
 		if (large) {
-			for (int i = 0; i < MACROS; i++) {
-				final String name = c.macros.get(i);
-				views.setTextViewText(MACRO_IDS[i], name != null ? name : "F"
-						+ (i + 1));
-				views.setBoolean(MACRO_IDS[i], "setEnabled", name != null);
-				setKey(ctx, views, MACRO_IDS[i], MACRO_ACTIONS[i], setup);
+			for (int i = 0; i < WidgetConfig.KEYS; i++) {
+				views.setTextViewText(KEY_IDS[i], c.keys.get(i));
+				views.setBoolean(KEY_IDS[i], "setEnabled", c.usable.get(i));
+				intents.set(KEY_IDS[i], KEY_ACTIONS[i]);
 			}
 			views.setTextViewText(R.id.widgetStatusText, getStatusLine(ctx, c));
 			views.setViewVisibility(R.id.widgetStatusDot,
@@ -143,7 +151,7 @@ final class WidgetRenderer {
 	}
 
 	private static void setStyle(RemoteViews views, KeyStyle style,
-			boolean large, int macroPadding) {
+			boolean large, int keyPadding) {
 		final int key;
 		final int roundKey;
 		final int panel;
@@ -170,10 +178,10 @@ final class WidgetRenderer {
 		setBackground(views, R.id.widgetVolumeUp, rocker);
 		setBackground(views, R.id.widgetVolumeDown, rocker);
 		if (large) {
-			for (int id : MACRO_IDS) {
+			for (int id : KEY_IDS) {
 				setBackground(views, id, key);
 				// the padding of the key is made for higher ones
-				views.setViewPadding(id, macroPadding, 0, macroPadding, 0);
+				views.setViewPadding(id, keyPadding, 0, keyPadding, 0);
 			}
 		}
 		views.setImageViewResource(R.id.widgetPowerRing,
@@ -202,10 +210,24 @@ final class WidgetRenderer {
 				: power);
 	}
 
-	private static void setKey(Context ctx, RemoteViews views, int id,
-			WidgetAction action, boolean setup) {
-		views.setOnClickPendingIntent(id, setup ? createAppIntent(ctx)
-				: WidgetService.createIntent(ctx, action));
+	private static final class KeyIntents {
+		KeyIntents(Context ctx, RemoteViews views, int widgetId,
+				boolean opensApp) {
+			this.ctx = ctx;
+			this.views = views;
+			this.widgetId = widgetId;
+			this.opensApp = opensApp;
+		}
+
+		void set(int id, WidgetAction action) {
+			views.setOnClickPendingIntent(id, opensApp ? createAppIntent(ctx)
+					: WidgetService.createIntent(ctx, action, widgetId));
+		}
+
+		private final Context ctx;
+		private final RemoteViews views;
+		private final int widgetId;
+		private final boolean opensApp;
 	}
 
 	static PendingIntent createAppIntent(Context ctx) {
@@ -218,10 +240,12 @@ final class WidgetRenderer {
 
 	private static String getStatusLine(Context ctx, WidgetContent c) {
 		if (c.status.text == 0) {
-			return c.model;
+			return c.zone == null ? c.model : c.model + SEPARATOR + c.zone;
 		}
 		final String status = ctx.getString(c.status.text);
-		return c.status.withModel ? c.model + " \u00B7 " + status : status;
+		// not all three, there is too little space
+		final String name = c.zone == null ? c.model : c.zone;
+		return c.status.withModel ? name + SEPARATOR + status : status;
 	}
 
 	/** Without a status line, the small one has to tell a failure here. */
@@ -230,7 +254,11 @@ final class WidgetRenderer {
 		if (!large && c.status.shortText != 0) {
 			return ctx.getString(c.status.shortText);
 		}
-		return c.time == 0 ? "" : formatTime(ctx, c.time);
+		final String time = c.time == 0 ? "" : formatTime(ctx, c.time);
+		if (large || c.zone == null) {
+			return time;
+		}
+		return time.isEmpty() ? c.zone : c.zone + SEPARATOR + time;
 	}
 
 	/**
@@ -256,11 +284,11 @@ final class WidgetRenderer {
 		return ret;
 	}
 
-	static final int MACROS = 3;
-	private static final int[] MACRO_IDS = { R.id.widgetMacro1,
-			R.id.widgetMacro2, R.id.widgetMacro3 };
-	private static final WidgetAction[] MACRO_ACTIONS = { WidgetAction.Macro1,
-			WidgetAction.Macro2, WidgetAction.Macro3 };
+	private static final int[] KEY_IDS = { R.id.widgetKey1,
+			R.id.widgetKey2, R.id.widgetKey3 };
+	private static final WidgetAction[] KEY_ACTIONS = { WidgetAction.Key1,
+			WidgetAction.Key2, WidgetAction.Key3 };
+	private static final String SEPARATOR = " \u00B7 ";
 	// dp, see xml/widget_info
 	private static final int MIN_WIDTH = 180;
 	private static final int MIN_HEIGHT = 40;

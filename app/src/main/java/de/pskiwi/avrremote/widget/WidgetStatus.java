@@ -43,6 +43,9 @@ enum WidgetStatus {
 			R.color.statusOffDot, false),
 	/** No address or no permission. Every key opens the app. */
 	Setup(R.string.WidgetSetup, R.string.WidgetSetupShort,
+			R.color.statusOffDot, false),
+	/** The widget is for a zone this receiver does not have. */
+	NoZone(R.string.WidgetNoZone, R.string.WidgetNoZoneShort,
 			R.color.statusOffDot, false);
 
 	private WidgetStatus(int text, int shortText, int dot, boolean withModel) {
@@ -54,6 +57,11 @@ enum WidgetStatus {
 
 	boolean isLive() {
 		return this == Connected || this == Muted;
+	}
+
+	/** Nothing can be sent, every key opens the app. */
+	boolean isUnusable() {
+		return this == Setup || this == NoZone;
 	}
 
 	/** 0: none */

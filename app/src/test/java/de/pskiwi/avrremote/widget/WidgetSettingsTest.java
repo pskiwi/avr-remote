@@ -1,0 +1,207 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAppWidgetManager;
+import org.robolectric.shadows.ShadowLooper;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.preference.PreferenceManager;
+import android.widget.ListView;
+import android.widget.TextView;
+import de.pskiwi.avrremote.AVRApplication;
+import de.pskiwi.avrremote.R;
+import de.pskiwi.avrremote.RestorableDialog;
+import de.pskiwi.avrremote.core.Zone;
+
+/** Choosing zone and keys of a widget, and what is stored of it. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = { 24, 35 }, qualifiers = "en-rGB")
+public final class WidgetSettingsTest {
+
+	private final AVRApplication app = (AVRApplication) RuntimeEnvironment
+			.getApplication();
+	private int widgetId;
+
+	@Before
+	public void setUp() {
+		PreferenceManager.getDefaultSharedPreferences(app).edit()
+				.putString("AVRModel", "AVR-3310").commit();
+		app.getModelConfigurator().update();
+		app.getAvrState().setActiveZoneCount(
+				app.getModelConfigurator().getZoneCount());
+		widgetId = addWidget(app);
+	}
+
+	/** Bound to our provider like by a launcher. */
+	public static int addWidget(Context ctx) {
+		final ShadowAppWidgetManager manager = Shadows
+				.shadowOf(AppWidgetManager.getInstance(ctx));
+		final int id = manager.createWidget(WidgetProvider.class,
+				R.layout.widget_large);
+		final AppWidgetProviderInfo info = new AppWidgetProviderInfo();
+		info.provider = new ComponentName(ctx, WidgetProvider.class);
+		manager.addBoundWidget(id, info);
+		return id;
+	}
+
+	@Test
+	public void withoutAChoiceItIsTheMainZoneAndTheMacros() {
+		final WidgetConfig config = WidgetConfig.load(app, widgetId);
+		assertEquals(Zone.Main, config.zone);
+		assertEquals(1, config.keys[0].macroNr);
+		assertEquals(3, config.keys[2].macroNr);
+	}
+
+	@Test
+	public void appliesAndStoresTheChoice() {
+		final ActivityController<WidgetSettingsActivity> controller = open(widgetId);
+		choose(controller.get(), R.id.btnWidgetZone, "Zone 2");
+		choose(controller.get(), R.id.btnWidgetKey1, "TUNER");
+		choose(controller.get(), R.id.btnWidgetKey2, "F3");
+		assertTrue(text(controller.get(), R.id.btnWidgetZone).endsWith(
+				"Zone 2"));
+		assertEquals("the preview", "TUNER",
+				text(controller.get(), R.id.widgetKey1));
+		assertEquals("not before Apply", Zone.Main,
+				WidgetConfig.load(app, widgetId).zone);
+
+		// turned, folded
+		controller.recreate();
+		assertEquals("TUNER", text(controller.get(), R.id.widgetKey1));
+		controller.get().findViewById(R.id.btnWidgetDone).performClick();
+
+		assertTrue(controller.get().isFinishing());
+		assertEquals(Activity.RESULT_OK, Shadows.shadowOf(controller.get())
+				.getResultCode());
+		assertEquals(widgetId, Shadows.shadowOf(controller.get())
+				.getResultIntent().getIntExtra(
+						AppWidgetManager.EXTRA_APPWIDGET_ID, 0));
+		final WidgetConfig config = WidgetConfig.load(app, widgetId);
+		assertEquals(Zone.Z2, config.zone);
+		assertEquals("TUNER", config.keys[0].input);
+		assertEquals(3, config.keys[1].macroNr);
+		assertEquals(3, config.keys[2].macroNr);
+		assertEquals(Arrays.asList("TUNER", "F3", "F3"), app
+				.getWidgetController().getShown(widgetId).keys);
+		assertEquals("Zone 2",
+				app.getWidgetController().getShown(widgetId).zone);
+	}
+
+	/** The launcher does not add the widget then. */
+	@Test
+	public void leavingItChangesNothing() {
+		final ActivityController<WidgetSettingsActivity> controller = open(widgetId);
+		choose(controller.get(), R.id.btnWidgetZone, "Zone 2");
+		controller.get().findViewById(R.id.btnScreenBack).performClick();
+		assertEquals(Activity.RESULT_CANCELED, Shadows.shadowOf(
+				controller.get()).getResultCode());
+		assertEquals(Zone.Main, WidgetConfig.load(app, widgetId).zone);
+	}
+
+	/** Every app can open the screen. */
+	@Test
+	public void closesForAWidgetThatIsNotOurs() {
+		final Activity activity = Robolectric.buildActivity(
+				WidgetSettingsActivity.class, createIntent(widgetId + 100))
+				.create().get();
+		assertTrue(activity.isFinishing());
+	}
+
+	@Test
+	public void theChoiceFollowsTheWidget() {
+		final WidgetConfig config = new WidgetConfig(Zone.Z3,
+				WidgetConfig.Key.ofInput("DVD", "Film"),
+				WidgetConfig.Key.ofMacro(2), WidgetConfig.Key.ofMacro(1));
+		config.save(app, 7);
+		config.withZone(Zone.Z2).save(app, 8);
+		final WidgetProvider provider = new WidgetProvider();
+		// restored from a backup, with ids that overlap
+		provider.onRestored(app, new int[] { 7, 8 }, new int[] { 8, 9 });
+		assertEquals(Zone.Main, WidgetConfig.load(app, 7).zone);
+		assertEquals(Zone.Z3, WidgetConfig.load(app, 8).zone);
+		assertEquals("Film", WidgetConfig.load(app, 8).keys[0].name);
+		assertEquals(Zone.Z2, WidgetConfig.load(app, 9).zone);
+
+		provider.onDeleted(app, new int[] { 8, 9 });
+		assertTrue(app.getSharedPreferences("widget_config", 0).getAll()
+				.isEmpty());
+	}
+
+	private ActivityController<WidgetSettingsActivity> open(int id) {
+		final ActivityController<WidgetSettingsActivity> ret = Robolectric
+				.buildActivity(WidgetSettingsActivity.class, createIntent(id))
+				.setup();
+		assertFalse(ret.get().isFinishing());
+		return ret;
+	}
+
+	private Intent createIntent(int id) {
+		return new Intent(app, WidgetSettingsActivity.class).putExtra(
+				AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+	}
+
+	/** Robolectric keeps managed dialogs from showing, so it is built here. */
+	private static void choose(WidgetSettingsActivity activity, int button,
+			String name) {
+		activity.findViewById(button).performClick();
+		final Bundle args = new Bundle();
+		args.putInt(WidgetSettingsActivity.INDEX,
+				button == R.id.btnWidgetKey2 ? 1 : 0);
+		final int id = Shadows.shadowOf(activity).getLastShownDialogId();
+		assertEquals(button == R.id.btnWidgetZone ? RestorableDialog.WIDGET_ZONE
+				: RestorableDialog.WIDGET_KEY, id);
+		final AlertDialog dialog = (AlertDialog) activity.onCreateDialog(id,
+				args);
+		dialog.show();
+		final ListView list = dialog.getListView();
+		for (int i = 0; i < list.getCount(); i++) {
+			if (name.equals(list.getItemAtPosition(i))) {
+				Shadows.shadowOf(list).performItemClick(i);
+				ShadowLooper.idleMainLooper();
+				return;
+			}
+		}
+		throw new AssertionError(name + " is not offered");
+	}
+
+	private static String text(Activity activity, int id) {
+		return ((TextView) activity.findViewById(id)).getText().toString();
+	}
+}

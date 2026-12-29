@@ -21,6 +21,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -36,13 +37,16 @@ import de.pskiwi.avrremote.log.Logger;
  */
 public final class WidgetService extends Service {
 
-	static PendingIntent createIntent(Context ctx, WidgetAction action) {
-		final Intent intent = new Intent(ctx, WidgetService.class)
-				.setAction(action.toIntentAction());
+	static PendingIntent createIntent(Context ctx, WidgetAction action,
+			int widgetId) {
+		final Intent intent = new Intent(ctx, WidgetService.class).setAction(
+				action.toIntentAction()).putExtra(
+				AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+		// the id as request code, extras do not tell two of them apart
 		return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? PendingIntent
-				.getForegroundService(ctx, 0, intent,
+				.getForegroundService(ctx, widgetId, intent,
 						PendingIntent.FLAG_IMMUTABLE) : PendingIntent
-				.getService(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+				.getService(ctx, widgetId, intent, PendingIntent.FLAG_IMMUTABLE);
 	}
 
 	@Override
@@ -63,7 +67,9 @@ public final class WidgetService extends Service {
 		if (action == null) {
 			stop();
 		} else {
-			getController().tap(action, this::stop);
+			getController().tap(action, intent.getIntExtra(
+					AppWidgetManager.EXTRA_APPWIDGET_ID,
+					AppWidgetManager.INVALID_APPWIDGET_ID), this::stop);
 		}
 		return START_NOT_STICKY;
 	}

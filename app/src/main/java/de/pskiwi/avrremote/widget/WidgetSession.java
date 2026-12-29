@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.widget;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.function.Consumer;
 
 import android.os.Handler;
@@ -31,11 +32,13 @@ import de.pskiwi.avrremote.core.Macro;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.AbstractSwitch;
+import de.pskiwi.avrremote.core.ZoneState.InputSelect;
 import de.pskiwi.avrremote.core.ZoneState.MuteState;
 import de.pskiwi.avrremote.core.ZoneState.PowerState;
 import de.pskiwi.avrremote.core.ZoneState.Volume;
 import de.pskiwi.avrremote.core.ZoneState.ZoneMode;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.widget.WidgetCommand.Kind;
 
 /**
  * From the first tap until the connection is closed again, some seconds after
@@ -46,15 +49,19 @@ import de.pskiwi.avrremote.log.Logger;
 final class WidgetSession {
 
 	/**
+	 * @param zones
+	 *            what the widgets show, the zone of the first tap in front
 	 * @param onEnd
 	 *            gets why it failed, or {@link WidgetStatus#Disconnected}
 	 */
-	WidgetSession(AVRApplication app, Consumer<WidgetStatus> onEnd) {
+	WidgetSession(AVRApplication app, List<Zone> zones,
+			Consumer<WidgetStatus> onEnd) {
 		this.app = app;
+		this.zones = zones;
 		this.onEnd = onEnd;
 	}
 
-	void tap(WidgetAction action) {
+	void tap(WidgetCommand command) {
 		if (ended) {
 			return;
 		}
@@ -63,17 +70,17 @@ final class WidgetSession {
 			waitingSince = lastActivity;
 		}
 		// tapped again out of impatience, a macro should not run twice
-		final boolean repeated = action.getMacroNr() > 0
-				&& pending.contains(action);
+		final boolean repeated = pending.stream().anyMatch(
+				command::isRepetitionOf);
 		if (pending.size() < MAX_PENDING && !repeated) {
-			pending.add(action);
+			pending.add(command);
 		}
 		if (!started) {
 			started = true;
 			disconnectedSince = lastActivity;
 			if (app.getActiveHandler().widgetStarted()) {
 				ownConnection = true;
-				app.getAvrState().setReduced(true);
+				app.getAvrState().setReduced(zones);
 				app.getConnector().quickConnect();
 			}
 		}
@@ -131,17 +138,17 @@ final class WidgetSession {
 	}
 
 	private void runPending(long now) {
-		// Not every receiver answers every question, do not wait forever
-		if (!getPower(app).isDefined()
-				&& now - connectedSince < MAX_WAIT_FOR_POWER) {
-			return;
-		}
 		while (!pending.isEmpty()) {
-			if (pending.peek().getMacroNr() > 0 && isMacroRunning()) {
+			// Not every receiver answers every question, do not wait forever
+			if (!getPower(app, pending.peek().zone).isDefined()
+					&& now - connectedSince < MAX_WAIT_FOR_POWER) {
+				return;
+			}
+			if (pending.peek().kind == Kind.Macro && isMacroRunning()) {
 				// one after the other, or their commands get mixed up
 				return;
 			}
-			if (!run(pending.peek())) {
+			if (!run(pending.peek(), now)) {
 				// The state is also missing for a moment after switching on
 				if (now - Math.max(connectedSince, waitingSince) < MAX_WAIT_FOR_STATE) {
 					return;
@@ -151,32 +158,51 @@ final class WidgetSession {
 			pending.remove();
 			lastActivity = now;
 			waitingSince = now;
+			switchedOnAt = -1;
 		}
 	}
 
 	/** @return false if the state it depends on is still missing */
-	private boolean run(WidgetAction action) {
-		final AbstractSwitch power = getPower(app);
-		if (action.getMacroNr() > 0) {
+	private boolean run(WidgetCommand command, long now) {
+		final ZoneState zone = app.getAvrState().getZone(command.zone);
+		final AbstractSwitch power = getPower(app, command.zone);
+		if (command.kind == Kind.Input) {
+			return selectInput(zone, power, command.input, now);
+		}
+		if (command.kind == Kind.Macro) {
 			final Macro macro = app.getMacroManager().getMacro(
-					AVRSettings.getMacro(app, action.getMacroNr()));
+					AVRSettings.getMacro(app, command.macroNr));
 			if (macro != null && !macro.isEmpty()) {
 				macroThread = app.getMacroManager().run(macro);
 			}
 			return true;
 		}
-		if (action == WidgetAction.Power) {
+		if (command.kind == Kind.Power) {
 			return toggle(power);
 		}
 		if (power.isDefined() && !power.isOn()) {
-			Logger.info("widget: switched off, no " + action);
+			Logger.info("widget: switched off, no " + command);
 			return true;
 		}
-		if (action == WidgetAction.Mute) {
-			return toggle(getMainZone(app).getState(MuteState.class));
+		if (command.kind == Kind.Mute) {
+			return toggle(zone.getState(MuteState.class));
 		}
-		getMainZone(app).getState(Volume.class).step(
-				action == WidgetAction.VolumeUp);
+		zone.getState(Volume.class).step(command.kind == Kind.VolumeUp);
+		return true;
+	}
+
+	/** Switches the zone on first, the receiver then needs a moment. */
+	private boolean selectInput(ZoneState zone, AbstractSwitch power,
+			String input, long now) {
+		if (switchedOnAt < 0 && power.isDefined() && !power.isOn()) {
+			power.setState(true);
+			switchedOnAt = now;
+			lastActivity = now;
+		}
+		if (switchedOnAt >= 0 && now - switchedOnAt < AFTER_SWITCHING_ON) {
+			return false;
+		}
+		zone.getState(InputSelect.class).selectAlways(input);
 		return true;
 	}
 
@@ -211,20 +237,18 @@ final class WidgetSession {
 		app.getActiveHandler().widgetStopped(app);
 	}
 
-	static ZoneState getMainZone(AVRApplication app) {
-		return app.getAvrState().getZone(Zone.Main);
-	}
-
 	/** The same choice as the power key of the main screen. */
-	static AbstractSwitch getPower(AVRApplication app) {
-		final ZoneState zone = getMainZone(app);
-		return app.getModelConfigurator().getModel().hasZones() ? zone
-				.getState(ZoneMode.class) : zone.getState(PowerState.class);
+	static AbstractSwitch getPower(AVRApplication app, Zone zone) {
+		final ZoneState state = app.getAvrState().getZone(zone);
+		return zone != Zone.Main
+				|| app.getModelConfigurator().getModel().hasZones() ? state
+				.getState(ZoneMode.class) : state.getState(PowerState.class);
 	}
 
 	private final AVRApplication app;
+	private final List<Zone> zones;
 	private final Consumer<WidgetStatus> onEnd;
-	private final Deque<WidgetAction> pending = new ArrayDeque<WidgetAction>();
+	private final Deque<WidgetCommand> pending = new ArrayDeque<WidgetCommand>();
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final Runnable checkRunnable = this::check;
 	private boolean started;
@@ -237,11 +261,15 @@ final class WidgetSession {
 	private long connectedSince = -1;
 	private long disconnectedSince;
 	private Thread macroThread;
+	// for the first one in pending, if it had to
+	private long switchedOnAt = -1;
 
 	static final long HANG_UP_AFTER = 5000;
 	static final long CONNECT_TIMEOUT = 9000;
 	private static final long CHECK_INTERVAL = 50;
 	private static final long MAX_WAIT_FOR_POWER = 1500;
 	private static final long MAX_WAIT_FOR_STATE = 4000;
+	// a receiver that was just switched on may miss a command
+	private static final long AFTER_SWITCHING_ON = 1000;
 	private static final int MAX_PENDING = 20;
 }

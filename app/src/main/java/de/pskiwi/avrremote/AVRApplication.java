@@ -273,7 +273,7 @@ public final class AVRApplication extends Application {
 
 	public void activityResumed(Context context) {
 		// before contextResumed(), it may take over the widget's connection
-		avrState.setReduced(false);
+		avrState.endReduced();
 		activeHandler.contextResumed(context);
 		widgetController.refresh();
 	}

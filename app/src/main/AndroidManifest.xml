@@ -109,6 +109,17 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
+        <!-- exported: opened by the launcher -->
+        <activity
+            android:name=".widget.WidgetSettingsActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|touchscreen"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/AVRActivity" >
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".widget.WidgetProvider"
             android:exported="false"
