@@ -79,13 +79,6 @@ public final class WidgetController {
 			values.commit(System.currentTimeMillis(), wasLive && !live, !live);
 		}
 
-		void forgetSource() {
-			if (values.isReceiverPlays()) {
-				values.setReceiverPlays(false);
-				values.save();
-			}
-		}
-
 		/** The receiver does not have this zone, another one may have had it. */
 		void leave() {
 			values.commit(System.currentTimeMillis(), live, true);
@@ -188,7 +181,7 @@ public final class WidgetController {
 		if (result != WidgetStatus.Busy) {
 			// Out of reach the keys for music are for this device again
 			for (ZoneView view : views.values()) {
-				view.forgetSource();
+				view.values.forgetReceiverPlays();
 			}
 		}
 	}

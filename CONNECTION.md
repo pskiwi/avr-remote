@@ -300,7 +300,8 @@ the close it was never refused. That is what these rest on:
   every connection, after the first tap is out or before a key for music is sent, and still hands the
   key to the device if it has changed. A zone may say `SOURCE`, then the main zone counts. When the
   receiver is out of reach, the known source is forgotten and the keys are for the device again. Whether these commands work for zone 2 was not tried yet.
-- **A failure is shown with a red edge until the next tap, or until `WidgetFailureJob` takes it off**:
+- **A failure is shown with a red edge until the next tap that is for the
+  receiver, or until `WidgetFailureJob` takes it off**:
   after a minute, in another network not before there is a Wi-Fi again. It only draws the widget, it
   asks nobody.
 - **`ActiveHandler` stays the only owner of the disconnect policy.** `widgetStarted()` says whether to

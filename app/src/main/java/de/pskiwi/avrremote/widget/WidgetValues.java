@@ -77,6 +77,14 @@ final class WidgetValues {
 		receiverPlays = on;
 	}
 
+	/** The other values stay as old as they are. */
+	void forgetReceiverPlays() {
+		if (receiverPlays) {
+			receiverPlays = false;
+			save();
+		}
+	}
+
 	void setVolume(String newRelative, String newAbsolute) {
 		changed |= !relative.equals(newRelative)
 				|| !absolute.equals(newAbsolute);
@@ -102,7 +110,7 @@ final class WidgetValues {
 		}
 	}
 
-	void save() {
+	private void save() {
 		final SharedPreferences.Editor editor = prefs.edit().clear()
 				.putString("receiver", receiver).putBoolean("mute", mute)
 				.putString("relative", relative)

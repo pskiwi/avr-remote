@@ -583,6 +583,7 @@ public final class WidgetSessionTest {
 		tap(WidgetAction.VolumeUp);
 		await("not learnt", () -> shown().receiverPlays);
 		hangUp();
+		final long time = shown().time;
 
 		PreferenceManager.getDefaultSharedPreferences(app).edit()
 				.putBoolean("AVRUseMobileNetwork", false).commit();
@@ -591,6 +592,7 @@ public final class WidgetSessionTest {
 				== KeyEvent.KEYCODE_MEDIA_NEXT);
 		await("not shown", () -> shown().status == WidgetStatus.OtherNetwork
 				&& !shown().receiverPlays);
+		assertEquals("the values are no newer", time, shown().time);
 		tap(WidgetAction.Next);
 		assertEquals("at once from now on", KeyEvent.KEYCODE_MEDIA_NEXT,
 				takeMediaKey());
