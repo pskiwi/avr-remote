@@ -684,6 +684,11 @@ public final class NetDisplay implements IAVRState, IDisplay {
 		return R.string.Display;
 	}
 
+	/** Network or USB, not an iPod in the dock. */
+	public boolean isNetwork() {
+		return prefix.equals("NS");
+	}
+
 	public String getCommandPrefix() {
 		return prefix + "E";
 	}

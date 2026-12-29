@@ -41,6 +41,7 @@ import de.pskiwi.avrremote.core.ZoneState.AbstractSwitch;
 import de.pskiwi.avrremote.core.ZoneState.InputSelect;
 import de.pskiwi.avrremote.core.ZoneState.MuteState;
 import de.pskiwi.avrremote.core.ZoneState.Volume;
+import de.pskiwi.avrremote.http.MediaRenderer;
 import de.pskiwi.avrremote.log.Logger;
 
 /**
@@ -159,7 +160,7 @@ public final class WidgetController {
 			WidgetFailureJob.cancel(app);
 		}
 		if (session == null) {
-			session = new WidgetSession(app, getZones(config.zone),
+			session = new WidgetSession(app, getZones(config.zone), renderer,
 					result -> {
 						session = null;
 						setFailure(result);
@@ -273,6 +274,11 @@ public final class WidgetController {
 		return ret;
 	}
 
+	/** For the tests. */
+	void setRenderer(MediaRenderer renderer) {
+		this.renderer = renderer;
+	}
+
 	/** What the widget shows, for the tests. */
 	WidgetContent getShown(int widgetId) {
 		return shown.get(widgetId);
@@ -381,6 +387,7 @@ public final class WidgetController {
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final Runnable refreshRunnable = () -> refreshNow(false);
 	private boolean refreshScheduled;
+	private MediaRenderer renderer = new MediaRenderer();
 	private WidgetSession session;
 	/** Why the last tap failed, until something else happens. */
 	private WidgetStatus failure;

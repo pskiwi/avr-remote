@@ -53,6 +53,8 @@ import de.pskiwi.avrremote.EnableManager.StatusFlag;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.core.Macro;
 import de.pskiwi.avrremote.core.Zone;
+import de.pskiwi.avrremote.http.MediaRenderer;
+import de.pskiwi.avrremote.http.UPnPReceiver;
 import de.pskiwi.avrremote.simulator.ReceiverSimulator;
 import de.pskiwi.avrremote.simulator.Recording;
 
@@ -69,12 +71,16 @@ public final class WidgetSessionTest {
 			.getApplication();
 	private final WidgetController widget = app.getWidgetController();
 	private SwitchableReceiver receiver;
+	private UPnPReceiver upnp;
 	private int widgetId;
 	private int ended;
 
 	@Before
 	public void start() throws Exception {
 		receiver = new SwitchableReceiver();
+		upnp = new UPnPReceiver();
+		upnp.description = null;
+		widget.setRenderer(new MediaRenderer(upnp.getPort()));
 		widgetId = addWidget();
 		use(receiver.getAddress());
 		// the displays ask once more, a second after the app has started
@@ -102,6 +108,7 @@ public final class WidgetSessionTest {
 	public void stop() throws Exception {
 		widget.endSession();
 		app.getConnector().stop();
+		upnp.close();
 		receiver.close();
 	}
 
@@ -545,6 +552,43 @@ public final class WidgetSessionTest {
 		await("not for the music app", () -> takeMediaKey()
 				== KeyEvent.KEYCODE_MEDIA_PREVIOUS);
 		assertEquals(4, receiver.getCommands().size());
+	}
+
+	/** On the control port the command would be Enter, too. */
+	@Test
+	public void pausesOverUPnPWhereThereIsOne() throws Exception {
+		playItself();
+		tap(WidgetAction.PlayPause);
+		tap(WidgetAction.PlayPause);
+		tap(WidgetAction.Next);
+		await("not sent", () -> receiver.getCommands().contains("NS9D"));
+		assertEquals(Arrays.asList("description", "GetTransportInfo", "Pause",
+				"GetTransportInfo", "Play"), upnp.requests);
+		assertEquals(Arrays.asList("MVUP", "NS9D"), receiver.getCommands());
+		hangUp();
+	}
+
+	/** It would take back a pause that has arrived. */
+	@Test
+	public void doesNotSendASecondCommandWhenTheAnswerIsLost()
+			throws Exception {
+		playItself();
+		upnp.unanswered = "Pause";
+		tap(WidgetAction.PlayPause);
+		tap(WidgetAction.Next);
+		await("not sent", () -> receiver.getCommands().contains("NS9D"));
+		assertEquals("PAUSED_PLAYBACK", upnp.state);
+		assertFalse(receiver.getCommands().contains("NS94"));
+	}
+
+	private void playItself() throws Exception {
+		upnp.close();
+		upnp = new UPnPReceiver();
+		widget.setRenderer(new MediaRenderer(upnp.getPort()));
+		receiver.input = "NET/USB";
+		tap(WidgetAction.VolumeUp);
+		await("not learnt", () -> shown().receiverPlays);
+		hangUp();
 	}
 
 	@Test

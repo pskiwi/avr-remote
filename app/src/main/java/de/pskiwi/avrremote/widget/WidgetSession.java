@@ -40,6 +40,8 @@ import de.pskiwi.avrremote.core.ZoneState.PowerState;
 import de.pskiwi.avrremote.core.ZoneState.Volume;
 import de.pskiwi.avrremote.core.ZoneState.ZoneMode;
 import de.pskiwi.avrremote.core.display.NetDisplay;
+import de.pskiwi.avrremote.http.MediaRenderer;
+import de.pskiwi.avrremote.http.MediaRenderer.Result;
 import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.widget.WidgetCommand.Kind;
 
@@ -58,8 +60,9 @@ final class WidgetSession {
 	 *            gets why it failed, or {@link WidgetStatus#Disconnected}
 	 */
 	WidgetSession(AVRApplication app, List<Zone> zones,
-			Consumer<WidgetStatus> onEnd) {
+			MediaRenderer renderer, Consumer<WidgetStatus> onEnd) {
 		this.app = app;
+		this.renderer = renderer;
 		this.zones = zones;
 		this.onEnd = onEnd;
 	}
@@ -107,7 +110,7 @@ final class WidgetSession {
 				// for the next tap on a key for music, nothing waits for it
 				zones.forEach(this::isInputUpToDate);
 			}
-			if (isMacroRunning()) {
+			if (isMacroRunning() || pausing) {
 				// also its last command has to get out before hanging up
 				lastActivity = now;
 			}
@@ -154,6 +157,10 @@ final class WidgetSession {
 			}
 			if (pending.peek().kind == Kind.Macro && isMacroRunning()) {
 				// one after the other, or their commands get mixed up
+				return;
+			}
+			if (pending.peek().kind == Kind.Media && pausing) {
+				// what it does depends on the one before
 				return;
 			}
 			if (!run(pending.peek(), now)) {
@@ -246,10 +253,35 @@ final class WidgetSession {
 			player.skipMinus();
 		} else if (command.media == MediaKey.Next) {
 			player.skipPlus();
+		} else if (player.isNetwork()) {
+			pause(player);
 		} else {
 			player.pause();
 		}
 		return true;
+	}
+
+	/** Not on the control port, if the receiver knows another way. */
+	private void pause(NetDisplay player) {
+		pausing = true;
+		final String ip = app.getModelConfigurator().getConnectionConfig()
+				.getIP();
+		final Thread thread = new Thread(() -> {
+			final Result result = renderer.togglePause(ip);
+			handler.post(() -> {
+				pausing = false;
+				if (ended) {
+					return;
+				}
+				if (result == Result.NotPossible) {
+					player.pause();
+				}
+				lastActivity = SystemClock.elapsedRealtime();
+				check();
+			});
+		}, "widget-pause");
+		thread.setDaemon(true);
+		thread.start();
 	}
 
 	/** Otherwise asks for it. Another zone can follow the main zone. */
@@ -342,6 +374,7 @@ final class WidgetSession {
 
 	private final AVRApplication app;
 	private final List<Zone> zones;
+	private final MediaRenderer renderer;
 	private final Consumer<WidgetStatus> onEnd;
 	private final Deque<WidgetCommand> pending = new ArrayDeque<WidgetCommand>();
 	private final Handler handler = new Handler(Looper.getMainLooper());
@@ -359,6 +392,8 @@ final class WidgetSession {
 	private final Map<Zone, Long> inputAsked = new EnumMap<Zone, Long>(
 			Zone.class);
 	private Thread macroThread;
+	/** The receiver is being asked whether it plays. */
+	private boolean pausing;
 	/** When this session has switched a zone on. */
 	private final Map<Zone, Long> switchedOn = new EnumMap<Zone, Long>(
 			Zone.class);

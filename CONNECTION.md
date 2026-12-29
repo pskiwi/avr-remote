@@ -299,7 +299,17 @@ the close it was never refused. That is what these rest on:
   this device, must work without a connection. `WidgetSession` asks for the source on
   every connection, after the first tap is out or before a key for music is sent, and still hands the
   key to the device if it has changed. A zone may say `SOURCE`, then the main zone counts. When the
-  receiver is out of reach, the known source is forgotten and the keys are for the device again. Whether these commands work for zone 2 was not tried yet.
+  receiver is out of reach, the known source is forgotten and the keys are for the device again.
+  Whether these commands work for zone 2 was not tried yet.
+- **Pause takes UPnP, not the control port** (`http/MediaRenderer`), for network and USB: there `NS94` is
+  also Enter and may start the marked entry of an open list. It reads the state from the `AVTransport`
+  service, whose address is in `description.xml`, and sends `Pause` or `Play`. On an AVR-3310 both worked
+  with a title from a music server on 2026-12-29; internet radio reports `PLAYING` but pausing it was not
+  tried. In any other state, or without the service, `NS94` is still sent, because it is not known whether
+  every source is reported there; after a failure UPnP is left alone for ten minutes. When the
+  answer to `Pause` itself is lost, nothing else is sent, it would resume. Next and previous stay on the
+  control port. Never ask `X_WholeHomeAudio`: `GetDeviceStatusInfo` got no answer, and port 80 was
+  stuck for a while afterwards.
 - **A failure is shown with a red edge until the next tap that is for the
   receiver, or until `WidgetFailureJob` takes it off**:
   after a minute, in another network not before there is a Wi-Fi again. It only draws the widget, it
