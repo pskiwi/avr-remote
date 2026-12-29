@@ -38,6 +38,7 @@ final class NextTitleKey {
 
 	NextTitleKey(Context ctx) {
 		manager = ctx.getSystemService(AudioManager.class);
+		hasSpace = ctx.getResources().getConfiguration().screenWidthDp >= MIN_WIDTH;
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 			callback = new AudioManager.AudioPlaybackCallback() {
 				@Override
@@ -77,7 +78,7 @@ final class NextTitleKey {
 	}
 
 	private void update() {
-		final int visibility = manager.isMusicActive() ? View.VISIBLE
+		final int visibility = hasSpace && manager.isMusicActive() ? View.VISIBLE
 				: View.GONE;
 		for (View key : keys) {
 			key.setVisibility(visibility);
@@ -91,5 +92,10 @@ final class NextTitleKey {
 	/** An AudioPlaybackCallback, a class Android 7 does not have. */
 	private final Object callback;
 
+	/** In a narrower split screen hardly anything of the input would be left. */
+	private final boolean hasSpace;
+
+	/** dp */
+	private static final int MIN_WIDTH = 320;
 	private static final long SETTLE_TIME = 500;
 }

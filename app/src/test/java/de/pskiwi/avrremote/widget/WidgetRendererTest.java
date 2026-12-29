@@ -228,6 +228,18 @@ public final class WidgetRendererTest {
 				true, KeyStyle.Flat), WidgetSize.Compact), R.id.widgetTime));
 	}
 
+	/** The launcher then applies the new one to the same views. */
+	@Test
+	public void pulledWiderItGetsMuteBack() {
+		final WidgetContent content = zone2(WidgetStatus.Connected, 0);
+		final View view = apply(content, WidgetSize.CompactNarrow);
+		final View mute = view.findViewById(R.id.widgetMute);
+		assertEquals(View.GONE, mute.getVisibility());
+		WidgetRenderer.create(app, 1, content, WidgetSize.CompactTall).reapply(
+				app, view);
+		assertEquals(View.VISIBLE, mute.getVisibility());
+	}
+
 	@Test
 	public void theSpaceDecidesOnTheArrangement() {
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 190));

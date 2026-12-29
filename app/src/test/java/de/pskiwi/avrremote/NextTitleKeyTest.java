@@ -87,6 +87,16 @@ public final class NextTitleKeyTest {
 		assertEquals(View.GONE, key(main).getVisibility());
 	}
 
+	@Test
+	@Config(sdk = 35, qualifiers = "w280dp-h600dp")
+	public void leavesTheInputItsSpaceInANarrowWindow() {
+		audio.setIsMusicActive(true);
+		PreferenceManager.getDefaultSharedPreferences(app).edit().putBoolean(
+				"AVRLookChosen", true).commit();
+		assertEquals(View.GONE, key(Robolectric.buildActivity(AVRRemote.class)
+				.setup().get()).getVisibility());
+	}
+
 	private void play(boolean active) {
 		audio.setActivePlaybackConfigurationsFor(active ? Collections
 				.singletonList(new AudioAttributes.Builder().setUsage(

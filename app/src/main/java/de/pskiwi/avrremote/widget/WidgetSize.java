@@ -50,15 +50,18 @@ enum WidgetSize {
 	}
 
 	/**
-	 * The largest that fits, by area, so CompactWide needs a larger one than
-	 * CompactTall. The one Android 12 and newer would choose from {@link #of}.
+	 * The one that fits and is closest, as Android 12 and newer choose from
+	 * {@link #of}; without one that fits the first, which is the smallest.
 	 */
 	static WidgetSize find(boolean compact, int width, int height) {
 		final WidgetSize[] sizes = of(compact);
 		WidgetSize ret = sizes[0];
+		int best = Integer.MAX_VALUE;
 		for (WidgetSize s : sizes) {
-			if (s.minWidth <= width && s.minHeight <= height
-					&& s.minWidth * s.minHeight > ret.minWidth * ret.minHeight) {
+			final int dx = width - s.minWidth;
+			final int dy = height - s.minHeight;
+			if (dx >= 0 && dy >= 0 && dx * dx + dy * dy < best) {
+				best = dx * dx + dy * dy;
 				ret = s;
 			}
 		}

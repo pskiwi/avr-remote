@@ -133,6 +133,8 @@ final class WidgetRenderer {
 							: R.drawable.volume_mute);
 			views.setBoolean(R.id.widgetMute, "setEnabled", enabled);
 			intents.set(R.id.widgetMute, WidgetAction.Mute);
+			// the launcher keeps the view when only the size has changed
+			views.setViewVisibility(R.id.widgetMute, View.VISIBLE);
 		} else {
 			// CompactNarrow shares its layout with a wider one
 			views.setViewVisibility(R.id.widgetMute, View.GONE);
