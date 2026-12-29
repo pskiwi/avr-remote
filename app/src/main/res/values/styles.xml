@@ -247,6 +247,14 @@
 		<item name="android:background">?attr/keyBackground</item>
 	</style>
 
+	<!-- Keys beside the back arrow in top_control.xml, which takes what they leave.
+	     In a narrow window that would be nothing, so there all share the row. -->
+	<style name="TopKey" parent="MyImageButtonStyle">
+		<item name="android:layout_width">0dip</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+	</style>
+
 
 
 </resources>

@@ -44,7 +44,6 @@ import de.pskiwi.avrremote.core.display.IDisplay;
 import de.pskiwi.avrremote.core.display.IDisplayListener;
 import de.pskiwi.avrremote.core.display.IDisplayStatus;
 import de.pskiwi.avrremote.core.display.NetDisplay;
-import de.pskiwi.avrremote.core.display.TestDisplays;
 import de.pskiwi.avrremote.http.AVRXMLInfo;
 import de.pskiwi.avrremote.http.DeviceDescription;
 import de.pskiwi.avrremote.http.Series08Reader;
@@ -157,7 +156,7 @@ public final class PersonalDataInLogTest {
 				DisplayType.XM, DisplayType.SIRIUS }) {
 			final DisplayManager displays = new DisplayManager();
 			final AVRState state = createState(displays);
-			final IDisplay display = TestDisplays.get(displays, type);
+			final IDisplay display = displays.getDisplay(type);
 			withoutHandler(() -> display.setListener(SCREEN));
 			for (String message : MESSAGES) {
 				withoutHandler(() -> state.received(new InData(message)));

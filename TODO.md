@@ -14,18 +14,17 @@ From April 2027 Play blocks updates of apps below
 [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) on
 foldables, and store-listing updates without foldable screenshots
 ([announcement](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)).
-The gaps found in December 2026 are closed. Checked on emulators (Android 14 with a picture, Android
-16 without) against a simulated receiver, by switching the display between the folded and unfolded
-sizes of the 1:1 foldable with `wm size`: the text dialogs for renaming (with the on-screen keyboard,
-which comes back too), macro name and direct command, the input list, macro recording, the scroll
-positions, landscape, a small window, and plugging in a keyboard. At the 4:3 sizes only the main
-screen, the rename list and the input list were checked.
+The gaps found in December 2026 are closed. Checked on emulators against a simulated receiver; there
+is no real foldable to test on. The one that counts is the Pixel Fold profile with Android 14, which
+has two real displays and switches between them by the hinge sensor: renaming, the macro name, both
+searches, macro recording and the position in the rename list, also with the screen off long enough
+for the connection to be closed; true split screen at a third, half and two thirds of the width; mouse, wheel, Tab/Enter and
+stylus taps. The 1:1 and 4:3 sizes were only switched with `wm size`.
 
-- [ ] **Look at it once on a real device.** Still unchecked: the real switch between two displays, true
-      split-screen, the two search dialogs (simulation only), whether the WebView in `AboutActivity`
-      keeps its scroll position (its activity is not recreated, unless the two displays differ in
-      density; without hardware acceleration the emulator's WebView crashes on that page, with or
-      without a resize), and mouse and stylus input.
+- [ ] **Not checked, the emulator cannot show it:** whether the WebView in `AboutActivity` keeps its
+      scroll position (its activity is not recreated, unless the two displays differ in density;
+      without hardware acceleration the emulator's WebView crashes on that page, with or without a
+      resize).
 - [ ] **Upload the foldable screenshots** with 2.0.0, which brings the new look. They are made, rendered
       from the real layouts in a simulation; sizes in [RELEASE.md](RELEASE.md).
 - [ ] Still lost when folding or rotating with one of them open: the three-dot menu (a `PopupMenu`)
