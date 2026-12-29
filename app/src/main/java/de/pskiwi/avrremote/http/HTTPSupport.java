@@ -37,7 +37,12 @@ import de.pskiwi.avrremote.scan.LocalNetwork;
 public final class HTTPSupport {
 
 	public static byte[] get(String url) throws IOException {
-		return execute(url, null);
+		return get(url, MAX_RESPONSE);
+	}
+
+	/** GET, dessen Antwort höchstens maxBytes lang sein darf. */
+	public static byte[] get(String url, int maxBytes) throws IOException {
+		return execute(url, null, maxBytes);
 	}
 
 	/**
@@ -90,10 +95,12 @@ public final class HTTPSupport {
 	/** POST mit application/x-www-form-urlencoded-Body. */
 	public static byte[] postForm(String url, Map<String, String> formParams)
 			throws IOException {
-		return execute(url, encodeForm(formParams).getBytes("US-ASCII"));
+		return execute(url, encodeForm(formParams).getBytes("US-ASCII"),
+				MAX_RESPONSE);
 	}
 
-	private static byte[] execute(String url, byte[] body) throws IOException {
+	private static byte[] execute(String url, byte[] body, int maxBytes)
+			throws IOException {
 		final String method = body != null ? "POST" : "GET";
 		// vor dem Request loggen: bei Timeout oder Exception taucht die URL
 		// sonst nirgends im Log auf, das FeedbackReporter verschickt
@@ -122,7 +129,7 @@ public final class HTTPSupport {
 			}
 			final int code = connection.getResponseCode();
 			final byte[] content = readAll(code >= HttpURLConnection.HTTP_BAD_REQUEST ? connection
-					.getErrorStream() : connection.getInputStream());
+					.getErrorStream() : connection.getInputStream(), maxBytes);
 			Logger.debug(method + " [" + url + "] code:" + code + " bytes:"
 					+ content.length);
 			return content;
@@ -131,7 +138,13 @@ public final class HTTPSupport {
 		}
 	}
 
-	private static byte[] readAll(InputStream in) throws IOException {
+	/**
+	 * Mehr als maxBytes ist keine Antwort eines Receivers. Ohne die Grenze
+	 * endete eine, die nicht aufhört, in einem OutOfMemoryError, und den fängt
+	 * kein Aufrufer.
+	 */
+	private static byte[] readAll(InputStream in, int maxBytes)
+			throws IOException {
 		if (in == null) {
 			return new byte[0];
 		}
@@ -140,6 +153,10 @@ public final class HTTPSupport {
 			final byte[] buffer = new byte[8192];
 			int read;
 			while ((read = stream.read(buffer)) != -1) {
+				if (read > maxBytes - ret.size()) {
+					throw new IOException("answer longer than " + maxBytes
+							+ " bytes");
+				}
 				ret.write(buffer, 0, read);
 			}
 			return ret.toByteArray();
@@ -171,6 +188,9 @@ public final class HTTPSupport {
 	public static final int NO_ANSWER = -1;
 
 	private static final String FORM_CONTENT_TYPE = "application/x-www-form-urlencoded";
+
+	// die größte Seite, die ein Receiver bisher geliefert hat, liegt weit darunter
+	private static final int MAX_RESPONSE = 1024 * 1024;
 
 	private static final int CONNECT_TIMEOUT = 5000;
 	private static final int READ_TIMEOUT = 4000;

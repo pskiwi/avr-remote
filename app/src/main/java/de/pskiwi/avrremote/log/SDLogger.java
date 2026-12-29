@@ -203,7 +203,9 @@ public final class SDLogger implements ILogger {
 	 * tid-Spalte.
 	 */
 	private static String withThread(String s) {
-		return "[" + Thread.currentThread().getName() + "] " + s;
+		return "["
+				+ Privacy.get().addresses(Thread.currentThread().getName())
+				+ "] " + s;
 	}
 
 	public void close() {

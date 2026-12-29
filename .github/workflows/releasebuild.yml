@@ -7,30 +7,52 @@ on:
 
 name: Create release
 
+# Tests, lint and everything they download run in a job of their own, without the signing key.
+# The second job starts on a fresh machine and only runs assembleRelease,
+# which checks the release build briefly (lintVital) and signs the APK.
+# The actions are pinned to commits, because a tag can be moved later.
 jobs:
-  build:
-    name: Upload Release Asset
+  test:
+    name: Test
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '17'
           distribution: 'temurin'
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build with Gradle
+        run: ./gradlew build
+  build:
+    name: Upload Release Asset
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Assemble and sign
         env:
           KEY_JKS: ${{ secrets.KEY_JKS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           STORE_FILE: ../key.jks
-        run: echo "$KEY_JKS" | base64 -d > key.jks; ./gradlew build; rm key.jks
+        run: echo "$KEY_JKS" | base64 -d > key.jks; ./gradlew assembleRelease; rm key.jks
       - name: Rename APK
         run: mv app/build/outputs/apk/release/app-release.apk avr-remote-${{ github.ref_name }}.apk
       # Release notes come from the tagged version's block in whatsnew.html. If there is none --
@@ -45,7 +67,7 @@ jobs:
             echo "generate=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Create Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: Release ${{ github.ref_name }}
           body_path: release-notes.md

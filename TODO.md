@@ -146,24 +146,6 @@ What is left is the part no build can answer.
       only ever looks at replies to its own `M-SEARCH`. If a receiver turns out to answer nothing
       (no `MulticastLock` — see [CONNECTION.md](CONNECTION.md)), the sweep fallback hides it, and
       the only sign is `SSDP: 0 device(s) answered` in the log.
-- [ ] **`Connector.Receiver.run()` logs a read error and tries again, without closing anything**
-      (`core/Connector.java:168`). Predates the read watchdog, which only covers the timeout path.
-      Only the `IOException` arm is meant here — the `catch (Exception)` beside it is new and does its
-      job, keeping an unchecked throw from taking the receive path down.
-      An `IOException` that persists — a `Software caused connection abort` on a socket whose
-      `isClosed()` is still false — would be thrown again immediately by the next `read()`, so the
-      thread spins at full speed, `closeSignal` never counts down, and `ResilentConnector` stays
-      parked in `waitUntilClosed()` with no reconnect behind it. Not observed: in the Doze log in
-      [CONNECTION.md](CONNECTION.md) the next `read()` returned end-of-stream 3 ms later and the
-      thread left through the normal path. Closing on any `IOException` is the obvious fix and is
-      exactly what the surrounding comments decided against, so it needs a case first — a captured
-      log with the same error repeating would be one.
-      Seen once more on a Pixel 8 on 2026-10-10, and again harmless: Wi-Fi switched off with the app
-      in the background, Android aborted the Wi-Fi-bound socket about 100 ms after `WiFi lost`
-      (`read failed … Software caused connection abort`), the next read returned end-of-stream and
-      the thread left through the normal path. The same run settles a side question: a lost Wi-Fi
-      needs no explicit reconnect from `wifiChanged()`, the system kills the bound socket itself.
-
 - [ ] **Two cases behind the "Use mobile network" switch that no hardware here can produce.** The
       switch and the address test behind it (`LocalNetwork.mayConnect(String)`, the guard at the top
       of `ResilentConnector.Reconnector.run()`) were verified on a Pixel 8 against an AVR-3310 on

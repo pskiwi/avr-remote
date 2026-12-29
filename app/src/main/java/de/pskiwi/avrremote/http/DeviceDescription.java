@@ -87,7 +87,7 @@ public final class DeviceDescription {
 	private static DeviceDescription read(String url, Consumer<String> problem) {
 		try {
 			final DeviceDescription result = parse(new String(
-					HTTPSupport.get(url), "UTF-8"));
+					HTTPSupport.get(url, MAX_LENGTH), "UTF-8"));
 			if (!result.isUseful()) {
 				Logger.info("no UPnP description [" + url
 						+ "]: unexpected content");
@@ -192,5 +192,8 @@ public final class DeviceDescription {
 	private final String modelNumber;
 	private final String presentationURL;
 
+	// die eines AVR-3310 ist knapp 4 KB lang. Eng, weil tag() bei vielen
+	// öffnenden Tags ohne schließendes quadratisch mit der Länge läuft.
+	private static final int MAX_LENGTH = 64 * 1024;
 	private static final int UPNP_PORT = 8080;
 }

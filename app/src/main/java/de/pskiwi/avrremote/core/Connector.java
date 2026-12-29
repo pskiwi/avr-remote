@@ -26,6 +26,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CountDownLatch;
 
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.scan.LocalNetwork;
 
 public final class Connector implements ISender, IConnector {
@@ -172,6 +173,13 @@ public final class Connector implements ISender, IConnector {
 									+ Thread.currentThread().isInterrupted()
 									+ " con:" + socket.isConnected()
 									+ " closed:" + socket.isClosed(), e);
+					// Nicht noch einmal lesen: nach "Connection reset" wirft
+					// jedes weitere read() dasselbe, der Thread liefe im
+					// Leerlauf und waitUntilClosed() kehrte nie zurück. Ein
+					// Timeout kommt hier nicht an, den behandelt readChar().
+					Connector.this.close();
+					closeSignal.countDown();
+					return;
 				} catch (Exception e) {
 					// Wie im Sender, und aus demselben Grund: eine ungepruefte
 					// Exception aus listener.received() nimmt sonst den Empfang
@@ -207,7 +215,7 @@ public final class Connector implements ISender, IConnector {
 					final String take = sendQueue.take();
 					out.write(take + CR);
 					out.flush();
-					Logger.info("SEND [" + take + "] ");
+					Logger.info("SEND [" + Privacy.get().command(take) + "] ");
 					Thread.sleep(sendDelay);
 
 				} catch (InterruptedException x) {

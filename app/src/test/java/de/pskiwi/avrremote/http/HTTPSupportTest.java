@@ -19,6 +19,7 @@ package de.pskiwi.avrremote.http;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -27,6 +28,7 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -183,6 +185,39 @@ public final class HTTPSupportTest {
 		assertFalse(responseHead, responseHead.toLowerCase().contains(
 				"content-length"));
 		assertEquals(responseBody, new String(content, "UTF-8"));
+	}
+
+	/** Eine Antwort ohne Ende darf den Speicher nicht füllen. */
+	@Test
+	public void anAnswerThatIsTooLongIsAnError() throws Exception {
+		sendContentLength = false;
+		responseBody = "0123456789";
+
+		try {
+			HTTPSupport.get(baseURL + "/long.asp", 9);
+		} catch (IOException expected) {
+			return;
+		}
+		fail("zu lange Antwort angenommen");
+	}
+
+	/** Die Gegenprobe, genau auf der Grenze. */
+	@Test
+	public void anAnswerAsLongAsAllowedIsRead() throws Exception {
+		responseBody = "0123456789";
+
+		assertEquals(responseBody, new String(HTTPSupport.get(baseURL
+				+ "/fits.asp", 10), "UTF-8"));
+	}
+
+	/** Ohne eigene Grenze gilt die allgemeine, weit über jeder echten Seite. */
+	@Test
+	public void theGeneralLimitLeavesRoomForLargePages() throws Exception {
+		final char[] page = new char[500 * 1024];
+		Arrays.fill(page, 'x');
+		responseBody = new String(page);
+
+		assertEquals(page.length, HTTPSupport.get(baseURL + "/page.asp").length);
 	}
 
 	/**
