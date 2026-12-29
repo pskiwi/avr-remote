@@ -152,7 +152,7 @@ tasks.withType(Test).configureEach {
 // Gezählt werden Zeilen, ohne die generierten Modelle: die sind groß und gleichförmig und
 // verdeckten sonst, was am übrigen Code fehlt. Ziel sind über 80 %. Steigt die Abdeckung, die
 // Schwelle mitziehen, auf den ganzen Prozentwert darunter - nie senken, um einen Lauf grün zu machen.
-def coverageMinimum = 0.49
+def coverageMinimum = 0.57
 
 jacoco {
     toolVersion = "0.8.14"

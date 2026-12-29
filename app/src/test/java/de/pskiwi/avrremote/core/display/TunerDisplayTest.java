@@ -37,8 +37,7 @@ import de.pskiwi.avrremote.core.InData;
  * sind strikt notiert, der Grenzwert selbst ist im Papier also gar nicht
  * vergeben - siehe {@link #theBoundaryValueFallsToAM()}.
  *
- * Nur die Umrechnung ist hier abgedeckt. Der Rest von TunerDisplay - Vorwahlen,
- * HD-Radio, DAB, die Statuszeilen - hat weiterhin keine Tests.
+ * Nur die Umrechnung, der Rest der Anzeige steht in {@link TunerScreenTest}.
  */
 public final class TunerDisplayTest {
 
