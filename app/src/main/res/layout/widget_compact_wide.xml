@@ -87,15 +87,15 @@
 					android:textSize="11sp"
 					android:visibility="gone" />
 			</LinearLayout>
-	</LinearLayout>
-		<ImageView
-			android:id="@+id/widgetVolumeUp"
-			android:layout_width="@dimen/widget_rocker_width"
-			android:layout_height="match_parent"
-			android:background="@drawable/rocker_button"
-			android:contentDescription="@string/WidgetLouder"
-			android:scaleType="center"
-			android:src="@drawable/plus" />
+			<ImageView
+				android:id="@+id/widgetVolumeUp"
+				android:layout_width="@dimen/widget_rocker_width"
+				android:layout_height="match_parent"
+				android:background="@drawable/rocker_button"
+				android:contentDescription="@string/WidgetLouder"
+				android:scaleType="center"
+				android:src="@drawable/plus" />
+		</LinearLayout>
 	</LinearLayout>
 	<LinearLayout
 		android:layout_width="match_parent"
