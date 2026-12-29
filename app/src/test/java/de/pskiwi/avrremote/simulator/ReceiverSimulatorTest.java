@@ -17,6 +17,7 @@
 package de.pskiwi.avrremote.simulator;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
@@ -104,7 +105,7 @@ public final class ReceiverSimulatorTest {
 		try (ReceiverSimulator simulator = new ReceiverSimulator(
 				Recording.load("avr-3310-switching.txt"));
 				Socket socket = connect(simulator)) {
-			simulator.startBefore("MUON");
+			simulator.startBefore("MUON", 1);
 			socket.getOutputStream().write(
 					"MU?\rMVUP\rMUON\rMU?\rMVDOWN\rMU?\r"
 							.getBytes(StandardCharsets.US_ASCII));
@@ -114,6 +115,78 @@ public final class ReceiverSimulatorTest {
 					actual.toString());
 			assertEquals(Arrays.asList("MVUP"), simulator.getUnknown());
 		}
+	}
+
+	/**
+	 * Kein Byte früher als beim echten und nicht in mehr Stücken. Später und
+	 * zusammengefasst darf es sein, das macht auch ein träger Rechner.
+	 */
+	@Test
+	public void keepsDelaysAndPackets() throws Exception {
+		final Recording recording = Recording.load("avr-3310-switching.txt");
+		try (ReceiverSimulator simulator = new ReceiverSimulator(recording);
+				Socket socket = connect(simulator)) {
+			simulator.startBefore("MSSTEREO");
+			for (Recording.Step step : recording.getSteps()) {
+				if (step.command == null
+						|| !"MSSTEREO".equals(step.command.query)) {
+					continue;
+				}
+				assertDelivered(socket, step.command);
+				assertDelivered(socket, step.find("CV?"));
+			}
+			assertEquals(Arrays.asList("MSSTEREO", "CV?"),
+					simulator.getReceived());
+		}
+	}
+
+	private static void assertDelivered(Socket socket,
+			Recording.Exchange exchange) throws IOException {
+		final int length = exchange.getText().length();
+		final byte[] buffer = new byte[4096];
+		int count = 0;
+		int reads = 0;
+		socket.setSoTimeout(5000);
+		final long start = System.nanoTime();
+		socket.getOutputStream().write(
+				(exchange.query + "\r").getBytes(StandardCharsets.US_ASCII));
+		while (count < length) {
+			final int read = socket.getInputStream().read(buffer);
+			assertTrue("aufgelegt", read > 0);
+			count += read;
+			reads++;
+			final long millis = (System.nanoTime() - start) / 1000000L;
+			int sent = 0;
+			int due = 0;
+			for (Recording.Packet p : exchange.packets) {
+				if (sent < count) {
+					due = p.delay;
+				}
+				sent += p.data.length;
+			}
+			assertTrue(count + " Bytes nach " + millis + " statt " + due
+					+ " ms", millis >= due);
+		}
+		assertEquals(length, count);
+		assertTrue(reads + " Stücke", reads <= exchange.packets.size());
+	}
+
+	/** Ohne vollständige Abfrage danach gilt vom Stand davor nichts weiter. */
+	@Test
+	public void inheritsOnlyWhatWasListed() throws Exception {
+		final Recording recording = Recording.load("avr-3310-switching.txt");
+		int bare = 0;
+		for (Recording.Step step : recording.getSteps()) {
+			if (step.find("PW?") == null) {
+				bare++;
+				assertTrue(step.command.section.startsWith("app style"));
+				assertEquals(step.command.query, step.find("MU?").getText()
+						.trim());
+			} else {
+				assertNotNull(step.find("Z3MU?"));
+			}
+		}
+		assertEquals(2, bare);
 	}
 
 	private static Socket connect(ReceiverSimulator simulator)

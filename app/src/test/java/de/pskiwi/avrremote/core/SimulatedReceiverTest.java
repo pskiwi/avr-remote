@@ -107,6 +107,11 @@ public final class SimulatedReceiverTest {
 
 	@After
 	public void stop() throws Exception {
+		// was die App noch fragen will, soll der Simulator auch noch sehen
+		for (int i = 0; i < 300 && !connector.isQueueEmpty(); i++) {
+			Thread.sleep(10);
+		}
+		Thread.sleep(50);
 		connector.stop();
 		receiver.close();
 		gui.shutdown();
@@ -228,10 +233,13 @@ public final class SimulatedReceiverTest {
 	public void switchesTheReceiverOnAndOff() throws Exception {
 		connectBefore("PWON");
 		assertFalse(is(StatusFlag.Power));
+		final int before = Collections.frequency(receiver.getReceived(), "MV?");
 		get(Zone.Main, PowerState.class).switchState();
 		await("nicht eingeschaltet", () -> is(StatusFlag.Power)
 				&& is(StatusFlag.Zone1));
 		awaitQuiet();
+		assertTrue("nicht neu gelesen", Collections.frequency(
+				receiver.getReceived(), "MV?") > before);
 		assertTrue(is(StatusFlag.Zone1));
 		assertFalse(is(StatusFlag.Zone2));
 		assertEquals("-25.0 dB", volume(Zone.Main));
@@ -247,7 +255,9 @@ public final class SimulatedReceiverTest {
 	/** Leiser stellen hebt die Stummschaltung auf, das sagt der Receiver. */
 	@Test
 	public void volumeEndsTheMute() throws Exception {
-		connectBefore("MUON");
+		use("avr-3310-switching.txt");
+		receiver.startBefore("MUON", 1);
+		connectAndRead();
 		final MuteState mute = get(Zone.Main, MuteState.class);
 		mute.switchState();
 		await("nicht stumm", mute::isOn);
@@ -267,6 +277,7 @@ public final class SimulatedReceiverTest {
 		connectBefore("SITV");
 		final InputSelect input = get(Zone.Main, InputSelect.class);
 		input.select("TV");
+		assertEquals("DVD", input.getSelected());
 		await("Eingang unverändert", () -> "TV".equals(input.getSelected()));
 		awaitQuiet();
 		assertEquals("DIRECT", get(Zone.Main, SurroundMode.class)
@@ -281,6 +292,8 @@ public final class SimulatedReceiverTest {
 		connectBefore("MSSTEREO");
 		final SurroundMode mode = get(Zone.Main, SurroundMode.class);
 		mode.select("STEREO");
+		// erst der Receiver macht es wahr, nach einer Sekunde
+		assertEquals("DIRECT", mode.getSelected());
 		await("Modus unverändert", () -> "STEREO".equals(mode.getSelected()));
 		awaitQuiet();
 		mode.select("STANDARD");
@@ -328,6 +341,8 @@ public final class SimulatedReceiverTest {
 		final ToneControl tone = get(Zone.Main, ToneControl.class);
 		readOption(tone, "OFF");
 		tone.select("ON");
+		awaitQuiet();
+		assertEquals("OFF", tone.getSelected());
 		connector.query(Zone.Main, tone);
 		awaitQuiet();
 		assertTrue(receiver.getReceived().contains("PSTONE CTRL ON"));
@@ -355,6 +370,10 @@ public final class SimulatedReceiverTest {
 	private void connectBefore(String command) throws Exception {
 		use("avr-3310-switching.txt");
 		receiver.startBefore(command);
+		connectAndRead();
+	}
+
+	private void connectAndRead() throws Exception {
 		connector.reconfigure(ctx);
 		awaitState();
 		awaitQuiet();

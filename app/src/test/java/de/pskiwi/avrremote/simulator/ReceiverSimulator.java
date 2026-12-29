@@ -24,6 +24,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.BlockingQueue;
@@ -45,9 +46,17 @@ import java.util.concurrent.LinkedBlockingQueue;
  * bewirkt, hängt am Stand davor, und ausprobiert wurde er in genau einem. Ein
  * Test beginnt deshalb mit {@link #startBefore} dort, wo sein Befehl fiel.
  *
- * Vereinfacht ist die Reihenfolge: er beantwortet Fragen streng nacheinander.
- * Der echte tut das auch, zieht nach einer langen Antwort aber gelegentlich eine
- * Frage vor. Wie viele Verbindungen der echte zulässt, bildet er nicht nach.
+ * Nicht aufgenommen und deshalb vereinfacht:
+ * <ul>
+ * <li>Er beantwortet alles streng nacheinander. Der echte schickt nach einer
+ * langen Antwort die aufgelaufenen auf einmal und zieht dabei auch eine vor. Was
+ * er auf eine Frage sagt, solange er einen Befehl noch ausführt, ist unbekannt.
+ * <li>Nach einem Befehl gilt sofort der Stand, den der echte erst nach 1,5
+ * Sekunden Stille zeigte, nach dem Einschalten nach 5. Dazwischen kann er anders
+ * antworten.
+ * <li>Mehrere Verbindungen zugleich: ob der echte sie zulässt, und dass eine
+ * dann die Meldungen der anderen bekäme.
+ * </ul>
  */
 public final class ReceiverSimulator implements Closeable {
 
@@ -63,15 +72,33 @@ public final class ReceiverSimulator implements Closeable {
 		return server.getLocalPort();
 	}
 
-	/** Stellt den Stand her, in dem der Befehl zum ersten Mal kam. */
+	/** Stellt den Stand her, in dem dieser Befehl kam, und zwar nur einmal. */
 	public void startBefore(String command) {
+		final List<Integer> found = find(command);
+		if (found.size() != 1) {
+			throw new IllegalArgumentException(command + " is recorded "
+					+ found.size() + " times");
+		}
+		setPosition(found.get(0) - 1);
+	}
+
+	/** Wie oben, für einen mehrfach aufgenommenen Befehl, ab 1 gezählt. */
+	public void startBefore(String command, int occurrence) {
+		setPosition(find(command).get(occurrence - 1) - 1);
+	}
+
+	private List<Integer> find(String command) {
+		final List<Integer> ret = new ArrayList<>();
 		for (int i = 1; i < recording.getSteps().size(); i++) {
 			if (recording.getSteps().get(i).command.query.equals(command)) {
-				position = i - 1;
-				return;
+				ret.add(i);
 			}
 		}
-		throw new IllegalArgumentException("not recorded: " + command);
+		return ret;
+	}
+
+	private synchronized void setPosition(int newPosition) {
+		position = newPosition;
 	}
 
 	/** Alles, was ankam, in der Reihenfolge. */
@@ -109,12 +136,12 @@ public final class ReceiverSimulator implements Closeable {
 		hangUp();
 	}
 
-	private Recording.Step current() {
+	private synchronized Recording.Step current() {
 		return recording.getSteps().get(position);
 	}
 
 	/** Was jetzt zu antworten ist, null wenn nicht belegt. */
-	private Recording.Exchange next(String query) {
+	private synchronized Recording.Exchange next(String query) {
 		if (Recording.isQuery(query)) {
 			return current().find(query);
 		}
@@ -142,13 +169,22 @@ public final class ReceiverSimulator implements Closeable {
 				continue;
 			}
 			open.add(socket);
-			final BlockingQueue<String> queries = new LinkedBlockingQueue<>();
-			start("simulator-read", () -> read(socket, queries));
-			start("simulator-answer", () -> answer(socket, queries));
+			final BlockingQueue<List<Recording.Packet>> answers = new LinkedBlockingQueue<>();
+			start("simulator-read", () -> read(socket, answers));
+			start("simulator-answer", () -> answer(socket, answers));
+			if (server.isClosed()) {
+				// close() lief schon und kannte diese Verbindung noch nicht
+				try {
+					socket.close();
+				} catch (IOException x) {
+					return;
+				}
+			}
 		}
 	}
 
-	private void read(Socket socket, BlockingQueue<String> queries) {
+	private void read(Socket socket,
+			BlockingQueue<List<Recording.Packet>> answers) {
 		final StringBuilder line = new StringBuilder();
 		try (socket) {
 			final InputStream in = socket.getInputStream();
@@ -160,32 +196,32 @@ public final class ReceiverSimulator implements Closeable {
 				}
 				final String query = line.toString();
 				line.setLength(0);
+				// schon hier und nicht erst beim Antworten, sonst bliebe
+				// unbemerkt, was beim Auflegen noch ansteht
+				final Recording.Exchange exchange = next(query);
+				if (exchange == null) {
+					unknown.add(query);
+				} else if (!lost.remove(query)) {
+					answers.add(exchange.packets);
+				}
 				received.add(query);
-				queries.add(query);
 			}
 		} catch (IOException x) {
 			// aufgelegt, von welcher Seite auch immer
 		} finally {
 			open.remove(socket);
-			queries.add(END);
+			answers.add(END);
 		}
 	}
 
-	private void answer(Socket socket, BlockingQueue<String> queries) {
+	private void answer(Socket socket,
+			BlockingQueue<List<Recording.Packet>> answers) {
 		try {
 			final OutputStream out = socket.getOutputStream();
-			String query;
-			while (!(query = queries.take()).equals(END)) {
-				final Recording.Exchange exchange = next(query);
-				if (exchange == null) {
-					unknown.add(query);
-					continue;
-				}
-				if (lost.remove(query)) {
-					continue;
-				}
+			List<Recording.Packet> packets;
+			while ((packets = answers.take()) != END) {
 				int elapsed = -extraDelay;
-				for (Recording.Packet p : exchange.packets) {
+				for (Recording.Packet p : packets) {
 					Thread.sleep(p.delay - elapsed);
 					elapsed = p.delay;
 					out.write(p.data);
@@ -203,8 +239,8 @@ public final class ReceiverSimulator implements Closeable {
 		thread.start();
 	}
 
-	// ein Zeilenende steht in keiner Frage
-	private static final String END = "\r";
+	// nur als Objekt verglichen, eine leere Antwort ist etwas anderes
+	private static final List<Recording.Packet> END = new ArrayList<>();
 
 	private final Recording recording;
 	private final ServerSocket server;
@@ -212,6 +248,6 @@ public final class ReceiverSimulator implements Closeable {
 	private final List<String> received = new CopyOnWriteArrayList<>();
 	private final List<String> unknown = new CopyOnWriteArrayList<>();
 	private final Set<String> lost = ConcurrentHashMap.newKeySet();
-	private volatile int position;
+	private int position;
 	private volatile int extraDelay;
 }

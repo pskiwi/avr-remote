@@ -36,8 +36,13 @@ import java.util.regex.Pattern;
  * Receiver, &lt; von ihm) und die Bytes, wie sie in einem Paket ankamen.
  *
  * Eine Frage ändert nichts am Receiver, alles andere ist ein Befehl und beginnt
- * einen neuen {@link Step}. Dort steht nach dem Befehl nur, was auf dieselbe
- * Frage anders beantwortet wurde als davor.
+ * einen neuen {@link Step}. Im Abschnitt "state" danach stehen nur die Fragen,
+ * auf die er anders antwortete als beim letzten Mal, und in "unchanged" die Zahl
+ * der übrigen. Ohne diesen Abschnitt ist nach dem Befehl nur belegt, was dort
+ * gefragt wurde, vom Stand davor gilt nichts weiter.
+ *
+ * Unter einer Frage steht alles, was bis zur nächsten kam, auch eine Meldung, die
+ * der Receiver von sich aus schickte.
  *
  * Absichtlich ohne jede Klasse der App: läse der Mitschnitt sich mit deren
  * Augen, bestätigte ein Fehler dort sich selbst.
@@ -79,9 +84,8 @@ public final class Recording {
 
 	/** Der Stand nach einem Befehl, oder am Anfang. */
 	static final class Step {
-		Step(Exchange command, Map<String, Exchange> answers) {
+		Step(Exchange command) {
 			this.command = command;
-			this.answers.putAll(answers);
 		}
 
 		/** null, wenn die Frage nicht belegt ist, ohne Pakete schwieg er. */
@@ -100,17 +104,34 @@ public final class Recording {
 				throw new IOException("no recording " + name);
 			}
 			return new Recording(new BufferedReader(new InputStreamReader(in,
-					StandardCharsets.US_ASCII)));
+					// anders als mit dem Charset selbst scheitert er an
+					// allem, was kein ASCII ist, statt es zu ersetzen
+					StandardCharsets.US_ASCII.newDecoder())));
 		}
 	}
 
 	private Recording(BufferedReader reader) throws IOException {
+		// die letzte Antwort auf jede Frage, wie sie der Aufnehmende kannte
+		final Map<String, Exchange> listed = new HashMap<>();
+		Step step = new Step(null);
+		steps.add(step);
 		String section = "";
 		Exchange current = null;
+		int changed = 0;
 		String line;
 		while ((line = reader.readLine()) != null) {
+			if (line.startsWith(UNCHANGED)) {
+				final int count = Integer.parseInt(line.substring(
+						UNCHANGED.length()).trim());
+				if (changed + count != listed.size()) {
+					throw new IOException("incomplete section " + section);
+				}
+				step.answers.putAll(listed);
+				continue;
+			}
 			if (line.startsWith("#")) {
 				section = line.substring(1).trim();
+				changed = 0;
 				continue;
 			}
 			final Matcher m = LINE.matcher(line);
@@ -119,34 +140,35 @@ public final class Recording {
 			}
 			final int time = Integer.parseInt(m.group(1));
 			final byte[] data = unescape(m.group(3));
-			if (">".equals(m.group(2))) {
-				final String query = new String(data,
-						StandardCharsets.ISO_8859_1);
-				if (!query.endsWith("\r")) {
-					throw new IOException("query without end: " + line);
-				}
-				current = new Exchange(section, query.substring(0,
-						query.length() - 1), time);
-				exchanges.add(current);
-			} else {
+			if ("<".equals(m.group(2))) {
 				if (current == null) {
 					throw new IOException("answer without query: " + line);
 				}
 				current.packets.add(new Packet(time - current.time, data));
+				continue;
 			}
-		}
-		Step step = new Step(null, Collections.emptyMap());
-		steps.add(step);
-		for (Exchange e : exchanges) {
-			if (!isQuery(e.query)) {
-				step = new Step(e, step.answers);
+			final String query = new String(data, StandardCharsets.ISO_8859_1);
+			if (!query.endsWith("\r")) {
+				throw new IOException("query without end: " + line);
+			}
+			current = new Exchange(section, query.substring(0,
+					query.length() - 1), time);
+			exchanges.add(current);
+			if (!isQuery(current.query)) {
+				step = new Step(current);
 				steps.add(step);
-			} else if (!e.section.startsWith(BURST)
-					&& !e.section.startsWith(SECOND_PASS)) {
+			} else if (section.startsWith(STATE)) {
+				listed.put(current.query, current);
+				changed++;
+			} else if (!section.startsWith(BURST)
+					&& !section.startsWith(SECOND_PASS)) {
 				// im schnellen Durchgang laufen die Antworten ineinander, dort
 				// steht unter einer Frage auch der Rest der vorigen
-				step.answers.put(e.query, e);
+				step.answers.put(current.query, current);
 			}
+		}
+		if (!END.equals(section)) {
+			throw new IOException("recording breaks off in " + section);
 		}
 	}
 
@@ -202,6 +224,9 @@ public final class Recording {
 		return ret.toByteArray();
 	}
 
+	private static final String STATE = "state";
+	private static final String UNCHANGED = "# unchanged";
+	private static final String END = "end";
 	static final String BURST = "burst";
 	static final String SECOND_PASS = "single, second pass";
 	private static final Pattern LINE = Pattern
