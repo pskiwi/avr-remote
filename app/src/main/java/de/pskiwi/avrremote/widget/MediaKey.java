@@ -22,34 +22,74 @@ import android.content.Intent;
 import android.media.AudioManager;
 import android.os.SystemClock;
 import android.view.KeyEvent;
+import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.log.Logger;
 
 /**
- * "Next title" for the music app of this device, like the key of a headset. The
- * receiver has nothing to do with it, so there is neither a connection nor a
- * service. Android decides which app gets it: the one that plays or has played
- * last.
+ * Keys for the music app of this device, like those of a headset. The receiver
+ * has nothing to do with them, so there is neither a connection nor a service.
+ * Android decides which app gets them: the one that plays or has played last.
  */
-public final class MediaKey {
+public enum MediaKey {
+	Previous(KeyEvent.KEYCODE_MEDIA_PREVIOUS, -3, R.drawable.prev,
+			R.string.WidgetPrevious, R.string.WidgetPreviousTitle),
+	/** Whether it plays is not known, so it is one key for both. */
+	PlayPause(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, -2, R.drawable.play_pause,
+			R.string.WidgetPause, R.string.WidgetPlayPause),
+	Next(KeyEvent.KEYCODE_MEDIA_NEXT, -1, R.drawable.next, R.string.WidgetNext,
+			R.string.WidgetNextTitle);
 
-	private MediaKey() {
+	private MediaKey(int keyCode, int number, int icon, int shortName, int name) {
+		this.keyCode = keyCode;
+		this.number = number;
+		this.icon = icon;
+		this.shortName = shortName;
+		this.name = name;
 	}
 
-	static PendingIntent createNextIntent(Context ctx) {
+	PendingIntent createIntent(Context ctx) {
 		return PendingIntent.getBroadcast(ctx, 0, new Intent(ctx,
-				WidgetProvider.class).setAction(ACTION_NEXT),
+				WidgetProvider.class).setAction(ACTION + name()),
 				PendingIntent.FLAG_IMMUTABLE);
 	}
 
-	public static void sendNext(Context ctx) {
-		Logger.info("next title");
+	/** @return null if the action is not for one of them */
+	static MediaKey fromIntentAction(String action) {
+		for (MediaKey key : values()) {
+			if ((ACTION + key.name()).equals(action)) {
+				return key;
+			}
+		}
+		return null;
+	}
+
+	/** @return null if it is none of them */
+	static MediaKey fromNumber(int number) {
+		for (MediaKey key : values()) {
+			if (key.number == number) {
+				return key;
+			}
+		}
+		return null;
+	}
+
+	public void send(Context ctx) {
+		Logger.info("media key " + this);
 		final AudioManager manager = ctx.getSystemService(AudioManager.class);
 		final long now = SystemClock.uptimeMillis();
 		for (int action : new int[] { KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP }) {
 			manager.dispatchMediaKeyEvent(new KeyEvent(now, now, action,
-					KeyEvent.KEYCODE_MEDIA_NEXT, 0));
+					keyCode, 0));
 		}
 	}
 
-	static final String ACTION_NEXT = "de.pskiwi.avrremote.widget.NextTitle";
+	private final int keyCode;
+	/** As it is stored, beside 1 to 3 for F1 to F3 */
+	final int number;
+	final int icon;
+	/** Fits on a key */
+	final int shortName;
+	final int name;
+
+	private static final String ACTION = "de.pskiwi.avrremote.widget.media.";
 }

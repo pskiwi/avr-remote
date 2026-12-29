@@ -18,10 +18,12 @@ package de.pskiwi.avrremote.widget;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -144,14 +146,22 @@ public final class WidgetSettingsTest {
 		assertNull(activity.findViewById(R.id.widgetKey2));
 		choose(controller.get(), R.id.btnWidgetZone, "Zone 2");
 		choose(controller.get(), R.id.btnWidgetKey1, "TUNER");
-		assertEquals(View.VISIBLE, activity.findViewById(R.id.widgetNext)
-				.getVisibility());
-		activity.findViewById(R.id.btnWidgetNext).performClick();
-		assertEquals(View.GONE, activity.findViewById(R.id.widgetNext)
-				.getVisibility());
-		activity.findViewById(R.id.btnWidgetDone).performClick();
-		assertFalse(WidgetConfig.load(app, small).next);
-		assertTrue(WidgetConfig.load(app, widgetId).next);
+		assertEquals("only the next title at first", View.VISIBLE, activity
+				.findViewById(R.id.widgetMusicKey).getVisibility());
+		choose(controller.get(), R.id.btnWidgetMusic, app
+				.getString(R.string.WidgetPlayPause));
+		assertNotNull(activity.findViewById(R.id.widgetPlayPause));
+		choose(controller.get(), R.id.btnWidgetMusic, app
+				.getString(R.string.WidgetNextTitle));
+		assertNull("the preview", activity.findViewById(R.id.widgetPlayPause));
+		assertTrue(text(controller.get(), R.id.btnWidgetMusic).endsWith(app
+				.getString(R.string.WidgetPause)));
+		controller.recreate();
+		controller.get().findViewById(R.id.btnWidgetDone).performClick();
+		assertEquals(EnumSet.of(MediaKey.PlayPause), WidgetConfig.load(app,
+				small).music);
+		assertEquals(EnumSet.of(MediaKey.Next), WidgetConfig.load(app,
+				widgetId).music);
 
 		assertEquals("drawn like the others", "TUNER", app
 				.getWidgetController().getShown(small).keys.get(0));
@@ -165,10 +175,11 @@ public final class WidgetSettingsTest {
 				.getString(R.string.WidgetNextTitle));
 		controller.recreate();
 		controller.get().findViewById(R.id.btnWidgetDone).performClick();
-		assertTrue(WidgetConfig.load(app, widgetId).keys[0].isNextTitle());
+		assertEquals(MediaKey.Next, WidgetConfig.load(app, widgetId).keys[0]
+				.getMedia());
 		final WidgetContent shown = app.getWidgetController().getShown(widgetId);
 		assertEquals(app.getString(R.string.WidgetNext), shown.keys.get(0));
-		assertEquals(Arrays.asList(true, false, false), shown.nextTitle);
+		assertEquals(Arrays.asList(MediaKey.Next, null, null), shown.mediaKeys);
 	}
 
 	/** The launcher does not add the widget then. */
@@ -267,6 +278,7 @@ public final class WidgetSettingsTest {
 				button == R.id.btnWidgetKey2 ? 1 : 0);
 		final int id = Shadows.shadowOf(activity).getLastShownDialogId();
 		assertEquals(button == R.id.btnWidgetZone ? RestorableDialog.WIDGET_ZONE
+				: button == R.id.btnWidgetMusic ? RestorableDialog.WIDGET_MUSIC
 				: RestorableDialog.WIDGET_KEY, id);
 		final AlertDialog dialog = (AlertDialog) activity.onCreateDialog(id,
 				args);
@@ -274,6 +286,8 @@ public final class WidgetSettingsTest {
 		final ListView list = dialog.getListView();
 		for (int i = 0; i < list.getCount(); i++) {
 			if (name.equals(list.getItemAtPosition(i))) {
+				// ticks what is chosen already
+				Shadows.shadowOf(list).populateItems();
 				Shadows.shadowOf(list).performItemClick(i);
 				ShadowLooper.idleMainLooper();
 				return;

@@ -134,7 +134,7 @@
 			android:textColor="@color/button_text"
 			android:textSize="14sp" />
 		<ImageView
-			android:id="@+id/widgetNext"
+			android:id="@+id/widgetMusicKey"
 			android:layout_width="0dp"
 			android:layout_height="match_parent"
 			android:layout_weight="1"

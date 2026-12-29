@@ -233,8 +233,8 @@ The home screen widget (`widget/`) is a second view on the same connection and s
 its own. It is drawn by the launcher: no theme attributes, only views and methods that `RemoteViews`
 allows, which `WidgetRendererTest` finds out by applying it. There are two entries in the
 launcher's list, large and small, and `WidgetSize` holds how each is arranged in which space. How a
-tap connects and who hangs up: [CONNECTION.md](CONNECTION.md) → *The home screen widget*. Its key for the
-next title, and the one beside the input (`NextTitleKey`), send a media key to the music app of the
+tap connects and who hangs up: [CONNECTION.md](CONNECTION.md) → *The home screen widget*. Its music
+keys, and the one beside the input (`NextTitleKey`), send a media key to the music app of the
 device (`MediaKey`) and never touch the receiver.
 
 The zone tabs are built only in `AVRRemote.onCreate`. `checkZones()` recreates the screen when the

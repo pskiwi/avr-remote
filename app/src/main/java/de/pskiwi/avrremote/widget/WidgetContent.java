@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.widget;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import de.pskiwi.avrremote.KeyStyle;
 import de.pskiwi.avrremote.core.Zone;
@@ -29,7 +30,7 @@ final class WidgetContent {
 			String zoneName,
 			boolean powerKnown, boolean power, boolean mute, String volume, long time,
 			List<String> keys, List<Boolean> usable,
-			List<Boolean> nextTitle, boolean next, KeyStyle keyStyle) {
+			List<MediaKey> mediaKeys, Set<MediaKey> music, KeyStyle keyStyle) {
 		this.status = status;
 		this.model = model;
 		this.zone = zone;
@@ -41,8 +42,8 @@ final class WidgetContent {
 		this.time = time;
 		this.keys = keys;
 		this.usable = usable;
-		this.nextTitle = nextTitle;
-		this.next = next;
+		this.mediaKeys = mediaKeys;
+		this.music = music;
 		this.keyStyle = keyStyle;
 	}
 
@@ -64,7 +65,7 @@ final class WidgetContent {
 
 	private List<Object> toList() {
 		return Arrays.asList(status, model, zone, zoneName, powerKnown, power, mute,
-				volume, time, keys, usable, nextTitle, next, keyStyle);
+				volume, time, keys, usable, mediaKeys, music, keyStyle);
 	}
 
 	final WidgetStatus status;
@@ -82,9 +83,9 @@ final class WidgetContent {
 	final List<String> keys;
 	/** false for one of F1 to F3 without a macro */
 	final List<Boolean> usable;
-	/** true for the ones that are for the music app, see {@link MediaKey} */
-	final List<Boolean> nextTitle;
-	/** The small widget shows a key of its own for it */
-	final boolean next;
+	/** What the three keys do in the music app, null for the others */
+	final List<MediaKey> mediaKeys;
+	/** The small widget has keys of its own for these */
+	final Set<MediaKey> music;
 	final KeyStyle keyStyle;
 }

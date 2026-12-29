@@ -75,6 +75,7 @@ public final class RestorableDialog {
 	/** Zone and keys of a home screen widget (WidgetSettingsActivity). */
 	public static final int WIDGET_ZONE = 19;
 	public static final int WIDGET_KEY = 20;
+	public static final int WIDGET_MUSIC = 21;
 
 	/**
 	 * Oeffnet den Dialog, den onCreateDialog(id, args) der Activity baut.

@@ -132,10 +132,11 @@ public final class WidgetController {
 	void tap(WidgetAction action, int widgetId, Runnable onEnd) {
 		Logger.info("widget: tap " + action);
 		final WidgetConfig config = WidgetConfig.load(app, widgetId);
-		if (action.getKeyIndex() >= 0
-				&& config.keys[action.getKeyIndex()].isNextTitle()) {
+		final MediaKey media = action.getKeyIndex() < 0 ? null
+				: config.keys[action.getKeyIndex()].getMedia();
+		if (media != null) {
 			// drawn before that was chosen
-			MediaKey.sendNext(app);
+			media.send(app);
 			refreshNow(true);
 			if (session == null) {
 				onEnd.run();
@@ -256,19 +257,19 @@ public final class WidgetController {
 		final WidgetValues values = view.values;
 		final List<String> keys = new ArrayList<String>();
 		final List<Boolean> usable = new ArrayList<Boolean>();
-		final List<Boolean> nextTitle = new ArrayList<Boolean>();
+		final List<MediaKey> mediaKeys = new ArrayList<MediaKey>();
 		for (WidgetConfig.Key key : config.keys) {
 			final String name = getName(key);
 			keys.add(name != null ? name : "F" + key.macroNr);
 			usable.add(name != null);
-			nextTitle.add(key.isNextTitle());
+			mediaKeys.add(key.getMedia());
 		}
 		return new WidgetContent(getStatus(view), app.getModelConfigurator()
 				.getModel().getName(), config.zone, config.zone == Zone.Main ? null
 				: getZoneName(config.zone), values.isPowerKnown(),
 				values.isPower(), values.isMute(), values.getVolume(AVRSettings
 						.getVolumeDisplay(app) == VolumeDisplay.Absolute),
-				view.live ? 0 : values.getTime(), keys, usable, nextTitle, config.next,
+				view.live ? 0 : values.getTime(), keys, usable, mediaKeys, config.music,
 				AVRSettings.getKeyStyle(app));
 	}
 
@@ -309,8 +310,8 @@ public final class WidgetController {
 
 	/** @return null for one of F1 to F3 without a macro */
 	String getName(WidgetConfig.Key key) {
-		if (key.isNextTitle()) {
-			return app.getString(R.string.WidgetNext);
+		if (key.getMedia() != null) {
+			return app.getString(key.getMedia().shortName);
 		}
 		if (key.macroNr > 0) {
 			final Macro macro = app.getMacroManager().getMacro(

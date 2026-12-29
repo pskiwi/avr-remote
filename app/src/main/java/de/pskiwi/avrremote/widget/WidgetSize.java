@@ -31,7 +31,9 @@ enum WidgetSize {
 	/** Two columns and high enough for three rows */
 	CompactTall(R.layout.widget_compact_tall, 135, 170, 1, true, true),
 	/** Three columns, four on a narrow phone */
-	CompactWide(R.layout.widget_compact_wide, 215, 110, 1, true, true);
+	CompactWide(R.layout.widget_compact_wide, 215, 110, 1, true, true),
+	/** The same with room for a row of music keys */
+	CompactWideTall(R.layout.widget_compact_wide, 215, 160, 1, true, true);
 
 	private WidgetSize(int layout, int minWidth, int minHeight, int keys,
 			boolean hasVolumeKeys, boolean hasMute) {
@@ -45,7 +47,7 @@ enum WidgetSize {
 
 	static WidgetSize[] of(boolean compact) {
 		return compact ? new WidgetSize[] { Compact, CompactNarrow,
-				CompactTall, CompactWide }
+				CompactTall, CompactWide, CompactWideTall }
 				: new WidgetSize[] { Small, Large };
 	}
 
@@ -68,21 +70,32 @@ enum WidgetSize {
 		return ret;
 	}
 
+	/** The music keys take a row, which needs a flatter one of its own here. */
+	int getLayout(boolean musicRow) {
+		return musicRow && this == CompactTall ? R.layout.widget_compact_music
+				: layout;
+	}
+
 	boolean hasStatusLine() {
 		return this == Large;
 	}
 
-	/** The key for the next title, see {@link MediaKey} */
-	boolean hasNext() {
-		return this == Compact || this == CompactTall || this == CompactWide;
+	/** Room for a {@link MediaKey} beside the other key */
+	boolean hasMusicKey() {
+		return hasMusicRow() || this == Compact || this == CompactWide;
+	}
+
+	/** Room for more than one, in a row of their own */
+	boolean hasMusicRow() {
+		return this == CompactTall || this == CompactWideTall;
 	}
 
 	/** Zone and time below each other */
 	boolean hasTwoLinesBelowValue() {
-		return layout == R.layout.widget_compact_tall;
+		return minHeight > 40 && !hasStatusLine();
 	}
 
-	final int layout;
+	private final int layout;
 	/** dp */
 	final int minWidth;
 	/** dp */

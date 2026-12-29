@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import android.app.PendingIntent;
@@ -117,7 +118,7 @@ final class WidgetRenderer {
 	static RemoteViews create(Context ctx, int widgetId, WidgetContent c,
 			WidgetSize size) {
 		final RemoteViews views = new RemoteViews(ctx.getPackageName(),
-				size.layout);
+				size.getLayout(hasMusicRow(c.music, size)));
 		final KeyIntents intents = new KeyIntents(ctx, views, widgetId,
 				createAppIntent(ctx, c.zone), c.status.isUnusable());
 		final boolean live = c.status.isLive();
@@ -165,23 +166,18 @@ final class WidgetRenderer {
 		for (int i = 0; i < size.keys; i++) {
 			views.setTextViewText(KEY_IDS[i], c.keys.get(i));
 			views.setBoolean(KEY_IDS[i], "setEnabled", c.usable.get(i));
-			if (c.nextTitle.get(i)) {
+			final MediaKey media = c.mediaKeys.get(i);
+			if (media != null) {
 				// works without a receiver as well
 				views.setOnClickPendingIntent(KEY_IDS[i],
-						MediaKey.createNextIntent(ctx));
+						media.createIntent(ctx));
 			} else {
 				intents.set(KEY_IDS[i], KEY_ACTIONS[i]);
 			}
-			views.setContentDescription(KEY_IDS[i], c.nextTitle.get(i) ? ctx
-					.getString(R.string.WidgetNextTitle) : c.keys.get(i));
+			views.setContentDescription(KEY_IDS[i], media != null ? ctx
+					.getString(media.name) : c.keys.get(i));
 		}
-		final boolean next = c.next && size.hasNext();
-		// the large ones do not have the view at all
-		views.setViewVisibility(R.id.widgetNext, next ? View.VISIBLE : View.GONE);
-		if (next) {
-			views.setOnClickPendingIntent(R.id.widgetNext,
-					MediaKey.createNextIntent(ctx));
-		}
+		showMusicKeys(ctx, views, c.music, size);
 		if (size.hasStatusLine()) {
 			views.setTextViewText(R.id.widgetStatusText, getStatusLine(ctx, c));
 			views.setViewVisibility(R.id.widgetStatusDot,
@@ -193,6 +189,46 @@ final class WidgetRenderer {
 			views.setOnClickPendingIntent(R.id.widgetStatus, app);
 		}
 		return views;
+	}
+
+	/** One is shown beside the other key, more get a row where there is room. */
+	private static void showMusicKeys(Context ctx, RemoteViews views,
+			Set<MediaKey> music, WidgetSize size) {
+		final boolean row = hasMusicRow(music, size);
+		// Not all layouts have these views. Always set: the launcher keeps the
+		// view when only the size has changed
+		views.setViewVisibility(R.id.widgetMusicRow, row ? View.VISIBLE
+				: View.GONE);
+		for (MediaKey key : MediaKey.values()) {
+			views.setViewVisibility(getId(key), music.contains(key)
+					? View.VISIBLE : View.GONE);
+			views.setOnClickPendingIntent(getId(key), key.createIntent(ctx));
+		}
+
+		final boolean single = size.hasMusicKey() && !row && !music.isEmpty();
+		views.setViewVisibility(R.id.widgetMusicKey, single ? View.VISIBLE
+				: View.GONE);
+		if (single) {
+			// without room for all of them the most useful one
+			final MediaKey key = music.contains(MediaKey.Next) ? MediaKey.Next
+					: music.contains(MediaKey.PlayPause) ? MediaKey.PlayPause
+							: MediaKey.Previous;
+			views.setImageViewResource(R.id.widgetMusicKey, key.icon);
+			views.setContentDescription(R.id.widgetMusicKey, ctx
+					.getString(key.name));
+			views.setOnClickPendingIntent(R.id.widgetMusicKey, key
+					.createIntent(ctx));
+		}
+	}
+
+	private static boolean hasMusicRow(Set<MediaKey> music, WidgetSize size) {
+		return size.hasMusicRow() && music.size() > 1;
+	}
+
+	private static int getId(MediaKey key) {
+		return key == MediaKey.Previous ? R.id.widgetPrevious
+				: key == MediaKey.PlayPause ? R.id.widgetPlayPause
+						: R.id.widgetNext;
 	}
 
 	private static void setStyle(RemoteViews views, KeyStyle style,
@@ -226,9 +262,13 @@ final class WidgetRenderer {
 			setBackground(views, R.id.widgetVolumeUp, rocker);
 			setBackground(views, R.id.widgetVolumeDown, rocker);
 		}
-		if (size.hasNext()) {
-			setBackground(views, R.id.widgetNext, key);
-			views.setViewPadding(R.id.widgetNext, 0, 0, 0, 0);
+		if (size.hasMusicKey()) {
+			setMusicBackground(views, R.id.widgetMusicKey, key);
+		}
+		if (size.hasMusicRow()) {
+			for (MediaKey media : MediaKey.values()) {
+				setMusicBackground(views, getId(media), key);
+			}
 		}
 		for (int i = 0; i < size.keys; i++) {
 			setBackground(views, KEY_IDS[i], key);
@@ -238,6 +278,11 @@ final class WidgetRenderer {
 		views.setImageViewResource(R.id.widgetPowerRing,
 				style == KeyStyle.Raised ? R.drawable.power_ring_raised
 						: R.drawable.power_ring);
+	}
+
+	private static void setMusicBackground(RemoteViews views, int id, int drawable) {
+		setBackground(views, id, drawable);
+		views.setViewPadding(id, 0, 0, 0, 0);
 	}
 
 	private static void setBackground(RemoteViews views, int id, int drawable) {

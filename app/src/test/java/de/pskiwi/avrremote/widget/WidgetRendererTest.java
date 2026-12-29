@@ -24,8 +24,10 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -63,8 +65,8 @@ import de.pskiwi.avrremote.core.Zone;
 @Config(sdk = { 24, 35 }, qualifiers = "en-rGB")
 public final class WidgetRendererTest {
 
-	private static final List<Boolean> NO_NEXT = Arrays.asList(false, false,
-			false);
+	private static final List<MediaKey> NO_MEDIA = Arrays.asList(null, null,
+			null);
 
 	private final AVRApplication app = (AVRApplication) RuntimeEnvironment
 			.getApplication();
@@ -110,7 +112,7 @@ public final class WidgetRendererTest {
 		final View live = apply(new WidgetContent(WidgetStatus.Connected,
 				"AVR-3310", Zone.Main, null, true, true, false, "-38.0 dB", 0,
 				Arrays.asList("F1", "F2", "F3"), Arrays.asList(false, false,
-						false), NO_NEXT, true, KeyStyle.Flat), true);
+						false), NO_MEDIA, EnumSet.of(MediaKey.Next), KeyStyle.Flat), true);
 		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
 				.getVisibility());
 		assertEquals("AVR-3310 \u00B7 connected",
@@ -163,7 +165,7 @@ public final class WidgetRendererTest {
 	private static WidgetContent zone2(WidgetStatus status, long time) {
 		return new WidgetContent(status, "AVR-3310", Zone.Z2, "Zone 2", true, true,
 				false, "-38.0 dB", time, Arrays.asList("A", "B", "C"),
-				Arrays.asList(true, true, true), NO_NEXT, true, KeyStyle.Flat);
+				Arrays.asList(true, true, true), NO_MEDIA, EnumSet.of(MediaKey.Next), KeyStyle.Flat);
 	}
 
 	@Test
@@ -244,12 +246,12 @@ public final class WidgetRendererTest {
 	public void theSpaceDecidesOnTheArrangement() {
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 190));
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 150, 110));
-		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 270, 190));
-		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 220, 190));
+		assertEquals(WidgetSize.CompactWideTall, WidgetSize.find(true, 270, 190));
+		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 220, 130));
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 290));
 		assertEquals(WidgetSize.CompactNarrow, WidgetSize.find(true, 125, 190));
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 148, 194));
-		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 222, 194));
+		assertEquals(WidgetSize.CompactWideTall, WidgetSize.find(true, 222, 194));
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 90, 30));
 		assertEquals(WidgetSize.Large, WidgetSize.find(false, 364, 190));
 		assertEquals(WidgetSize.Small, WidgetSize.find(false, 364, 80));
@@ -261,12 +263,13 @@ public final class WidgetRendererTest {
 		final View view = apply(new WidgetContent(WidgetStatus.Setup,
 				"AVR-3310", Zone.Main, null, false, false, false, "--", 0,
 				Arrays.asList("Next", "F2", "F3"), Arrays.asList(true, true,
-						true), Arrays.asList(true, false, false),
-				true, KeyStyle.Flat), WidgetSize.CompactTall);
+						true), Arrays.asList(MediaKey.Next, null, null),
+				EnumSet.of(MediaKey.Next), KeyStyle.Flat),
+				WidgetSize.CompactTall);
 		view.findViewById(R.id.widgetKey1).performClick();
-		view.findViewById(R.id.widgetNext).performClick();
+		view.findViewById(R.id.widgetMusicKey).performClick();
 		ShadowLooper.idleMainLooper();
-		final Intent sent = Shadows.shadowOf(MediaKey.createNextIntent(app))
+		final Intent sent = Shadows.shadowOf(MediaKey.Next.createIntent(app))
 				.getSavedIntent();
 		assertEquals("one for each of the two keys", 2, Shadows.shadowOf(app)
 				.getBroadcastIntents().stream().filter(sent::filterEquals)
@@ -284,6 +287,88 @@ public final class WidgetRendererTest {
 		assertEquals(KeyEvent.ACTION_DOWN, events.get(0).getAction());
 		assertEquals(KeyEvent.ACTION_UP, events.get(1).getAction());
 		assertEquals(KeyEvent.KEYCODE_MEDIA_NEXT, events.get(1).getKeyCode());
+	}
+
+	@Test
+	public void severalMusicKeysGetARowWhereThereIsRoom() {
+		final WidgetContent all = music(EnumSet.allOf(MediaKey.class));
+		assertMusic(apply(all, WidgetSize.CompactTall), true, true, true);
+		final View view = apply(all, WidgetSize.CompactWideTall);
+		assertMusic(view, true, true, true);
+		assertFalse(isVisible(view, R.id.widgetMusicKey));
+		assertMusic(apply(music(EnumSet.of(MediaKey.PlayPause, MediaKey.Next)),
+				WidgetSize.CompactTall), false, true, true);
+
+		// the launcher keeps the views
+		WidgetRenderer.create(app, 1, music(EnumSet.of(MediaKey.PlayPause)),
+				WidgetSize.CompactWideTall).reapply(app, view);
+		assertFalse(isVisible(view, R.id.widgetMusicRow));
+		assertSingle(view, R.string.WidgetPlayPause);
+		WidgetRenderer.create(app, 1, all, WidgetSize.CompactWideTall).reapply(
+				app, view);
+		assertMusic(view, true, true, true);
+
+		assertSingle(apply(all, WidgetSize.Compact), R.string.WidgetNextTitle);
+		assertSingle(apply(all, WidgetSize.CompactWide),
+				R.string.WidgetNextTitle);
+		assertFalse(isVisible(apply(all, WidgetSize.CompactNarrow),
+				R.id.widgetMusicRow));
+		assertFalse(isVisible(apply(music(EnumSet.noneOf(MediaKey.class)),
+				WidgetSize.CompactTall), R.id.widgetMusicKey));
+	}
+
+	@Test
+	public void everyMusicKeySendsItsOwn() {
+		final View view = apply(music(EnumSet.allOf(MediaKey.class)),
+				WidgetSize.CompactTall);
+		final int[] ids = { R.id.widgetPrevious, R.id.widgetPlayPause,
+				R.id.widgetNext };
+		final int[] codes = { KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+				KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT };
+		for (int i = 0; i < ids.length; i++) {
+			Shadows.shadowOf(app).clearBroadcastIntents();
+			view.findViewById(ids[i]).performClick();
+			ShadowLooper.idleMainLooper();
+			final List<Intent> sent = Shadows.shadowOf(app)
+					.getBroadcastIntents();
+			assertEquals(1, sent.size());
+			Shadows.shadowOf(app.getSystemService(AudioManager.class))
+					.clearDispatchedMediaKeyEvents();
+			new WidgetProvider().onReceive(app, sent.get(0));
+			assertEquals(codes[i], Shadows.shadowOf(
+					app.getSystemService(AudioManager.class))
+					.getDispatchedMediaKeyEvents().get(0).getKeyCode());
+		}
+	}
+
+	private static WidgetContent music(Set<MediaKey> music) {
+		return new WidgetContent(WidgetStatus.Connected, "AVR-3310", Zone.Z2,
+				"Zone 2", true, true, false, "-38.0 dB", 0, Arrays.asList("A",
+						"B", "C"), Arrays.asList(true, true, true), NO_MEDIA,
+				music, KeyStyle.Flat);
+	}
+
+	private void assertSingle(View view, int name) {
+		assertTrue(isVisible(view, R.id.widgetMusicKey));
+		assertEquals(app.getString(name), view.findViewById(
+				R.id.widgetMusicKey).getContentDescription());
+	}
+
+	private static void assertMusic(View view, boolean previous,
+			boolean playPause, boolean next) {
+		assertEquals(previous, isVisible(view, R.id.widgetPrevious));
+		assertEquals(playPause, isVisible(view, R.id.widgetPlayPause));
+		assertEquals(next, isVisible(view, R.id.widgetNext));
+	}
+
+	private static boolean isVisible(View view, int id) {
+		View found = view.findViewById(id);
+		// isShown() wants a window
+		while (found != null && found != view
+				&& found.getVisibility() == View.VISIBLE) {
+			found = (View) found.getParent();
+		}
+		return found == view;
 	}
 
 	/** Without a receiver there is nothing to do, not even for a moment. */
@@ -392,6 +477,6 @@ public final class WidgetRendererTest {
 			boolean powerKnown, boolean power, KeyStyle style) {
 		return new WidgetContent(status, "AVR-3310", Zone.Main, null, powerKnown, power,
 				false, "-38.0 dB", 1798571640000L, Arrays.asList("Film",
-						"F2", "Radio"), Arrays.asList(true, false, true), NO_NEXT, true, style);
+						"F2", "Radio"), Arrays.asList(true, false, true), NO_MEDIA, EnumSet.of(MediaKey.Next), style);
 	}
 }

@@ -69,6 +69,7 @@
 					android:autoSizeMinTextSize="12sp"
 					android:autoSizeTextType="uniform"
 					android:gravity="center"
+					android:includeFontPadding="false"
 					android:maxLines="1"
 					android:text="@string/WidgetPreviewVolume"
 					android:textColor="@color/textPrimary"
@@ -76,15 +77,15 @@
 				<TextView
 					android:id="@+id/widgetTime"
 					android:layout_width="match_parent"
-					android:layout_height="24dp"
+					android:layout_height="22dp"
 					android:autoSizeMaxTextSize="11sp"
 					android:autoSizeMinTextSize="7sp"
 					android:autoSizeTextType="uniform"
 					android:gravity="center"
-					android:maxLines="1"
-					android:paddingBottom="8dp"
+					android:maxLines="2"
+					android:includeFontPadding="false"
 					android:textColor="@color/textSecondary"
-					android:textSize="11sp"
+					android:textSize="8sp"
 					android:visibility="gone" />
 			</LinearLayout>
 			<ImageView
@@ -124,9 +125,46 @@
 			android:textColor="@color/button_text"
 			android:textSize="14sp" />
 		<ImageView
-			android:id="@+id/widgetNext"
+			android:id="@+id/widgetMusicKey"
 			android:layout_width="@dimen/widget_round_width"
 			android:layout_height="match_parent"
+			android:background="@drawable/custom_button"
+			android:contentDescription="@string/WidgetNextTitle"
+			android:scaleType="center"
+			android:src="@drawable/next" />
+	</LinearLayout>
+	<!-- instead of the single one above, see WidgetRenderer -->
+	<LinearLayout
+		android:id="@+id/widgetMusicRow"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:baselineAligned="false"
+		android:orientation="horizontal"
+		android:visibility="gone">
+		<ImageView
+			android:id="@+id/widgetPrevious"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
+			android:background="@drawable/custom_button"
+			android:contentDescription="@string/WidgetPreviousTitle"
+			android:scaleType="center"
+			android:src="@drawable/prev" />
+		<ImageView
+			android:id="@+id/widgetPlayPause"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
+			android:background="@drawable/custom_button"
+			android:contentDescription="@string/WidgetPlayPause"
+			android:scaleType="center"
+			android:src="@drawable/play_pause" />
+		<ImageView
+			android:id="@+id/widgetNext"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
 			android:background="@drawable/custom_button"
 			android:contentDescription="@string/WidgetNextTitle"
 			android:scaleType="center"

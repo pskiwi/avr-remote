@@ -26,6 +26,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -82,8 +83,9 @@ public final class WidgetSettingsActivity extends Activity {
 					v -> RestorableDialog.show(this,
 							RestorableDialog.WIDGET_KEY, args));
 		}
-		findViewById(R.id.btnWidgetNext).setOnClickListener(
-				v -> choose(config.withNext(!config.next)));
+		findViewById(R.id.btnWidgetMusic).setOnClickListener(
+				v -> RestorableDialog.show(this, RestorableDialog.WIDGET_MUSIC,
+						new Bundle()));
 		findViewById(R.id.btnWidgetDone).setOnClickListener(v -> done());
 	}
 
@@ -156,7 +158,7 @@ public final class WidgetSettingsActivity extends Activity {
 			return;
 		}
 		outState.putInt(ZONE, config.zone.getZoneNumber());
-		outState.putBoolean(NEXT, config.next);
+		outState.putInt(MUSIC, WidgetConfig.toInt(config.music));
 		for (int i = 0; i < config.keys.length; i++) {
 			outState.putInt(MACRO + i, config.keys[i].macroNr);
 			outState.putString(INPUT + i, config.keys[i].input);
@@ -172,7 +174,7 @@ public final class WidgetSettingsActivity extends Activity {
 					state.getString(INPUT + i), state.getString(NAME + i));
 		}
 		return new WidgetConfig(Zone.fromNumber(state.getInt(ZONE)), keys)
-				.withNext(state.getBoolean(NEXT));
+				.withMusic(WidgetConfig.toMusic(state.getInt(MUSIC)));
 	}
 
 	private void show() {
@@ -188,11 +190,15 @@ public final class WidgetSettingsActivity extends Activity {
 					describe(config.keys[i])));
 			key.setVisibility(compact && i > 0 ? View.GONE : View.VISIBLE);
 		}
-		final Button next = findViewById(R.id.btnWidgetNext);
-		next.setText(LabelledText.labelAbove(getString(
-				R.string.WidgetNextTitle), getString(config.next
-				? R.string.WidgetOn : R.string.WidgetOff)));
-		next.setVisibility(compact ? View.VISIBLE : View.GONE);
+		final Button music = findViewById(R.id.btnWidgetMusic);
+		final List<String> names = new ArrayList<String>();
+		for (MediaKey key : config.music) {
+			names.add(getString(key.shortName));
+		}
+		music.setText(LabelledText.labelAbove(getString(
+				R.string.WidgetMusicKeys), names.isEmpty() ? getString(
+				R.string.WidgetOff) : TextUtils.join(", ", names)));
+		music.setVisibility(compact ? View.VISIBLE : View.GONE);
 		final FrameLayout preview = findViewById(R.id.widgetPreview);
 		if (compact) {
 			final ViewGroup.LayoutParams params = preview.getLayoutParams();
@@ -222,8 +228,8 @@ public final class WidgetSettingsActivity extends Activity {
 
 	private String describe(Key key) {
 		final String name = getController().getName(key);
-		if (key.isNextTitle()) {
-			return getString(R.string.WidgetNextTitle);
+		if (key.getMedia() != null) {
+			return getString(key.getMedia().name);
 		}
 		if (key.isInput()) {
 			return name;
@@ -238,7 +244,25 @@ public final class WidgetSettingsActivity extends Activity {
 		}
 		return id == RestorableDialog.WIDGET_ZONE ? createZoneDialog()
 				: id == RestorableDialog.WIDGET_KEY ? createKeyDialog(args
-						.getInt(INDEX)) : null;
+						.getInt(INDEX))
+						: id == RestorableDialog.WIDGET_MUSIC ? createMusicDialog()
+								: null;
+	}
+
+	/** Each one is applied at once, the preview behind it shows the result. */
+	private Dialog createMusicDialog() {
+		final MediaKey[] keys = MediaKey.values();
+		final String[] names = new String[keys.length];
+		final boolean[] chosen = new boolean[keys.length];
+		for (int i = 0; i < keys.length; i++) {
+			names[i] = getString(keys[i].name);
+			chosen[i] = config.music.contains(keys[i]);
+		}
+		return RestorableDialog.createList(this, RestorableDialog.WIDGET_MUSIC,
+				new AlertDialog.Builder(this).setMultiChoiceItems(names, chosen,
+						(dialog, which, on) -> choose(config.withMusic(
+								keys[which], on))),
+				getString(R.string.WidgetMusicKeys));
 	}
 
 	private Dialog createZoneDialog() {
@@ -258,7 +282,9 @@ public final class WidgetSettingsActivity extends Activity {
 		for (int nr = 1; nr <= WidgetConfig.KEYS; nr++) {
 			keys.add(Key.ofMacro(nr));
 		}
-		keys.add(Key.NEXT_TITLE);
+		for (MediaKey key : MediaKey.values()) {
+			keys.add(Key.ofMedia(key));
+		}
 		for (RenameResult input : getController().getInputs()) {
 			keys.add(Key.ofInput(input.getKey(), input.getValue()));
 		}
@@ -314,7 +340,7 @@ public final class WidgetSettingsActivity extends Activity {
 			R.id.btnWidgetKey2, R.id.btnWidgetKey3 };
 	static final String INDEX = "index";
 	private static final String ZONE = "zone";
-	private static final String NEXT = "next";
+	private static final String MUSIC = "music";
 	private static final String MACRO = "macro";
 	private static final String INPUT = "input";
 	private static final String NAME = "name";

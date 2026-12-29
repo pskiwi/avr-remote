@@ -57,7 +57,7 @@ final class NextTitleKey {
 
 	/** One for each zone. */
 	void add(View key) {
-		key.setOnClickListener(v -> MediaKey.sendNext(v.getContext()));
+		key.setOnClickListener(v -> MediaKey.Next.send(v.getContext()));
 		keys.add(key);
 	}
 

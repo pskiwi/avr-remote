@@ -32,8 +32,9 @@ public class WidgetProvider extends AppWidgetProvider {
 
 	@Override
 	public void onReceive(Context context, Intent intent) {
-		if (MediaKey.ACTION_NEXT.equals(intent.getAction())) {
-			MediaKey.sendNext(context);
+		final MediaKey key = MediaKey.fromIntentAction(intent.getAction());
+		if (key != null) {
+			key.send(context);
 		} else {
 			super.onReceive(context, intent);
 		}
