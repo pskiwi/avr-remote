@@ -61,8 +61,8 @@ a device or emulator instead. Worth knowing before writing more tests:
   only later is not covered: the tuner and Blu-ray layouts of the OSD, dialogs, menus. A new
   activity is covered without being named there; one that needs extras or a setting to stay open has
   to get them in the test. Robolectric downloads the Android images from Maven Central on the first
-  run, in CI and the release workflow on every run, and 35 is the newest that runs on JDK 17. The
-  other tests do without it and see the stub `android.jar` described below.
+  run, in CI and the release workflow on every run, and 35 is the newest that runs on JDK 17. A
+  test without its runner sees the stub `android.jar` described below.
 - All of them run on the desktop JVM, not on Android's OkHttp-backed stack. Anything Android-specific —
   the implicit `Accept-Encoding: gzip`, chunked request bodies — cannot be pinned here, only
   documented. `HTTPSupportTest` says so at the assertions concerned.

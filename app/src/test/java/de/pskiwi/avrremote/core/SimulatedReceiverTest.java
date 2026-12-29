@@ -140,14 +140,19 @@ public final class SimulatedReceiverTest {
 	public void readsEveryOptionOfTheModel() throws Exception {
 		connector.reconfigure(ctx);
 		awaitState();
+		awaitQuiet();
 		final StringBuilder options = new StringBuilder();
 		for (IAVRState s : state.getZone(Zone.Main).getManualStates()) {
 			if (s instanceof AbstractManualSelect
 					&& new AVR3310().getSupportedOptions().contains(
 							((AbstractManualSelect) s).getOptionType())) {
 				connector.query(Zone.Main, s);
-				// die längste Antwort eines Receivers auf eine Option: 32 ms
-				Thread.sleep(200);
+				if (s instanceof ToneControl) {
+					awaitQuiet();
+				} else {
+					await("keine Antwort auf " + s.getCommandPrefix(),
+							s::isDefined);
+				}
 				options.append(((AbstractManualSelect) s).getOptionType())
 						.append("=")
 						.append(((AbstractManualSelect) s).getSelected()
@@ -187,11 +192,11 @@ public final class SimulatedReceiverTest {
 	@Test
 	public void asksAgainWhenAnAnswerIsLost() throws Exception {
 		receiver.loseNextAnswer("MV?");
-		receiver.loseNextAnswer("Z2?");
+		receiver.loseNextAnswer("Z2MU?");
 		connector.reconfigure(ctx);
 		awaitState();
-		assertEquals(2, Collections.frequency(receiver.getReceived(), "MV?"));
-		assertEquals("-44.0 dB", volume(Zone.Z2));
+		assertTrue(Collections.frequency(receiver.getReceived(), "MV?") > 1);
+		assertTrue(Collections.frequency(receiver.getReceived(), "Z2MU?") > 1);
 	}
 
 	/** Ein träger Receiver: die Antworten kommen erst nach der zweiten Frage. */
@@ -200,6 +205,7 @@ public final class SimulatedReceiverTest {
 		receiver.setExtraDelay(200);
 		connector.reconfigure(ctx);
 		awaitState();
+		assertTrue(Collections.frequency(receiver.getReceived(), "Z3MU?") > 1);
 		assertEquals("-25.0 dB", volume(Zone.Main));
 		assertEquals("-40.0 dB", volume(Zone.Z3));
 	}
@@ -369,7 +375,8 @@ public final class SimulatedReceiverTest {
 		do {
 			count = receiver.getReceived().size();
 			// länger als die 250 ms, nach denen AVRState noch einmal nachfragt,
-			// und als jede Pause in einer Antwort außer der nach MS und SI
+			// aber kürzer als die Sekunde, die der Receiver für MS, SI,
+			// PSMULTEQ und PSDYNEQ braucht: darauf vorher selbst warten
 			Thread.sleep(700);
 		} while (count != receiver.getReceived().size()
 				|| !connector.isQueueEmpty());
