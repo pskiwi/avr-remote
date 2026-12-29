@@ -77,6 +77,7 @@ public final class Connector implements ISender, IConnector {
 					if (ch != -1) {
 						// jedes Byte ist ein Lebenszeichen, nicht erst die
 						// vollständige Zeile
+						answered = true;
 						idleMillis = 0;
 						probeSentAt = NO_PROBE;
 					}
@@ -90,12 +91,16 @@ public final class Connector implements ISender, IConnector {
 		}
 
 		/**
-		 * Zählt die Stille und klopft einmal an, bevor die Verbindung
-		 * aufgegeben wird. Gezählt wird in Timeout-Schritten, nicht nach Uhr:
-		 * gemeint ist "wir waren wach und haben nichts gehört", und ein
-		 * eingefrorener Thread zählt dann gar nicht, während die Uhr weiterliefe.
+		 * Zählt die Stille und fragt nach, bevor die Verbindung aufgegeben
+		 * wird: mit jedem Timeout noch einmal, bis PROBE_GRACE um ist. Eine
+		 * Frage allein reicht nicht, der AVR-3310 überhört sie nach einem
+		 * Eingangs- oder Moduswechsel gut eine Sekunde lang.
 		 *
-		 * @return false, wenn auch die Probe unbeantwortet blieb
+		 * Gezählt wird in Timeout-Schritten, nicht nach Uhr: gemeint ist "wir
+		 * waren wach und haben nichts gehört", und ein eingefrorener Thread
+		 * zählt dann gar nicht, während die Uhr weiterliefe.
+		 *
+		 * @return false, wenn alle Proben unbeantwortet blieben
 		 */
 		private boolean stillAlive() {
 			idleMillis += readTimeout;
@@ -103,13 +108,18 @@ public final class Connector implements ISender, IConnector {
 				return true;
 			}
 			if (probeSentAt == NO_PROBE) {
+				// ohne eigene Zeile, der Sender schreibt schon "SEND [PW?]"
 				probeSentAt = idleMillis;
-				Logger.info("nothing received for " + idleMillis
-						+ "ms -> probing");
 				doSend(ALIVE_PROBE);
 				return true;
 			}
-			if (idleMillis - probeSentAt < probeGrace) {
+			// Ein Receiver, der gerade hochfaehrt, nimmt die Verbindung schon
+			// an, bevor er antwortet
+			if (idleMillis - probeSentAt < (answered ? probeGrace
+					: firstAnswerGrace)) {
+				Logger.info("nothing received for " + idleMillis
+						+ "ms -> probing again");
+				doSend(ALIVE_PROBE);
 				return true;
 			}
 			Logger.error("no answer to the probe after " + idleMillis
@@ -199,6 +209,7 @@ public final class Connector implements ISender, IConnector {
 		}
 
 		// nur vom Receiver-Thread gelesen und geschrieben
+		private boolean answered;
 		private int idleMillis;
 		private int probeSentAt = NO_PROBE;
 
@@ -238,21 +249,22 @@ public final class Connector implements ISender, IConnector {
 	public Connector(ConnectionConfiguration connectionConfiguration,
 			int sendDelay, IEventListener eventListener) throws Exception {
 		this(connectionConfiguration, sendDelay, eventListener, READ_TIMEOUT,
-				IDLE_PROBE, PROBE_GRACE);
+				IDLE_PROBE, PROBE_GRACE, FIRST_ANSWER_GRACE);
 	}
 
 	// Paketprivat mit expliziten Zeiten, damit ConnectorTest "die Verbindung
-	// verstummt" in Millisekunden durchspielen kann statt in Minuten.
+	// verstummt" in Millisekunden durchspielen kann statt in Sekunden.
 	// Gleiches Muster wie ResilentConnector.ThreadHandler und
 	// ModelConfigurator.createModel(String).
 	Connector(ConnectionConfiguration connectionConfiguration, int sendDelay,
 			IEventListener eventListener, int readTimeout, int idleProbe,
-			int probeGrace) throws Exception {
+			int probeGrace, int firstAnswerGrace) throws Exception {
 		this.connectionConfiguration = connectionConfiguration;
 		this.sendDelay = sendDelay;
 		this.readTimeout = readTimeout;
 		this.idleProbe = idleProbe;
 		this.probeGrace = probeGrace;
+		this.firstAnswerGrace = firstAnswerGrace;
 		listener = eventListener;
 		socket = new Socket();
 
@@ -433,6 +445,7 @@ public final class Connector implements ISender, IConnector {
 	private final int readTimeout;
 	private final int idleProbe;
 	private final int probeGrace;
+	private final int firstAnswerGrace;
 	private final ArrayBlockingQueue<String> sendQueue = new ArrayBlockingQueue<String>(
 			MAX_QUEUE_SIZE);
 	private final CountDownLatch closeSignal = new CountDownLatch(1);
@@ -443,9 +456,12 @@ public final class Connector implements ISender, IConnector {
 	// Zeit, nach der etwas passiert, das sind IDLE_PROBE und PROBE_GRACE.
 	private static final int READ_TIMEOUT = 5000;
 	// so lange darf es still sein, bevor nachgefragt wird ...
-	private static final int IDLE_PROBE = 60000;
+	private static final int IDLE_PROBE = 10000;
 	// ... und so lange darf die Antwort darauf ausbleiben
 	private static final int PROBE_GRACE = 10000;
+	// solange auf dieser Verbindung noch nie etwas kam: ein AVR-3310 antwortete
+	// nach einem Stromausfall erst 15 s nach dem Verbinden
+	private static final int FIRST_ANSWER_GRACE = 60000;
 	private static final String ALIVE_PROBE = "PW?";
 	private final static int MAX_QUEUE_SIZE = 100;
 }

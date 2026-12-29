@@ -10,6 +10,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -28,6 +29,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemClock;
 
 import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.ActiveHandler;
@@ -165,6 +167,8 @@ public final class ResilentConnectorTest {
 		receiver.hangUp();
 		await("Abbruch nicht gemeldet", () -> events.contains("closed"));
 		assertFalse(isConnected());
+		// er war nie stumm, also fährt er auch nicht hoch
+		assertFalse(connector.isExpectedBack());
 
 		awaitConnection(2);
 		assertEquals("[opened, closed, opened]", events.toString());
@@ -196,6 +200,53 @@ public final class ResilentConnectorTest {
 				- start);
 		// 2 s Pause und 1 s im Connector, ohne Zurücksetzen wären es 8 s Pause
 		assertTrue("erst nach " + millis + " ms", millis < 7000);
+	}
+
+	/** Stromlos: die Adresse stimmt noch, nur für eine Weile. */
+	@Test
+	public void expectsAReceiverBackThatJustWentAway() throws Exception {
+		connector.reconfigure(ctx);
+		awaitConnection(1);
+		assertFalse(connector.isExpectedBack());
+		receiver.switchOff();
+		await("nicht erwartet", connector::isExpectedBack);
+		// auch nach dem Zurückkehren in die App
+		connector.forceReconnect();
+		assertTrue(connector.isExpectedBack());
+
+		// solange er stumm bleibt, wird weiter gewartet ...
+		final Duration half = Duration.ofMillis(
+				ResilentConnector.RETURN_WAIT / 2);
+		ShadowSystemClock.advanceBy(half);
+		await("nicht mehr erwartet", connector::isExpectedBack);
+		// ... aber nicht für immer, auch nach einem neuen Versuch nicht
+		ShadowSystemClock.advanceBy(half);
+		final String before = connector.getHistory().toString();
+		await("kein neuer Versuch", () -> !connector.getHistory().toString()
+				.equals(before));
+		Thread.sleep(200);
+		assertFalse(connector.isExpectedBack());
+	}
+
+	@Test
+	public void doesNotExpectAReceiverThatNeverAnswered() throws Exception {
+		receiver.switchOff();
+		connector.reconfigure(ctx);
+		await("kein Versuch", () -> connector.getHistory().toString()
+				.contains("failed"));
+		assertFalse(connector.isExpectedBack());
+	}
+
+	/** Die Erfahrung mit der alten Adresse sagt nichts über die neue. */
+	@Test
+	public void aChangedAddressIsNotExpectedBack() throws Exception {
+		connector.reconfigure(ctx);
+		awaitConnection(1);
+		receiver.switchOff();
+		await("nicht erwartet", connector::isExpectedBack);
+		AVRSettings.setAVRIP(ctx, "127.0.0.1:1", 0);
+		connector.reconfigure(ctx);
+		assertFalse(connector.isExpectedBack());
 	}
 
 	/**
