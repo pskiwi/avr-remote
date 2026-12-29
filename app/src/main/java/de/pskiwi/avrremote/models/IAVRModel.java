@@ -19,7 +19,6 @@ package de.pskiwi.avrremote.models;
 import java.util.Set;
 
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
-import de.pskiwi.avrremote.core.DisplayMoveMode;
 import de.pskiwi.avrremote.core.IParameterConverter;
 import de.pskiwi.avrremote.core.OptionType;
 import de.pskiwi.avrremote.core.Selection;
@@ -114,7 +113,4 @@ public interface IAVRModel {
 
 	/** HTML/Parser für 08er Modelle verwenden */
 	boolean useSeries08Parser();
-
-	/** Wie wird die Zeile ausgewählt */
-	DisplayMoveMode getDisplayMoveMode();
 }

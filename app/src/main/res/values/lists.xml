@@ -215,12 +215,6 @@
 		<item>Own image</item>
 	</string-array>
 
-	<string-array name="tunerType">
-		<item>Analog</item>
-		<item>HD</item>
-		<item>Sirius</item>
-		<item>IRadio</item>
-	</string-array>
 
 	<string-array name="searchType">
 		<item>Artist</item>
@@ -278,24 +272,6 @@
 		<item>2</item>
 		<item>3</item>
 		<item>4</item>
-	</string-array>
-
-	<string-array name="timerActionsKeys">
-	    <item>Nothing</item>
-		<item>On</item>
-		<item>Off</item>
-		<item>F1</item>
-		<item>F2</item>
-		<item>F3</item>		
-	</string-array>
-	
-	<string-array name="timerActionsValues">
-	    <item>Nothing</item>
-		<item>On</item>
-		<item>Off</item>
-		<item>Macro 1</item>
-		<item>Macro 2</item>
-		<item>Macro 3</item>		
 	</string-array>
 
 	<!-- Werte der Optionen, siehe OptionText. Was hier fehlt, ist ein Name. -->

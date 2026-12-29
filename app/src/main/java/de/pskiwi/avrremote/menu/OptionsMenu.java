@@ -119,8 +119,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 				public void run() {
 				}
 			}, 1);
-			// R.id.itemTimer: activity.startActivity(new Intent(activity,
-			// TimerSettings.class));
 		} else if (id == R.id.itemResetAVR) {
 			resetAVR();
 		} else if (id == R.id.itemFeedback) {
@@ -128,8 +126,6 @@ public final class OptionsMenu implements  PopupMenu.OnMenuItemClickListener {
 					new Bundle());
 		} else if (id == R.id.itemExit) {
 			android.os.Process.killProcess(android.os.Process.myPid());
-			// R.id.itemiTach: activity.startActivity(new Intent(activity,
-			// ITachActivity.class));
 		} else if (id == R.id.itemResetSettings) {
 			RestorableDialog.show(activity, RestorableDialog.RESET_SETTINGS,
 					new Bundle());

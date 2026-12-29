@@ -17,15 +17,10 @@
 
 package de.pskiwi.avrremote.core.display;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -38,7 +33,6 @@ import android.widget.Toast;
 import de.pskiwi.avrremote.IScreenMenu;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.ScreenMenu;
-import de.pskiwi.avrremote.core.DisplayMoveMode;
 import de.pskiwi.avrremote.core.GUIDisplayListener;
 import de.pskiwi.avrremote.core.IAVRState;
 import de.pskiwi.avrremote.core.ISender;
@@ -47,7 +41,6 @@ import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.core.ZoneState;
 import de.pskiwi.avrremote.core.ZoneState.InputSelect;
 import de.pskiwi.avrremote.core.display.DisplayManager.DisplayType;
-import de.pskiwi.avrremote.http.HTTPSupport;
 import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.log.Privacy;
 import de.pskiwi.avrremote.models.ModelConfigurator;
@@ -165,33 +158,9 @@ public final class NetDisplay implements IAVRState, IDisplay {
 		}
 	}
 
-	private final static class CommandBuilder {
-		public void add(String cmd, String param) {
-			formparams.put("cmd" + nr, cmd + "/" + param);
-			nr++;
-		}
-
-		public Map<String, String> getFormParams() {
-			return formparams;
-		}
-
-		@Override
-		public String toString() {
-			final StringBuilder ret = new StringBuilder("HTTPCommand ");
-			for (Map.Entry<String, String> nvp : formparams.entrySet()) {
-				ret.append(nvp.getKey() + "=" + nvp.getValue() + "&");
-			}
-			return ret.toString();
-		}
-
-		private int nr = 0;
-		private final Map<String, String> formparams = new LinkedHashMap<String, String>();
-	}
-
 	private final class ScreenMover implements IScreenListener {
 
 		public ScreenMover(int position, boolean absoluteMove) {
-			this.position = position;
 			this.finalEnter = absoluteMove;
 			if (absoluteMove) {
 				dist = position - currentStatus.getCursorLine();
@@ -202,76 +171,8 @@ public final class NetDisplay implements IAVRState, IDisplay {
 				next = position > 0;
 			}
 
-			displayMoveMode = modelConfigurator.getModel().getDisplayMoveMode();
-			switch (displayMoveMode) {
-			case Series08:
-				doHTTPSeries08Move();
-				break;
-			case HttpMove:
-				doHTTPMove();
-				break;
-			// Classic:
-			default:
-				screenMoveListener = this;
-				setMoveTimer(this);
-				break;
-			}
-		}
-
-		private void doHTTPSeries08Move() {
-			// GET
-			// just wget http://192.168.6.11/NETAUDIO/SendPat7.asp
-			moveExecutor.execute(new Runnable() {
-				public void run() {
-					try {
-						doGet("NETAUDIO/SendPat" + (position + 6) + ".asp");
-					} catch (Exception x) {
-						Logger.error("HTTP Move failed", x);
-					}
-
-				}
-
-			});
-		}
-
-		private void doGet(final String toget) throws IOException {
-			final String baseURL = modelConfigurator.getConnectionConfig()
-					.getBaseURL();
-			HTTPSupport.get(baseURL + toget);
-		}
-
-		private void doHTTPMove() {
-			// POST
-			// http://192.168.1.50/NetAudio/index.put.asp
-			// down:
-			// cmd0=PutNetAudioCommand%2FCurDown&cmd1=osThreadSleep%2F50&cmd2=PutNetAudioCommand%2FCurDown&cmd3=osThreadSleep%2F50&cmd4=PutNetAudioCommand%2FCurDown&cmd5=osThreadSleep%2F50&cmd6=PutNetAudioCommand%2FCurRight&ZoneName=MAIN+ZONE
-			// up:
-			// cmd0=PutNetAudioCommand%2FCurUp&cmd1=osThreadSleep%2F50&cmd2=PutNetAudioCommand%2FCurUp&cmd3=osThreadSleep%2F50&cmd4=PutNetAudioCommand%2FCurUp&cmd5=osThreadSleep%2F50&cmd6=PutNetAudioCommand%2FCurUp&cmd7=osThreadSleep%2F50&cmd
-			moveExecutor.execute(new Runnable() {
-				public void run() {
-					try {
-
-						doGet("/goform/formNetAudio_StatusXml.xml");
-						Thread.sleep(200);
-
-						final String baseURL = modelConfigurator
-								.getConnectionConfig().getBaseURL();
-						final CommandBuilder cb = new CommandBuilder();
-						for (int i = 0; i < dist; i++) {
-							cb.add("PutNetAudioCommand", next ? "CurDown"
-									: "CurUp");
-							cb.add("osThreadSleep", "50");
-						}
-						cb.add("PutNetAudioCommand", "CurRight");
-						Logger.info("do HTTP POST Move : " + cb.toString());
-						HTTPSupport.postForm(baseURL
-								+ "NetAudio/index.put.asp", cb.getFormParams());
-					} catch (Exception x) {
-						Logger.error("HTTP Move failed", x);
-					}
-
-				}
-			});
+			screenMoveListener = this;
+			setMoveTimer(this);
 		}
 
 		public void update(DisplayStatus state) {
@@ -280,9 +181,6 @@ public final class NetDisplay implements IAVRState, IDisplay {
 		}
 
 		public void move() {
-			if (displayMoveMode != DisplayMoveMode.Classic) {
-				return;
-			}
 			Logger.info("move cursorMoves:" + dist + " next:" + next);
 			if (dist == 0) {
 				screenMoveListener = NULL_LISTENER;
@@ -303,10 +201,8 @@ public final class NetDisplay implements IAVRState, IDisplay {
 
 		}
 
-		private final DisplayMoveMode displayMoveMode;
 		private int dist;
 		private boolean next;
-		private final int position;
 		private final boolean finalEnter;
 	}
 
@@ -1135,7 +1031,5 @@ public final class NetDisplay implements IAVRState, IDisplay {
 			"MEDIA SERVER", "INTERNET RADIO" };
 
 	private static final int MAX_MOVE_TIME = 20000;
-
-	private final Executor moveExecutor = Executors.newSingleThreadExecutor();
 
 }
