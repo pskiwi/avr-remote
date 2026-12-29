@@ -82,8 +82,11 @@ public final class MacroGUI {
 			// beim Start gesetzt: Drehen und Aufklappen bauen alle Knoepfe
 			// neu, und ohne den Text waere die laufende Aufnahme nicht mehr
 			// zu beenden.
-			button.setText(nr == recordingNr ? activity
+			final boolean recording = nr == recordingNr;
+			button.setText(recording ? activity
 					.getString(R.string.StopRecording) : macro.getName());
+			button.setContentDescription(recording ? activity
+					.getString(R.string.StopRecordingLong) : null);
 		}
 
 		protected void runLongClick() {

@@ -46,17 +46,22 @@
 			android:layout_height="wrap_content" android:text="@string/Options" />
 	</LinearLayout>
 
+	<!-- macro_min_width: Platz fuer "Stopp", sonst wird die Spalte waehrend der
+		Aufnahme breiter und schiebt alles andere -->
 	<LinearLayout android:orientation="vertical"
 		android:paddingTop="20dip" android:layout_width="wrap_content"
 		android:layout_height="fill_parent" android:paddingRight="20dip"
 		android:layout_weight="1">
 		<Button android:id="@+id/btnMacro1" style="@style/MainButton"
+			android:minWidth="@dimen/macro_min_width"
 			android:minHeight="@dimen/select_min_height" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="F1" />
 		<Button android:id="@+id/btnMacro2" style="@style/MainButton"
+			android:minWidth="@dimen/macro_min_width"
 			android:minHeight="@dimen/select_min_height" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="F2" />
-		<Button android:id="@+id/btnMacro3" style="@style/MainButton" android:layout_width="fill_parent"
+		<Button android:id="@+id/btnMacro3" style="@style/MainButton"
+			android:minWidth="@dimen/macro_min_width" android:layout_width="fill_parent"
 			android:layout_height="wrap_content" android:text="F3" />
 	</LinearLayout>
 
