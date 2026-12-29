@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.core;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Collections;
@@ -303,23 +304,51 @@ public final class SimulatedReceiverTest {
 
 	/**
 	 * Nach einem Moduswechsel hört der Receiver rund eine Sekunde lang nicht zu.
-	 * Wer in dieser Zeit eine Option öffnet, bekommt keinen Wert, denn die App
-	 * fragt nur einmal; erst beim nächsten Öffnen stimmt er.
+	 * Eine Option, die in dieser Zeit geöffnet wird, bekommt ihren Wert trotzdem.
 	 */
 	@Test
-	public void anOptionAskedDuringASwitchHasToBeAskedAgain()
+	public void anOptionOpenedDuringASwitchStillGetsItsValue()
 			throws Exception {
 		connectBefore("MSSTEREO");
-		final SurroundMode mode = get(Zone.Main, SurroundMode.class);
 		final MultEQMode eq = get(Zone.Main, MultEQMode.class);
-		mode.select("STEREO");
-		eq.reset();
-		connector.query(Zone.Main, eq);
-		await("Modus unverändert", () -> "STEREO".equals(mode.getSelected()));
-		awaitQuiet();
+		get(Zone.Main, SurroundMode.class).select("STEREO");
+		assertEquals("AUDYSSEY", query(eq).trim());
 		assertTrue(receiver.getIgnored().contains("PSMULTEQ: ?"));
-		assertFalse(eq.isDefined());
-		readOption(eq, "AUDYSSEY");
+	}
+
+	@Test
+	public void anAnsweredOptionIsAskedOnce() throws Exception {
+		connector.reconfigure(ctx);
+		awaitState();
+		awaitQuiet();
+		assertEquals("OFF", query(get(Zone.Main, MultEQMode.class)).trim());
+		// länger als bis zur zweiten Frage
+		Thread.sleep(1200);
+		assertEquals(1, Collections.frequency(receiver.getReceived(),
+				"PSMULTEQ: ?"));
+	}
+
+	/**
+	 * Im Standby schweigt der Receiver auf die Klangregelung, wie einer, der
+	 * eine Option nicht kennt. Das Warten endet, und die Fragen auch.
+	 */
+	@Test
+	public void givesUpOnAnOptionThatIsNeverAnswered() throws Exception {
+		connector.reconfigure(ctx);
+		awaitState();
+		awaitQuiet();
+		final long start = System.nanoTime();
+		assertNull(query(get(Zone.Main, ToneControl.class)));
+		final long millis = (System.nanoTime() - start) / 1000000L;
+		assertTrue(millis + " ms", millis >= 2900 && millis < 10000);
+		Thread.sleep(1200);
+		assertEquals(StateQuery.ATTEMPTS, Collections.frequency(
+				receiver.getReceived(), "PSTONE CTRL ?"));
+	}
+
+	/** Wie das Optionsmenü. */
+	private String query(AbstractManualSelect option) {
+		return new StateQuery(state.getZone(Zone.Main), option).await();
 	}
 
 	@Test
