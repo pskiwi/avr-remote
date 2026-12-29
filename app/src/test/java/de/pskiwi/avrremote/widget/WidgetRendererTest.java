@@ -312,7 +312,7 @@ public final class WidgetRendererTest {
 		assertSingle(apply(all, WidgetSize.CompactWide),
 				R.string.WidgetNextTitle);
 		assertFalse(isVisible(apply(all, WidgetSize.CompactNarrow),
-				R.id.widgetMusicRow));
+				R.id.widgetMusicKey));
 		assertFalse(isVisible(apply(music(EnumSet.noneOf(MediaKey.class)),
 				WidgetSize.CompactTall), R.id.widgetMusicKey));
 	}
