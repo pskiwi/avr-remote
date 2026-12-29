@@ -227,6 +227,7 @@ What is left is the part no build can answer.
 - [ ] **The home screen widget has not been tried in battery saver, on a Samsung launcher, or on a
       receiver other than the AVR-3310.** Its quick connect leaves out the one-second pause after
       connecting; whether every model answers that early is unknown.
+      Before the release, check in the Play Console whether the `shortService` type has to be declared.
 - [ ] **The scan still drops a receiver that does not answer the ping within 250 ms**
       (`AVRTargetTester.PING_TIMEOUT`), SSDP hits included. The connection path no longer depends on
       it. A phone waking from standby can miss it (measured once in August 2026, not reproduced on

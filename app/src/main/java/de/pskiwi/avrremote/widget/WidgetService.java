@@ -55,7 +55,7 @@ public final class WidgetService extends Service {
 			// ForegroundServiceStartNotAllowedException exists from Android 12 on
 			Logger.error("widget: no foreground service", x);
 			getController().endSession();
-			stopSelf();
+			stopSelf(startId);
 			return START_NOT_STICKY;
 		}
 		final WidgetAction action = intent == null ? null : WidgetAction
@@ -82,7 +82,7 @@ public final class WidgetService extends Service {
 	public void onTimeout(int startId) {
 		Logger.info("widget: service timeout");
 		getController().endSession();
-		stopSelf();
+		stop();
 	}
 
 	/** The same from Android 15 on. */

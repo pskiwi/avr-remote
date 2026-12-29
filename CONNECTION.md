@@ -246,7 +246,7 @@ retrying against the block until `StopConnectorTask` fired — up to two hours o
 cannot succeed. `Reconnector.waitBeforeRetry()` now ends the loop instead, before and after its
 backoff pause, logged as `in background -> no further attempt`. Three details carry it:
 
-- **"Background" is `ActiveHandler.isActive()` *or* a visible process**
+- **"Background" is neither `ActiveHandler.isInUse()` (an activity or the widget) nor a visible process**
   (`ActivityManager.getMyMemoryState`, importance up to `IMPORTANCE_VISIBLE`), wired in
   `AVRApplication` through `ResilentConnector.setForeground`. `isActive()` alone is also false
   behind a system dialog, a chooser or in an unfocused split-screen pane, where the process keeps
@@ -266,7 +266,7 @@ Where Android does not cut background networking, this costs a background drop i
 next resume reconnects as it would after any pause longer than the quick-return window.
 
 `StopConnectorTask` also checks whether an activity became active again before it fires, and
-reconnects itself if a resume slipped in between its check and the stop. Both belong to the Doze
+reconnects itself if a resume or a tap on the widget slipped in between its check and the stop. Both belong to the Doze
 story below.
 
 ### The home screen widget
@@ -294,7 +294,8 @@ the close it was never refused. That is what these rest on:
   it. `widgetStopped()` hangs up unless the app is active or its own `StopConnectorTask` is still to
   come. The task itself skips while the widget is active.
 - **Opening the app during a session takes the connection over.** `contextResumed()` would otherwise
-  hang up and be refused. `setReduced(false)` then asks for everything the widget left out.
+  hang up and be refused. `setReduced(false)` then asks for everything the widget left out; the state
+  stays reduced until then, also after hanging up.
 
 Values shown while nothing is connected are the last ones, grey and with their time. After leaving the
 app the widget shows them that way at once although the connection stays open for a while: if the

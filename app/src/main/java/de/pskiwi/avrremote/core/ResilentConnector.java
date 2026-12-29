@@ -515,6 +515,11 @@ public final class ResilentConnector implements ISender {
 		return connectingQuickly;
 	}
 
+	/** Whether this is the address of the current connection. */
+	public boolean isUsing(ConnectionConfiguration config) {
+		return config.equals(connectionConfig);
+	}
+
 	private void startConnector() {
 		startConnector(false);
 	}

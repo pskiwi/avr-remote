@@ -100,7 +100,8 @@ final class WidgetRenderer {
 						: R.drawable.volume_mute);
 		for (int id : new int[] { R.id.widgetVolume, R.id.widgetVolumeDown,
 				R.id.widgetVolumeUp, R.id.widgetMute }) {
-			views.setBoolean(id, "setEnabled", setup || !c.isOff());
+			// An old "off" may be wrong by now, a tap then finds out
+			views.setBoolean(id, "setEnabled", !live || !c.isOff());
 		}
 
 		views.setTextViewText(R.id.widgetValue,

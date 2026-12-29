@@ -66,7 +66,7 @@ public final class WidgetRendererTest {
 					for (boolean on : new boolean[] { false, true }) {
 						final View view = apply(content(status, true, on,
 								style), large);
-						assertEquals(on || status == WidgetStatus.Setup, view
+						assertEquals(on || !status.isLive(), view
 								.findViewById(R.id.widgetVolumeUp).isEnabled());
 						assertEquals(on && style != KeyStyle.Classic ? View.VISIBLE
 								: View.GONE,
@@ -112,7 +112,8 @@ public final class WidgetRendererTest {
 		final View view = apply(content(WidgetStatus.Disconnected, true,
 				false, KeyStyle.Flat), true);
 		assertEquals("Off", text(view, R.id.widgetValue));
-		assertFalse(view.findViewById(R.id.widgetMute).isEnabled());
+		// maybe somebody has switched it on since
+		assertTrue(view.findViewById(R.id.widgetMute).isEnabled());
 		assertTrue(view.findViewById(R.id.widgetPower).isEnabled());
 		assertEquals("Film", text(view, R.id.widgetMacro1));
 		assertTrue(view.findViewById(R.id.widgetMacro1).isEnabled());

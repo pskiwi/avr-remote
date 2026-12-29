@@ -225,6 +225,47 @@ public final class WidgetSessionTest {
 				() -> receiver.getCommands().contains("MSSTEREO"));
 	}
 
+	/** The queue sends ten commands a second, these take longer than the wait. */
+	@Test
+	public void sendsALongMacroOnceAndCompletely() throws Exception {
+		final Macro macro = new Macro("Long");
+		for (int i = 0; i < 30; i++) {
+			macro.add("CMD", "SITEST" + i);
+		}
+		app.getMacroManager().add(macro);
+		AVRSettings.setMacro(app, 1, "Long");
+		tap(WidgetAction.Macro1);
+		tap(WidgetAction.Macro1);
+		await("not started", () -> receiver.getCommands().contains("SITEST0"));
+		passTime(WidgetSession.HANG_UP_AFTER);
+		await("not finished",
+				() -> receiver.getCommands().contains("SITEST29"));
+		Thread.sleep(300);
+		assertEquals(30, receiver.getCommands().size());
+		hangUp();
+	}
+
+	/** Switching on makes the state unknown for a moment. */
+	@Test
+	public void mutesRightAfterSwitchingOnALongOpenConnection()
+			throws Exception {
+		receiver.power = false;
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> shown().isOff());
+		passTime(4500);
+		tap(WidgetAction.Power);
+		await("not switched on", () -> receiver.power);
+		await("not reset", () -> !muteKnown());
+		tap(WidgetAction.Mute);
+		await("not muted", () -> receiver.mute);
+	}
+
+	private boolean muteKnown() {
+		return WidgetSession.getMainZone(app)
+				.getState(de.pskiwi.avrremote.core.ZoneState.MuteState.class)
+				.isDefined();
+	}
+
 	/** Right after hanging up the AVR-3310 refuses once. */
 	@Test
 	public void triesAgainWhenRefused() throws Exception {
@@ -362,6 +403,18 @@ public final class WidgetSessionTest {
 		assertFalse(restarted.getShown().powerKnown);
 		assertEquals(0, restarted.getShown().time);
 		assertNotEquals(shown(), restarted.getShown());
+	}
+
+	/** The connection changes only when the settings are closed. */
+	@Test
+	public void doesNotTakeTheOldReceiverForTheNewOne() throws Exception {
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> "-37.0 dB".equals(shown().volume));
+		AVRSettings.setAVRIP(app, "127.0.0.1:1", 0);
+		widget.refreshNow(false);
+		assertEquals(1, receiver.open.size());
+		assertEquals(WidgetValues.NO_VOLUME, shown().volume);
+		assertFalse(shown().powerKnown);
 	}
 
 	private void tap(WidgetAction action) {

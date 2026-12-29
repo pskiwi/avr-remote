@@ -72,11 +72,17 @@ final class WidgetValues {
 	/**
 	 * @param confirmed
 	 *            the values were true until now, even if none has changed
+	 * @param store
+	 *            false while connected: they change with every volume step, and
+	 *            the end of the connection stores them
 	 */
-	void commit(long now, boolean confirmed) {
+	void commit(long now, boolean confirmed, boolean store) {
 		if (changed || confirmed) {
 			time = now;
 			changed = false;
+			unsaved = true;
+		}
+		if (unsaved && store) {
 			save();
 		}
 	}
@@ -90,6 +96,7 @@ final class WidgetValues {
 			editor.putBoolean("power", power);
 		}
 		editor.apply();
+		unsaved = false;
 	}
 
 	boolean isPowerKnown() {
@@ -124,4 +131,5 @@ final class WidgetValues {
 	private String absolute;
 	private long time;
 	private boolean changed;
+	private boolean unsaved;
 }

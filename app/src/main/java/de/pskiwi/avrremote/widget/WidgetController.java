@@ -113,13 +113,16 @@ public final class WidgetController {
 	}
 
 	private WidgetContent update() {
-		final int receiver = AVRSettings.getAVRIndex(app);
-		values.setReceiver(receiver + "/" + AVRSettings.getAVRIP(app, receiver)
-				+ "/" + AVRSettings.getAVRModel(app, receiver));
+		values.setReceiver(app.getModelConfigurator().getConnectionConfig()
+				+ "/" + app.getModelConfigurator().getModel().getName());
 
 		final AbstractSwitch power = WidgetSession.getPower(app);
 		final boolean connected = app.getEnableManager().getCurrentStatus()
-				.is(StatusFlag.Connected);
+				.is(StatusFlag.Connected)
+				// A new address takes effect when the settings are closed. Until
+				// then the values are still those of the old receiver.
+				&& app.getConnector().isUsing(
+						app.getModelConfigurator().getConnectionConfig());
 		if (connected) {
 			readValues(power);
 			// a requery after switching on forgets the state for a moment
@@ -131,7 +134,7 @@ public final class WidgetController {
 		// process is killed then, nobody could take back a "connected".
 		final boolean live = connected && reported
 				&& app.getActiveHandler().isInUse();
-		values.commit(System.currentTimeMillis(), wasLive && !live);
+		values.commit(System.currentTimeMillis(), wasLive && !live, !live);
 		wasLive = live;
 		if (live) {
 			failure = null;

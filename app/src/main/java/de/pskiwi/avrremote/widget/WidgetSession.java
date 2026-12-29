@@ -59,7 +59,13 @@ final class WidgetSession {
 			return;
 		}
 		lastActivity = SystemClock.elapsedRealtime();
-		if (pending.size() < MAX_PENDING) {
+		if (pending.isEmpty()) {
+			waitingSince = lastActivity;
+		}
+		// tapped again out of impatience, a macro should not run twice
+		final boolean repeated = action.getMacroNr() > 0
+				&& pending.contains(action);
+		if (pending.size() < MAX_PENDING && !repeated) {
 			pending.add(action);
 		}
 		if (!started) {
@@ -125,20 +131,26 @@ final class WidgetSession {
 	}
 
 	private void runPending(long now) {
-		final long waiting = now - connectedSince;
 		// Not every receiver answers every question, do not wait forever
-		if (!getPower(app).isDefined() && waiting < MAX_WAIT_FOR_POWER) {
+		if (!getPower(app).isDefined()
+				&& now - connectedSince < MAX_WAIT_FOR_POWER) {
 			return;
 		}
 		while (!pending.isEmpty()) {
+			if (pending.peek().getMacroNr() > 0 && isMacroRunning()) {
+				// one after the other, or their commands get mixed up
+				return;
+			}
 			if (!run(pending.peek())) {
-				if (waiting < MAX_WAIT_FOR_STATE) {
+				// The state is also missing for a moment after switching on
+				if (now - Math.max(connectedSince, waitingSince) < MAX_WAIT_FOR_STATE) {
 					return;
 				}
 				Logger.error("widget: no state for " + pending.peek(), null);
 			}
 			pending.remove();
 			lastActivity = now;
+			waitingSince = now;
 		}
 	}
 
@@ -176,8 +188,13 @@ final class WidgetSession {
 		return true;
 	}
 
+	/** Its thread only fills the queue, which sends ten commands a second. */
 	private boolean isMacroRunning() {
-		return macroThread != null && macroThread.isAlive();
+		if (macroThread != null && !macroThread.isAlive()
+				&& app.getConnector().isQueueEmpty()) {
+			macroThread = null;
+		}
+		return macroThread != null;
 	}
 
 	void end(WidgetStatus result) {
@@ -189,8 +206,9 @@ final class WidgetSession {
 		Logger.info("widget: end " + result);
 		// before hanging up, the listeners should already see the session gone
 		onEnd.accept(result);
+		// The state stays reduced until the app is opened: asking for the rest
+		// now would only fill the queue of a closed connection.
 		app.getActiveHandler().widgetStopped(app);
-		app.getAvrState().setReduced(false);
 	}
 
 	static ZoneState getMainZone(AVRApplication app) {
@@ -214,6 +232,8 @@ final class WidgetSession {
 	private boolean ownConnection;
 	private boolean lost;
 	private long lastActivity;
+	// since when the first one in pending could not run
+	private long waitingSince;
 	private long connectedSince = -1;
 	private long disconnectedSince;
 	private Thread macroThread;

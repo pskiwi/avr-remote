@@ -173,7 +173,14 @@ public final class AVRState implements IEventListener {
 		}
 		Logger.info("AVRState:reduced " + newReduced);
 		reduced = newReduced;
-		if (newReduced || !lastConnected) {
+		if (newReduced) {
+			return;
+		}
+		if (!lastConnected) {
+			// left out while reduced, see statusChanged()
+			for (ZoneState zs : allActive()) {
+				zs.resetState(stateFilter);
+			}
 			return;
 		}
 		for (ZoneState zs : allActive()) {
