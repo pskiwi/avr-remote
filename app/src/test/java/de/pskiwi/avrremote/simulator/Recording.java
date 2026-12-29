@@ -41,6 +41,9 @@ import java.util.regex.Pattern;
  * der übrigen. Ohne diesen Abschnitt ist nach dem Befehl nur belegt, was dort
  * gefragt wurde, vom Stand davor gilt nichts weiter.
  *
+ * In den Abschnitten "burst", "single, second pass" und "quick" stehen Proben
+ * auf die Antworten, keine Vorlagen dafür.
+ *
  * Unter einer Frage steht alles, was bis zur nächsten kam, auch eine Meldung, die
  * der Receiver von sich aus schickte.
  *

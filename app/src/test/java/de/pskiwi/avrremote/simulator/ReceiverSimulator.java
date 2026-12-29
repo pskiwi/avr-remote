@@ -31,6 +31,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -51,12 +52,18 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <ul>
  * <li>Er beantwortet alles streng nacheinander. Der echte schickt nach einer
  * langen Antwort die aufgelaufenen auf einmal und zieht dabei auch eine vor.
- * <li>Nach einem Wechsel von Eingang oder Surround-Modus schweigt er eine
+ * <li>Nach einem Wechsel von Eingang oder Surround-Modus schweigt er rund eine
  * Sekunde und schickt dann seine Meldungen. Fragen bis zu deren Ende gehen hier
- * alle verloren, beim echten fast alle: beantwortet hat er einzelne vom Ende der
- * Sekunde, und dafür kam seine Meldung "MSSTEREO" eine halbe Sekunde später.
- * <li>Nach jedem anderen Befehl gilt sofort der neue Stand. Belegt ist das für
- * Ein- und Ausschalten, sonst nur für 1,5 Sekunden Stille danach.
+ * alle verloren, beim echten die meisten: beantwortet hat er einzelne ab 0,9
+ * Sekunden, und als es drei waren, kam seine Meldung "MSSTEREO" eine halbe
+ * Sekunde später. Ob er in dieser Zeit auch Befehle überhört, ist nicht
+ * aufgenommen, hier führt er sie danach aus.
+ * <li>Nach jedem anderen Befehl gilt sofort der neue Stand. Belegt ist das nur
+ * für Ein- und Ausschalten und für das, was die App von sich aus fragt, sonst
+ * erst nach 1,5 Sekunden Stille.
+ * <li>Gut 8 und 9 Sekunden nach dem Einschalten meldet der echte von sich aus
+ * noch zweimal den Surround-Modus. Hier hängt das an den Fragen, die gerade
+ * gestellt waren.
  * <li>Mehrere Verbindungen zugleich: ob der echte sie zulässt, und dass eine
  * dann die Meldungen der anderen bekäme.
  * </ul>
@@ -240,11 +247,13 @@ public final class ReceiverSimulator implements Closeable {
 			final OutputStream out = socket.getOutputStream();
 			Recording.Exchange exchange;
 			while ((exchange = answers.take()) != END) {
-				int elapsed = -extraDelay;
+				final long start = System.nanoTime();
 				int left = exchange.packets.size();
 				for (Recording.Packet p : exchange.packets) {
-					Thread.sleep(p.delay - elapsed);
-					elapsed = p.delay;
+					// ab dem Anfang gerechnet, sonst summierte sich jede
+					// Verspätung
+					TimeUnit.NANOSECONDS.sleep(start + (p.delay + extraDelay)
+							* 1000000L - System.nanoTime());
 					if (--left == 0 && isSlow(exchange)) {
 						// vor dem Schreiben: wer das letzte Paket hat, darf
 						// wieder fragen

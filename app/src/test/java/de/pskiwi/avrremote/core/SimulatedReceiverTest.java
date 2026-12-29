@@ -302,7 +302,7 @@ public final class SimulatedReceiverTest {
 	}
 
 	/**
-	 * Nach einem Moduswechsel hört der Receiver über eine Sekunde lang nicht zu.
+	 * Nach einem Moduswechsel hört der Receiver rund eine Sekunde lang nicht zu.
 	 * Wer in dieser Zeit eine Option öffnet, bekommt keinen Wert, denn die App
 	 * fragt nur einmal; erst beim nächsten Öffnen stimmt er.
 	 */

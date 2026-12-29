@@ -84,8 +84,8 @@ public final class ReceiverSimulatorTest {
 
 	/**
 	 * Fragen ohne Pause nach einem Befehl, wie die App sie stellt. Abweichen darf
-	 * der Simulator nur in dem, was hier steht: ein paar Antworten vom Ende der
-	 * Sekunde, in der der echte sonst auf nichts hört. Verglichen wird, was
+	 * der Simulator nur in dem, was hier steht: Antworten auf ein bis drei
+	 * Fragen, die der echte beim Umschalten doch noch hörte. Verglichen wird, was
 	 * kommt, nicht in welcher Reihenfolge.
 	 */
 	@Test
@@ -96,9 +96,15 @@ public final class ReceiverSimulatorTest {
 		assertQuick("SIDVD", "Z3MUOFF", "");
 		assertQuick("MSSTEREO", "PWON SVSOURCE Z2MUOFF Z340 Z3MUOFF Z3MUOFF"
 				+ " Z3OFF Z3SOURCE", "");
+		assertQuick("MSDIRECT", "Z3MUOFF", "");
 	}
 
-	/** Spielt den letzten schnellen Durchgang mit diesem Befehl nach. */
+	/**
+	 * Spielt den letzten schnellen Durchgang mit diesem Befehl nach; vor dem
+	 * ersten PWSTANDBY war Zone 2 an, das ist ein anderer Stand. Ob eine Frage
+	 * noch ins Umschalten fällt, darf nicht an der Uhr des Rechners hängen: die
+	 * davor kommen deshalb sofort, die danach erst nach dem letzten Paket.
+	 */
 	private static void assertQuick(String command, String onlyReceiver,
 			String onlySimulator) throws Exception {
 		List<Recording.Exchange> quick = new ArrayList<>();
@@ -117,19 +123,42 @@ public final class ReceiverSimulatorTest {
 				Recording.load("avr-3310-switching.txt"));
 				Socket socket = connect(simulator)) {
 			simulator.startBefore(command);
+			final Recording.Exchange own = commandOf(command);
+			final int end = own.packets.get(own.packets.size() - 1).delay;
 			final StringBuilder actual = new StringBuilder();
 			final long start = System.nanoTime();
 			for (Recording.Exchange e : quick) {
+				final int time = e.time - quick.get(0).time;
+				if (time < end) {
+					socket.getOutputStream().write(
+							(e.query + "\r").getBytes(StandardCharsets.US_ASCII));
+					continue;
+				}
+				final long limit = System.nanoTime() + 5000000000L;
+				while (actual.length() < own.getText().length()
+						&& System.nanoTime() < limit) {
+					read(socket, actual, System.nanoTime() + 20000000L);
+				}
 				socket.getOutputStream().write(
 						(e.query + "\r").getBytes(StandardCharsets.US_ASCII));
-				read(socket, actual, start
-						+ (e.time - quick.get(0).time + 100) * 1000000L);
+				read(socket, actual, start + (time + 100) * 1000000L);
 			}
 			read(socket, actual, System.nanoTime() + 1000000000L);
 			assertEquals(command, onlyReceiver, minus(expected, actual));
 			assertEquals(command, onlySimulator, minus(actual, expected));
 			assertEquals(Collections.emptyList(), simulator.getUnknown());
 		}
+	}
+
+	private static Recording.Exchange commandOf(String command)
+			throws IOException {
+		for (Recording.Step step : Recording.load("avr-3310-switching.txt")
+				.getSteps()) {
+			if (step.command != null && step.command.query.equals(command)) {
+				return step.command;
+			}
+		}
+		throw new IOException("not recorded: " + command);
 	}
 
 	private static String minus(CharSequence a, CharSequence b) {
