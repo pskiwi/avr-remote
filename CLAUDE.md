@@ -97,6 +97,14 @@ a device or emulator instead. Worth knowing before writing more tests:
   and its neighbour `ssdp-notify.txt` is *derived* from it rather than captured, because the
   receiver repeats its advertisement only every ~900 s. The test's Javadoc says which is which; keep
   it that way rather than letting the next reader assume both are real.
+- `ReceiverSimulator` in the test package `simulator` answers on localhost what a real AVR-3310
+  answered, byte for byte and with its delays; `core/SimulatedReceiverTest` runs the app's connection
+  and states against it. It is only worth something while it stays independent: it uses no class of
+  the app, no model file and no protocol document, and what the recordings in
+  `src/test/resources/de/pskiwi/avrremote/simulator/` do not hold it does not answer but reports, and
+  the test fails. So never add an answer by hand; record it. Commands are known only in the order they
+  were recorded, `startBefore()` jumps there. The recordings are unedited; one for another receiver
+  has to be checked for names, addresses and titles before it is committed.
 - A second XML parser, a second approach: `http/DeviceDescription` reads five flat fields out of
   the receiver's UPnP `description.xml` with regexes rather than SAX, precisely so it *can* be
   tested here — `http/AVRXMLInfoParser` cannot, for the `localName` reason above. Five fields

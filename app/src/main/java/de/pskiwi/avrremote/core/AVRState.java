@@ -203,10 +203,10 @@ public final class AVRState implements IEventListener {
 					cmd = "ZM" + event;
 				} else if (event.startsWith("QUICK")) {
 					cmd = "ZM" + event;
-				} else if (event.startsWith("SOURCE")) {
-					cmd = "SRC" + event;
 				} else {
-					if (modelConfigurator.isInput(event)) {
+					// "Z3SOURCE": die Zone folgt dem Eingang der Hauptzone
+					if ("SOURCE".equals(event)
+							|| modelConfigurator.isInput(event)) {
 						cmd = "SI" + event;
 					} else {
 						cmd = event;
