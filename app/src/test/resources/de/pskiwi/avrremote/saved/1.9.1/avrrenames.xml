@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<RenameList>
+  <Entry source="DVR" target="DVR" delete="false" category="SOURCE" />
+  <Entry source="IRADIO" target="IRADIO" delete="false" category="SOURCE" />
+  <Entry source="FVP" target="FVP" delete="false" category="SOURCE" />
+  <Entry source="TV" target="Küche &#128250;" delete="false" category="SOURCE" />
+  <Entry source="FLICKR" target="FLICKR" delete="false" category="SOURCE" />
+  <Entry source="RHAPSODY" target="RHAPSODY" delete="false" category="SOURCE" />
+  <Entry source="AUX2" target="AUX2" delete="false" category="SOURCE" />
+  <Entry source="WIDE SCREEN" target="WIDE SCREEN" delete="false" category="MODE" />
+  <Entry source="7CH STEREO" target="7CH STEREO" delete="false" category="MODE" />
+  <Entry source="DOCK" target="DOCK" delete="false" category="SOURCE" />
+  <Entry source="AUX1" target="AUX1" delete="false" category="SOURCE" />
+  <Entry source="FAVORITES" target="FAVORITES" delete="false" category="SOURCE" />
+  <Entry source="MCH STEREO" target="MCH STEREO" delete="false" category="MODE" />
+  <Entry source="Quick_Z2_0" target="Quick Z2 0" delete="false" category="QUICK" />
+  <Entry source="STEREO" target="STEREO" delete="false" category="MODE" />
+  <Entry source="CLASSIC CONCERT" target="CLASSIC CONCERT" delete="false" category="MODE" />
+  <Entry source="Quick_Z2_3" target="Quick Z2 3" delete="false" category="QUICK" />
+  <Entry source="Quick_Z4_1" target="Quick Z4 1" delete="false" category="QUICK" />
+  <Entry source="TUNER" target="TUNER" delete="false" category="SOURCE" />
+  <Entry source="Quick_Z2_4" target="Quick Z2 4" delete="false" category="QUICK" />
+  <Entry source="Quick_Z4_2" target="Quick Z4 2" delete="false" category="QUICK" />
+  <Entry source="IPOD" target="IPOD" delete="false" category="SOURCE" />
+  <Entry source="Quick_Z2_1" target="Quick Z2 1" delete="false" category="QUICK" />
+  <Entry source="Quick_Z2_2" target="Quick Z2 2" delete="false" category="QUICK" />
+  <Entry source="Quick_Z4_0" target="Quick Z4 0" delete="false" category="QUICK" />
+  <Entry source="Quick_Z3_4" target="Quick Z3 4" delete="false" category="QUICK" />
+  <Entry source="JAZZ CLUB" target="JAZZ CLUB" delete="false" category="MODE" />
+  <Entry source="SIRIUS" target="SIRIUS" delete="false" category="SOURCE" />
+  <Entry source="Quick_Main_0" target="Abend" delete="false" category="QUICK" />
+  <Entry source="NEURAL" target="NEURAL" delete="false" category="MODE" />
+  <Entry source="Quick_Main_1" target="Quick Main 1" delete="false" category="QUICK" />
+  <Entry source="AUTO" target="AUTO" delete="false" category="MODE" />
+  <Entry source="Quick_Main_2" target="Quick Main 2" delete="false" category="QUICK" />
+  <Entry source="HDRADIO" target="HDRADIO" delete="false" category="SOURCE" />
+  <Entry source="Quick_Main_3" target="Quick Main 3" delete="false" category="QUICK" />
+  <Entry source="LASTFM" target="LASTFM" delete="false" category="SOURCE" />
+  <Entry source="ROCK ARENA" target="ROCK ARENA" delete="false" category="MODE" />
+  <Entry source="DOLBY DIGITAL" target="DOLBY DIGITAL" delete="false" category="MODE" />
+  <Entry source="USB DIRECT" target="USB DIRECT" delete="false" category="SOURCE" />
+  <Entry source="PANDORA" target="PANDORA" delete="false" category="SOURCE" />
+  <Entry source="BD" target="BD" delete="false" category="SOURCE" />
+  <Entry source="SAT/CBL" target="SAT/CBL" delete="false" category="SOURCE" />
+  <Entry source="VCR" target="VCR" delete="false" category="SOURCE" />
+  <Entry source="USB/IPOD" target="USB/IPOD" delete="false" category="SOURCE" />
+  <Entry source="IRP" target="IRP" delete="false" category="SOURCE" />
+  <Entry source="SAT" target="SAT" delete="false" category="SOURCE" />
+  <Entry source="NET/USB" target="NET/USB" delete="false" category="SOURCE" />
+  <Entry source="MONO MOVIE" target="MONO MOVIE" delete="false" category="MODE" />
+  <Entry source="Quick_Main_4" target="Quick Main 4" delete="false" category="QUICK" />
+  <Entry source="PHONO" target="PHONO" delete="false" category="SOURCE" />
+  <Entry source="BT" target="BT" delete="false" category="SOURCE" />
+  <Entry source="GAME" target="GAME" delete="false" category="SOURCE" />
+  <Entry source="NAPSTER" target="NAPSTER" delete="false" category="SOURCE" />
+  <Entry source="HDP" target="HDP" delete="false" category="SOURCE" />
+  <Entry source="SERVER" target="SERVER" delete="false" category="SOURCE" />
+  <Entry source="VIDEO GAME" target="VIDEO GAME" delete="false" category="MODE" />
+  <Entry source="DTS SURROUND" target="DTS SURROUND" delete="false" category="MODE" />
+  <Entry source="Quick_Z3_2" target="Quick Z3 2" delete="false" category="QUICK" />
+  <Entry source="V.AUX" target="V.AUX" delete="false" category="SOURCE" />
+  <Entry source="DIRECT" target="DIRECT" delete="false" category="MODE" />
+  <Entry source="Quick_Z3_3" target="Quick Z3 3" delete="false" category="QUICK" />
+  <Entry source="STANDARD" target="STANDARD" delete="false" category="MODE" />
+  <Entry source="Quick_Z3_0" target="Quick Z3 0" delete="false" category="QUICK" />
+  <Entry source="Quick_Z3_1" target="Quick Z3 1" delete="false" category="QUICK" />
+  <Entry source="CD" target="CD" delete="true" category="SOURCE" />
+  <Entry source="MATRIX" target="MATRIX" delete="false" category="MODE" />
+  <Entry source="MUSIC" target="MUSIC" delete="false" category="MODE" />
+  <Entry source="PURE DIRECT" target="PURE DIRECT" delete="false" category="MODE" />
+  <Entry source="Quick_Z4_3" target="Quick Z4 3" delete="false" category="QUICK" />
+  <Entry source="SIRIUSXM" target="SIRIUSXM" delete="false" category="SOURCE" />
+  <Entry source="SUPER STADIUM" target="SUPER STADIUM" delete="false" category="MODE" />
+  <Entry source="Quick_Z4_4" target="Quick Z4 4" delete="false" category="QUICK" />
+  <Entry source="MPLAY" target="MPLAY" delete="false" category="SOURCE" />
+  <Entry source="USB" target="USB" delete="false" category="SOURCE" />
+  <Entry source="TV/CBL" target="TV/CBL" delete="false" category="SOURCE" />
+  <Entry source="zone2" target="Terrasse" delete="false" category="ZONE" />
+  <Entry source="zone1" target="Wohnzimmer" delete="false" category="ZONE" />
+  <Entry source="MOVIE" target="MOVIE" delete="false" category="MODE" />
+  <Entry source="DVD" target='Kino &amp; "Film" &lt;1&gt;' delete="false" category="SOURCE" />
+  <Entry source="XM" target="XM" delete="false" category="SOURCE" />
+  <Entry source="NET" target="NET" delete="false" category="SOURCE" />
+  <Entry source="IPD" target="IPD" delete="false" category="SOURCE" />
+  <Entry source="VIRTUAL" target="VIRTUAL" delete="false" category="MODE" />
+</RenameList>

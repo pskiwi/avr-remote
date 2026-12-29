@@ -1,0 +1,5 @@
+# saved : Mon Dec 28 19:13:58 UTC 2026
+NAME:Kino
+CMD:SIDVD
+DELAY:10
+CMD:MV45

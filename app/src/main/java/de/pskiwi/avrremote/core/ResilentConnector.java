@@ -35,7 +35,7 @@ public final class ResilentConnector implements ISender {
 
 	// Verwaltung des Verbindungsthreads.
 	// Paketprivat statt private, damit ThreadHandlerTest drankommt: der
-	// ResilentConnector selbst ist aus einem JVM-Test nicht zu bauen
+	// ResilentConnector selbst ist nur mit Robolectric zu bauen
 	// (EnableManager, ModelConfigurator, Context), diese Klasse dagegen kennt
 	// nur Thread und Logger. Gleiches Muster wie ModelConfigurator.createModel().
 	final static class ThreadHandler {

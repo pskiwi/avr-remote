@@ -184,8 +184,8 @@ What is left is the part no build can answer.
       not namespace-aware by default — on a JVM the parser silently collects nothing. Android's
       Expat-based SAX fills `localName` regardless, which is the only reason the scraping path works.
       Falling back to `qName` when `localName` is empty would make the parser portable and testable.
-      `core/RenameService.java:109` has the same pattern and would need the same fix; the
-      `Series08*Parser` classes are unaffected, they read with `BufferedReader` and regexes.
+      `core/RenameService` already does that; the `Series08*Parser` classes are unaffected, they
+      read with `BufferedReader` and regexes.
       Whoever writes that test will also trip over the XXE hardening in the same parser: on a plain
       JVM it now rejects **any** XML carrying a DOCTYPE, because `disallow-doctype-decl` applies
       there and on Android it does not (see CLAUDE.md). Receivers never send one, so nothing breaks
