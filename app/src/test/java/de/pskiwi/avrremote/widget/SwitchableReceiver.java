@@ -18,6 +18,7 @@ package de.pskiwi.avrremote.widget;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.BindException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
@@ -40,11 +41,33 @@ final class SwitchableReceiver {
 	}
 
 	private void listen(int port) throws IOException {
-		final ServerSocket s = new ServerSocket();
-		s.setReuseAddress(true);
-		s.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port));
+		final ServerSocket s = bind(port, 0);
 		server = s;
 		start(() -> accept(s));
+	}
+
+	/** The one closed before keeps the port until its thread has noticed. */
+	private static ServerSocket bind(int port, int queue) throws IOException {
+		final InetSocketAddress address = new InetSocketAddress(
+				InetAddress.getByName("127.0.0.1"), port);
+		for (int i = 0;; i++) {
+			final ServerSocket s = new ServerSocket();
+			try {
+				s.setReuseAddress(true);
+				s.bind(address, queue);
+				return s;
+			} catch (BindException x) {
+				s.close();
+				if (i == 100) {
+					throw x;
+				}
+				try {
+					Thread.sleep(10);
+				} catch (InterruptedException e) {
+					throw x;
+				}
+			}
+		}
 	}
 
 	String getAddress() {
@@ -74,9 +97,7 @@ final class SwitchableReceiver {
 	void ignore(int millis) throws IOException {
 		final int port = server.getLocalPort();
 		server.close();
-		final ServerSocket s = new ServerSocket();
-		s.setReuseAddress(true);
-		s.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 1);
+		final ServerSocket s = bind(port, 1);
 		server = s;
 		final List<Socket> queue = new CopyOnWriteArrayList<Socket>();
 		boolean full = false;
