@@ -54,7 +54,7 @@
 					android:layout_height="0dp"
 					android:layout_weight="1"
 					android:autoSizeMaxTextSize="22sp"
-					android:autoSizeMinTextSize="12sp"
+					android:autoSizeMinTextSize="9dp"
 					android:autoSizeTextType="uniform"
 					android:gravity="center"
 					android:maxLines="1"

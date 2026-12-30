@@ -106,6 +106,9 @@ final class WidgetSession {
 				connectedSince = now;
 			}
 			runPending(now);
+			if (ended) {
+				return;
+			}
 			if (pending.isEmpty()) {
 				// for the next tap on a key for music, nothing waits for it
 				zones.forEach(this::isInputUpToDate);
@@ -172,6 +175,11 @@ final class WidgetSession {
 					return;
 				}
 				Logger.error("widget: no state for " + pending.peek(), null);
+				if (pending.peek().kind == Kind.Refresh) {
+					// all it was for
+					end(WidgetStatus.NoAnswer);
+					return;
+				}
 			}
 			pending.remove();
 			lastActivity = now;
@@ -206,7 +214,7 @@ final class WidgetSession {
 		}
 		if (command.kind == Kind.Refresh) {
 			// connecting has asked for everything, nothing is switched
-			return true;
+			return power.isDefined();
 		}
 		if (power.isDefined() && !power.isOn()) {
 			Logger.info("widget: switched off, no " + command);
@@ -413,7 +421,7 @@ final class WidgetSession {
 	static final long CONNECT_TIMEOUT = 10500;
 	private static final long CHECK_INTERVAL = 50;
 	private static final long MAX_WAIT_FOR_POWER = 1500;
-	private static final long MAX_WAIT_FOR_STATE = 4000;
+	static final long MAX_WAIT_FOR_STATE = 4000;
 	// a receiver that was just switched on may miss a command
 	private static final long AFTER_SWITCHING_ON = 1000;
 	private static final long ASK_AGAIN_AFTER = 1500;

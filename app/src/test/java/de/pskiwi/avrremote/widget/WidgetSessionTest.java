@@ -155,6 +155,16 @@ public final class WidgetSessionTest {
 		assertEquals(Arrays.asList("MVUP"), receiver.getCommands());
 	}
 
+	@Test
+	public void saysWhenThereIsNothingToRefreshWith() throws Exception {
+		receiver.silent = true;
+		tap(WidgetAction.Refresh);
+		await("not connected", () -> !receiver.received.isEmpty());
+		passTime(WidgetSession.MAX_WAIT_FOR_STATE);
+		await("no failure", () -> shown().status == WidgetStatus.NoAnswer);
+		assertEquals(1, ended);
+	}
+
 	/** Behind the questions for all zones and displays the tap would wait. */
 	@Test
 	public void asksOnlyForWhatItShows() throws Exception {

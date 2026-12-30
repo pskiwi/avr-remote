@@ -177,6 +177,9 @@ final class SwitchableReceiver {
 	}
 
 	private String answer(String command) {
+		if (silent) {
+			return null;
+		}
 		switch (command) {
 		case "PW?":
 			return power ? "PWON" : "PWSTANDBY";
@@ -239,6 +242,8 @@ final class SwitchableReceiver {
 	volatile String input2 = "DVD";
 	volatile int inputUnanswered;
 	volatile boolean power = true;
+	/** Takes the connection and says nothing, as in the seconds after a start */
+	volatile boolean silent;
 	volatile boolean zone2;
 	volatile boolean mute;
 	volatile int volume = 42;

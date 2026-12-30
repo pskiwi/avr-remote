@@ -335,6 +335,15 @@ public final class WidgetRendererTest {
 				KeyStyle.Flat), WidgetSize.CompactTall).findViewById(
 				R.id.widgetRefresh).getVisibility());
 
+		// the launcher keeps the view when it is resized
+		final View view = apply(rest, WidgetSize.CompactTall);
+		assertTrue(view.findViewById(R.id.widgetValue).getPaddingRight() > 0);
+		WidgetRenderer.create(app, 1, rest, WidgetSize.CompactNarrow).reapply(
+				app, view);
+		assertEquals(View.GONE, view.findViewById(R.id.widgetRefresh)
+				.getVisibility());
+		assertEquals(0, view.findViewById(R.id.widgetValue).getPaddingRight());
+
 		apply(rest, WidgetSize.CompactTall).findViewById(R.id.widgetRefresh)
 				.performClick();
 		ShadowLooper.idleMainLooper();
