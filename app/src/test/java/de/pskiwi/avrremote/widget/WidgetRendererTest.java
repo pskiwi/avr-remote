@@ -110,7 +110,7 @@ public final class WidgetRendererTest {
 				.getVisibility());
 
 		final View live = apply(new WidgetContent(WidgetStatus.Connected,
-				"AVR-3310", Zone.Main, null, true, true, false, "-38.0 dB", 0,
+				"AVR-3310", Zone.Main, null, true, true, false, "-38.0 dB", input, 0,
 				Arrays.asList("F1", "F2", "F3"), Arrays.asList(false, false,
 						false), NO_MEDIA, EnumSet.of(MediaKey.Next), false, KeyStyle.Flat), true);
 		assertEquals(View.GONE, live.findViewById(R.id.widgetTime)
@@ -162,10 +162,51 @@ public final class WidgetRendererTest {
 		assertEquals("Zone 2", text(apply(live, false), R.id.widgetTime));
 	}
 
-	private static WidgetContent zone2(WidgetStatus status, long time) {
+	private WidgetContent zone2(WidgetStatus status, long time) {
 		return new WidgetContent(status, "AVR-3310", Zone.Z2, "Zone 2", true, true,
-				false, "-38.0 dB", time, Arrays.asList("A", "B", "C"),
+				false, "-38.0 dB", input, time, Arrays.asList("A", "B", "C"),
 				Arrays.asList(true, true, true), NO_MEDIA, EnumSet.of(MediaKey.Next), false, KeyStyle.Flat);
+	}
+
+	/** Empty where a test is not about it. */
+	private String input = "";
+
+	@Test
+	public void showsTheCurrentInput() {
+		input = "Chrome";
+		final WidgetContent live = zone2(WidgetStatus.Connected, 0);
+		final WidgetContent rest = zone2(WidgetStatus.Disconnected,
+				1798571640000L);
+		assertEquals("Zone 2\nChrome", text(apply(live,
+				WidgetSize.CompactTall), R.id.widgetTime));
+		assertEquals("Zone 2 \u00B7 Chrome", text(apply(live,
+				WidgetSize.Compact), R.id.widgetTime));
+		assertEquals("Zone 2 \u00B7 Chrome", text(apply(live, true),
+				R.id.widgetStatusText));
+		assertTrue(text(apply(rest, WidgetSize.CompactTall), R.id.widgetTime)
+				.startsWith("Zone 2 \u00B7 Chrome\n"));
+		assertFalse("no room", text(apply(rest, WidgetSize.Compact),
+				R.id.widgetTime).contains("Chrome"));
+		assertFalse("what is wrong counts more", text(apply(zone2(
+				WidgetStatus.NoAnswer, 0), WidgetSize.CompactTall),
+				R.id.widgetTime).contains("Chrome"));
+
+		input = "Media Player links";
+		assertTrue(text(apply(zone2(WidgetStatus.Disconnected, 1798571640000L),
+				WidgetSize.CompactTall), R.id.widgetTime).startsWith(
+				"Zone 2 \u00B7 Media Pl\u2026\n"));
+	}
+
+	/** It would look as if it was still playing. */
+	@Test
+	public void noInputWhileSwitchedOff() {
+		input = "Chrome";
+		final WidgetContent off = content(WidgetStatus.Connected, true, false,
+				KeyStyle.Flat);
+		assertEquals("AVR-3310 \u00B7 connected", text(apply(off, true),
+				R.id.widgetStatusText));
+		assertFalse(text(apply(off, WidgetSize.CompactTall), R.id.widgetTime)
+				.contains("Chrome"));
 	}
 
 	@Test
@@ -278,7 +319,7 @@ public final class WidgetRendererTest {
 	@Test
 	public void theNextTitleGoesToTheMusicApp() throws Exception {
 		final View view = apply(new WidgetContent(WidgetStatus.Setup,
-				"AVR-3310", Zone.Main, null, false, false, false, "--", 0,
+				"AVR-3310", Zone.Main, null, false, false, false, "--", input, 0,
 				Arrays.asList("Next", "F2", "F3"), Arrays.asList(true, true,
 						true), Arrays.asList(MediaKey.Next, null, null),
 				EnumSet.of(MediaKey.Next), false, KeyStyle.Flat),
@@ -369,14 +410,14 @@ public final class WidgetRendererTest {
 				Shadows.shadowOf(app).getNextStartedService().getAction()));
 	}
 
-	private static WidgetContent music(Set<MediaKey> music) {
+	private WidgetContent music(Set<MediaKey> music) {
 		return music(music, false);
 	}
 
-	private static WidgetContent music(Set<MediaKey> music,
+	private WidgetContent music(Set<MediaKey> music,
 			boolean receiverPlays) {
 		return new WidgetContent(WidgetStatus.Connected, "AVR-3310", Zone.Z2,
-				"Zone 2", true, true, false, "-38.0 dB", 0, Arrays.asList("A",
+				"Zone 2", true, true, false, "-38.0 dB", input, 0, Arrays.asList("A",
 						"B", "C"), Arrays.asList(true, true, true), NO_MEDIA,
 				music, receiverPlays, KeyStyle.Flat);
 	}
@@ -506,10 +547,10 @@ public final class WidgetRendererTest {
 		return ((TextView) view.findViewById(id)).getText().toString();
 	}
 
-	private static WidgetContent content(WidgetStatus status,
+	private WidgetContent content(WidgetStatus status,
 			boolean powerKnown, boolean power, KeyStyle style) {
 		return new WidgetContent(status, "AVR-3310", Zone.Main, null, powerKnown, power,
-				false, "-38.0 dB", 1798571640000L, Arrays.asList("Film",
+				false, "-38.0 dB", input, 1798571640000L, Arrays.asList("Film",
 						"F2", "Radio"), Arrays.asList(true, false, true), NO_MEDIA, EnumSet.of(MediaKey.Next), false, style);
 	}
 }

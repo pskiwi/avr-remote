@@ -106,6 +106,7 @@ public final class WidgetController {
 					&& (session == null || session.isInputAsked(zone))) {
 				values.setReceiverPlays(app.getDisplayManager().getPlayer(
 						zone) != null);
+				values.setInput(getInputName(state));
 			}
 		}
 
@@ -301,7 +302,7 @@ public final class WidgetController {
 				.getModel().getName(), config.zone, config.zone == Zone.Main ? null
 				: getZoneName(config.zone), values.isPowerKnown(),
 				values.isPower(), values.isMute(), values.getVolume(AVRSettings
-						.getVolumeDisplay(app) == VolumeDisplay.Absolute),
+						.getVolumeDisplay(app) == VolumeDisplay.Absolute), values.getInput(),
 				view.live ? 0 : values.getTime(), keys, usable, mediaKeys, config.music,
 				isReceiverPlaying(config.zone),
 				AVRSettings.getKeyStyle(app));
@@ -371,6 +372,21 @@ public final class WidgetController {
 			}
 		}
 		return key.name;
+	}
+
+	private String getInputName(ZoneState zone) {
+		InputSelect input = zone.getState(InputSelect.class);
+		if (input.isSource()) {
+			// the zone follows the main zone
+			input = app.getAvrState().getState(Zone.Main, InputSelect.class);
+		}
+		for (RenameResult name : getInputs()) {
+			if (name.getKey().equals(input.getSelected())) {
+				return name.getValue();
+			}
+		}
+		// hidden by the user, or not in the list of this model
+		return input.getSelectedDisplay();
 	}
 
 	/** As in the app, with the names the user has given and without hidden ones. */

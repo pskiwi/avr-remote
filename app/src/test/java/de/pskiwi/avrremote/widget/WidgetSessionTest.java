@@ -607,6 +607,23 @@ public final class WidgetSessionTest {
 	}
 
 	@Test
+	public void showsTheInputAlsoAfterHangingUp() throws Exception {
+		receiver.zone2 = true;
+		receiver.input2 = "SOURCE";
+		receiver.input = "TUNER";
+		final int zone2 = addWidget();
+		new WidgetConfig(Zone.Z2, WidgetConfig.load(app, widgetId).keys).save(
+				app, zone2);
+		assertEquals("", shown().input);
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> "TUNER".equalsIgnoreCase(shown().input));
+		await("does not follow the main zone", () -> "TUNER"
+				.equalsIgnoreCase(widget.getShown(zone2).input));
+		hangUp();
+		assertTrue("TUNER".equalsIgnoreCase(shown().input));
+	}
+
+	@Test
 	public void theMusicKeysFollowTheMainZoneToo() throws Exception {
 		new WidgetConfig(Zone.Z2, WidgetConfig.Key.ofMacro(1),
 				WidgetConfig.Key.ofMacro(2), WidgetConfig.Key.ofMacro(3))

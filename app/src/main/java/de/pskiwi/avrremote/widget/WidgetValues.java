@@ -37,6 +37,7 @@ final class WidgetValues {
 		relative = prefs.getString("relative", NO_VOLUME);
 		absolute = prefs.getString("absolute", NO_VOLUME);
 		receiverPlays = prefs.getBoolean("plays", false);
+		input = prefs.getString("input", "");
 		time = prefs.getLong("time", 0);
 	}
 
@@ -54,6 +55,7 @@ final class WidgetValues {
 			relative = NO_VOLUME;
 			absolute = NO_VOLUME;
 			receiverPlays = false;
+			input = "";
 			time = 0;
 			save();
 			return true;
@@ -75,6 +77,12 @@ final class WidgetValues {
 	void setReceiverPlays(boolean on) {
 		changed |= receiverPlays != on;
 		receiverPlays = on;
+	}
+
+	/** With the name the user knows it by, or empty. */
+	void setInput(String name) {
+		changed |= !input.equals(name);
+		input = name;
 	}
 
 	/** The other values stay as old as they are. */
@@ -115,7 +123,8 @@ final class WidgetValues {
 				.putString("receiver", receiver).putBoolean("mute", mute)
 				.putString("relative", relative)
 				.putString("absolute", absolute).putLong("time", time)
-				.putBoolean("plays", receiverPlays);
+				.putBoolean("plays", receiverPlays)
+				.putString("input", input);
 		if (powerKnown) {
 			editor.putBoolean("power", power);
 		}
@@ -134,6 +143,10 @@ final class WidgetValues {
 	/** The source is one the receiver plays itself, like its music server. */
 	boolean isReceiverPlays() {
 		return receiverPlays;
+	}
+
+	String getInput() {
+		return input;
 	}
 
 	boolean isMute() {
@@ -157,6 +170,7 @@ final class WidgetValues {
 	private boolean power;
 	private boolean mute;
 	private boolean receiverPlays;
+	private String input;
 	private String relative;
 	private String absolute;
 	private long time;

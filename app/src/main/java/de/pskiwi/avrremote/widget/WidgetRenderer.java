@@ -356,6 +356,13 @@ final class WidgetRenderer {
 	}
 
 	private static String getStatusLine(Context ctx, WidgetContent c) {
+		final boolean input = hasInput(c)
+				&& (c.status.text == 0 || c.status == WidgetStatus.Connected);
+		if (input) {
+			// the dot already says that it is connected
+			return (c.zoneName == null ? c.model : c.zoneName) + SEPARATOR
+					+ c.input;
+		}
 		if (c.status.text == 0) {
 			return c.zoneName == null ? c.model : c.model + SEPARATOR + c.zoneName;
 		}
@@ -372,11 +379,42 @@ final class WidgetRenderer {
 			return ctx.getString(c.status.shortText);
 		}
 		final String time = c.time == 0 ? "" : formatTime(ctx, c.time);
-		if (size.hasStatusLine() || c.zoneName == null) {
+		if (size.hasStatusLine()) {
 			return time;
 		}
-		return time.isEmpty() ? c.zoneName : c.zoneName
-				+ (size.hasTwoLinesBelowValue() ? "\n" : SEPARATOR) + time;
+		// beside the time there is no room for the input
+		final boolean input = hasInput(c)
+				&& (time.isEmpty() || size.hasTwoLinesBelowValue());
+		if (input && time.isEmpty() && c.zoneName != null
+				&& size.hasTwoLinesBelowValue()) {
+			// in one line it would break at the separator
+			return c.zoneName + "\n" + shorten(c.input, MAX_NAME);
+		}
+		final String name = getZoneAndInput(c.zoneName, input ? c.input : "");
+		if (name.isEmpty() || time.isEmpty()) {
+			return name + time;
+		}
+		return name + (size.hasTwoLinesBelowValue() ? "\n" : SEPARATOR) + time;
+	}
+
+	private static boolean hasInput(WidgetContent c) {
+		return !c.input.isEmpty() && !c.isOff();
+	}
+
+	/** Not longer than the time below it, or both would get tiny. */
+	private static String getZoneAndInput(String zone, String input) {
+		if (zone == null || input.isEmpty()) {
+			return zone == null ? shorten(input, MAX_NAME) : zone;
+		}
+		final int left = MAX_NAME - zone.length() - SEPARATOR.length();
+		// a rest of two letters says nothing
+		return left < MIN_NAME && input.length() > left ? zone : zone
+				+ SEPARATOR + shorten(input, left);
+	}
+
+	private static String shorten(String s, int length) {
+		return s.length() <= length ? s : s.substring(0, length - 1).trim()
+				+ "\u2026";
 	}
 
 	/**
@@ -406,5 +444,7 @@ final class WidgetRenderer {
 			R.id.widgetKey2, R.id.widgetKey3 };
 	private static final WidgetAction[] KEY_ACTIONS = { WidgetAction.Key1,
 			WidgetAction.Key2, WidgetAction.Key3 };
+	private static final int MAX_NAME = 18;
+	private static final int MIN_NAME = 5;
 	private static final String SEPARATOR = " \u00B7 ";
 }

@@ -28,7 +28,8 @@ final class WidgetContent {
 
 	WidgetContent(WidgetStatus status, String model, Zone zone,
 			String zoneName,
-			boolean powerKnown, boolean power, boolean mute, String volume, long time,
+			boolean powerKnown, boolean power, boolean mute, String volume,
+			String input, long time,
 			List<String> keys, List<Boolean> usable,
 			List<MediaKey> mediaKeys, Set<MediaKey> music,
 			boolean receiverPlays, KeyStyle keyStyle) {
@@ -40,6 +41,7 @@ final class WidgetContent {
 		this.power = power;
 		this.mute = mute;
 		this.volume = volume;
+		this.input = input;
 		this.time = time;
 		this.keys = keys;
 		this.usable = usable;
@@ -67,7 +69,7 @@ final class WidgetContent {
 
 	private List<Object> toList() {
 		return Arrays.asList(status, model, zone, zoneName, powerKnown, power, mute,
-				volume, time, keys, usable, mediaKeys, music,
+				volume, input, time, keys, usable, mediaKeys, music,
 				receiverPlays, keyStyle);
 	}
 
@@ -80,6 +82,8 @@ final class WidgetContent {
 	final boolean power;
 	final boolean mute;
 	final String volume;
+	/** The name of the current one, empty if it is not known */
+	final String input;
 	/** 0 while connected or if nothing is known, then no time is shown */
 	final long time;
 	/** The names of the three keys */
