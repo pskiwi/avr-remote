@@ -50,6 +50,7 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowLooper;
 
 import de.pskiwi.avrremote.AVRApplication;
@@ -380,6 +381,29 @@ public final class WidgetRendererTest {
 		ShadowLooper.idleMainLooper();
 		assertEquals(WidgetAction.Refresh.toIntentAction(), Shadows.shadowOf(
 				app).getNextStartedService().getAction());
+	}
+
+	/** Two columns, where the key shares its row with another one. */
+	@Test
+	@GraphicsMode(GraphicsMode.Mode.NATIVE)
+	@Config(sdk = 35, qualifiers = "w1280dp-h800dp-xlarge-land-xhdpi")
+	public void theInputFitsItsKeyOnATablet() {
+		for (EnumSet<MediaKey> keys : Arrays.asList(EnumSet.of(MediaKey.Next),
+				EnumSet.allOf(MediaKey.class))) {
+			final View view = apply(new WidgetContent(WidgetStatus.Connected,
+					"AVR-3310", Zone.Z2, "Zone 2", true, true, false,
+					"-45.0 dB", input, 0, Arrays.asList("Chrome", "F2", "F3"),
+					Arrays.asList(true, true, true), Arrays.asList(null, null,
+							null), keys, false, KeyStyle.Flat),
+					WidgetSize.CompactTall);
+			view.measure(View.MeasureSpec.makeMeasureSpec(148 * 2,
+					View.MeasureSpec.EXACTLY), View.MeasureSpec
+					.makeMeasureSpec(194 * 2, View.MeasureSpec.EXACTLY));
+			view.layout(0, 0, 148 * 2, 194 * 2);
+			final TextView key = view.findViewById(R.id.widgetKey1);
+			assertEquals(keys + ", " + key.getWidth(), 0, key.getLayout()
+					.getEllipsisCount(0));
+		}
 	}
 
 	/** Also without a receiver, where all other keys open the app. */

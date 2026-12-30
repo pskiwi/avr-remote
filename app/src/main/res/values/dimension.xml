@@ -59,5 +59,7 @@
     <dimen name="widget_round_width">58dp</dimen>
     <dimen name="widget_row_height">58dp</dimen>
     <dimen name="widget_rocker_width">40dp</dimen>
+    <!-- beside the text of a key, with button_inset; the same on a tablet, a widget is small there, too -->
+    <dimen name="widget_key_padding">8dp</dimen>
     <dimen name="widget_refresh_width">26dp</dimen>
 </resources>

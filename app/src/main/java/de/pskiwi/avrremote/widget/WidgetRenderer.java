@@ -125,7 +125,7 @@ final class WidgetRenderer {
 		final boolean live = c.status.isLive();
 
 		setStyle(views, c.keyStyle, size, ctx.getResources()
-				.getDimensionPixelSize(R.dimen.button_margin));
+				.getDimensionPixelSize(R.dimen.widget_key_padding));
 		setBackground(views, android.R.id.background, c.status.isFailure()
 				? R.drawable.widget_background_failed
 				: R.drawable.widget_background);
