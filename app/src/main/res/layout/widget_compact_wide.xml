@@ -97,6 +97,14 @@
 				android:scaleType="center"
 				android:src="@drawable/plus" />
 		</LinearLayout>
+		<ImageView
+			android:id="@+id/widgetRefresh"
+			android:layout_width="@dimen/widget_refresh_width"
+			android:layout_height="match_parent"
+			android:background="@drawable/rocker_button"
+			android:contentDescription="@string/WidgetRefresh"
+			android:scaleType="center"
+			android:src="@drawable/refresh" />
 	</LinearLayout>
 	<LinearLayout
 		android:layout_width="match_parent"
@@ -133,49 +141,12 @@
 			android:scaleType="center"
 			android:src="@drawable/next" />
 		<ImageView
-			android:id="@+id/widgetRefresh"
+			android:id="@+id/widgetRefreshBelow"
 			android:layout_width="@dimen/widget_refresh_width"
 			android:layout_height="match_parent"
 			android:background="@drawable/rocker_button"
 			android:contentDescription="@string/WidgetRefresh"
 			android:scaleType="center"
 			android:src="@drawable/refresh" />
-	</LinearLayout>
-	<!-- instead of the single one above, see WidgetRenderer -->
-	<LinearLayout
-		android:id="@+id/widgetMusicRow"
-		android:layout_width="match_parent"
-		android:layout_height="0dp"
-		android:layout_weight="1"
-		android:baselineAligned="false"
-		android:orientation="horizontal"
-		android:visibility="gone">
-		<ImageView
-			android:id="@+id/widgetPrevious"
-			android:layout_width="0dp"
-			android:layout_height="match_parent"
-			android:layout_weight="1"
-			android:background="@drawable/custom_button"
-			android:contentDescription="@string/WidgetPreviousTitle"
-			android:scaleType="center"
-			android:src="@drawable/prev" />
-		<ImageView
-			android:id="@+id/widgetPlayPause"
-			android:layout_width="0dp"
-			android:layout_height="match_parent"
-			android:layout_weight="1"
-			android:background="@drawable/custom_button"
-			android:contentDescription="@string/WidgetPlayPause"
-			android:scaleType="center"
-			android:src="@drawable/play_pause" />
-		<ImageView
-			android:id="@+id/widgetNext"
-			android:layout_width="0dp"
-			android:layout_height="match_parent"
-			android:layout_weight="1"
-			android:background="@drawable/custom_button"
-			android:contentDescription="@string/WidgetNextTitle"
-			android:scaleType="center"
-			android:src="@drawable/next" />
 	</LinearLayout>
 </LinearLayout>

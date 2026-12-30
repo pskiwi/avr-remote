@@ -102,5 +102,13 @@
 			android:contentDescription="@string/Mute"
 			android:scaleType="center"
 			android:src="@drawable/volume_mute" />
+		<ImageView
+			android:id="@+id/widgetRefresh"
+			android:layout_width="@dimen/widget_refresh_width"
+			android:layout_height="match_parent"
+			android:background="@drawable/rocker_button"
+			android:contentDescription="@string/WidgetRefresh"
+			android:scaleType="center"
+			android:src="@drawable/refresh" />
 	</LinearLayout>
 </FrameLayout>

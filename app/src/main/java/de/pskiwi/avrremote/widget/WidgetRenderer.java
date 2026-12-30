@@ -43,6 +43,7 @@ import de.pskiwi.avrremote.KeyStyle;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.log.Logger;
+import de.pskiwi.avrremote.widget.WidgetSize.Refresh;
 
 /** Draws a {@link WidgetContent} in one of the arrangements of {@link WidgetSize}. */
 final class WidgetRenderer {
@@ -164,17 +165,20 @@ final class WidgetRenderer {
 
 		intents.set(R.id.widgetPower, WidgetAction.Power);
 		// Without a receiver there is nothing to ask for. Always set, as for
-		// mute; the layout of Small does not have it.
-		final boolean refresh = size.hasRefreshKey()
-				&& !c.status.isUnusable();
-		views.setViewVisibility(R.id.widgetRefresh, refresh ? View.VISIBLE
-				: View.GONE);
+		// mute; not all layouts have both.
+		final Refresh place = c.status.isUnusable() ? Refresh.None
+				: size.refresh;
+		views.setViewVisibility(R.id.widgetRefresh, place == Refresh.Top
+				? View.VISIBLE : View.GONE);
+		views.setViewVisibility(R.id.widgetRefreshBelow,
+				place == Refresh.Below ? View.VISIBLE : View.GONE);
 		if (size.isRefreshBesideValue()) {
-			views.setViewPadding(R.id.widgetValue, 0, 0, refresh ? ctx
+			views.setViewPadding(R.id.widgetValue, 0, 0, place == Refresh.Top ? ctx
 					.getResources().getDimensionPixelSize(
 							R.dimen.widget_refresh_width) : 0, 0);
 		}
 		intents.set(R.id.widgetRefresh, WidgetAction.Refresh);
+		intents.set(R.id.widgetRefreshBelow, WidgetAction.Refresh);
 		final PendingIntent app = createAppIntent(ctx, c.zone);
 		views.setOnClickPendingIntent(R.id.widgetValueArea, app);
 
@@ -218,8 +222,6 @@ final class WidgetRenderer {
 		final boolean row = hasMusicRow(music, size);
 		// Not all layouts have these views. Always set: the launcher keeps the
 		// view when only the size has changed
-		views.setViewVisibility(R.id.widgetMusicRow, row ? View.VISIBLE
-				: View.GONE);
 		for (MediaKey key : MediaKey.values()) {
 			views.setViewVisibility(getId(key), music.contains(key)
 					? View.VISIBLE : View.GONE);

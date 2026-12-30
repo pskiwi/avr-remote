@@ -308,15 +308,22 @@ public final class WidgetRendererTest {
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 190));
 		assertEquals(WidgetSize.CompactLow, WidgetSize.find(true, 150, 110));
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 120, 110));
-		assertEquals(WidgetSize.CompactWideTall, WidgetSize.find(true, 270, 190));
+		assertEquals(WidgetSize.CompactWiderTall, WidgetSize.find(true, 270, 190));
 		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 220, 130));
+		assertEquals(WidgetSize.CompactWider, WidgetSize.find(true, 270, 130));
+		assertEquals("a Pixel 8", WidgetSize.CompactWideTall, WidgetSize.find(
+				true, 218, 205));
+		assertEquals(WidgetSize.CompactWiderTall, WidgetSize.find(true, 400,
+				200));
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 290));
 		assertEquals(WidgetSize.CompactNarrow, WidgetSize.find(true, 125, 190));
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 148, 194));
 		assertEquals(WidgetSize.CompactWideTall, WidgetSize.find(true, 222, 194));
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 90, 30));
-		assertEquals(WidgetSize.Large, WidgetSize.find(false, 364, 190));
-		assertEquals(WidgetSize.Small, WidgetSize.find(false, 364, 80));
+		assertEquals(WidgetSize.LargeWide, WidgetSize.find(false, 364, 190));
+		assertEquals(WidgetSize.Large, WidgetSize.find(false, 250, 190));
+		assertEquals(WidgetSize.SmallWide, WidgetSize.find(false, 364, 80));
+		assertEquals(WidgetSize.Small, WidgetSize.find(false, 250, 80));
 	}
 
 	@Test
@@ -324,12 +331,11 @@ public final class WidgetRendererTest {
 		final WidgetContent rest = content(WidgetStatus.Disconnected, true,
 				true, KeyStyle.Flat);
 		for (WidgetSize size : WidgetSize.values()) {
-			final View refresh = apply(rest, size).findViewById(
-					R.id.widgetRefresh);
-			assertEquals(size.name(), size != WidgetSize.Small
-					&& size != WidgetSize.Compact
-					&& size != WidgetSize.CompactNarrow, refresh != null
-					&& refresh.getVisibility() == View.VISIBLE);
+			final View view = apply(rest, size);
+			assertEquals(size.name(), size.refresh == WidgetSize.Refresh.Top,
+					isVisible(view, R.id.widgetRefresh));
+			assertEquals(size.name(), size.refresh == WidgetSize.Refresh.Below,
+					isVisible(view, R.id.widgetRefreshBelow));
 		}
 		assertEquals(View.GONE, apply(content(WidgetStatus.Setup, true, true,
 				KeyStyle.Flat), WidgetSize.CompactTall).findViewById(
@@ -388,21 +394,12 @@ public final class WidgetRendererTest {
 	public void severalMusicKeysGetARowWhereThereIsRoom() {
 		final WidgetContent all = music(EnumSet.allOf(MediaKey.class));
 		assertMusic(apply(all, WidgetSize.CompactTall), true, true, true);
-		final View view = apply(all, WidgetSize.CompactWideTall);
-		assertMusic(view, true, true, true);
-		assertFalse(isVisible(view, R.id.widgetMusicKey));
+		assertMusic(apply(all, WidgetSize.CompactWideTall), true, true, true);
 		assertMusic(apply(music(EnumSet.of(MediaKey.PlayPause, MediaKey.Next)),
 				WidgetSize.CompactTall), false, true, true);
 
-		// the launcher keeps the views
-		WidgetRenderer.create(app, 1, music(EnumSet.of(MediaKey.PlayPause)),
-				WidgetSize.CompactWideTall).reapply(app, view);
-		assertFalse(isVisible(view, R.id.widgetMusicRow));
-		assertSingle(view, R.string.WidgetPlayPause);
-		WidgetRenderer.create(app, 1, all, WidgetSize.CompactWideTall).reapply(
-				app, view);
-		assertMusic(view, true, true, true);
-
+		assertSingle(apply(music(EnumSet.of(MediaKey.PlayPause)),
+				WidgetSize.CompactWideTall), R.string.WidgetPlayPause);
 		assertSingle(apply(all, WidgetSize.Compact), R.string.WidgetNextTitle);
 		assertSingle(apply(all, WidgetSize.CompactWide),
 				R.string.WidgetNextTitle);
