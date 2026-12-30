@@ -91,7 +91,7 @@
 	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
-		android:layout_weight="1"
+		android:layout_weight="1.25"
 		android:baselineAligned="false"
 		android:orientation="horizontal">
 		<LinearLayout
@@ -121,15 +121,6 @@
 				android:scaleType="center"
 				android:src="@drawable/plus" />
 		</LinearLayout>
-		<ImageView
-			android:id="@+id/widgetMute"
-			android:layout_width="0dp"
-			android:layout_height="match_parent"
-			android:layout_weight="1"
-			android:background="@drawable/round_button"
-			android:contentDescription="@string/Mute"
-			android:scaleType="center"
-			android:src="@drawable/volume_mute" />
 	</LinearLayout>
 	<LinearLayout
 		android:layout_width="match_parent"
@@ -141,7 +132,10 @@
 			android:id="@+id/widgetKey1"
 			android:layout_width="0dp"
 			android:layout_height="match_parent"
-			android:layout_weight="2"
+			android:layout_weight="3"
+			android:autoSizeMaxTextSize="14sp"
+			android:autoSizeMinTextSize="9sp"
+			android:autoSizeTextType="uniform"
 			android:background="@drawable/custom_button"
 			android:ellipsize="end"
 			android:gravity="center"
@@ -149,6 +143,15 @@
 			android:text="@string/WidgetPreviewMacro1"
 			android:textColor="@color/button_text"
 			android:textSize="14sp" />
+		<ImageView
+			android:id="@+id/widgetMute"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="2"
+			android:background="@drawable/round_button"
+			android:contentDescription="@string/Mute"
+			android:scaleType="center"
+			android:src="@drawable/volume_mute" />
 	</LinearLayout>
 	<LinearLayout
 		android:layout_width="match_parent"
