@@ -268,6 +268,8 @@ public final class WidgetSettingsTest {
 		assertEquals(Arrays.asList("Reader"), getOffered(activity,
 				RestorableDialog.WIDGET_MUSIC_APP_MORE));
 
+		choose(activity, R.id.btnWidgetMusicApp, "Player");
+		assertTrue(text(activity, R.id.btnWidgetMusicApp).endsWith("Player"));
 		chooseOther(activity, "Reader");
 		assertTrue(text(activity, R.id.btnWidgetMusicApp).endsWith("Reader"));
 		assertTrue("what is chosen is not hidden", getOffered(activity,
