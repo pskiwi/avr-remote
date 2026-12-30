@@ -267,7 +267,9 @@ public final class WidgetSettingsActivity extends Activity {
 						.getInt(INDEX))
 						: id == RestorableDialog.WIDGET_MUSIC ? createMusicDialog()
 								: id == RestorableDialog.WIDGET_MUSIC_APP ? createMusicAppDialog()
-										: null;
+										: id == RestorableDialog.WIDGET_MUSIC_APP_MORE
+												? createMoreMusicAppsDialog()
+												: null;
 	}
 
 	/** Each one is applied at once, the preview behind it shows the result. */
@@ -286,20 +288,58 @@ public final class WidgetSettingsActivity extends Activity {
 				getString(R.string.WidgetMusicKeys));
 	}
 
+	/** The music apps and the chosen one, the others are one step further. */
 	private Dialog createMusicAppDialog() {
-		final List<MusicApp> apps = MusicApp.getAll(this);
-		final String[] names = new String[apps.size() + 1];
-		names[0] = getString(R.string.WidgetMusicAppAuto);
-		for (int i = 1; i < names.length; i++) {
-			names[i] = apps.get(i - 1).name;
+		final List<MusicApp> apps = new ArrayList<MusicApp>();
+		final List<MusicApp> all = MusicApp.getAll(this);
+		for (MusicApp app : all) {
+			if (isOffered(app)) {
+				apps.add(app);
+			}
+		}
+		final List<String> names = getNames(apps);
+		names.add(0, getString(R.string.WidgetMusicAppAuto));
+		if (apps.size() < all.size()) {
+			names.add(getString(R.string.WidgetMusicAppMore));
 		}
 		return RestorableDialog.createList(this,
 				RestorableDialog.WIDGET_MUSIC_APP,
-				new AlertDialog.Builder(this).setItems(names,
-						(dialog, which) -> choose(config.withMusicApp(which == 0
-								? "" : apps.get(which - 1).receiver
-										.getPackageName()))),
+				new AlertDialog.Builder(this).setItems(names
+						.toArray(new String[0]), (dialog, which) -> {
+					if (which > apps.size()) {
+						RestorableDialog.show(this,
+								RestorableDialog.WIDGET_MUSIC_APP_MORE,
+								new Bundle());
+					} else {
+						choose(config.withMusicApp(which == 0 ? "" : apps.get(
+								which - 1).receiver.getPackageName()));
+					}
+				}), getString(R.string.WidgetMusicApp));
+	}
+
+	private Dialog createMoreMusicAppsDialog() {
+		final List<MusicApp> apps = MusicApp.getAll(this);
+		apps.removeIf(this::isOffered);
+		return RestorableDialog.createList(this,
+				RestorableDialog.WIDGET_MUSIC_APP_MORE,
+				new AlertDialog.Builder(this).setItems(getNames(apps).toArray(
+						new String[0]), (dialog, which) -> choose(config
+						.withMusicApp(apps.get(which).receiver
+								.getPackageName()))),
 				getString(R.string.WidgetMusicApp));
+	}
+
+	private boolean isOffered(MusicApp app) {
+		return app.receiver.getPackageName().equals(config.musicApp)
+				|| app.isMusic(this);
+	}
+
+	private static List<String> getNames(List<MusicApp> apps) {
+		final List<String> ret = new ArrayList<String>();
+		for (MusicApp app : apps) {
+			ret.add(app.name);
+		}
+		return ret;
 	}
 
 	private Dialog createZoneDialog() {

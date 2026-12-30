@@ -77,6 +77,7 @@ public final class RestorableDialog {
 	public static final int WIDGET_KEY = 20;
 	public static final int WIDGET_MUSIC = 21;
 	public static final int WIDGET_MUSIC_APP = 22;
+	public static final int WIDGET_MUSIC_APP_MORE = 23;
 
 	/**
 	 * Oeffnet den Dialog, den onCreateDialog(id, args) der Activity baut.

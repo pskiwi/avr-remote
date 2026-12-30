@@ -16,6 +16,8 @@
  */
 package de.pskiwi.avrremote.widget;
 
+import android.os.Build;
+import java.util.ArrayList;
 import org.robolectric.shadows.ShadowPackageManager;
 import android.view.KeyEvent;
 import android.media.AudioManager;
@@ -205,7 +207,7 @@ public final class WidgetSettingsTest {
 		assertEquals("only what accepts it from us", Arrays.asList("Player"),
 				MusicApp.getAll(app).stream().map(a -> a.name).collect(
 						Collectors.toList()));
-		choose(controller.get(), R.id.btnWidgetMusicApp, "Player");
+		chooseOther(controller.get(), "Player");
 		controller.recreate();
 		assertTrue(text(controller.get(), R.id.btnWidgetMusicApp).endsWith(
 				"Player"));
@@ -238,6 +240,67 @@ public final class WidgetSettingsTest {
 		assertEquals(2, getSentKeys().size());
 	}
 
+	@Test
+	public void theMusicAppsComeFirst() {
+		addMusicApp("com.example.reader", "Reader", true);
+		addMusicApp("com.example.player", "Player", true);
+		final ShadowPackageManager manager = Shadows.shadowOf(app
+				.getPackageManager());
+		final ComponentName main = new ComponentName("com.example.player",
+				"com.example.player.Main");
+		manager.addActivityIfNotPresent(main);
+		final IntentFilter filter = new IntentFilter(Intent.ACTION_MAIN);
+		filter.addCategory(Intent.CATEGORY_APP_MUSIC);
+		manager.addIntentFilterForActivity(main, filter);
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			addMusicApp("com.example.radio", "Radio", true,
+					ApplicationInfo.CATEGORY_AUDIO);
+		}
+		final WidgetSettingsActivity activity = open(widgetId).get();
+		choose(activity, R.id.btnWidgetKey1, app
+				.getString(R.string.WidgetNextTitle));
+		final String auto = app.getString(R.string.WidgetMusicAppAuto);
+		final String more = app.getString(R.string.WidgetMusicAppMore);
+		assertEquals(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? Arrays
+				.asList(auto, "Player", "Radio", more) : Arrays.asList(auto,
+				"Player", more), getOffered(activity,
+				RestorableDialog.WIDGET_MUSIC_APP));
+		assertEquals(Arrays.asList("Reader"), getOffered(activity,
+				RestorableDialog.WIDGET_MUSIC_APP_MORE));
+
+		chooseOther(activity, "Reader");
+		assertTrue(text(activity, R.id.btnWidgetMusicApp).endsWith("Reader"));
+		assertTrue("what is chosen is not hidden", getOffered(activity,
+				RestorableDialog.WIDGET_MUSIC_APP).contains("Reader"));
+		assertFalse("nothing more to show", getOffered(activity,
+				RestorableDialog.WIDGET_MUSIC_APP).contains(more));
+		choose(activity, R.id.btnWidgetMusicApp, auto);
+		assertTrue(text(activity, R.id.btnWidgetMusicApp).endsWith(auto));
+	}
+
+	private void chooseOther(WidgetSettingsActivity activity, String name) {
+		choose(activity, R.id.btnWidgetMusicApp, app
+				.getString(R.string.WidgetMusicAppMore));
+		assertEquals(RestorableDialog.WIDGET_MUSIC_APP_MORE, Shadows.shadowOf(
+				activity).getLastShownDialogId().intValue());
+		pick(activity, RestorableDialog.WIDGET_MUSIC_APP_MORE, new Bundle(),
+				name);
+	}
+
+	private static List<String> getOffered(WidgetSettingsActivity activity,
+			int id) {
+		final AlertDialog dialog = (AlertDialog) activity.onCreateDialog(id,
+				new Bundle());
+		dialog.show();
+		final ListView list = dialog.getListView();
+		final List<String> ret = new ArrayList<String>();
+		for (int i = 0; i < list.getCount(); i++) {
+			ret.add((String) list.getItemAtPosition(i));
+		}
+		dialog.dismiss();
+		return ret;
+	}
+
 	private void tapNext(int id) {
 		new WidgetProvider().onReceive(app, Shadows.shadowOf(
 				MediaKey.Next.createIntent(app, id)).getSavedIntent());
@@ -255,6 +318,11 @@ public final class WidgetSettingsTest {
 	}
 
 	private void addMusicApp(String name, String label, boolean exported) {
+		addMusicApp(name, label, exported, -1);
+	}
+
+	private void addMusicApp(String name, String label, boolean exported,
+			int category) {
 		final ActivityInfo receiver = new ActivityInfo();
 		receiver.packageName = name;
 		receiver.name = name + ".Receiver";
@@ -262,6 +330,9 @@ public final class WidgetSettingsTest {
 		receiver.applicationInfo = new ApplicationInfo();
 		receiver.applicationInfo.packageName = name;
 		receiver.applicationInfo.nonLocalizedLabel = label;
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			receiver.applicationInfo.category = category;
+		}
 		final PackageInfo info = new PackageInfo();
 		info.packageName = name;
 		info.applicationInfo = receiver.applicationInfo;
@@ -376,6 +447,11 @@ public final class WidgetSettingsTest {
 				: button == R.id.btnWidgetMusic ? RestorableDialog.WIDGET_MUSIC
 				: button == R.id.btnWidgetMusicApp ? RestorableDialog.WIDGET_MUSIC_APP
 				: RestorableDialog.WIDGET_KEY, id);
+		pick(activity, id, args, name);
+	}
+
+	private static void pick(WidgetSettingsActivity activity, int id,
+			Bundle args, String name) {
 		final AlertDialog dialog = (AlertDialog) activity.onCreateDialog(id,
 				args);
 		dialog.show();

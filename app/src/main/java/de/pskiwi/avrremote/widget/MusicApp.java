@@ -23,8 +23,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.os.Build;
 
 /**
  * An app that can be sent the {@link MediaKey}s directly. Left to itself Android
@@ -38,6 +40,19 @@ final class MusicApp {
 		return query(ctx, new Intent(Intent.ACTION_MEDIA_BUTTON));
 	}
 
+	/**
+	 * File managers, readers and messengers take media keys as well. Not every
+	 * music app says that it is one, so the others have to stay available.
+	 */
+	boolean isMusic(Context ctx) {
+		return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+				&& category == ApplicationInfo.CATEGORY_AUDIO
+				|| !ctx.getPackageManager().queryIntentActivities(new Intent(
+						Intent.ACTION_MAIN).addCategory(
+						Intent.CATEGORY_APP_MUSIC).setPackage(
+						receiver.getPackageName()), 0).isEmpty();
+	}
+
 	private static List<MusicApp> query(Context ctx, Intent intent) {
 		final List<MusicApp> ret = new ArrayList<MusicApp>();
 		final PackageManager manager = ctx.getPackageManager();
@@ -48,7 +63,9 @@ final class MusicApp {
 							.getPackageName().equals(receiver.packageName))) {
 				ret.add(new MusicApp(new ComponentName(receiver.packageName,
 						receiver.name), receiver.applicationInfo.loadLabel(
-						manager).toString()));
+						manager).toString(), Build.VERSION.SDK_INT
+						>= Build.VERSION_CODES.O ? receiver.applicationInfo.category
+						: UNDEFINED));
 			}
 		}
 		ret.sort((a, b) -> a.name.compareToIgnoreCase(b.name));
@@ -66,11 +83,16 @@ final class MusicApp {
 		return found.isEmpty() ? null : found.get(0);
 	}
 
-	private MusicApp(ComponentName receiver, String name) {
+	private MusicApp(ComponentName receiver, String name, int category) {
 		this.receiver = receiver;
 		this.name = name;
+		this.category = category;
 	}
 
 	final ComponentName receiver;
 	final String name;
+	/** of {@link ApplicationInfo} */
+	private final int category;
+
+	private static final int UNDEFINED = -1;
 }

@@ -455,6 +455,7 @@
 	<string name="WidgetMusicKeys">Musiktasten</string>
 	<string name="WidgetMusicApp">Musik-App</string>
 	<string name="WidgetMusicAppAuto">Automatisch</string>
+	<string name="WidgetMusicAppMore">Weitere Apps</string>
 	<string name="WidgetPlayPause">Musik anhalten und fortsetzen</string>
 	<string name="WidgetPreviousTitle">Voriger Titel</string>
 	<string name="WidgetNextTitle">Nächster Titel</string>
