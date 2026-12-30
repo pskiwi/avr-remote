@@ -17,6 +17,7 @@
 package de.pskiwi.avrremote.widget;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import android.app.Activity;
@@ -86,6 +87,9 @@ public final class WidgetSettingsActivity extends Activity {
 		findViewById(R.id.btnWidgetMusic).setOnClickListener(
 				v -> RestorableDialog.show(this, RestorableDialog.WIDGET_MUSIC,
 						new Bundle()));
+		findViewById(R.id.btnWidgetMusicApp).setOnClickListener(
+				v -> RestorableDialog.show(this,
+						RestorableDialog.WIDGET_MUSIC_APP, new Bundle()));
 		findViewById(R.id.btnWidgetDone).setOnClickListener(v -> done());
 	}
 
@@ -159,6 +163,7 @@ public final class WidgetSettingsActivity extends Activity {
 		}
 		outState.putInt(ZONE, config.zone.getZoneNumber());
 		outState.putInt(MUSIC, WidgetConfig.toInt(config.music));
+		outState.putString(MUSIC_APP, config.musicApp);
 		for (int i = 0; i < config.keys.length; i++) {
 			outState.putInt(MACRO + i, config.keys[i].macroNr);
 			outState.putString(INPUT + i, config.keys[i].input);
@@ -174,7 +179,8 @@ public final class WidgetSettingsActivity extends Activity {
 					state.getString(INPUT + i), state.getString(NAME + i));
 		}
 		return new WidgetConfig(Zone.fromNumber(state.getInt(ZONE)), keys)
-				.withMusic(WidgetConfig.toMusic(state.getInt(MUSIC)));
+				.withMusic(WidgetConfig.toMusic(state.getInt(MUSIC)))
+				.withMusicApp(state.getString(MUSIC_APP));
 	}
 
 	private void show() {
@@ -199,6 +205,12 @@ public final class WidgetSettingsActivity extends Activity {
 				R.string.WidgetMusicKeys), names.isEmpty() ? getString(
 				R.string.WidgetOff) : TextUtils.join(", ", names)));
 		music.setVisibility(compact ? View.VISIBLE : View.GONE);
+		final Button musicApp = findViewById(R.id.btnWidgetMusicApp);
+		final MusicApp chosen = MusicApp.find(this, config.musicApp);
+		musicApp.setText(LabelledText.labelAbove(getString(
+				R.string.WidgetMusicApp), chosen == null ? getString(
+				R.string.WidgetMusicAppAuto) : chosen.name));
+		musicApp.setVisibility(hasMusicKey() ? View.VISIBLE : View.GONE);
 		final FrameLayout preview = findViewById(R.id.widgetPreview);
 		if (compact) {
 			final ViewGroup.LayoutParams params = preview.getLayoutParams();
@@ -212,6 +224,14 @@ public final class WidgetSettingsActivity extends Activity {
 						.CompactTall : WidgetSize.Large).apply(this, preview);
 		disable(view);
 		preview.addView(view);
+	}
+
+	private boolean hasMusicKey() {
+		if (compact) {
+			return !config.music.isEmpty() || config.keys[0].getMedia() != null;
+		}
+		return Arrays.stream(config.keys).anyMatch(
+				key -> key.getMedia() != null);
 	}
 
 	/** A picture of the widget, its keys do nothing here. */
@@ -246,7 +266,8 @@ public final class WidgetSettingsActivity extends Activity {
 				: id == RestorableDialog.WIDGET_KEY ? createKeyDialog(args
 						.getInt(INDEX))
 						: id == RestorableDialog.WIDGET_MUSIC ? createMusicDialog()
-								: null;
+								: id == RestorableDialog.WIDGET_MUSIC_APP ? createMusicAppDialog()
+										: null;
 	}
 
 	/** Each one is applied at once, the preview behind it shows the result. */
@@ -263,6 +284,22 @@ public final class WidgetSettingsActivity extends Activity {
 						(dialog, which, on) -> choose(config.withMusic(
 								keys[which], on))),
 				getString(R.string.WidgetMusicKeys));
+	}
+
+	private Dialog createMusicAppDialog() {
+		final List<MusicApp> apps = MusicApp.getAll(this);
+		final String[] names = new String[apps.size() + 1];
+		names[0] = getString(R.string.WidgetMusicAppAuto);
+		for (int i = 1; i < names.length; i++) {
+			names[i] = apps.get(i - 1).name;
+		}
+		return RestorableDialog.createList(this,
+				RestorableDialog.WIDGET_MUSIC_APP,
+				new AlertDialog.Builder(this).setItems(names,
+						(dialog, which) -> choose(config.withMusicApp(which == 0
+								? "" : apps.get(which - 1).receiver
+										.getPackageName()))),
+				getString(R.string.WidgetMusicApp));
 	}
 
 	private Dialog createZoneDialog() {
@@ -341,6 +378,7 @@ public final class WidgetSettingsActivity extends Activity {
 	static final String INDEX = "index";
 	private static final String ZONE = "zone";
 	private static final String MUSIC = "music";
+	private static final String MUSIC_APP = "musicApp";
 	private static final String MACRO = "macro";
 	private static final String INPUT = "input";
 	private static final String NAME = "name";

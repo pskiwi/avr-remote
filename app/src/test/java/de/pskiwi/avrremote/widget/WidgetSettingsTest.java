@@ -16,6 +16,15 @@
  */
 package de.pskiwi.avrremote.widget;
 
+import org.robolectric.shadows.ShadowPackageManager;
+import android.view.KeyEvent;
+import android.media.AudioManager;
+import android.content.pm.ResolveInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.ActivityInfo;
+import java.util.stream.Collectors;
+import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -182,6 +191,89 @@ public final class WidgetSettingsTest {
 		assertEquals(Arrays.asList(MediaKey.Next, null, null), shown.mediaKeys);
 	}
 
+	@Test
+	public void theMusicKeysGoToTheChosenApp() {
+		addMusicApp("com.example.player", "Player", true);
+		addMusicApp("com.example.hidden", "Hidden", false);
+		final ActivityController<WidgetSettingsActivity> controller = open(widgetId);
+		assertEquals("no music key yet", View.GONE, controller.get()
+				.findViewById(R.id.btnWidgetMusicApp).getVisibility());
+		choose(controller.get(), R.id.btnWidgetKey1, app
+				.getString(R.string.WidgetNextTitle));
+		assertEquals(View.VISIBLE, controller.get().findViewById(
+				R.id.btnWidgetMusicApp).getVisibility());
+		assertEquals("only what accepts it from us", Arrays.asList("Player"),
+				MusicApp.getAll(app).stream().map(a -> a.name).collect(
+						Collectors.toList()));
+		choose(controller.get(), R.id.btnWidgetMusicApp, "Player");
+		controller.recreate();
+		assertTrue(text(controller.get(), R.id.btnWidgetMusicApp).endsWith(
+				"Player"));
+		controller.get().findViewById(R.id.btnWidgetDone).performClick();
+
+		tapNext(widgetId);
+		assertEquals("not left to Android", 0, getSystemKeys());
+		final List<Intent> sent = getSentKeys();
+		assertEquals(2, sent.size());
+		for (int i = 0; i < 2; i++) {
+			assertEquals(new ComponentName("com.example.player",
+					"com.example.player.Receiver"), sent.get(i).getComponent());
+			final KeyEvent event = sent.get(i).getParcelableExtra(
+					Intent.EXTRA_KEY_EVENT);
+			assertEquals(KeyEvent.KEYCODE_MEDIA_NEXT, event.getKeyCode());
+			assertEquals(i == 0 ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP,
+					event.getAction());
+		}
+
+		tapNext(addWidget(app));
+		assertEquals("another widget without a choice", 2, getSystemKeys());
+		assertEquals(2, getSentKeys().size());
+
+		Shadows.shadowOf(app.getPackageManager())
+				.removeResolveInfosForIntent(new Intent(
+						Intent.ACTION_MEDIA_BUTTON), "com.example.player");
+		tapNext(widgetId);
+		assertEquals("uninstalled", 4, getSystemKeys());
+		assertEquals(2, getSentKeys().size());
+	}
+
+	private void tapNext(int id) {
+		new WidgetProvider().onReceive(app, Shadows.shadowOf(
+				MediaKey.Next.createIntent(app, id)).getSavedIntent());
+	}
+
+	private int getSystemKeys() {
+		return Shadows.shadowOf(app.getSystemService(AudioManager.class))
+				.getDispatchedMediaKeyEvents().size();
+	}
+
+	private List<Intent> getSentKeys() {
+		return Shadows.shadowOf(app).getBroadcastIntents().stream().filter(
+				i -> Intent.ACTION_MEDIA_BUTTON.equals(i.getAction())).collect(
+				Collectors.toList());
+	}
+
+	private void addMusicApp(String name, String label, boolean exported) {
+		final ActivityInfo receiver = new ActivityInfo();
+		receiver.packageName = name;
+		receiver.name = name + ".Receiver";
+		receiver.exported = exported;
+		receiver.applicationInfo = new ApplicationInfo();
+		receiver.applicationInfo.packageName = name;
+		receiver.applicationInfo.nonLocalizedLabel = label;
+		final PackageInfo info = new PackageInfo();
+		info.packageName = name;
+		info.applicationInfo = receiver.applicationInfo;
+		info.receivers = new ActivityInfo[] { receiver };
+		final ShadowPackageManager manager = Shadows.shadowOf(app
+				.getPackageManager());
+		manager.installPackage(info);
+		final ResolveInfo resolved = new ResolveInfo();
+		resolved.activityInfo = receiver;
+		manager.addResolveInfoForIntent(new Intent(Intent.ACTION_MEDIA_BUTTON),
+				resolved);
+	}
+
 	/** The launcher does not add the widget then. */
 	@Test
 	public void leavingItChangesNothing() {
@@ -279,6 +371,7 @@ public final class WidgetSettingsTest {
 		final int id = Shadows.shadowOf(activity).getLastShownDialogId();
 		assertEquals(button == R.id.btnWidgetZone ? RestorableDialog.WIDGET_ZONE
 				: button == R.id.btnWidgetMusic ? RestorableDialog.WIDGET_MUSIC
+				: button == R.id.btnWidgetMusicApp ? RestorableDialog.WIDGET_MUSIC_APP
 				: RestorableDialog.WIDGET_KEY, id);
 		final AlertDialog dialog = (AlertDialog) activity.onCreateDialog(id,
 				args);

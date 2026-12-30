@@ -166,7 +166,7 @@ public final class WidgetController {
 		final MediaKey media = WidgetCommand.getMedia(action, config);
 		if (media != null && !isReceiverPlaying(config.zone)) {
 			// drawn before that was known
-			media.send(app);
+			media.send(app, config.musicApp);
 			refreshNow(true);
 			if (session == null) {
 				onEnd.run();

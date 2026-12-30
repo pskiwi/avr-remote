@@ -23,6 +23,13 @@
     <!-- WidgetService: some seconds after a tap on the home screen widget -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
+    <!-- The apps to choose from for the music keys of the widget (MusicApp) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MEDIA_BUTTON" />
+        </intent>
+    </queries>
+
     <application
         android:name="AVRApplication"
         android:allowBackup="true"

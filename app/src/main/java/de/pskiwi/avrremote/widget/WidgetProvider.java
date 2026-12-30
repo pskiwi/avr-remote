@@ -34,7 +34,9 @@ public class WidgetProvider extends AppWidgetProvider {
 	public void onReceive(Context context, Intent intent) {
 		final MediaKey key = MediaKey.fromIntentAction(intent.getAction());
 		if (key != null) {
-			key.send(context);
+			key.send(context, WidgetConfig.load(context, intent.getIntExtra(
+					AppWidgetManager.EXTRA_APPWIDGET_ID,
+					AppWidgetManager.INVALID_APPWIDGET_ID)).musicApp);
 		} else {
 			super.onReceive(context, intent);
 		}

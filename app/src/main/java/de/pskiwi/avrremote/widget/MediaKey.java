@@ -17,6 +17,7 @@
 package de.pskiwi.avrremote.widget;
 
 import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
@@ -27,8 +28,8 @@ import de.pskiwi.avrremote.log.Logger;
 
 /**
  * Keys for the music app of this device, like those of a headset, without a
- * connection or a service. Android decides which app gets them: the one that
- * plays or has played last. While the receiver plays itself, the widget has them
+ * connection or a service. They go to the app chosen for the widget. Without a
+ * choice Android decides: the one that last played sound on this device. While the receiver plays itself, the widget has them
  * go there instead, see {@link WidgetSession}.
  */
 public enum MediaKey {
@@ -48,9 +49,11 @@ public enum MediaKey {
 		this.name = name;
 	}
 
-	PendingIntent createIntent(Context ctx) {
-		return PendingIntent.getBroadcast(ctx, 0, new Intent(ctx,
-				WidgetProvider.class).setAction(ACTION + name()),
+	PendingIntent createIntent(Context ctx, int widgetId) {
+		// the extra alone would not tell two widgets apart
+		return PendingIntent.getBroadcast(ctx, widgetId, new Intent(ctx,
+				WidgetProvider.class).setAction(ACTION + name()).putExtra(
+				AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
 				PendingIntent.FLAG_IMMUTABLE);
 	}
 
@@ -77,11 +80,36 @@ public enum MediaKey {
 	public void send(Context ctx) {
 		Logger.info("media key " + this);
 		final AudioManager manager = ctx.getSystemService(AudioManager.class);
-		final long now = SystemClock.uptimeMillis();
-		for (int action : new int[] { KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP }) {
-			manager.dispatchMediaKeyEvent(new KeyEvent(now, now, action,
-					keyCode, 0));
+		for (KeyEvent event : createEvents()) {
+			manager.dispatchMediaKeyEvent(event);
 		}
+	}
+
+	/**
+	 * @param packageName
+	 *            of the app, empty or no longer installed: Android decides
+	 */
+	void send(Context ctx, String packageName) {
+		final MusicApp app = MusicApp.find(ctx, packageName);
+		if (app == null) {
+			send(ctx);
+			return;
+		}
+		Logger.info("media key " + this + " to the chosen app");
+		for (KeyEvent event : createEvents()) {
+			ctx.sendBroadcast(new Intent(Intent.ACTION_MEDIA_BUTTON)
+					.setComponent(app.receiver)
+					.addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+					.putExtra(Intent.EXTRA_KEY_EVENT, event));
+		}
+	}
+
+	/** pressed and released */
+	private KeyEvent[] createEvents() {
+		final long now = SystemClock.uptimeMillis();
+		return new KeyEvent[] {
+				new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0),
+				new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0) };
 	}
 
 	private final int keyCode;

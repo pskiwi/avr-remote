@@ -330,7 +330,8 @@ public final class WidgetRendererTest {
 		view.findViewById(R.id.widgetKey1).performClick();
 		view.findViewById(R.id.widgetMusicKey).performClick();
 		ShadowLooper.idleMainLooper();
-		final Intent sent = Shadows.shadowOf(MediaKey.Next.createIntent(app))
+		final Intent sent = Shadows.shadowOf(MediaKey.Next.createIntent(app,
+				1))
 				.getSavedIntent();
 		assertEquals("one for each of the two keys", 2, Shadows.shadowOf(app)
 				.getBroadcastIntents().stream().filter(sent::filterEquals)

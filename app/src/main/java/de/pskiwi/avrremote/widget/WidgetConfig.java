@@ -69,12 +69,14 @@ final class WidgetConfig {
 	}
 
 	WidgetConfig(Zone zone, Key... keys) {
-		this(zone, EnumSet.of(MediaKey.Next), keys);
+		this(zone, EnumSet.of(MediaKey.Next), "", keys);
 	}
 
-	private WidgetConfig(Zone zone, Set<MediaKey> music, Key... keys) {
+	private WidgetConfig(Zone zone, Set<MediaKey> music, String musicApp,
+			Key... keys) {
 		this.zone = zone;
 		this.music = music;
+		this.musicApp = musicApp;
 		this.keys = keys;
 	}
 
@@ -90,7 +92,8 @@ final class WidgetConfig {
 		}
 		return new WidgetConfig(Zone.fromNumber(prefs.getInt(
 				key(widgetId, ZONE), 0)), toMusic(prefs.getInt(
-				key(widgetId, MUSIC), toInt(EnumSet.of(MediaKey.Next)))), keys);
+				key(widgetId, MUSIC), toInt(EnumSet.of(MediaKey.Next)))),
+				prefs.getString(key(widgetId, MUSIC_APP), ""), keys);
 	}
 
 	void save(Context ctx, int widgetId) {
@@ -98,6 +101,7 @@ final class WidgetConfig {
 		remove(editor, widgetId);
 		editor.putInt(key(widgetId, ZONE), zone.getZoneNumber());
 		editor.putInt(key(widgetId, MUSIC), toInt(music));
+		editor.putString(key(widgetId, MUSIC_APP), musicApp);
 		for (int i = 0; i < KEYS; i++) {
 			if (!keys[i].isInput()) {
 				editor.putInt(key(widgetId, MACRO + i), keys[i].macroNr);
@@ -142,6 +146,7 @@ final class WidgetConfig {
 	private static void remove(SharedPreferences.Editor editor, int widgetId) {
 		editor.remove(key(widgetId, ZONE));
 		editor.remove(key(widgetId, MUSIC));
+		editor.remove(key(widgetId, MUSIC_APP));
 		for (int i = 0; i < KEYS; i++) {
 			for (String s : new String[] { MACRO, INPUT, NAME }) {
 				editor.remove(key(widgetId, s + i));
@@ -150,11 +155,15 @@ final class WidgetConfig {
 	}
 
 	WidgetConfig withZone(Zone newZone) {
-		return new WidgetConfig(newZone, music, keys);
+		return new WidgetConfig(newZone, music, musicApp, keys);
 	}
 
 	WidgetConfig withMusic(Set<MediaKey> newMusic) {
-		return new WidgetConfig(zone, newMusic, keys);
+		return new WidgetConfig(zone, newMusic, musicApp, keys);
+	}
+
+	WidgetConfig withMusicApp(String packageName) {
+		return new WidgetConfig(zone, music, packageName, keys);
 	}
 
 	WidgetConfig withMusic(MediaKey key, boolean chosen) {
@@ -193,7 +202,7 @@ final class WidgetConfig {
 	WidgetConfig withKey(int index, Key key) {
 		final Key[] ret = Arrays.copyOf(keys, KEYS);
 		ret[index] = key;
-		return new WidgetConfig(zone, music, ret);
+		return new WidgetConfig(zone, music, musicApp, ret);
 	}
 
 	private static String key(int widgetId, String name) {
@@ -207,11 +216,14 @@ final class WidgetConfig {
 	final Zone zone;
 	/** Which of them the small widget has beside its key, in their order */
 	final Set<MediaKey> music;
+	/** Package that gets the music keys, empty: Android decides */
+	final String musicApp;
 	final Key[] keys;
 
 	static final int KEYS = 3;
 	private static final String ZONE = "zone";
 	private static final String MUSIC = "music";
+	private static final String MUSIC_APP = "musicApp";
 	private static final String MACRO = "macro";
 	private static final String INPUT = "input";
 	private static final String NAME = "name";

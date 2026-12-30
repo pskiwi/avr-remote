@@ -1,0 +1,69 @@
+/*
+ * Copyright the original author or authors.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package de.pskiwi.avrremote.widget;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+
+/**
+ * An app that can be sent the {@link MediaKey}s directly. Left to itself Android
+ * gives them to the app that last played sound on this device, which is another
+ * one if the music plays on a Chromecast.
+ */
+final class MusicApp {
+
+	/** All of them, by name. The manifest declares what makes them visible. */
+	static List<MusicApp> getAll(Context ctx) {
+		final List<MusicApp> ret = new ArrayList<MusicApp>();
+		final PackageManager manager = ctx.getPackageManager();
+		for (ResolveInfo info : manager.queryBroadcastReceivers(new Intent(
+				Intent.ACTION_MEDIA_BUTTON), 0)) {
+			final ActivityInfo receiver = info.activityInfo;
+			if (receiver.exported && receiver.permission == null
+					&& ret.stream().noneMatch(app -> app.receiver
+							.getPackageName().equals(receiver.packageName))) {
+				ret.add(new MusicApp(new ComponentName(receiver.packageName,
+						receiver.name), receiver.applicationInfo.loadLabel(
+						manager).toString()));
+			}
+		}
+		ret.sort((a, b) -> a.name.compareToIgnoreCase(b.name));
+		return ret;
+	}
+
+	/** @return null if none is chosen or it is gone */
+	static MusicApp find(Context ctx, String packageName) {
+		return packageName.isEmpty() ? null : getAll(ctx).stream().filter(
+				app -> app.receiver.getPackageName().equals(packageName))
+				.findFirst().orElse(null);
+	}
+
+	private MusicApp(ComponentName receiver, String name) {
+		this.receiver = receiver;
+		this.name = name;
+	}
+
+	final ComponentName receiver;
+	final String name;
+}

@@ -251,7 +251,7 @@ final class WidgetSession {
 		final NetDisplay player = on ? app.getDisplayManager().getPlayer(
 				command.zone) : null;
 		if (player == null) {
-			command.media.send(app);
+			command.media.send(app, command.musicApp);
 		} else if (command.media == MediaKey.Previous) {
 			player.skipMinus();
 		} else if (command.media == MediaKey.Next) {
@@ -358,7 +358,7 @@ final class WidgetSession {
 		if (result == WidgetStatus.OtherNetwork) {
 			// away from the receiver they can only be meant for this device
 			pending.stream().filter(c -> c.kind == Kind.Media).forEach(
-					c -> c.media.send(app));
+					c -> c.media.send(app, c.musicApp));
 		}
 		// before hanging up, the listeners should already see the session gone
 		onEnd.accept(result);

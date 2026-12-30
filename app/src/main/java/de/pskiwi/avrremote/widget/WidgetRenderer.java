@@ -235,7 +235,8 @@ final class WidgetRenderer {
 	private static PendingIntent createIntent(Context ctx, MediaKey key,
 			int widgetId, WidgetContent c) {
 		return c.receiverPlays ? WidgetService.createIntent(ctx, WidgetAction
-				.valueOf(key.name()), widgetId) : key.createIntent(ctx);
+				.valueOf(key.name()), widgetId) : key.createIntent(ctx,
+				widgetId);
 	}
 
 	private static boolean hasMusicRow(Set<MediaKey> music, WidgetSize size) {

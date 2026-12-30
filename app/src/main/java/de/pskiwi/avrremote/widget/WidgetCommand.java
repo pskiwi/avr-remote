@@ -28,15 +28,16 @@ final class WidgetCommand {
 	static WidgetCommand create(WidgetAction action, WidgetConfig config) {
 		final MediaKey media = getMedia(action, config);
 		if (media != null) {
-			return new WidgetCommand(Kind.Media, config.zone, 0, "", media);
+			return new WidgetCommand(Kind.Media, config.zone, 0, "", media,
+					config.musicApp);
 		}
 		if (action.getKeyIndex() < 0) {
 			return new WidgetCommand(Kind.valueOf(action.name()), config.zone,
-					0, "", null);
+					0, "", null, "");
 		}
 		final WidgetConfig.Key key = config.keys[action.getKeyIndex()];
 		return new WidgetCommand(key.macroNr > 0 ? Kind.Macro : Kind.Input,
-				config.zone, key.macroNr, key.input, null);
+				config.zone, key.macroNr, key.input, null, "");
 	}
 
 	/** null if the tapped key is none for music */
@@ -46,12 +47,13 @@ final class WidgetCommand {
 	}
 
 	private WidgetCommand(Kind kind, Zone zone, int macroNr, String input,
-			MediaKey media) {
+			MediaKey media, String musicApp) {
 		this.kind = kind;
 		this.zone = zone;
 		this.macroNr = macroNr;
 		this.input = input;
 		this.media = media;
+		this.musicApp = musicApp;
 	}
 
 	/** Tapped twice, these should still happen only once. */
@@ -73,4 +75,6 @@ final class WidgetCommand {
 	final String input;
 	/** null for the other kinds */
 	final MediaKey media;
+	/** see {@link WidgetConfig#musicApp} */
+	final String musicApp;
 }
