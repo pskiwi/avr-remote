@@ -77,6 +77,13 @@ public final class WidgetController {
 			// the process is killed then, nobody could take back a "connected".
 			final boolean wasLive = live;
 			live = connected && reported && app.getActiveHandler().isInUse();
+			if (wasLive && !live && !inputRead) {
+				// from an earlier connection, it must not get the new time
+				values.setInput("");
+			}
+			if (!connected) {
+				inputRead = false;
+			}
 			values.commit(System.currentTimeMillis(), wasLive && !live, !live);
 		}
 
@@ -85,6 +92,13 @@ public final class WidgetController {
 			values.commit(System.currentTimeMillis(), live, true);
 			live = false;
 			reported = false;
+			inputRead = false;
+		}
+
+		/** A live one has to be from this connection. */
+		String getInputName() {
+			return values.getInput().isEmpty() || live && !inputRead ? ""
+					: inputNames.get(values.getInput());
 		}
 
 		private void readValues(AbstractSwitch power) {
@@ -106,7 +120,14 @@ public final class WidgetController {
 					&& (session == null || session.isInputAsked(zone))) {
 				values.setReceiverPlays(app.getDisplayManager().getPlayer(
 						zone) != null);
-				values.setInput(getInputName(state));
+				InputSelect input = state.getState(InputSelect.class);
+				if (input.isSource()) {
+					// the zone follows the main zone
+					input = app.getAvrState().getState(Zone.Main,
+							InputSelect.class);
+				}
+				values.setInput(input.getSelected());
+				inputRead = true;
 			}
 		}
 
@@ -114,11 +135,14 @@ public final class WidgetController {
 		private final WidgetValues values;
 		/** The receiver has answered on this connection. */
 		private boolean reported;
+		/** Also the input, which is asked for last. */
+		private boolean inputRead;
 		private boolean live;
 	}
 
 	public WidgetController(AVRApplication app) {
 		this.app = app;
+		inputNames = new InputNames(app);
 		for (Zone zone : Zone.values()) {
 			views.put(zone, new ZoneView(zone));
 			app.getAvrState().getZone(zone).setObserver(this::refresh);
@@ -246,6 +270,10 @@ public final class WidgetController {
 			}
 		}
 
+		inputNames.update(app.getModelConfigurator().getConnectionConfig()
+				.toString(), getInputs(), app.getModelConfigurator()
+				.hasXMLInfo());
+
 		final Map<Integer, WidgetContent> last = new HashMap<Integer, WidgetContent>(
 				shown);
 		shown.clear();
@@ -302,7 +330,7 @@ public final class WidgetController {
 				.getModel().getName(), config.zone, config.zone == Zone.Main ? null
 				: getZoneName(config.zone), values.isPowerKnown(),
 				values.isPower(), values.isMute(), values.getVolume(AVRSettings
-						.getVolumeDisplay(app) == VolumeDisplay.Absolute), values.getInput(),
+						.getVolumeDisplay(app) == VolumeDisplay.Absolute), view.getInputName(),
 				view.live ? 0 : values.getTime(), keys, usable, mediaKeys, config.music,
 				isReceiverPlaying(config.zone),
 				AVRSettings.getKeyStyle(app));
@@ -374,21 +402,6 @@ public final class WidgetController {
 		return key.name;
 	}
 
-	private String getInputName(ZoneState zone) {
-		InputSelect input = zone.getState(InputSelect.class);
-		if (input.isSource()) {
-			// the zone follows the main zone
-			input = app.getAvrState().getState(Zone.Main, InputSelect.class);
-		}
-		for (RenameResult name : getInputs()) {
-			if (name.getKey().equals(input.getSelected())) {
-				return name.getValue();
-			}
-		}
-		// hidden by the user, or not in the list of this model
-		return input.getSelectedDisplay();
-	}
-
 	/** As in the app, with the names the user has given and without hidden ones. */
 	List<RenameResult> getInputs() {
 		final Selection inputs = app.getAvrState().getZone(Zone.Main)
@@ -397,6 +410,7 @@ public final class WidgetController {
 	}
 
 	private final AVRApplication app;
+	private final InputNames inputNames;
 	private final Map<Zone, ZoneView> views = new EnumMap<Zone, ZoneView>(
 			Zone.class);
 	private final Map<Integer, WidgetContent> shown = new HashMap<Integer, WidgetContent>();

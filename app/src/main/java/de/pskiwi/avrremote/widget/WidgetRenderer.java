@@ -181,7 +181,13 @@ final class WidgetRenderer {
 		}
 		showMusicKeys(ctx, views, widgetId, c, size);
 		if (size.hasStatusLine()) {
-			views.setTextViewText(R.id.widgetStatusText, getStatusLine(ctx, c));
+			final String status = getStatusLine(ctx, c);
+			views.setTextViewText(R.id.widgetStatusText, status);
+			// the dot is not read out
+			views.setContentDescription(R.id.widgetStatusText,
+					c.status == WidgetStatus.Connected && hasInput(c) ? status
+							+ ", " + ctx.getString(R.string.WidgetConnected)
+							: status);
 			views.setViewVisibility(R.id.widgetStatusDot,
 					c.status.dot == 0 ? View.GONE : View.VISIBLE);
 			if (c.status.dot != 0) {
@@ -413,8 +419,13 @@ final class WidgetRenderer {
 	}
 
 	private static String shorten(String s, int length) {
-		return s.length() <= length ? s : s.substring(0, length - 1).trim()
-				+ "\u2026";
+		if (s.length() <= length) {
+			return s;
+		}
+		// not in the middle of an emoji
+		final int end = Character.isHighSurrogate(s.charAt(length - 2))
+				? length - 2 : length - 1;
+		return s.substring(0, end).trim() + "\u2026";
 	}
 
 	/**
@@ -444,7 +455,7 @@ final class WidgetRenderer {
 			R.id.widgetKey2, R.id.widgetKey3 };
 	private static final WidgetAction[] KEY_ACTIONS = { WidgetAction.Key1,
 			WidgetAction.Key2, WidgetAction.Key3 };
-	private static final int MAX_NAME = 18;
+	private static final int MAX_NAME = 20;
 	private static final int MIN_NAME = 5;
 	private static final String SEPARATOR = " \u00B7 ";
 }

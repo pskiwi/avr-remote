@@ -52,6 +52,7 @@ import de.pskiwi.avrremote.AVRSettings;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
 import de.pskiwi.avrremote.R;
 import de.pskiwi.avrremote.core.Macro;
+import de.pskiwi.avrremote.core.Selection;
 import de.pskiwi.avrremote.core.Zone;
 import de.pskiwi.avrremote.http.MediaRenderer;
 import de.pskiwi.avrremote.http.UPnPReceiver;
@@ -606,21 +607,51 @@ public final class WidgetSessionTest {
 		hangUp();
 	}
 
+	/** The receiver tells its names to the main screen of the app only. */
 	@Test
-	public void showsTheInputAlsoAfterHangingUp() throws Exception {
+	public void showsTheInputWithTheNameItHadInTheApp() throws Exception {
 		receiver.zone2 = true;
 		receiver.input2 = "SOURCE";
-		receiver.input = "TUNER";
+		receiver.input = "DVD";
 		final int zone2 = addWidget();
 		new WidgetConfig(Zone.Z2, WidgetConfig.load(app, widgetId).keys).save(
 				app, zone2);
 		assertEquals("", shown().input);
+		final Selection model = app.getModelConfigurator().getInputSelection();
+		final Selection before = new Selection(model.getValues(), model
+				.getDisplayValues());
+		final String[] names = before.getValues().clone();
+		names[Arrays.asList(names).indexOf("DVD")] = "Kitchen";
+		model.update(new Selection(before.getValues(), names));
+		widget.refreshNow(false);
+		// another process
+		model.update(before);
+
 		tap(WidgetAction.VolumeUp);
-		await("not shown", () -> "TUNER".equalsIgnoreCase(shown().input));
-		await("does not follow the main zone", () -> "TUNER"
-				.equalsIgnoreCase(widget.getShown(zone2).input));
+		await("not shown", () -> "Kitchen".equals(shown().input));
+		await("does not follow the main zone", () -> "Kitchen".equals(widget
+				.getShown(zone2).input));
 		hangUp();
-		assertTrue("TUNER".equalsIgnoreCase(shown().input));
+		assertEquals("Kitchen", shown().input);
+		assertEquals("not stored", "DVD", new WidgetValues(app, Zone.Main)
+				.getInput());
+	}
+
+	/** It would be the one from yesterday with the green dot of today. */
+	@Test
+	public void anOldInputIsNotShownAsCurrent() throws Exception {
+		receiver.input = "TUNER";
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> !shown().input.isEmpty());
+		hangUp();
+		assertFalse(shown().input.isEmpty());
+
+		receiver.inputUnanswered = 100;
+		tap(WidgetAction.VolumeUp);
+		await("not connected", () -> shown().status == WidgetStatus.Connected);
+		assertEquals("", shown().input);
+		hangUp();
+		assertEquals("", shown().input);
 	}
 
 	@Test

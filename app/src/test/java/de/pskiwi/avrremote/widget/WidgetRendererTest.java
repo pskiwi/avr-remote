@@ -183,6 +183,9 @@ public final class WidgetRendererTest {
 				WidgetSize.Compact), R.id.widgetTime));
 		assertEquals("Zone 2 \u00B7 Chrome", text(apply(live, true),
 				R.id.widgetStatusText));
+		assertEquals("Zone 2 \u00B7 Chrome, connected", apply(live, true)
+				.findViewById(R.id.widgetStatusText).getContentDescription()
+				.toString());
 		assertTrue(text(apply(rest, WidgetSize.CompactTall), R.id.widgetTime)
 				.startsWith("Zone 2 \u00B7 Chrome\n"));
 		assertFalse("no room", text(apply(rest, WidgetSize.Compact),
@@ -194,7 +197,7 @@ public final class WidgetRendererTest {
 		input = "Media Player links";
 		assertTrue(text(apply(zone2(WidgetStatus.Disconnected, 1798571640000L),
 				WidgetSize.CompactTall), R.id.widgetTime).startsWith(
-				"Zone 2 \u00B7 Media Pl\u2026\n"));
+				"Zone 2 \u00B7 Media Play\u2026\n"));
 	}
 
 	/** It would look as if it was still playing. */

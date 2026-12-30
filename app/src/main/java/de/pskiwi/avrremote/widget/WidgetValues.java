@@ -79,10 +79,10 @@ final class WidgetValues {
 		receiverPlays = on;
 	}
 
-	/** With the name the user knows it by, or empty. */
-	void setInput(String name) {
-		changed |= !input.equals(name);
-		input = name;
+	/** As the receiver calls it, empty if it is not known. */
+	void setInput(String newInput) {
+		changed |= !input.equals(newInput);
+		input = newInput;
 	}
 
 	/** The other values stay as old as they are. */
