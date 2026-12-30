@@ -459,6 +459,7 @@
 	<string name="WidgetPlayPause">Musik anhalten und fortsetzen</string>
 	<string name="WidgetPreviousTitle">Voriger Titel</string>
 	<string name="WidgetNextTitle">Nächster Titel</string>
+	<string name="WidgetRefresh">Aktualisieren</string>
 	<string name="WidgetLouder">Lauter</string>
 	<string name="WidgetQuieter">Leiser</string>
 	<!-- Beispiele in der Widget-Auswahl -->

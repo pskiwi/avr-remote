@@ -16,9 +16,9 @@
  */
 package de.pskiwi.avrremote.widget;
 
-/** The keys of the widget that send something to the receiver. */
+/** The keys of the widget that need the receiver. */
 public enum WidgetAction {
-	Power, Mute, VolumeUp, VolumeDown, Previous, PlayPause, Next, Key1, Key2, Key3;
+	Power, Mute, VolumeUp, VolumeDown, Refresh, Previous, PlayPause, Next, Key1, Key2, Key3;
 
 	/** The prefix makes it an intent action, so that every key gets its own. */
 	String toIntentAction() {

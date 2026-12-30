@@ -204,6 +204,10 @@ final class WidgetSession {
 		if (command.kind == Kind.Media) {
 			return sendMedia(command, power);
 		}
+		if (command.kind == Kind.Refresh) {
+			// connecting has asked for everything, nothing is switched
+			return true;
+		}
 		if (power.isDefined() && !power.isOn()) {
 			Logger.info("widget: switched off, no " + command);
 			return true;

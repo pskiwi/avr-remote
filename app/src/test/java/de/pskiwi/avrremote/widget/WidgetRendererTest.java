@@ -306,7 +306,8 @@ public final class WidgetRendererTest {
 	@Test
 	public void theSpaceDecidesOnTheArrangement() {
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 190));
-		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 150, 110));
+		assertEquals(WidgetSize.CompactLow, WidgetSize.find(true, 150, 110));
+		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 120, 110));
 		assertEquals(WidgetSize.CompactWideTall, WidgetSize.find(true, 270, 190));
 		assertEquals(WidgetSize.CompactWide, WidgetSize.find(true, 220, 130));
 		assertEquals(WidgetSize.CompactTall, WidgetSize.find(true, 175, 290));
@@ -316,6 +317,29 @@ public final class WidgetRendererTest {
 		assertEquals(WidgetSize.Compact, WidgetSize.find(true, 90, 30));
 		assertEquals(WidgetSize.Large, WidgetSize.find(false, 364, 190));
 		assertEquals(WidgetSize.Small, WidgetSize.find(false, 364, 80));
+	}
+
+	@Test
+	public void refreshesWhereThereIsRoomAndAReceiver() {
+		final WidgetContent rest = content(WidgetStatus.Disconnected, true,
+				true, KeyStyle.Flat);
+		for (WidgetSize size : WidgetSize.values()) {
+			final View refresh = apply(rest, size).findViewById(
+					R.id.widgetRefresh);
+			assertEquals(size.name(), size != WidgetSize.Small
+					&& size != WidgetSize.Compact
+					&& size != WidgetSize.CompactNarrow, refresh != null
+					&& refresh.getVisibility() == View.VISIBLE);
+		}
+		assertEquals(View.GONE, apply(content(WidgetStatus.Setup, true, true,
+				KeyStyle.Flat), WidgetSize.CompactTall).findViewById(
+				R.id.widgetRefresh).getVisibility());
+
+		apply(rest, WidgetSize.CompactTall).findViewById(R.id.widgetRefresh)
+				.performClick();
+		ShadowLooper.idleMainLooper();
+		assertEquals(WidgetAction.Refresh.toIntentAction(), Shadows.shadowOf(
+				app).getNextStartedService().getAction());
 	}
 
 	/** Also without a receiver, where all other keys open the app. */

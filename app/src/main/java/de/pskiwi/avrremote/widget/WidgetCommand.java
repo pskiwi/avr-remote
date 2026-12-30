@@ -22,7 +22,7 @@ import de.pskiwi.avrremote.core.Zone;
 final class WidgetCommand {
 
 	enum Kind {
-		Power, Mute, VolumeUp, VolumeDown, Macro, Input, Media
+		Power, Mute, VolumeUp, VolumeDown, Refresh, Macro, Input, Media
 	}
 
 	static WidgetCommand create(WidgetAction action, WidgetConfig config) {

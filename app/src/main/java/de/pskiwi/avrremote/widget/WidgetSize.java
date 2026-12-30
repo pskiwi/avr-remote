@@ -26,6 +26,8 @@ enum WidgetSize {
 	Large(R.layout.widget_large, 180, 140, WidgetConfig.KEYS, true, true),
 	/** Two columns, two rows: power and the key */
 	Compact(R.layout.widget_compact, 100, 40, 1, false, false),
+	/** The same with room for refreshing beside the value */
+	CompactLow(R.layout.widget_compact, 135, 40, 1, false, false),
 	/** The next one without mute and next title, where the keys would be too narrow */
 	CompactNarrow(R.layout.widget_compact_tall, 100, 170, 1, true, false),
 	/** Two columns and high enough for three rows */
@@ -46,7 +48,8 @@ enum WidgetSize {
 	}
 
 	static WidgetSize[] of(boolean compact) {
-		return compact ? new WidgetSize[] { Compact, CompactNarrow,
+		return compact ? new WidgetSize[] { Compact, CompactLow,
+				CompactNarrow,
 				CompactTall, CompactWide, CompactWideTall }
 				: new WidgetSize[] { Small, Large };
 	}
@@ -82,7 +85,8 @@ enum WidgetSize {
 
 	/** Room for a {@link MediaKey} beside the other key */
 	boolean hasMusicKey() {
-		return hasMusicRow() || this == Compact || this == CompactWide;
+		return hasMusicRow() || this == Compact || this == CompactLow
+				|| this == CompactWide;
 	}
 
 	/** Room for more than one, in a row of their own */
@@ -93,6 +97,17 @@ enum WidgetSize {
 	/** Zone and time below each other */
 	boolean hasTwoLinesBelowValue() {
 		return minHeight > 40 && !hasStatusLine();
+	}
+
+	/** The others are too narrow for it. */
+	boolean hasRefreshKey() {
+		return this != Small && this != Compact && this != CompactNarrow;
+	}
+
+	/** Otherwise it has a place of its own. */
+	boolean isRefreshBesideValue() {
+		return this == Compact || this == CompactLow || this == CompactNarrow
+				|| this == CompactTall;
 	}
 
 	private final int layout;

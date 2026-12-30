@@ -37,40 +37,56 @@
 				android:scaleType="fitXY"
 				android:src="@drawable/power_ring" />
 		</FrameLayout>
-		<LinearLayout
-			android:id="@+id/widgetValueArea"
+		<FrameLayout
 			android:layout_width="0dp"
 			android:layout_height="match_parent"
-			android:layout_weight="1"
-			android:gravity="center"
-			android:orientation="vertical">
-			<!-- autoSize from Android 8 on, below that textSize counts -->
-			<TextView
-				android:id="@+id/widgetValue"
+			android:layout_weight="1">
+			<LinearLayout
+				android:id="@+id/widgetValueArea"
 				android:layout_width="match_parent"
-				android:layout_height="0dp"
-				android:layout_weight="1"
-				android:autoSizeMaxTextSize="22sp"
-				android:autoSizeMinTextSize="12sp"
-				android:autoSizeTextType="uniform"
+				android:layout_height="match_parent"
 				android:gravity="center"
-				android:maxLines="1"
-				android:text="@string/WidgetPreviewVolume"
-				android:textColor="@color/textPrimary"
-				android:textSize="18sp" />
-			<TextView
-				android:id="@+id/widgetTime"
-				android:layout_width="match_parent"
-				android:layout_height="25dp"
-				android:autoSizeMaxTextSize="10sp"
-				android:autoSizeMinTextSize="7sp"
-				android:autoSizeTextType="uniform"
-				android:gravity="center"
-				android:maxLines="2"
-				android:textColor="@color/textSecondary"
-				android:textSize="9sp"
-				android:visibility="gone" />
-		</LinearLayout>
+				android:orientation="vertical">
+				<!-- autoSize from Android 8 on, below that textSize counts -->
+				<TextView
+					android:id="@+id/widgetValue"
+					android:layout_width="match_parent"
+					android:layout_height="0dp"
+					android:layout_weight="1"
+					android:autoSizeMaxTextSize="22sp"
+					android:autoSizeMinTextSize="12sp"
+					android:autoSizeTextType="uniform"
+					android:gravity="center"
+					android:maxLines="1"
+					android:text="@string/WidgetPreviewVolume"
+					android:textColor="@color/textPrimary"
+					android:textSize="18sp" />
+				<TextView
+					android:id="@+id/widgetTime"
+					android:layout_width="match_parent"
+					android:layout_height="25dp"
+					android:autoSizeMaxTextSize="10sp"
+					android:autoSizeMinTextSize="7sp"
+					android:autoSizeTextType="uniform"
+					android:gravity="center"
+					android:maxLines="2"
+					android:textColor="@color/textSecondary"
+					android:textSize="9sp"
+					android:visibility="gone" />
+			</LinearLayout>
+			<!-- larger than its icon, to be hit more easily -->
+			<ImageView
+				android:id="@+id/widgetRefresh"
+				android:layout_width="36dp"
+				android:layout_height="36dp"
+				android:layout_gravity="top|right"
+				android:background="@drawable/rocker_button"
+				android:contentDescription="@string/WidgetRefresh"
+				android:paddingLeft="10dp"
+				android:paddingBottom="10dp"
+				android:scaleType="center"
+				android:src="@drawable/refresh" />
+		</FrameLayout>
 	</LinearLayout>
 	<LinearLayout
 		android:layout_width="match_parent"

@@ -59,4 +59,5 @@
     <dimen name="widget_round_width">58dp</dimen>
     <dimen name="widget_row_height">58dp</dimen>
     <dimen name="widget_rocker_width">40dp</dimen>
+    <dimen name="widget_refresh_width">26dp</dimen>
 </resources>

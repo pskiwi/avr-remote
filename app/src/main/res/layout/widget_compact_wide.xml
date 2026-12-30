@@ -126,12 +126,20 @@
 			android:textSize="14sp" />
 		<ImageView
 			android:id="@+id/widgetMusicKey"
-			android:layout_width="@dimen/widget_round_width"
+			android:layout_width="46dp"
 			android:layout_height="match_parent"
 			android:background="@drawable/custom_button"
 			android:contentDescription="@string/WidgetNextTitle"
 			android:scaleType="center"
 			android:src="@drawable/next" />
+		<ImageView
+			android:id="@+id/widgetRefresh"
+			android:layout_width="@dimen/widget_refresh_width"
+			android:layout_height="match_parent"
+			android:background="@drawable/rocker_button"
+			android:contentDescription="@string/WidgetRefresh"
+			android:scaleType="center"
+			android:src="@drawable/refresh" />
 	</LinearLayout>
 	<!-- instead of the single one above, see WidgetRenderer -->
 	<LinearLayout

@@ -463,6 +463,7 @@
 	<string name="WidgetPlayPause">Pause and resume the music</string>
 	<string name="WidgetPreviousTitle">Previous title</string>
 	<string name="WidgetNextTitle">Next title</string>
+	<string name="WidgetRefresh">Refresh</string>
 	<string name="WidgetLouder">Louder</string>
 	<string name="WidgetQuieter">Quieter</string>
 	<!-- Examples in the widget picker -->

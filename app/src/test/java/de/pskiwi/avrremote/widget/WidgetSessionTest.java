@@ -134,6 +134,27 @@ public final class WidgetSessionTest {
 		assertFalse(app.getConnector().isRunning());
 	}
 
+	@Test
+	public void refreshesWithoutSwitchingAnything() throws Exception {
+		tap(WidgetAction.VolumeUp);
+		await("not shown", () -> "-37.0 dB".equals(shown().volume));
+		hangUp();
+		receiver.volume = 50;
+		tap(WidgetAction.Refresh);
+		await("still the old value", () -> "-30.0 dB".equals(shown().volume)
+				&& shown().status == WidgetStatus.Connected);
+		hangUp();
+		assertEquals("-30.0 dB", shown().volume);
+		assertEquals(Arrays.asList("MVUP"), receiver.getCommands());
+
+		// switched off with the remote control
+		receiver.power = false;
+		tap(WidgetAction.Refresh);
+		await("not off", () -> shown().isOff());
+		hangUp();
+		assertEquals(Arrays.asList("MVUP"), receiver.getCommands());
+	}
+
 	/** Behind the questions for all zones and displays the tap would wait. */
 	@Test
 	public void asksOnlyForWhatItShows() throws Exception {

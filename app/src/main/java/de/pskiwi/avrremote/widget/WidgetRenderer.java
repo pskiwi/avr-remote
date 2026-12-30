@@ -163,6 +163,18 @@ final class WidgetRenderer {
 				below.isEmpty() ? View.GONE : View.VISIBLE);
 
 		intents.set(R.id.widgetPower, WidgetAction.Power);
+		// Without a receiver there is nothing to ask for. Always set, as for
+		// mute; the layout of Small does not have it.
+		final boolean refresh = size.hasRefreshKey()
+				&& !c.status.isUnusable();
+		views.setViewVisibility(R.id.widgetRefresh, refresh ? View.VISIBLE
+				: View.GONE);
+		if (size.isRefreshBesideValue()) {
+			views.setViewPadding(R.id.widgetValue, 0, 0, refresh ? ctx
+					.getResources().getDimensionPixelSize(
+							R.dimen.widget_refresh_width) : 0, 0);
+		}
+		intents.set(R.id.widgetRefresh, WidgetAction.Refresh);
 		final PendingIntent app = createAppIntent(ctx, c.zone);
 		views.setOnClickPendingIntent(R.id.widgetValueArea, app);
 
