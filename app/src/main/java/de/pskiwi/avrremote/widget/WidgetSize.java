@@ -23,7 +23,7 @@ enum WidgetSize {
 	/** One row, without keys */
 	Small(R.layout.widget_small, 180, 40, 0, true, true, Refresh.None),
 	/** The same with room for refreshing at the end of the row */
-	SmallWide(R.layout.widget_small, 290, 40, 0, true, true, Refresh.Top),
+	SmallWide(R.layout.widget_small, 320, 40, 0, true, true, Refresh.Top),
 	/** With a status line */
 	Large(R.layout.widget_large, 180, 140, WidgetConfig.KEYS, true, true,
 			Refresh.Below),
@@ -130,7 +130,7 @@ enum WidgetSize {
 				|| hasMusicRow();
 	}
 
-	private final int layout;
+	final int layout;
 	/** dp */
 	final int minWidth;
 	/** dp */

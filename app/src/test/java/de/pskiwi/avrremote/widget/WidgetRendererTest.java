@@ -36,6 +36,7 @@ import android.media.AudioManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -350,8 +351,32 @@ public final class WidgetRendererTest {
 				.getVisibility());
 		assertEquals(0, view.findViewById(R.id.widgetValue).getPaddingRight());
 
-		apply(rest, WidgetSize.CompactTall).findViewById(R.id.widgetRefresh)
-				.performClick();
+		final View large = apply(rest, WidgetSize.Large);
+		for (WidgetSize size : new WidgetSize[] { WidgetSize.LargeWide,
+				WidgetSize.Large }) {
+			WidgetRenderer.create(app, 1, rest, size).reapply(app, large);
+			final boolean top = size == WidgetSize.LargeWide;
+			assertEquals(top, isVisible(large, R.id.widgetRefresh));
+			assertEquals(!top, isVisible(large, R.id.widgetRefreshBelow));
+		}
+
+		assertRefreshes(apply(rest, WidgetSize.CompactTall).findViewById(
+				R.id.widgetRefresh));
+		assertRefreshes(large.findViewById(R.id.widgetRefreshBelow));
+	}
+
+	/** The launcher shows the plain layouts until the first drawing. */
+	@Test
+	public void theLayoutsHaveOneRefreshKey() {
+		for (WidgetSize size : WidgetSize.values()) {
+			final View view = LayoutInflater.from(app).inflate(size.layout, null);
+			assertTrue(size.name(), view.findViewById(R.id.widgetRefreshBelow)
+					== null || !isVisible(view, R.id.widgetRefreshBelow));
+		}
+	}
+
+	private void assertRefreshes(View key) {
+		key.performClick();
 		ShadowLooper.idleMainLooper();
 		assertEquals(WidgetAction.Refresh.toIntentAction(), Shadows.shadowOf(
 				app).getNextStartedService().getAction());

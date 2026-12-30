@@ -194,6 +194,7 @@
 			android:background="@drawable/rocker_button"
 			android:contentDescription="@string/WidgetRefresh"
 			android:scaleType="center"
-			android:src="@drawable/refresh" />
+			android:src="@drawable/refresh"
+			android:visibility="gone" />
 	</LinearLayout>
 </LinearLayout>

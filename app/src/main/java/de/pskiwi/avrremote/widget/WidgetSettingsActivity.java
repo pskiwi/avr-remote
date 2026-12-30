@@ -221,9 +221,15 @@ public final class WidgetSettingsActivity extends Activity {
 		preview.removeAllViews();
 		final View view = WidgetRenderer.create(this, widgetId,
 				getController().getContent(config), compact ? WidgetSize
-						.CompactTall : WidgetSize.Large).apply(this, preview);
+						.CompactTall : getLargePreviewSize()).apply(this, preview);
 		disable(view);
 		preview.addView(view);
+	}
+
+	/** The preview is as wide as the screen, less its margins. */
+	private WidgetSize getLargePreviewSize() {
+		return WidgetSize.find(false, getResources().getConfiguration()
+				.screenWidthDp - 40, WidgetSize.LargeWide.minHeight);
 	}
 
 	private boolean hasMusicKey() {
