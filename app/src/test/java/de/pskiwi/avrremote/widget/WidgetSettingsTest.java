@@ -19,7 +19,7 @@ package de.pskiwi.avrremote.widget;
 import org.robolectric.shadows.ShadowPackageManager;
 import android.view.KeyEvent;
 import android.media.AudioManager;
-import android.content.pm.ResolveInfo;
+import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ActivityInfo;
@@ -229,11 +229,12 @@ public final class WidgetSettingsTest {
 		assertEquals("another widget without a choice", 2, getSystemKeys());
 		assertEquals(2, getSentKeys().size());
 
-		Shadows.shadowOf(app.getPackageManager())
-				.removeResolveInfosForIntent(new Intent(
-						Intent.ACTION_MEDIA_BUTTON), "com.example.player");
+		// Robolectric cannot look into a package that is gone
+		Shadows.shadowOf(app.getPackageManager()).removeReceiver(
+				new ComponentName("com.example.player",
+						"com.example.player.Receiver"));
 		tapNext(widgetId);
-		assertEquals("uninstalled", 4, getSystemKeys());
+		assertEquals("no longer there", 4, getSystemKeys());
 		assertEquals(2, getSentKeys().size());
 	}
 
@@ -264,14 +265,13 @@ public final class WidgetSettingsTest {
 		final PackageInfo info = new PackageInfo();
 		info.packageName = name;
 		info.applicationInfo = receiver.applicationInfo;
-		info.receivers = new ActivityInfo[] { receiver };
 		final ShadowPackageManager manager = Shadows.shadowOf(app
 				.getPackageManager());
 		manager.installPackage(info);
-		final ResolveInfo resolved = new ResolveInfo();
-		resolved.activityInfo = receiver;
-		manager.addResolveInfoForIntent(new Intent(Intent.ACTION_MEDIA_BUTTON),
-				resolved);
+		final ComponentName component = new ComponentName(name, receiver.name);
+		manager.addOrUpdateReceiver(receiver);
+		manager.addIntentFilterForReceiver(component, new IntentFilter(
+				Intent.ACTION_MEDIA_BUTTON));
 	}
 
 	/** The launcher does not add the widget then. */
@@ -336,13 +336,16 @@ public final class WidgetSettingsTest {
 	@Test
 	public void theChoicesOfBothWidgetsSurviveARestore() {
 		final WidgetConfig config = WidgetConfig.load(app, 100);
-		config.withZone(Zone.Z2).save(app, 5);
+		config.withZone(Zone.Z2).withMusicApp("com.example.player").save(app, 5);
 		config.withZone(Zone.Z3).save(app, 7);
 		new WidgetProvider().onRestored(app, new int[] { 5 }, new int[] { 7 });
 		new SmallWidgetProvider().onRestored(app, new int[] { 7 },
 				new int[] { 9 });
 		assertEquals(Zone.Z2, WidgetConfig.load(app, 7).zone);
+		assertEquals("com.example.player",
+				WidgetConfig.load(app, 7).musicApp);
 		assertEquals(Zone.Z3, WidgetConfig.load(app, 9).zone);
+		assertEquals("", WidgetConfig.load(app, 9).musicApp);
 		new WidgetProvider().onDeleted(app, new int[] { 7, 9 });
 		assertTrue(app.getSharedPreferences("widget_config", 0).getAll()
 				.isEmpty());

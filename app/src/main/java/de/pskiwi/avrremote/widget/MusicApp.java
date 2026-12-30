@@ -35,10 +35,13 @@ final class MusicApp {
 
 	/** All of them, by name. The manifest declares what makes them visible. */
 	static List<MusicApp> getAll(Context ctx) {
+		return query(ctx, new Intent(Intent.ACTION_MEDIA_BUTTON));
+	}
+
+	private static List<MusicApp> query(Context ctx, Intent intent) {
 		final List<MusicApp> ret = new ArrayList<MusicApp>();
 		final PackageManager manager = ctx.getPackageManager();
-		for (ResolveInfo info : manager.queryBroadcastReceivers(new Intent(
-				Intent.ACTION_MEDIA_BUTTON), 0)) {
+		for (ResolveInfo info : manager.queryBroadcastReceivers(intent, 0)) {
 			final ActivityInfo receiver = info.activityInfo;
 			if (receiver.exported && receiver.permission == null
 					&& ret.stream().noneMatch(app -> app.receiver
@@ -54,9 +57,13 @@ final class MusicApp {
 
 	/** @return null if none is chosen or it is gone */
 	static MusicApp find(Context ctx, String packageName) {
-		return packageName.isEmpty() ? null : getAll(ctx).stream().filter(
-				app -> app.receiver.getPackageName().equals(packageName))
-				.findFirst().orElse(null);
+		if (packageName.isEmpty()) {
+			return null;
+		}
+		// on every tap: not the names of all the others
+		final List<MusicApp> found = query(ctx, new Intent(
+				Intent.ACTION_MEDIA_BUTTON).setPackage(packageName));
+		return found.isEmpty() ? null : found.get(0);
 	}
 
 	private MusicApp(ComponentName receiver, String name) {
