@@ -36,8 +36,9 @@ public final class ActiveHandler {
 			// Vordergrund ist - und wuerde die Verbindung abraeumen, die
 			// contextResumed() gerade aufgebaut hat. cancelCurrentTask()
 			// gewinnt dieses Rennen nur manchmal.
-			if (isActive()) {
-				Logger.info("stopConnectorRunnable: activity active -> skip");
+			if (isInUse()) {
+				// if it is the widget, widgetStopped() hangs up
+				Logger.info("stopConnectorRunnable: in use -> skip");
 				return;
 			}
 			connector.stop();
@@ -48,6 +49,8 @@ public final class ActiveHandler {
 			if (isActive()) {
 				Logger.info("stopConnectorRunnable: resume won the race -> reconnect");
 				connector.forceReconnect();
+			} else if (widgetActive) {
+				connector.quickConnect();
 			}
 		}
 	}
@@ -78,7 +81,15 @@ public final class ActiveHandler {
 				&& SystemClock.elapsedRealtime() - pausedAtElapsedRealtime < quickReturnTimeout;
 		pausedAtElapsedRealtime = -1;
 		cancelCurrentTask();
-		if (quickReturn) {
+		if (widgetActive
+				&& (connector.isRunning() || connector.isConnectingQuickly())) {
+			// The connection of the widget is seconds old and the service kept
+			// its network. Hanging up would only mean being refused by the
+			// receiver when connecting again.
+			Logger.info("ActiveHandler: taking over the widget's connection");
+			widgetConnection = false;
+			connector.reconfigure(context);
+		} else if (quickReturn) {
 			if (!connector.isRunning()) {
 				connector.reconfigure(context);
 			}
@@ -106,6 +117,45 @@ public final class ActiveHandler {
 			timer.schedule(task, disconnectTimeout * 1000);
 			activeContext = null;
 		}
+	}
+
+	/**
+	 * The service of the home screen widget runs and keeps the network of the
+	 * process alive. Main thread, like everything here.
+	 *
+	 * @return true if the caller has to connect. An open connection of the app is
+	 *         only used right after leaving it: some seconds later Android cuts
+	 *         it off, and a command sent then would get lost.
+	 */
+	public boolean widgetStarted() {
+		widgetActive = true;
+		if (isActive()) {
+			widgetConnection = false;
+		} else {
+			widgetConnection = !connector.isRunning()
+					|| pausedAtElapsedRealtime < 0
+					|| SystemClock.elapsedRealtime() - pausedAtElapsedRealtime > MAX_WIDGET_REUSE;
+		}
+		return widgetConnection;
+	}
+
+	/** Hangs up, unless the app uses the connection or hangs up by itself. */
+	public void widgetStopped(Context context) {
+		widgetActive = false;
+		if (isActive()) {
+			return;
+		}
+		final boolean closeScheduled = pausedAtElapsedRealtime >= 0
+				&& SystemClock.elapsedRealtime() - pausedAtElapsedRealtime < AVRSettings
+						.getDisconnectTimeout(context) * 1000L;
+		if (widgetConnection || !closeScheduled) {
+			connector.stop();
+		}
+	}
+
+	/** Whether the app or the widget needs the connection. */
+	public boolean isInUse() {
+		return isActive() || widgetActive;
 	}
 
 	/**
@@ -152,8 +202,14 @@ public final class ActiveHandler {
 	private long pausedAtElapsedRealtime = -1;
 	// volatile: wird vom Timer-Thread in StopConnectorTask gelesen
 	private volatile Context activeContext;
+	// volatile for the same reason
+	private volatile boolean widgetActive;
+	// the widget opened the connection, not the app
+	private boolean widgetConnection;
 	private final Timer timer = new Timer("StopConnector-Timer", true);
 	private final ResilentConnector connector;
 	// so lange darf contextResumed() der bestehenden Verbindung glauben
 	private static final int MAX_QUICK_RETURN_SEC = 60;
+	// Android cuts the network about 6 s after leaving the app, see CONNECTION.md
+	private static final long MAX_WIDGET_REUSE = 4000;
 }

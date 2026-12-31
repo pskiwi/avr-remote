@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small widget with a fourth row for the music keys, so the
+     others are lower. Used in place of widget_compact_tall.
+     Drawn by the launcher: no theme attributes, the key style comes from
+     WidgetRenderer. @android:id/background lets the launcher clip the corners. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@android:id/background"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/widget_background"
+	android:baselineAligned="false"
+	android:clipToOutline="true"
+	android:orientation="vertical"
+	android:padding="@dimen/widget_padding">
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1.35"
+		android:baselineAligned="false"
+		android:orientation="horizontal">
+		<FrameLayout
+			android:layout_width="@dimen/widget_round_width"
+			android:layout_height="match_parent">
+			<ImageView
+				android:id="@+id/widgetPower"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:background="@drawable/round_button"
+				android:contentDescription="@string/Power"
+				android:scaleType="center"
+				android:src="@drawable/power" />
+			<ImageView
+				android:id="@+id/widgetPowerRing"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:importantForAccessibility="no"
+				android:scaleType="fitXY"
+				android:src="@drawable/power_ring" />
+		</FrameLayout>
+		<FrameLayout
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1">
+			<LinearLayout
+				android:id="@+id/widgetValueArea"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:gravity="center"
+				android:orientation="vertical">
+				<!-- autoSize from Android 8 on, below that textSize counts -->
+				<TextView
+					android:id="@+id/widgetValue"
+					android:layout_width="match_parent"
+					android:layout_height="0dp"
+					android:layout_weight="1"
+					android:autoSizeMaxTextSize="22sp"
+					android:autoSizeMinTextSize="9dp"
+					android:autoSizeTextType="uniform"
+					android:gravity="center"
+					android:maxLines="1"
+					android:text="@string/WidgetPreviewVolume"
+					android:textColor="@color/textPrimary"
+					android:textSize="18sp" />
+				<TextView
+					android:id="@+id/widgetTime"
+					android:layout_width="match_parent"
+					android:layout_height="25dp"
+					android:autoSizeMaxTextSize="10sp"
+					android:autoSizeMinTextSize="7sp"
+					android:autoSizeTextType="uniform"
+					android:gravity="center"
+					android:maxLines="2"
+					android:textColor="@color/textSecondary"
+					android:textSize="9sp"
+					android:visibility="gone" />
+			</LinearLayout>
+			<!-- larger than its icon, to be hit more easily -->
+			<ImageView
+				android:id="@+id/widgetRefresh"
+				android:layout_width="36dp"
+				android:layout_height="36dp"
+				android:layout_gravity="top|right"
+				android:background="@drawable/rocker_button"
+				android:contentDescription="@string/WidgetRefresh"
+				android:paddingLeft="10dp"
+				android:paddingBottom="10dp"
+				android:scaleType="center"
+				android:src="@drawable/refresh" />
+		</FrameLayout>
+	</LinearLayout>
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1.25"
+		android:baselineAligned="false"
+		android:orientation="horizontal">
+		<LinearLayout
+			android:id="@+id/widgetVolume"
+			android:background="@drawable/volume_panel"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="2"
+			android:baselineAligned="false"
+			android:orientation="horizontal">
+			<ImageView
+				android:id="@+id/widgetVolumeDown"
+				android:layout_width="0dp"
+				android:layout_height="match_parent"
+				android:layout_weight="1"
+				android:background="@drawable/rocker_button"
+				android:contentDescription="@string/WidgetQuieter"
+				android:scaleType="center"
+				android:src="@drawable/minus" />
+			<ImageView
+				android:id="@+id/widgetVolumeUp"
+				android:layout_width="0dp"
+				android:layout_height="match_parent"
+				android:layout_weight="1"
+				android:background="@drawable/rocker_button"
+				android:contentDescription="@string/WidgetLouder"
+				android:scaleType="center"
+				android:src="@drawable/plus" />
+		</LinearLayout>
+	</LinearLayout>
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:baselineAligned="false"
+		android:orientation="horizontal">
+		<TextView
+			android:id="@+id/widgetKey1"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="3"
+			android:autoSizeMaxTextSize="14sp"
+			android:autoSizeMinTextSize="9sp"
+			android:autoSizeTextType="uniform"
+			android:background="@drawable/custom_button"
+			android:ellipsize="end"
+			android:gravity="center"
+			android:maxLines="1"
+			android:paddingLeft="@dimen/widget_key_padding"
+			android:paddingTop="0dp"
+			android:paddingRight="@dimen/widget_key_padding"
+			android:paddingBottom="0dp"
+			android:text="@string/WidgetPreviewMacro1"
+			android:textColor="@color/button_text"
+			android:textSize="14sp" />
+		<ImageView
+			android:id="@+id/widgetMute"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="2"
+			android:background="@drawable/round_button"
+			android:contentDescription="@string/Mute"
+			android:scaleType="center"
+			android:src="@drawable/volume_mute" />
+	</LinearLayout>
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:baselineAligned="false"
+		android:orientation="horizontal">
+		<ImageView
+			android:id="@+id/widgetPrevious"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
+			android:background="@drawable/custom_button"
+			android:contentDescription="@string/WidgetPreviousTitle"
+			android:scaleType="center"
+			android:src="@drawable/prev" />
+		<ImageView
+			android:id="@+id/widgetPlayPause"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
+			android:background="@drawable/custom_button"
+			android:contentDescription="@string/WidgetPlayPause"
+			android:scaleType="center"
+			android:src="@drawable/play_pause" />
+		<ImageView
+			android:id="@+id/widgetNext"
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1"
+			android:background="@drawable/custom_button"
+			android:contentDescription="@string/WidgetNextTitle"
+			android:scaleType="center"
+			android:src="@drawable/next" />
+	</LinearLayout>
+</LinearLayout>

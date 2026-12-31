@@ -184,6 +184,7 @@ public final class AVRRemote extends TabActivity implements
 
 		AVRState avrState = getApp().getAvrState();
 
+		nextTitleKey = new NextTitleKey(this);
 		textDisplayHandler = new TextDisplayHandler(
 				(TextView) findViewById(R.id.textDisplaySource),
 				(TextView) findViewById(R.id.textDisplay));
@@ -265,9 +266,33 @@ public final class AVRRemote extends TabActivity implements
 			if (ct < getTabHost().getChildCount()) {
 				getTabHost().setCurrentTab(ct);
 			}
+		} else {
+			showZone(getIntent());
 		}
 		Logger.info("init Timer.");
 		Logger.info("AVRRemote:init ok.");
+	}
+
+	/** Opened from a home screen widget while it is running already. */
+	@Override
+	protected void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		showZone(intent);
+	}
+
+	/** Without a zone the one that is shown stays. */
+	private void showZone(Intent intent) {
+		final int number = intent.getIntExtra(ZONE_NUMBER, -1);
+		// anybody may send it, and the receiver may have fewer zones
+		if (number >= 0 && number < zoneStates.length) {
+			getTabHost().setCurrentTab(number);
+		}
+	}
+
+	/** Opens the app, or brings it to the front, with the tab of this zone. */
+	public static Intent createIntent(Context ctx, Zone zone) {
+		return new Intent(ctx, AVRRemote.class).putExtra(ZONE_NUMBER,
+				zone.getZoneNumber());
 	}
 
 	@Override
@@ -423,6 +448,7 @@ public final class AVRRemote extends TabActivity implements
 		getApp().getAvrTheme().setBackground(this);
 		textDisplayHandler.updateTheme(getApp().getAvrTheme());
 		showing = true;
+		nextTitleKey.resume();
 		VolumeDisplay oldVolumeDisplay = volumeDisplay;
 		volumeDisplay = AVRSettings.getVolumeDisplay(this);
 		AVRState avrState = getApp().getAvrState();
@@ -474,6 +500,7 @@ public final class AVRRemote extends TabActivity implements
 		super.onPause();
 		getApp().getDisplayManager().clearAllListener();
 		showing = false;
+		nextTitleKey.pause();
 		getApp().activityPaused(this);
 		getApp().getEnableManager().removeClassListener(ViewList.class);
 		connectionProgressMonitor.doPause();
@@ -564,6 +591,7 @@ public final class AVRRemote extends TabActivity implements
 		final TextView inputSelect = (TextView) view
 				.findViewById(R.id.btnInput);
 		viewList.addView(inputSelect, flag);
+		nextTitleKey.add(view.findViewById(R.id.btnNextTitle));
 		final Button screenButton = (Button) view.findViewById(R.id.btnDisplay);
 		final AtomicBoolean displayEnable = new AtomicBoolean();
 		viewList.addView(screenButton, flag, displayEnable);
@@ -824,6 +852,7 @@ public final class AVRRemote extends TabActivity implements
 	private final List<String> zoneNames = new ArrayList<String>();
 	private View[] zoneViews = new View[4];
 	private ZoneState[] zoneStates;
+	private NextTitleKey nextTitleKey;
 	private VolumeDisplay volumeDisplay = VolumeDisplay.Relative;
 	private ConnectionProgressMonitor connectionProgressMonitor;
 	private ConfigurationAssistant configurationAssistant;
@@ -849,6 +878,7 @@ public final class AVRRemote extends TabActivity implements
 	// Achtung, kann "null" sein
 	private ZoneState currentZoneState;
 	private static final String CURRENT_TAB = "CURRENT_TAB";
+	private static final String ZONE_NUMBER = "zoneNumber";
 	private static final String NOTIFICATION_PENDING = "NOTIFICATION_PENDING";
 	private static final String CHANGELOG_PENDING = "CHANGELOG_PENDING";
 

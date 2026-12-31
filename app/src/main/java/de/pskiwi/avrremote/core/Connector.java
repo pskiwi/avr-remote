@@ -249,7 +249,18 @@ public final class Connector implements ISender, IConnector {
 	public Connector(ConnectionConfiguration connectionConfiguration,
 			int sendDelay, IEventListener eventListener) throws Exception {
 		this(connectionConfiguration, sendDelay, eventListener, READ_TIMEOUT,
-				IDLE_PROBE, PROBE_GRACE, FIRST_ANSWER_GRACE);
+				IDLE_PROBE, PROBE_GRACE, FIRST_ANSWER_GRACE, SETTLE_TIME);
+	}
+
+	/**
+	 * Without the pause after connecting, for a tap on the home screen widget:
+	 * there the user waits for this one command.
+	 */
+	static Connector createQuick(
+			ConnectionConfiguration connectionConfiguration, int sendDelay,
+			IEventListener eventListener) throws Exception {
+		return new Connector(connectionConfiguration, sendDelay, eventListener,
+				READ_TIMEOUT, IDLE_PROBE, PROBE_GRACE, FIRST_ANSWER_GRACE, 0);
 	}
 
 	// Paketprivat mit expliziten Zeiten, damit ConnectorTest "die Verbindung
@@ -259,6 +270,14 @@ public final class Connector implements ISender, IConnector {
 	Connector(ConnectionConfiguration connectionConfiguration, int sendDelay,
 			IEventListener eventListener, int readTimeout, int idleProbe,
 			int probeGrace, int firstAnswerGrace) throws Exception {
+		this(connectionConfiguration, sendDelay, eventListener, readTimeout,
+				idleProbe, probeGrace, firstAnswerGrace, SETTLE_TIME);
+	}
+
+	private Connector(ConnectionConfiguration connectionConfiguration,
+			int sendDelay, IEventListener eventListener, int readTimeout,
+			int idleProbe, int probeGrace, int firstAnswerGrace, int settleTime)
+			throws Exception {
 		this.connectionConfiguration = connectionConfiguration;
 		this.sendDelay = sendDelay;
 		this.readTimeout = readTimeout;
@@ -290,7 +309,7 @@ public final class Connector implements ISender, IConnector {
 
 			in = new PushbackInputStream(socket.getInputStream());
 			out = new OutputStreamWriter(socket.getOutputStream());
-			Thread.sleep(1000);
+			Thread.sleep(settleTime);
 			checkNotHungUp();
 			// Beide Threads erst bauen, dann starten: der Receiver ruft beim
 			// Aufgeben close() auf, und das fasst sendThread an. Startete er
@@ -450,6 +469,7 @@ public final class Connector implements ISender, IConnector {
 			MAX_QUEUE_SIZE);
 	private final CountDownLatch closeSignal = new CountDownLatch(1);
 	private static final int AVR_CONNECT_TIMEOUT = 2500;
+	private static final int SETTLE_TIME = 1000;
 	// nur ein Blick, ob schon aufgelegt ist - gewartet wurde davor
 	private static final int HANGUP_CHECK_TIMEOUT = 50;
 	// Taktrate des Receiver-Threads, wenn nichts hereinkommt - nicht die

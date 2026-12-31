@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small widget with its music keys on a home screen,
+     narrow enough for a small phone -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/newsScreen"
+	android:layout_width="230dp"
+	android:layout_height="225dp"
+	android:layout_gravity="center"
+	android:padding="10dp">
+
+	<include layout="@layout/widget_compact_music" />
+</FrameLayout>

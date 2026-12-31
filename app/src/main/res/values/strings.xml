@@ -421,10 +421,56 @@
 	<string name="NewsMenuText">Some items have moved. “%1$s” in the help shows where to.</string>
 	<string name="NewsVolume">Volume at a glance</string>
 	<string name="NewsVolumeText">The bar shows how close the volume is to its maximum.</string>
+	<string name="NewsWidget">Widget for the home screen</string>
+	<string name="NewsWidgetText">Power, volume and an input of your choice without opening the app. Touch and hold an empty spot on the home screen, then choose Widgets and AVR-Remote.</string>
 	<string name="NewsMore">Also new</string>
 	<string name="NewsAll">Show all release notes</string>
 	<string name="NewsNext">Next</string>
 	<string name="NewsDone">Done</string>
 	<string name="NewsChooseLook">Choose look</string>
 	<string name="NewsPosition">Page %1$d of %2$d</string>
+	<!-- Home screen widget. The short ones stand below the volume, about 12 characters -->
+	<string name="WidgetDescription">Volume, power and F1 to F3 without opening the app</string>
+	<string name="WidgetSmall">AVR-Remote small</string>
+	<string name="WidgetSmallDescription">Power, volume and one key of your choice</string>
+	<string name="WidgetChannel">Widget</string>
+	<string name="WidgetNotification">The widget is connected to the receiver</string>
+	<string name="WidgetOn">On</string>
+	<string name="WidgetOff">Off</string>
+	<string name="WidgetConnecting">connecting …</string>
+	<string name="WidgetConnected">connected</string>
+	<string name="WidgetMuted">muted</string>
+	<string name="WidgetBusy">In use by another app or device</string>
+	<string name="WidgetBusyShort">In use</string>
+	<string name="WidgetNoAnswer">The receiver does not answer</string>
+	<string name="WidgetNoAnswerShort">No answer</string>
+	<string name="WidgetOtherNetwork">Receiver is not in this network</string>
+	<string name="WidgetOtherNetworkShort">Other network</string>
+	<string name="WidgetSetup">Tap to set up in the app</string>
+	<string name="WidgetSetupShort">Set up</string>
+	<string name="WidgetNoZone">This receiver does not have the zone</string>
+	<string name="WidgetNoZoneShort">No zone</string>
+	<string name="WidgetSettings" translatable="false">Widget</string>
+	<string name="WidgetZone" translatable="false">Zone</string>
+	<string name="WidgetKey">Key %1$d</string>
+	<string name="WidgetOnlyKey">Key</string>
+	<string name="WidgetKeyHelp">An input switches the zone on if necessary. F1 to F3 do what you have recorded in the app, in every widget the same. Music keys work in the receiver while it plays itself, for example from USB or a music server, otherwise in the music app of this device. Automatic means the app that last played sound on this device itself. If you stream to a Chromecast, choose your app.</string>
+	<string name="WidgetNext">Next</string>
+	<string name="WidgetPause">Pause</string>
+	<string name="WidgetPrevious">Previous</string>
+	<string name="WidgetMusicKeys">Music keys</string>
+	<string name="WidgetMusicApp">Music app</string>
+	<string name="WidgetMusicAppAuto">Automatic</string>
+	<string name="WidgetMusicAppMore">More apps</string>
+	<string name="WidgetPlayPause">Pause and resume the music</string>
+	<string name="WidgetPreviousTitle">Previous title</string>
+	<string name="WidgetNextTitle">Next title</string>
+	<string name="WidgetRefresh">Refresh</string>
+	<string name="WidgetLouder">Louder</string>
+	<string name="WidgetQuieter">Quieter</string>
+	<!-- Examples in the widget picker -->
+	<string name="WidgetPreviewVolume" translatable="false">-38.0 dB</string>
+	<string name="WidgetPreviewMacro1">Movie</string>
+	<string name="WidgetPreviewMacro2">Music</string>
+	<string name="WidgetPreviewMacro3">Radio</string>
 </resources>

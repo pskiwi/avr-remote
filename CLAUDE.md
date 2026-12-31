@@ -229,6 +229,16 @@ it over through `AVRState.modelUpdated()`. Reading the model only in a construct
 old model's commands until the app restarts; `AVRStateModelChangeTest` compares every model against a
 fresh start.
 
+The home screen widget (`widget/`) is a second view on the same connection and state, never a client of
+its own. It is drawn by the launcher: no theme attributes, only views and methods that `RemoteViews`
+allows, which `WidgetRendererTest` finds out by applying it. There are two entries in the
+launcher's list, large and small, and `WidgetSize` holds how each is arranged in which space. How a
+tap connects and who hangs up: [CONNECTION.md](CONNECTION.md) → *The home screen widget*. Its music
+keys go to the receiver while that plays itself, otherwise they send a media key to the music app of
+the device (`MediaKey`): to the app chosen for the widget (`MusicApp`), otherwise to the one Android
+picks, as the key beside the input (`NextTitleKey`) always does. Android picks the app that last played
+sound on the device itself, so music on a Chromecast does not count.
+
 The zone tabs are built only in `AVRRemote.onCreate`. `checkZones()` recreates the screen when the
 number or the names of the zones have changed, on resume and after every `reconfigure()`: leaving the
 settings calls that in `onStop`, which comes after the main screen's `onResume`.

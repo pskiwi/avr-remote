@@ -19,6 +19,7 @@ Runs on Android 7.0 (API 24) and newer.
   and HDMI output
 * The receiver's network, USB and tuner display on the phone, with text search
 * Macros, your own names for inputs and zones, and volume control from a notification
+* Home screen widgets for power, volume and mute of a zone, with keys for macros or inputs
 * Up to three receivers
 * Three button styles (flat, 3D and classic) and a choice of backgrounds, or your own picture
 

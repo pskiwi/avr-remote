@@ -94,6 +94,7 @@
 
 	<!-- Letzte Seite von NewsActivity -->
 	<string-array name="newsMore">
+		<item>Taste für den nächsten Titel, wenn Musik auf diesem Gerät läuft</item>
 		<item>Offene Dialoge bleiben beim Drehen und Aufklappen offen</item>
 		<item>Kürzere Einstellungen, Seltenes liegt auf eigenen Seiten</item>
 		<item>Neue Hilfe mit kurzen Anleitungen</item>

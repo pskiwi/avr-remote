@@ -53,10 +53,7 @@ public final class DisplayManager {
 	}
 
 	public IDisplay getCurrentDisplay(Zone zone) {
-		InputSelect selectedInput = avrState.getState(zone, InputSelect.class);
-		if (selectedInput.isSource()) {
-			selectedInput = avrState.getState(Zone.Main, InputSelect.class);
-		}
+		final InputSelect selectedInput = getInput(zone);
 
 		if (selectedInput.isNetworked()) {
 			return getDisplay(DisplayType.NETWORK);
@@ -79,6 +76,19 @@ public final class DisplayManager {
 
 			return getDisplay(DisplayType.OTHER);
 		}
+	}
+
+	private InputSelect getInput(Zone zone) {
+		final InputSelect input = avrState.getState(zone, InputSelect.class);
+		return input.isSource() ? avrState.getState(Zone.Main,
+				InputSelect.class) : input;
+	}
+
+	/** null if the receiver does not play the current source itself */
+	public NetDisplay getPlayer(Zone zone) {
+		final IDisplay display = getCurrentDisplay(zone);
+		return display instanceof NetDisplay && !getInput(zone).isExternalPlayer()
+				? (NetDisplay) display : null;
 	}
 
 	// paketprivat für TestDisplays

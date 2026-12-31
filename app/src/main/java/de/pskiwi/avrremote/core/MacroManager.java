@@ -155,8 +155,8 @@ public final class MacroManager {
 		return macros;
 	}
 
-	public void run(Macro macro) {
-		macro.run(avrApplication.getConnector());
+	public Thread run(Macro macro) {
+		return macro.run(avrApplication.getConnector());
 	}
 
 	public void add(Macro macro) {

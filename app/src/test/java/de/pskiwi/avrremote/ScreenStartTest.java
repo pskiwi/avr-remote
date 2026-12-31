@@ -19,6 +19,7 @@ package de.pskiwi.avrremote;
 import static org.junit.Assert.assertFalse;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -36,6 +37,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+
+import de.pskiwi.avrremote.widget.WidgetSettingsActivity;
+import de.pskiwi.avrremote.widget.WidgetSettingsTest;
 
 /**
  * Öffnet jeden Bildschirm aus dem Manifest in einem simulierten Android, dreht
@@ -109,6 +113,11 @@ public final class ScreenStartTest {
 	}
 
 	private static Intent createIntent(Class<? extends Activity> screen) {
+		if (screen == WidgetSettingsActivity.class) {
+			return new Intent(getApp(), screen).putExtra(
+					AppWidgetManager.EXTRA_APPWIDGET_ID,
+					WidgetSettingsTest.addWidget(getApp()));
+		}
 		return screen == ImageCropActivity.class ? ImageCropActivity
 				.createIntent(getApp(), "android.resource://"
 						+ getApp().getPackageName() + "/" + R.drawable.ic_action_like_red,

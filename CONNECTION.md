@@ -23,9 +23,10 @@ does not apply to those users at all.
 2. **HTTP, port 80** — `http/AVRHTTPClient` scrapes the receiver's own web UI (`*.asp`, XML
    endpoints) for things the telnet protocol does not expose: input/zone names, quick-select
    presets, NET audio search. `http/Series08*` parse the 2008-series variant. Every request goes
-   through `http/HTTPSupport` (`HttpURLConnection`, GET and form POST, nothing else); its three
-   callers are `http/AVRHTTPClient`, `http/Series08Reader` and — easy to miss —
-   `core/display/NetDisplay`.
+   through `http/HTTPSupport` (`HttpURLConnection`, GET and form POST); its callers here
+   are `http/AVRHTTPClient`, `http/Series08Reader` and — easy to miss —
+   `core/display/NetDisplay`. On port 8080 `http/DeviceDescription` reads the UPnP description, and
+   `http/MediaRenderer` calls UPnP actions.
 
 Three things in `HTTPSupport` are deliberate and load-bearing against the receivers' 2008-era
 GoAhead webservers, and all three look removable to someone who does not know why they exist:
@@ -47,7 +48,8 @@ load-bearing too — removing it kills the whole scraping path.
 
 `ResilentConnector` runs a long-lived loop on a plain daemon thread owned by `AVRApplication` —
 **not** a Service. Killing or backgrounding the app kills the connection. That is a 2010 design
-decision and still open in [TODO.md](TODO.md).
+decision and still open in [TODO.md](TODO.md). The one exception are the seconds after a tap on the
+home screen widget, see *The home screen widget* below.
 
 One pass of `Reconnector.run()`: probe reachability (`checkAddress()`), open a `Connector`, publish
 it, then block in `waitUntilClosed()` until the socket drops; probe again, clear the state, wait,
@@ -245,7 +247,7 @@ retrying against the block until `StopConnectorTask` fired — up to two hours o
 cannot succeed. `Reconnector.waitBeforeRetry()` now ends the loop instead, before and after its
 backoff pause, logged as `in background -> no further attempt`. Three details carry it:
 
-- **"Background" is `ActiveHandler.isActive()` *or* a visible process**
+- **"Background" is neither `ActiveHandler.isInUse()` (an activity or the widget) nor a visible process**
   (`ActivityManager.getMyMemoryState`, importance up to `IMPORTANCE_VISIBLE`), wired in
   `AVRApplication` through `ResilentConnector.setForeground`. `isActive()` alone is also false
   behind a system dialog, a chooser or in an unfocused split-screen pane, where the process keeps
@@ -265,8 +267,66 @@ Where Android does not cut background networking, this costs a background drop i
 next resume reconnects as it would after any pause longer than the quick-return window.
 
 `StopConnectorTask` also checks whether an activity became active again before it fires, and
-reconnects itself if a resume slipped in between its check and the stop. Both belong to the Doze
+reconnects itself if a resume or a tap on the widget slipped in between its check and the stop. Both belong to the Doze
 story below.
+
+### The home screen widget
+
+The widget (`widget/`) uses the connection and the `AVRState` of the app; there is no second one, the
+receiver would not allow it. It connects only on a tap, and nothing asks the receiver in the
+background. `WidgetService` is a foreground service of type `shortService` whose only job is to keep
+the process and its network alive; `WidgetSession` holds what was tapped until the receiver has told
+its state, sends it, and hangs up `HANG_UP_AFTER` (5 s) after the last tap.
+
+Measured on a Pixel 8 with Android 17 against an AVR-3310 on 2026-12-29, with a throwaway app: with
+the service the connection held for 60 s without a gap, without it Android aborted the socket after
+5 s. A connect right after a clean close was refused once and accepted about 0.2 s later; 1.6 s after
+the close it was never refused. That is what these rest on:
+
+- **`ResilentConnector.quickConnect()`** skips the probing before the connect and the one-second
+  pause in `Connector`, and retries by itself: after 250 ms and 1 s when refused, at once after a
+  timeout. On 2026-12-29 the AVR-3310 did not answer a Pixel 8 for some four seconds (port 23, then 7
+  and 80), 5 s after the screen was switched on and with the Wi-Fi up all the time; 13 s later it
+  did. One attempt of 2.5 s was not enough, three make up to 7.5 s. The price:
+  with a receiver that is off, the widget, and an app opened meanwhile, say so only after some 9 s.
+  Only its first round is quick; after that the loop is the usual one. After a cold start it first
+  waits up to 500 ms for the Wi-Fi to be reported (`LocalNetwork.awaitNetwork()`), or the socket
+  would not be bound.
+- **`AVRState.setReduced(zones)`** asks for power, volume and mute of the zones that have a widget
+  only, the tapped one first. The normal set is some thirty questions 100 ms apart, and the tapped
+  command would wait behind them.
+- **The keys for music go to the receiver only while its source is one it plays itself** (`NetDisplay`).
+  A widget at rest goes by the source known last, because the other way, a media key to the app of
+  this device, must work without a connection. `WidgetSession` asks for the source on
+  every connection, after the first tap is out or before a key for music is sent, and still hands the
+  key to the device if it has changed. A zone may say `SOURCE`, then the main zone counts. When the
+  receiver is out of reach, the known source is forgotten and the keys are for the device again.
+  Whether these commands work for zone 2 was not tried yet.
+- **Pause takes UPnP, not the control port** (`http/MediaRenderer`), for network and USB: there `NS94` is
+  also Enter and may start the marked entry of an open list. It reads the state from the `AVTransport`
+  service, whose address is in `description.xml`, and sends `Pause` or `Play`. On an AVR-3310 both worked
+  with a title from a music server on 2026-12-29; internet radio reports `PLAYING` but pausing it was not
+  tried. In any other state, or without the service, `NS94` is still sent, because it is not known whether
+  every source is reported there. A receiver that never told its state is asked again after ten
+  minutes only. When the answer to `Pause` itself is lost, nothing else is sent, it would resume; but
+  a second tap within ten seconds that finds the state unchanged sends `NS94`. Next and previous stay on the
+  control port. Never ask `X_WholeHomeAudio`: `GetDeviceStatusInfo` got no answer, and port 80 was
+  stuck for a while afterwards.
+- **A failure is shown with a red edge until the next tap that is for the
+  receiver, or until `WidgetFailureJob` takes it off**:
+  after a minute, in another network not before there is a Wi-Fi again. It only draws the widget, it
+  asks nobody.
+- **`ActiveHandler` stays the only owner of the disconnect policy.** `widgetStarted()` says whether to
+  connect: an open connection of the app is reused only within 4 s of leaving it, before Android cuts
+  it. `widgetStopped()` hangs up unless the app is active or its own `StopConnectorTask` is still to
+  come. The task itself skips while the widget is active.
+- **Opening the app during a session takes the connection over.** `contextResumed()` would otherwise
+  hang up and be refused. `endReduced()` then asks for everything the widget left out; the state
+  stays reduced until then, also after hanging up.
+
+Values shown while nothing is connected are the last ones, grey and with their time. After leaving the
+app the widget shows them that way at once although the connection stays open for a while: if the
+process were killed then, nobody could take back a "connected".
 
 ## What Doze does
 

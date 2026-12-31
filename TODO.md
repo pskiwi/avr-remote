@@ -223,6 +223,11 @@ What is left is the part no build can answer.
       that. Weigh it against the cost: a permanent notification, a foreground-service type Play has
       to accept, and the receiver's single telnet session blocked for every other app and device
       the whole time. The reconnect it would save took about 1 s in the same measurement.
+      `WidgetService` is no step in that direction, it ends seconds after the last tap.
+- [ ] **The home screen widget has not been tried in battery saver, on a Samsung launcher, or on a
+      receiver other than the AVR-3310.** Its quick connect leaves out the one-second pause after
+      connecting; whether every model answers that early is unknown.
+      Before the release, check in the Play Console whether the `shortService` type has to be declared.
 - [ ] **The scan still drops a receiver that does not answer the ping within 250 ms**
       (`AVRTargetTester.PING_TIMEOUT`), SSDP hits included. The connection path no longer depends on
       it. A phone waking from standby can miss it (measured once in August 2026, not reproduced on
@@ -237,12 +242,9 @@ What is left is the part no build can answer.
       decides in the `ZoneState` constructor which tuner states exist at all, one FM/DAB display or
       two separate ones. `AVRState.modelUpdated()` moves commands and values to the new model, not
       this. Only the AVR-4308 answers true.
-- [ ] Lint reports 47 unused resources and 30 missing German translations. Four of them are gone:
+- [ ] Lint reports 46 unused resources and 30 missing German translations. Four of them are gone:
       `disconnected`, `disconnectedReachable`, `connected` and `poweron` were removed once it turned
-      out nothing referenced them — the status bar draws from drawables, see the entry below. One of the unused ones is
-      `widget_button_width` in `res/values/dimension.xml`, left over from the app widget that no
-      longer exists — its neighbour `widget_margin` and the whole `res/values-v14/` override are
-      already gone.
+      out nothing referenced them — the status bar draws from drawables, see the entry below.
 - [ ] `allowBackup="true"` without `dataExtractionRules`. Not a bug — the API 31 default backs
       everything up, including receiver IPs in the SharedPreferences — but an explicit rule would be
       cleaner. Note this got wider when the log moved to `getExternalFilesDir(null)`: that directory

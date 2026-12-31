@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis 0: nobody asks the receiver in the background, it allows
+     only one connection. The app and a tap bring new values. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+	android:description="@string/WidgetDescription"
+	android:configure="de.pskiwi.avrremote.widget.WidgetSettingsActivity"
+	android:initialLayout="@layout/widget_large"
+	android:minWidth="250dp"
+	android:minHeight="110dp"
+	android:minResizeWidth="250dp"
+	android:minResizeHeight="40dp"
+	android:maxResizeHeight="200dp"
+	android:previewImage="@drawable/widget_preview"
+	android:previewLayout="@layout/widget_large"
+	android:resizeMode="horizontal|vertical"
+	android:targetCellWidth="4"
+	android:targetCellHeight="2"
+	android:updatePeriodMillis="0"
+	android:widgetCategory="home_screen"
+	android:widgetFeatures="reconfigurable" />

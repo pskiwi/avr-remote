@@ -171,6 +171,14 @@ public final class ZoneState {
 			}
 		}
 
+		/**
+		 * Even if it seems to be selected already: while the widget is connected
+		 * nobody asks for this state, it may be an old one.
+		 */
+		public void selectAlways(String newSelected) {
+			getSender().sendCommand(zone, this, newSelected);
+		}
+
 		public String getSelected() {
 			return selected != null ? selected : N_D;
 		}
@@ -460,6 +468,11 @@ public final class ZoneState {
 			return "SOURCE".equals(getSelected());
 		}
 
+		/** The socket for a media player, there since 2013 on many receivers. */
+		public boolean isExternalPlayer() {
+			return getSelected().contains("MPLAY");
+		}
+
 		public boolean isNetworked() {
 			final String s = getSelected();
 			for (String c : NETWORK_SOURCES) {
@@ -662,6 +675,14 @@ public final class ZoneState {
 			if (getSender().isQueueEmpty()) {
 				getSender().sendCommand(zone, this, "DOWN");
 			}
+		}
+
+		/**
+		 * One step for every call, {@link #up()} and {@link #down()} skip it while
+		 * something else is waiting. That suits a key held down, not single taps.
+		 */
+		public void step(boolean up) {
+			getSender().sendCommand(zone, this, up ? "UP" : "DOWN");
 		}
 
 		public String getPrintableVolume(VolumeDisplay display, boolean small) {
@@ -1431,7 +1452,19 @@ public final class ZoneState {
 
 	private final UnknownMessages unknownMessages = new UnknownMessages();
 
+	/**
+	 * Reports every change in addition to the listeners of the screens, which
+	 * come and go with their activity.
+	 */
+	public void setObserver(Runnable observer) {
+		this.observer = observer;
+	}
+
 	private void fireListener(final IAVRState state) {
+		final Runnable o = observer;
+		if (o != null) {
+			guiExecutor.execute(o);
+		}
 		@SuppressWarnings("rawtypes")
 		final IStateListener l = listener.get(state);
 		if (l != null) {
@@ -1459,6 +1492,8 @@ public final class ZoneState {
 	private final ClassMap classMap = new ClassMap();
 	@SuppressWarnings({ "rawtypes" })
 	private final Map<IAVRState, IStateListener> listener = new HashMap<IAVRState, IStateListener>();
+	// set on the main thread, read by the receiver thread
+	private volatile Runnable observer;
 	private final Object prefixLock = new Object();
 	/** nur unter prefixLock */
 	private PrefixResolver prefixResolver;

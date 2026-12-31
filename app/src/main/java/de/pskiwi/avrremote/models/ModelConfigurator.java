@@ -201,6 +201,11 @@ public final class ModelConfigurator {
 		return model;
 	}
 
+	/** Whether the receiver has already told the names of its inputs. */
+	public boolean hasXMLInfo() {
+		return xmlState != null && xmlState.isDefined();
+	}
+
 	public ModelArea getArea() {
 		return area;
 	}

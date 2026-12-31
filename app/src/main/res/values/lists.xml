@@ -350,6 +350,7 @@
 
 	<!-- Letzte Seite von NewsActivity -->
 	<string-array name="newsMore">
+		<item>Key for the next title while music plays on this device</item>
 		<item>Open dialogs stay open when you rotate or unfold</item>
 		<item>Shorter settings, rarely used ones have their own pages</item>
 		<item>New help with short instructions</item>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget_background while the receiver cannot be reached -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+	<solid android:color="@color/background" />
+	<stroke
+		android:width="1.5dp"
+		android:color="@color/accentBright" />
+	<corners android:radius="@dimen/widget_corners" />
+</shape>

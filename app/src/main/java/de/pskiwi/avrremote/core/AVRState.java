@@ -20,12 +20,15 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 import de.pskiwi.avrremote.EnableManager;
 import de.pskiwi.avrremote.ReceiverStatus;
 import de.pskiwi.avrremote.EnableManager.IStatusListener;
 import de.pskiwi.avrremote.EnableManager.StatusFlag;
+import de.pskiwi.avrremote.core.ZoneState.MuteState;
+import de.pskiwi.avrremote.core.ZoneState.PowerState;
+import de.pskiwi.avrremote.core.ZoneState.Volume;
+import de.pskiwi.avrremote.core.ZoneState.ZoneMode;
 import de.pskiwi.avrremote.core.display.DisplayManager;
 import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.models.IAVRModel;
@@ -37,6 +40,7 @@ public final class AVRState implements IEventListener {
 			IGUIExecutor guiExecutor, DisplayManager displayManager,
 			ModelConfigurator modelConfigurator) {
 
+		this.sender = sender;
 		this.modelConfigurator = modelConfigurator;
 		configuredModel = modelConfigurator.getModel().getClass();
 		ZoneState mainZone = new ZoneState(sender, Zone.Main, enableManager,
@@ -49,12 +53,8 @@ public final class AVRState implements IEventListener {
 		zoneState.put(Zone.Z4, new ZoneState(sender, Zone.Z4, enableManager,
 				guiExecutor, displayManager, modelConfigurator));
 		activeZoneCount = zoneState.size();
-		final AtomicReference<Thread> checkThread = new AtomicReference<Thread>();
 
 		enableManager.setClassListener(new IStatusListener() {
-			private boolean lastConnected;
-			private boolean lastPower;
-
 			public void statusChanged(ReceiverStatus currentStatus) {
 				Logger.info("AVRState:zone state update ..." + currentStatus
 						+ " stateFilter:" + stateFilter);
@@ -62,79 +62,144 @@ public final class AVRState implements IEventListener {
 				// Nicht verbunden, alles zurücksetzen ...
 				if (!currentStatus.is(StatusFlag.Connected)) {
 					Logger.info("AVRState:zone state reset");
+					// The displays would ask again a second later, right
+					// between the taps. endReduced() covers the rest.
+					final IStateFilter filter = reducedZones != null ? REDUCED_FILTER
+							: stateFilter;
 					for (ZoneState zs : allActive()) {
-						zs.resetState(stateFilter);
+						zs.resetState(filter);
 					}
 					lastConnected = false;
 					lastPower = false;
+					powerReported = false;
 					return;
 				}
 
 				// Nur falls Verbindung oder Power sich geändert hat, alles neu
 				// anfragen.
-				if (lastConnected != currentStatus.is(StatusFlag.Connected)
-						|| lastPower != currentStatus.is(StatusFlag.Power)) {
-					lastConnected = currentStatus.is(StatusFlag.Connected);
-					lastPower = currentStatus.is(StatusFlag.Power);
+				final boolean newConnection = !lastConnected;
+				final boolean power = currentStatus.is(StatusFlag.Power);
+				final boolean powerChanged = lastPower != power;
+				// The first answer after connecting changes nothing on the
+				// receiver. The widget is waiting for the others and should not
+				// have to wait for a second round of questions.
+				final boolean firstReport = !powerReported;
+				powerReported = currentStatus.defined(StatusFlag.Power);
+				lastConnected = true;
+				lastPower = power;
+				if (newConnection || powerChanged && !(reducedZones != null && firstReport)) {
 
 					Logger.info("AVRState:zone state update");
 
-					for (ZoneState zs : allActive()) {
-						zs.initState(stateFilter);
+					final List<Zone> zones = reducedZones;
+					if (zones != null) {
+						for (Zone z : zones) {
+							zoneState.get(z).initState(REDUCED_FILTER);
+						}
+					} else {
+						for (ZoneState zs : allActive()) {
+							zs.initState(stateFilter);
+						}
 					}
-					if (checkThread.get() != null
-							&& checkThread.get().isAlive()) {
-						checkThread.get().interrupt();
-					}
-
-					final Thread thread = new Thread("StateCheckThread") {
-						public void run() {
-							// nochmal checken ob alle Antworten da sind...
-							if (!waitForReplies(sender)) {
-								return;
-							}
-							// und ein drittes und letztes Mal ..
-							waitForReplies(sender);
-
-						};
-					};
-					thread.start();
-					checkThread.set(thread);
+					startCheckThread();
 				}
-			}
-
-			private boolean waitForReplies(final ISender sender) {
-				// max. 5sec warten
-				int count = 0;
-				while (!sender.isQueueEmpty() && count < 20
-						&& !Thread.currentThread().isInterrupted()) {
-					try {
-						Thread.sleep(250);
-					} catch (InterruptedException e) {
-						Logger.info("interrupted state checkthread");
-						return false;
-					}
-					count++;
-					Logger.info("wait for empty queue " + count + " empty:"
-							+ sender.isQueueEmpty());
-				}
-				if (Thread.currentThread().isInterrupted()) {
-					return false;
-				}
-				// Auf letzte Antworten warten
-				try {
-					Thread.sleep(250);
-				} catch (InterruptedException e) {
-					Logger.info("interrupted state checkthread");
-					return false;
-				}
-				// Alle checken,ob Antwort da
-				for (ZoneState zs : allActive()) {
-					zs.checkDefined(stateFilter);
-				}
-				return true;
 			}
 		});
+	}
+
+	private void startCheckThread() {
+		if (checkThread != null && checkThread.isAlive()) {
+			checkThread.interrupt();
+		}
+
+		checkThread = new Thread("StateCheckThread") {
+			public void run() {
+				// nochmal checken ob alle Antworten da sind...
+				if (!waitForReplies()) {
+					return;
+				}
+				// und ein drittes und letztes Mal ..
+				waitForReplies();
+
+			};
+		};
+		checkThread.start();
+	}
+
+	private boolean waitForReplies() {
+		// max. 5sec warten
+		int count = 0;
+		while (!sender.isQueueEmpty() && count < 20
+				&& !Thread.currentThread().isInterrupted()) {
+			try {
+				Thread.sleep(250);
+			} catch (InterruptedException e) {
+				Logger.info("interrupted state checkthread");
+				return false;
+			}
+			count++;
+			Logger.info("wait for empty queue " + count + " empty:"
+					+ sender.isQueueEmpty());
+		}
+		if (Thread.currentThread().isInterrupted()) {
+			return false;
+		}
+		// Auf letzte Antworten warten
+		try {
+			Thread.sleep(250);
+		} catch (InterruptedException e) {
+			Logger.info("interrupted state checkthread");
+			return false;
+		}
+		// Alle checken,ob Antwort da
+		final List<Zone> zones = reducedZones;
+		if (zones != null) {
+			for (Zone z : zones) {
+				zoneState.get(z).checkDefined(REDUCED_FILTER);
+			}
+		} else {
+			for (ZoneState zs : allActive()) {
+				zs.checkDefined(stateFilter);
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Only what the home screen widgets show is asked for from now on, or their
+	 * command would wait behind some thirty questions. Main thread.
+	 *
+	 * @param zones
+	 *            the zones they show, in the order they are asked for
+	 */
+	public void setReduced(List<Zone> zones) {
+		Logger.info("AVRState:reduced to " + zones);
+		reducedZones = new ArrayList<Zone>(zones);
+	}
+
+	/**
+	 * Back to normal. On a live connection the rest is asked for right away: that
+	 * is the app taking over the connection of the widget. Main thread.
+	 */
+	public void endReduced() {
+		final List<Zone> zones = reducedZones;
+		if (zones == null) {
+			return;
+		}
+		Logger.info("AVRState:no longer reduced");
+		reducedZones = null;
+		if (!lastConnected) {
+			// left out while reduced, see statusChanged()
+			for (ZoneState zs : allActive()) {
+				zs.resetState(stateFilter);
+			}
+			return;
+		}
+		for (ZoneState zs : allActive()) {
+			zs.initState(zones.contains(zs.getZone()) ? (IStateFilter) c -> !REDUCED_FILTER
+					.accept(c) && stateFilter.accept(c) : stateFilter);
+		}
+		startCheckThread();
 	}
 
 	/** Liefert alle aktiven Zonen */
@@ -273,7 +338,18 @@ public final class AVRState implements IEventListener {
 		this.stateFilter = stateFilter;
 	}
 
+	private static final IStateFilter REDUCED_FILTER = new StateFilter(
+			PowerState.class, ZoneMode.class, Volume.class, MuteState.class);
 	private IStateFilter stateFilter = IStateFilter.DEFAULT_FILTER;
+	// null: everything. Set on the main thread, also read by the
+	// StateCheckThread, never changed in place
+	private volatile List<Zone> reducedZones;
+	// the last status, main thread only
+	private boolean lastConnected;
+	private boolean lastPower;
+	private boolean powerReported;
+	private Thread checkThread;
+	private final ISender sender;
 	// LinkedHashMap, damit die Zonen nach Priorität(MAIN=höchste) upgedated
 	// werden.
 	private int activeZoneCount;

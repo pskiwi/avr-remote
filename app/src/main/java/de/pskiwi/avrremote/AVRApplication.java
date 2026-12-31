@@ -51,6 +51,7 @@ import de.pskiwi.avrremote.log.Logger;
 import de.pskiwi.avrremote.log.SDLogger;
 import de.pskiwi.avrremote.models.ModelConfigurator;
 import de.pskiwi.avrremote.scan.LocalNetwork;
+import de.pskiwi.avrremote.widget.WidgetController;
 
 /** Global State */
 public final class AVRApplication extends Application {
@@ -96,6 +97,9 @@ public final class AVRApplication extends Application {
 				connector.triggerReconnect();
 			} else {
 				activeHandler.distrustConnection();
+				if (activeHandler.isInUse()) {
+					connector.quickConnect();
+				}
 			}
 		}
 
@@ -180,12 +184,14 @@ public final class AVRApplication extends Application {
 		// Sperre haengt am Prozesszustand, nicht an onPause. isActive() muss
 		// trotzdem mit hinein: contextResumed() setzt es vor reconfigure(), und
 		// darauf baut ThreadHandler.retire().
-		connector.setForeground(() -> activeHandler.isActive()
+		connector.setForeground(() -> activeHandler.isInUse()
 				|| isProcessVisible());
 
 		localNetwork.register(handler, wifiListener);
 
 		statusbarManager = new StatusbarManager(this);
+
+		widgetController = new WidgetController(this);
 
 		// nach Init
 		renameService.checkDefaults(this);
@@ -242,6 +248,7 @@ public final class AVRApplication extends Application {
 		avrState.updateAll();
 		
 		updateDebugMode();
+		widgetController.refresh();
 		if (reconfigureListener != null) {
 			reconfigureListener.run();
 		}
@@ -265,7 +272,10 @@ public final class AVRApplication extends Application {
 	}
 
 	public void activityResumed(Context context) {
+		// before contextResumed(), it may take over the widget's connection
+		avrState.endReduced();
 		activeHandler.contextResumed(context);
+		widgetController.refresh();
 	}
 
 	/**
@@ -285,6 +295,8 @@ public final class AVRApplication extends Application {
 
 	public void activityPaused(Context context) {
 		activeHandler.contextPaused(context);
+		// settings, key style and macro names may have changed as well
+		widgetController.refresh();
 	}
 
 	public EnableManager getEnableManager() {
@@ -395,6 +407,10 @@ public final class AVRApplication extends Application {
 		return avrTheme;
 	}
 
+	public WidgetController getWidgetController() {
+		return widgetController;
+	}
+
 	public MacroManager getMacroManager() {
 		return macroManager;
 	}
@@ -403,6 +419,7 @@ public final class AVRApplication extends Application {
 		return macroGUI;
 	}
 
+	private WidgetController widgetController;
 	private MacroManager macroManager;
 	private MacroGUI macroGUI;
 	private AVRTheme avrTheme;
