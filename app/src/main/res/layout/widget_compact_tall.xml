@@ -149,6 +149,10 @@
 			android:ellipsize="end"
 			android:gravity="center"
 			android:maxLines="1"
+			android:paddingLeft="@dimen/widget_key_padding"
+			android:paddingTop="0dp"
+			android:paddingRight="@dimen/widget_key_padding"
+			android:paddingBottom="0dp"
 			android:text="@string/WidgetPreviewMacro1"
 			android:textColor="@color/button_text"
 			android:textSize="14sp" />

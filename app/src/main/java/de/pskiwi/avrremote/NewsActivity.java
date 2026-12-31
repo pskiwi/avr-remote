@@ -80,6 +80,8 @@ public final class NewsActivity extends Activity {
 		getLayoutInflater().inflate(R.layout.news_menu, menu);
 		addVolume(addPage(pages, R.id.newsPage4, R.string.NewsVolume,
 				getString(R.string.NewsVolumeText)));
+		addWidget(addPage(pages, R.id.newsPage5, R.string.NewsWidget,
+				getString(R.string.NewsWidgetText)));
 		addMore(pages);
 
 		dots = (ViewGroup) findViewById(R.id.newsDots);
@@ -182,22 +184,12 @@ public final class NewsActivity extends Activity {
 				R.array.backgroundTheme);
 		final CharSequence[] names = getResources().getTextArray(
 				R.array.backgroundThemeNames);
-		final float corners = 12 * getResources().getDisplayMetrics().density;
 		for (BackgroundTheme theme : new BackgroundTheme[] {
 				BackgroundTheme.Speaker, BackgroundTheme.Fire,
 				BackgroundTheme.Water }) {
 			final View sample = getLayoutInflater().inflate(
 					R.layout.news_background, row, false);
-			final View screen = sample.findViewById(R.id.newsScreen);
-			screen.setBackground(theme.getDrawable(this));
-			screen.setOutlineProvider(new ViewOutlineProvider() {
-				@Override
-				public void getOutline(View v, Outline outline) {
-					outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(),
-							corners);
-				}
-			});
-			screen.setClipToOutline(true);
+			showBackground(sample.findViewById(R.id.newsScreen), theme);
 			for (int i = 0; i < values.length; i++) {
 				if (values[i].equals(theme.name())) {
 					((TextView) sample.findViewById(R.id.newsName))
@@ -208,12 +200,31 @@ public final class NewsActivity extends Activity {
 		}
 	}
 
+	/** With round corners */
+	private void showBackground(View screen, BackgroundTheme theme) {
+		final float corners = 12 * getResources().getDisplayMetrics().density;
+		screen.setBackground(theme.getDrawable(this));
+		screen.setOutlineProvider(new ViewOutlineProvider() {
+			@Override
+			public void getOutline(View v, Outline outline) {
+				outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corners);
+			}
+		});
+		screen.setClipToOutline(true);
+	}
+
 	private void addVolume(ViewGroup picture) {
 		// flach, denn Classic hat keinen Balken
 		final View volume = LayoutInflater.from(styled(KeyStyle.Flat)).inflate(
 				R.layout.news_volume, picture, false);
 		volume.getForeground().setLevel(5500);
 		picture.addView(volume);
+	}
+
+	private void addWidget(ViewGroup picture) {
+		getLayoutInflater().inflate(R.layout.news_widget, picture);
+		showBackground(picture.findViewById(R.id.newsScreen),
+				BackgroundTheme.Water);
 	}
 
 	private void addMore(ViewGroup pages) {

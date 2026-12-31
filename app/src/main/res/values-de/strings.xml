@@ -419,6 +419,8 @@
 	<string name="NewsMenuText">Manches ist dabei umgezogen. In der Hilfe zeigt „%1$s“, wohin.</string>
 	<string name="NewsVolume">Lautstärke auf einen Blick</string>
 	<string name="NewsVolumeText">Der Balken zeigt, wie nah die Lautstärke am Maximum ist.</string>
+	<string name="NewsWidget">Widget für den Startbildschirm</string>
+	<string name="NewsWidgetText">Ein/Aus, Lautstärke und ein Eingang nach Wahl, ohne die App zu öffnen. Halten Sie eine freie Stelle des Startbildschirms gedrückt und wählen Sie dann Widgets und AVR-Remote.</string>
 	<string name="NewsMore">Außerdem</string>
 	<string name="NewsAll">Alle Neuigkeiten ansehen</string>
 	<string name="NewsNext">Weiter</string>

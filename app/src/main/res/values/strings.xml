@@ -421,6 +421,8 @@
 	<string name="NewsMenuText">Some items have moved. “%1$s” in the help shows where to.</string>
 	<string name="NewsVolume">Volume at a glance</string>
 	<string name="NewsVolumeText">The bar shows how close the volume is to its maximum.</string>
+	<string name="NewsWidget">Widget for the home screen</string>
+	<string name="NewsWidgetText">Power, volume and an input of your choice without opening the app. Touch and hold an empty spot on the home screen, then choose Widgets and AVR-Remote.</string>
 	<string name="NewsMore">Also new</string>
 	<string name="NewsAll">Show all release notes</string>
 	<string name="NewsNext">Next</string>
